@@ -1,0 +1,21 @@
+[package]
+name = "omri"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+authors = ["Mike Mantush <https://orcid.org/0009-0004-8539-6661>"]
+description = "OMRI (Open LLM MRI) — Zero-dependency byte-level model header, tensor shape, and continuation-state memory ledger inspector (.safetensors & ARKQ1418)."
+homepage = "https://a-rk-on.github.io"
+repository = "https://github.com/a-rk-on/omri"
+readme = "README.md"
+keywords = ["llm", "safetensors", "interpretability", "mri", "rwkv"]
+categories = ["command-line-utilities", "science"]
+include = ["Cargo.toml", "README.md", "LICENSE", "rust_src/**/*"]
+
+[lib]
+name = "omri"
+path = "rust_src/lib.rs"
+
+[[bin]]
+name = "omri"
+path = "rust_src/main.rs"

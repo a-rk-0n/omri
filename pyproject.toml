@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "omri"
+version = "0.1.0"
+description = "OMRI (Open LLM MRI) — Open-source five-level byte-level and causal mechanistic scanner for Transformers, MoE, Mamba/SSM, and RWKV-7."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+authors = [
+  {name = "Mike Mantush (Arkon Research)"}
+]
+keywords = ["llm", "interpretability", "mechanistic-interpretability", "mri", "transformer", "mamba", "rwkv", "omri"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "numpy>=1.24.0",
+]
+
+[project.optional-dependencies]
+scan = [
+  "torch>=2.2.0",
+  "transformers>=4.48.0",
+  "accelerate>=1.0.0",
+  "safetensors>=0.4.0",
+]
+
+[project.scripts]
+omri = "omri.scanner:main"
+open-llm-mri = "omri.scanner:main"
+
+[project.urls]
+Homepage = "https://a-rk-on.github.io"
+Repository = "https://github.com/a-rk-on/omri"
+Mirror = "https://gitlab.com/a-rk-on/omri"
+
+[tool.setuptools.packages.find]
+include = ["omri*"]
