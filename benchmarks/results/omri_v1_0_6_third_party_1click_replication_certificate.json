@@ -1,0 +1,58 @@
+{
+  "protocol": "OMRI_Third_Party_1Click_Replication_v1.0.6",
+  "timestamp_utc": "2026-12-17T15:24:47Z",
+  "elapsed_total_sec": 596.47,
+  "omri_version": "1.0.6",
+  "schema_version": "1.0.6",
+  "cern_zenodo_dois": {
+    "omri_v1_0_6_software": {
+      "doi": "10.5281/zenodo.25330409",
+      "http_status": 200,
+      "registered_url": "https://zenodo.org/doi/10.5281/zenodo.25330409"
+    },
+    "preprint_1_layer_mri": {
+      "doi": "10.5281/zenodo.25321036",
+      "http_status": 200,
+      "registered_url": "https://zenodo.org/doi/10.5281/zenodo.25321036"
+    },
+    "preprint_2_kv_cache_mri": {
+      "doi": "10.5281/zenodo.25321394",
+      "http_status": 200,
+      "registered_url": "https://zenodo.org/doi/10.5281/zenodo.25321394"
+    }
+  },
+  "environment": {
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python_version": "3.13.18",
+    "gpu_name": "Tesla T4",
+    "vram_total_mib": 14912.7,
+    "torch_version": "2.14.1+cu130",
+    "transformers_version": "5.24.1"
+  },
+  "verified_checkpoints_40char_sha": {
+    "Qwen/Qwen2.5-0.5B": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "Qwen/Qwen3-0.6B-Base": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
+    "ibm-granite/granite-4.0-h-350m": "3b17b717b8f2f5d305b0a92c1491e239aeda19c8",
+    "BlinkDL/rwkv-7-world": "2c0ebae3b3a784e690e3d46bf545ecf44deceb10",
+    "RWKV-x070-World-0.1B.pth_sha256": "60c98129b9529963bff2c164b8ab4bd17c19332ae06dc2dcae32aa3a3739295a"
+  },
+  "verified_outcomes": {
+    "root_cwd_cli_checks_passed": true,
+    "algebraic_zero_cost_patches_verified": true,
+    "kivi_t705_exact_savings_pct": 65.53,
+    "qwen25_binary_ci_gates": {
+      "zero_snapshot_drift_pass": true,
+      "zero_split_leakage_pass": true,
+      "non_degenerate_eviction_masks_pass": true,
+      "b32_vs_b1_causal_invariance_pass": true,
+      "strict_rfc8259_finite_json_pass": true,
+      "all_gates_passed": true
+    },
+    "qwen3_knorm_dynamic_range": 5662310.5,
+    "granite4_hybrid_snapshot_drift": 0.0,
+    "rwkv7_secular_vs_eigvals_min_agreement_pct": 100.0,
+    "rwkv7_two_prefix_shift_kl_nats": 0.01943,
+    "all_replications_passed": true
+  },
+  "replication_certificate_sha256": "7a9cb99477abd6a75da749c5235bcf8ff55492ccdb3e7e83e78496d0dd115ec5"
+}
