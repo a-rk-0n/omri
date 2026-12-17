@@ -34,12 +34,15 @@ def analyze_dplr_transition_batch(
     Analyzes `w_decay`, `k_hat`, `a_iclr` of shape `[..., H, N]` (`N = 64` head dim) in exact FP64.
     Verifies `S_t > 1 <=> det(A_t) < 0` against full `N x N` eigenvalues on `max_eig_check_samples` matrices.
     """
-    import torch
+    try:
+        import torch as _torch
+    except ImportError:
+        _torch = None  # type: ignore[assignment]
 
-    if isinstance(w_decay, torch.Tensor):
-        w = w_decay.detach().cpu().to(dtype=torch.float64).numpy()
-        kh = k_hat.detach().cpu().to(dtype=torch.float64).numpy()
-        a = a_iclr.detach().cpu().to(dtype=torch.float64).numpy()
+    if _torch is not None and isinstance(w_decay, _torch.Tensor):
+        w = w_decay.detach().cpu().to(dtype=_torch.float64).numpy()
+        kh = k_hat.detach().cpu().to(dtype=_torch.float64).numpy()
+        a = a_iclr.detach().cpu().to(dtype=_torch.float64).numpy()
     else:
         w = np.asarray(w_decay, dtype=np.float64)
         kh = np.asarray(k_hat, dtype=np.float64)
