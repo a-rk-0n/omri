@@ -6,12 +6,15 @@ Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.0.6 (
 from __future__ import annotations
 
 import ast
+import importlib.util
 import pathlib
 import sys
 import tempfile
 import unittest
 
 import numpy as np
+
+_HAS_TORCH = importlib.util.find_spec("torch") is not None
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
@@ -154,6 +157,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         self.assertEqual(cert["layer_probe_intersection_count"], 0)
         self.assertEqual(cert["kv_calib_vs_conformal_intersection_count"], 0)
 
+    @unittest.skipUnless(_HAS_TORCH, "torch optional dependency not installed in minimal wheel-build env")
     def test_05_all_seven_cache_layouts_and_verified_snapshot(self) -> None:
         import torch
         import torch.nn as nn
@@ -256,10 +260,11 @@ class TestOMRIv106Suite(unittest.TestCase):
         from omri.report.fuse import build_zero_kv_recurrent_report, synthesize_unified_omri_report
 
         # 1. Qwen §2 Zero-Cost b_K & gamma_pair algebraic patch identities
-        alg = verify_zero_cost_inference_patch_identities(head_dim=64, seq_len=48)
-        self.assertTrue(alg["verified"])
-        self.assertLess(alg["bk_rank_d_patch_max_abs_err"], 1e-5)
-        self.assertLess(alg["gamma_pair_query_fold_max_abs_err"], 1e-5)
+        if _HAS_TORCH:
+            alg = verify_zero_cost_inference_patch_identities(head_dim=64, seq_len=48)
+            self.assertTrue(alg["verified"])
+            self.assertLess(alg["bk_rank_d_patch_max_abs_err"], 1e-5)
+            self.assertLess(alg["gamma_pair_query_fold_max_abs_err"], 1e-5)
 
         # 2. Exact KIVI byte ledger at T=705, g=32, r=32, bits=4 -> 65.53% (Qwen arithmetic check!)
         kb = compute_kivi_exact_byte_budget(1, 8, 705, 128, bits=4, group_size=32, residual_len=32, fp_elem_bytes=2)
