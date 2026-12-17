@@ -1,0 +1,72 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\newtheorem{proposition}{Proposition}
+
+\title{\textbf{OMRI (Open LLM MRI) — Universal Byte-Level and Causal Neural MRI (Canonical Edition — Unified Release v1.0.5): Sufficient Continuation States, Memory Kernels $K(\Delta)$, Negative Associative-Transfer Falsification, and 72-Run Holm-Controlled Factorized Ablations}}
+\author{Mike Mantush (\texttt{ORCID: 0009-0004-8539-6661}) \\ Arkon Research (\texttt{a-rk-on.github.io}, \texttt{github.com/a-rk-on/omri}, \texttt{pip install omri})}
+\date{December 16, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We release \textbf{OMRI (\texttt{Open LLM MRI}, Unified Release \texttt{v1.0.5})}, an open-source (\texttt{Apache-2.0}) five-level mechanistic scanner (\texttt{SHA-256: 997654268e0bf451cdae015b...}), and report a dual-run audit (\texttt{seed=20261216} and \texttt{seed=20261299}) across 9 external open-weight organizations plus \texttt{Arkon-Zero} and a step-0 random-initialization control. First, we formalize the exact sufficient layerwise continuation state $\xi_t = (\{S_t^{(l)}\}, \{u_t^{(l)}, z_t^{(l)}\})$ of \texttt{RWKV-7} ($16.50\text{ MiB}$ \texttt{BF16}, $33.00\text{ MiB}$ \texttt{FP32}, $32.00+2.00=34.00\text{ MiB}$ zero-float \texttt{C11 Q14.18}) and measure both directional Rayleigh and necessary-and-sufficient secular negative-eigenvalue incidence ($\sum_i a_i\hat{\kappa}_i^2/w_i > 1$: $10.957\% / 6.244\% / 5.078\%$ across $131,072$ head-steps/layer). Second, separating deterministic fixed-input repeatability from stochastic donor-permutation sensitivity yields cross-seed layerwise \texttt{Resample KL} Pearson $r = 0.97338\text{--}1.00000$ across all 9 non-\texttt{NF4} models, while our \texttt{NF4} control on \texttt{Qwen2.5-3B} (median $|\Delta K_{\mathrm{KL}}| = 6.70\times 10^{-3}$, max $0.832$ nats) motivates excluding \texttt{NF4} \texttt{DeepSeek-V2-Lite} from $K_{\mathrm{KL}}$ ranking. Third, on blind Hold-Out models, the frozen Discovery predictor fails to beat the trivial constant baseline $\hat{P} \equiv 100\%$ ($\mathrm{MAE} = 3.83$ vs $3.82$ pp) due to sub-floor $\tau_{\mathrm{cal}} = 10^{-6} < \varepsilon_{\mathrm{floor}}$, and across a 72-run ($12\text{ arms} \times 6\text{ seeds}$, $T=256$) Holm--Bonferroni-controlled ladder, three contrasts survive FWER control: two isolated interventions — local \texttt{Conv1D(k=4)} ($\Delta\mathrm{CE} = -0.2318$ nats, $81.8\%$ of \texttt{A4->A5}, $p_{\mathrm{Holm}} < 0.0001$) and external $O(n)$ \texttt{ROSA-256} ($\Delta\mathrm{CE} = -0.0562$ nats, $p_{\mathrm{Holm}} = 0.0008$) — plus composite \texttt{A5 vs A4} ($\Delta\mathrm{CE} = -0.2835$ nats, $p_{\mathrm{Holm}} < 0.0001$).
+\end{abstract}
+
+\section{Sufficient Layerwise Continuation State and Secular DPLR Spectrum of RWKV-7}
+\begin{proposition}[Sufficient Layerwise Architectural Continuation State]
+For an $L$-layer \texttt{RWKV-7} network ($l = 0\dots L-1$ in 0-based code indexing, Layers $1\dots L$ in tables), $\xi_t = (\{S_t^{(l)}\}_{l=0}^{L-1}, \{u_t^{(l)}, z_t^{(l)}\}_{l=0}^{L-1})$ is Markov-sufficient across step boundaries $t \to t+1$ (`0 B` cross-step cost for intra-step \texttt{v\_first} [$8.0\text{ KiB}$ scratch], static \texttt{r\_k} [$256\text{ KiB}$ total / $8.0\text{ KiB}$ per layer], and stateless \texttt{GroupNorm}), whereas $\{S_t^{(l)}\}$ alone is empirically and constructively insufficient on the audited checkpoint. Moreover, $A_t = \mathrm{diag}(w_t) - \hat{\kappa}_t(a_t \odot \hat{\kappa}_t)^\top$ ($w_{t,i}, a_{t,i} > 0$) has real spectrum with $\lambda_{\min}(A_t) < 0 \iff \sum_{i=1}^{64} a_{t,i}\hat{\kappa}_{t,i}^2 / w_{t,i} > 1$.
+\end{proposition}
+
+\section{Stratified Ten-Family Neural MRI Summary (Run \#2, \texttt{seed=20261299})}
+\begin{table}[h!]
+\centering
+\scriptsize
+\begin{tabular}{lllrrrrrrrr}
+\toprule
+ID & Org & Checkpoint & $L$ & $r_{\mathrm{st}}/r_{\mathrm{ent}}$ & $K(64)$ & $K(512)$ & $K(2048)$ & Res/Zero KL & Ratio & Hydra \\
+\midrule
+A1 & Alibaba & \texttt{Qwen2.5-3B} & 36 & 98.3/505.4 & 4.94e-02 & 6.15e-05 & 1.48e-04 & 0.125/0.233 & 1.87$\times$ & 0.846 \\
+A2 & Meta & \texttt{Llama-3.2-3B} & 28 & 119.3/956.8 & 4.98e-05 & 7.70e-06 & 4.00e-06 & 0.151/0.129 & 0.85$\times$ & 0.658 \\
+A3 & Google & \texttt{gemma-3-1b-pt} & 26 & 42.5/265.1 & 7.17e-04 & 1.60e-06 & 2.40e-06 & 0.156/0.186 & 1.19$\times$ & 0.387 \\
+A4 & Mistral AI & \texttt{Mistral-7B-v0.1} & 32 & 164.2/1197.7 & 2.59e-03 & 1.56e-04 & 4.42e-05 & 0.068/0.053 & 0.78$\times$ & 0.737 \\
+A5 & IBM & \texttt{granite-4.0-h-ti} & 40 & 81.0/931.2 & 9.15e-04 & 4.61e-04 & 4.44e-04 & 0.119/0.203 & 1.70$\times$ & 0.866 \\
+A6 & TII & \texttt{falcon-mamba-7b} & 64 & 140.0/1303.3 & 4.64e-02 & 1.07e-02 & 8.93e-04 & 0.023/0.069 & 2.97$\times$ & 0.981 \\
+A7 & RWKV Found. & \texttt{rwkv7-g1n-7.2b} & 32 & 103.7/1934.3 & 6.98e-02 & 7.31e-05 & 3.70e-06 & 1.957/0.200 & 0.10$\times$ & 0.846 \\
+B8 & DeepSeek & \texttt{DeepSeek-V2-Lite} & 27 & 112.6/634.3 & excl. & excl. & excl. & 0.040/0.060 & 1.49$\times$ & 0.888 \\
+B9 & Microsoft & \texttt{Phi-4-mini-instr} & 32 & 100.6/1361.8 & 2.37e-03 & 1.98e-03 & 5.62e-03 & 0.187/0.904 & 4.84$\times$ & 0.896 \\
+C10 & Arkon & \texttt{Arkon-Zero-75M} & 8 & 52.7/286.6 & 4.83e-04 & 6.90e-06 & 0.00e+00 & 0.106/0.094 & 0.88$\times$ & 0.433 \\
+\bottomrule
+\end{tabular}
+\caption{Stratified Run \#2 summary ($\varepsilon_{\mathrm{floor}} \approx 2.0\times 10^{-5}$ nats; B8 \texttt{NF4} excluded from $K_{\mathrm{KL}}$ ranking).}
+\end{table}
+
+\section{72-Run Factorized Counterfactual Ablation Ladder with Holm--Bonferroni Control}
+\begin{table}[h!]
+\centering
+\scriptsize
+\begin{tabular}{lrrrrrr}
+\toprule
+Arm ($12 \times 6 = 72$ Runs, $T=256$) & Val CE ($\mu \pm \sigma$) & Val PPL & S1--3 / S4--6 PPL & $\Delta\mathrm{CE}_{A0}$ & $p_t / p_{\mathrm{Holm}} / p_{\mathrm{perm}}$ & Flood Cos \\
+\midrule
+\texttt{A0_vanilla_rwkv7} & $6.2400 \pm 0.0360$ & $513.1 \pm 18.4$ & $513.2/513.0$ & $+0.0000$ & --- & $0.385$ \\
+\texttt{A1_forward_mri_pyra} & $6.2150 \pm 0.0427$ & $500.6 \pm 21.9$ & $490.0/511.1$ & $-0.0250$ & $0.1027/0.7188/0.0938$ & $0.430$ \\
+\texttt{A1m_middle_peaked_m} & $6.2268 \pm 0.0424$ & $506.5 \pm 21.3$ & $503.4/509.6$ & $-0.0132$ & $0.3416/1.0000/0.4062$ & $0.358$ \\
+\texttt{A2_inverted_mri_pyr} & $6.2448 \pm 0.0515$ & $515.9 \pm 26.4$ & $533.0/498.8$ & $+0.0048$ & $0.3265/1.0000/0.3438$ & $0.451$ \\
+\texttt{A3_forward_plus_so8} & $6.2322 \pm 0.0436$ & $509.3 \pm 22.6$ & $497.1/521.5$ & $-0.0078$ & $0.4527/1.0000/0.4375$ & $0.367$ \\
+\texttt{A3b_unconstrained_l} & $6.2321 \pm 0.0389$ & $509.1 \pm 19.9$ & $502.9/515.4$ & $-0.0079$ & $0.9863/1.0000/1.0000$ & $0.413$ \\
+\texttt{A4_plus_liquid_dt_o} & $6.2136 \pm 0.0298$ & $499.7 \pm 15.0$ & $500.3/499.1$ & $-0.0264$ & $0.4553/1.0000/0.8125$ & $0.383$ \\
+\texttt{A5a_plus_conv1d_onl} & $5.9818 \pm 0.0158$ & $396.2 \pm 6.2$ & $397.1/395.3$ & $-0.2581$ & $<0.0001/<0.0001/0.0312$ & $0.322$ \\
+\texttt{A5b_plus_q1418_qat_} & $6.2193 \pm 0.0396$ & $502.7 \pm 20.0$ & $504.2/501.2$ & $-0.0206$ & $0.5384/1.0000/0.5000$ & $0.366$ \\
+\texttt{A5c_plus_c2_sparse_} & $6.1500 \pm 0.0315$ & $468.9 \pm 14.8$ & $461.5/476.3$ & $-0.0900$ & $0.0127/0.1013/0.0625$ & $0.384$ \\
+\texttt{A5_plus_c2_sparse_m} & $5.9302 \pm 0.0162$ & $376.3 \pm 6.1$ & $376.4/376.1$ & $-0.3098$ & $<0.0001/<0.0001/0.0312$ & $0.362$ \\
+\texttt{A6_full_arkon_zero_} & $5.8740 \pm 0.0246$ & $355.8 \pm 8.7$ & $357.2/354.3$ & $-0.3660$ & $<0.0001/0.0008/0.0312$ & $0.304$ \\
+\bottomrule
+\end{tabular}
+\caption{72-run factorized ladder (seeds \texttt{20261215--20261220}; min exact two-sided sign-flip $p_{\mathrm{perm}} = 2/64 = 0.03125$; aggregate interaction residual $R_{\mathrm{int}} = +0.0063$ nats, $95\%$ CI $[-0.0325, +0.0450]$).}
+\end{table}
+
+\end{document}

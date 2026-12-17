@@ -1,4 +1,4 @@
-# OMRI (`Open LLM MRI`) — Open-Source Five-Level Byte & Causal Neural MRI Scanner
+# OMRI (`Open LLM MRI`) — Open-Source Unified Layer (`Levels 1–5`) & Live KV-Cache (`Levels KV-0..KV-3`) Neural MRI Suite (`v1.0.5`)
 
 > **`Мы принимаем критику · Мы любим критику · Мы растём на критике` (`Science(Honesty) = Result`)**  
 > **`We welcome criticism · We love criticism · We grow through criticism`**
@@ -43,3 +43,16 @@ omri inspect model.safetensors
 
 ## License & Attribution
 Licensed under **Apache-2.0**. Created by **Mike Mantush** ([ORCID `0009-0004-8539-6661`](https://orcid.org/0009-0004-8539-6661)) and **Arkon Research** (`https://a-rk-on.github.io`).
+
+---
+
+## Live `KV-Cache` Tomography (`OMRI-KV` Levels `KV-0..KV-3`) & Canonical Papers (`v1.0.5`)
+
+- **Paper #1 (`OMRI` Levels 1–5, `9.61 / 10 Freeze Ready`):** [`docs/16_Arkon_v1_0_6_Universal_Neural_MRI_Paper.md`](docs/16_Arkon_v1_0_6_Universal_Neural_MRI_Paper.md) · PDF: [`paper/OMRI_Paper1_Universal_Neural_MRI_v1_0_5.pdf`](paper/OMRI_Paper1_Universal_Neural_MRI_v1_0_5.pdf)
+- **Paper #2 (`OMRI-KV` Levels KV-0..KV-3, `9.69 / 10 Freeze Ready`):** [`docs/18_OMRI_KV_Live_Cache_Tomography_Paper.md`](docs/18_OMRI_KV_Live_Cache_Tomography_Paper.md) · PDF: [`paper/OMRI_KV_Paper2_Live_Cache_Tomography_v1_0_5.pdf`](paper/OMRI_KV_Paper2_Live_Cache_Tomography_v1_0_5.pdf)
+
+```bash
+pip install "omri[scan]==1.0.5"
+omri-kv --model Qwen/Qwen2.5-3B --dtype float16 --out qwen25_kv_mri.json
+omri-unified --model Qwen/Qwen2.5-3B --dtype float16 --out qwen25_2in1_mri.json
+```

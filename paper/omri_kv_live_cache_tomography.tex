@@ -1,0 +1,32 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,hyperref}
+\title{\textbf{OMRI-KV (\texttt{v1.0.5}): Counterfactual Live \texttt{past\_key\_values} Tomography Across Eight Multi-Vendor Architectures}}
+\author{Mike Mantush (\texttt{ORCID: 0009-0004-8539-6661}) \\ Arkon Research (\texttt{Science(Honesty) = Result})}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We introduce \textbf{OMRI-KV}, a four-level (\texttt{KV-0..KV-3}) counterfactual live \texttt{past\_key\_values} MRI scanner (frozen SHA-256: \texttt{a1dc66c90919f6d79be90c6b...}), and audit eight pinned open-weight checkpoints across seven model families up to 7.24B parameters alongside an untrained Step-0 Random-Init RoPE control (\texttt{C0}) and zero-KV reference \texttt{RWKV7-G1n-7.2B} (\texttt{297897094a29}, constant 16.5000\,MiB \texttt{BF16} state). Within-model inverse rotary un-rotation ($R_{-\theta,t}$, 0.0 \texttt{FP16} round-trip error) halves standardized Key stable rank and places Pre-RoPE \texttt{K-SVD(r=16)} below same-probe \texttt{V-SVD(r=16)}; analytical rotated weight-bias subtraction ($K - R_{\theta,t} b_K$) and folded $\gamma = \texttt{k\_norm.weight}$ close the causal \texttt{KL} loop for per-token \texttt{K-INT4} failure; an 8-model $V_0$ intervention quartet separates Value-Drain Sinks, Partial Drain + Offset, and Positional $t=0$ Directional Bias Anchors (refuting \texttt{<bos>}-only attribution); and an 8-model $n=48$ zero-leakage paired McNemar audit (3,840 policy-trial cells / 5,376 forward evaluations) confirms universal \texttt{Query-Window SnapKV-132} superiority over \texttt{Pre-Query H2O-132} ($p_{\mathrm{H8}} \le 1.19\times 10^{-7}$, $p_{\mathrm{H48}} \le 4.65\times 10^{-6}$) and lossless \texttt{True Streaming KIVI} ($p_{\mathrm{H8}} = 1.000$) while demonstrating a double dissociation (\texttt{Phi-4-mini} vs \texttt{Mistral-7B}) that falsifies single-threshold prose concentration cutoffs for static layerwise KV pruning. Full tables and cryptographic SHAs are archived in \texttt{docs/18\_OMRI\_KV\_Live\_Cache\_Tomography\_Paper.md}.
+\end{abstract}
+
+\begin{table}[h!]
+\centering
+\small
+\caption{Clean-Room Run \#2 (\texttt{seed=20261299}) Eight-Model Live KV-Cache Summary.}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & $\beta_{\mathrm{KV}}$ (KiB) & Key $\eta_{\mathrm{DC}}$ & Key $r_{\mathrm{st}}^{\mathrm{std}}$ & $\Omega_{\mathrm{chan}}(K)$ & $\overline{\alpha}_0$ & \texttt{K4-tok} KL & \texttt{K4-chan} KL & \texttt{K-SVD16} KL \\
+\midrule
+M1 SmolLM2-1.7B & 192.0 & 60.29\% & 12.80 & 9.90$\times$ & 32.18\% & 0.0110 & 0.0052 & 4.1651 \\
+M2 Qwen2.5-3B & 36.0 & 53.84\% & 13.21 & 11.14$\times$ & 47.71\% & 3.7424 & 0.0066 & 8.5585 \\
+M3 Qwen3-1.7B-Base & 112.0 & 64.52\% & 14.00 & 32.62$\times$ & 52.96\% & 2.1507 & 0.0066 & 7.6633 \\
+M4 Granite-4.0-H-Micro & 8.0 & 93.72\% & 7.10 & 4.82$\times$ & 8.70\% & 0.0376 & 0.0060 & 0.0490 \\
+M5 Llama-3.2-3B & 112.0 & 53.79\% & 12.98 & 8.92$\times$ & 57.20\% & 0.0138 & 0.0069 & 4.7740 \\
+M6 Mistral-7B-v0.1 & 128.0 & 49.09\% & 14.52 & 8.36$\times$ & 34.67\% & 0.0026 & 0.0017 & 2.9858 \\
+M7 Phi-4-mini-instruct & 128.0 & 44.04\% & 14.50 & 7.74$\times$ & 38.82\% & 0.0201 & 0.0161 & 15.1607 \\
+M8 Granite-4.0-H-Tiny & 8.0 & 46.65\% & 6.75 & 4.26$\times$ & 8.99\% & 0.0062 & 0.0038 & 0.0665 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{document}

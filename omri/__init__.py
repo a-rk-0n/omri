@@ -1,6 +1,6 @@
 """OMRI (Open LLM MRI) — Five-Level Byte & Causal Neural MRI Scanner."""
 
-__version__ = "0.1.0"
+__version__ = "1.0.5"
 
 from .scanner import (
     build_standardized_320_probe_bank,
@@ -24,3 +24,5 @@ __all__ = [
     "scan_huggingface_model",
     "scan_rwkv7_pth_model",
 ]
+
+from . import kv_scanner, unified_scanner  # noqa: E402,F401

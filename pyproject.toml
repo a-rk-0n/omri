@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omri"
-version = "0.1.0"
+version = "1.0.5"
 description = "OMRI (Open LLM MRI) — Open-source five-level byte-level and causal mechanistic scanner for Transformers, MoE, Mamba/SSM, and RWKV-7."
 readme = "README.md"
 license = {text = "Apache-2.0"}
@@ -39,6 +39,8 @@ scan = [
 [project.scripts]
 omri = "omri.scanner:main"
 open-llm-mri = "omri.scanner:main"
+omri-kv = "omri.kv_scanner:main"
+omri-unified = "omri.unified_scanner:main"
 
 [project.urls]
 Homepage = "https://a-rk-on.github.io"

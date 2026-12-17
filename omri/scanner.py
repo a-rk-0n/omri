@@ -1354,7 +1354,7 @@ def scan_rwkv7_pth_model(
     head_w = sd_cpu["head.weight"].to(torch.float32)
 
     w_dtype = torch.float16 if (dev.type == "cuda" and torch.cuda.get_device_capability(0)[0] < 8) else torch.bfloat16
-    gpu_layer_cutoff = 22  # Keep layers 0..21 (~8.5 GiB) on GPU and layers >=22 on CPU (~3.9 GiB) so >=6.0 GiB VRAM stays free!
+    gpu_layer_cutoff = n_layers if total_params <= 4_500_000_000 else 22  # 100% GPU-resident for <=4.5B (`2.9B` = 5.5 GiB); 22/32 GPU for 7.2B
 
     gpu_blocks: List[Dict[str, torch.Tensor]] = []
     layer_spectral: List[Dict[str, Any]] = []
@@ -2071,7 +2071,7 @@ def measure_multikey_passkey_curve(
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Arkon v1.0.6 — Universal Byte-Level & Causal Neural MRI Scanner")
+    ap = argparse.ArgumentParser(description="OMRI / Arkon — Universal Byte-Level, Causal Layer & KV-Cache Neural MRI Scanner")
     ap.add_argument("--arch", default="hf", choices=["hf", "rwkv7_pth"], help="Backend family")
     ap.add_argument("--model", required=True, help="HuggingFace model ID or local `.pth` checkpoint path")
     ap.add_argument("--vocab", default=None, help="Path to `rwkv_vocab_v20230424.txt` when `--arch rwkv7_pth`")
@@ -2081,11 +2081,27 @@ def main() -> None:
     ap.add_argument("--n-probes", type=int, default=320, help="Number of standardized probes (up to 320)")
     ap.add_argument("--max-kernel-tokens", type=int, default=2304, help="Carrier token length for K(Delta)")
     ap.add_argument("--eval-multikey-retrieval", action="store_true", help="Also run multi-key passkey curve")
+    ap.add_argument("--scan-kv-cache", action="store_true", help="Also run Level-6 Live KV-Cache MRI Tomograph (`--arch hf`)")
+    ap.add_argument("--kv-cache-only", action="store_true", help="Run ONLY Level-6 Live KV-Cache MRI Tomograph (`--arch hf`)")
+    ap.add_argument("--kv-surgery-probes", type=int, default=32, help="Number of long-context probes for Level-6 KV-cache surgery")
     ap.add_argument("--seed", type=int, default=20261216)
     ap.add_argument("--out-json", required=True, help="Output JSON report path")
     args = ap.parse_args()
 
-    if args.arch == "rwkv7_pth":
+    if args.kv_cache_only:
+        if args.arch != "hf":
+            raise SystemExit("--kv-cache-only is supported for HuggingFace (`--arch hf`) KV/Hybrid models")
+        from omri_kv_cache_scanner import scan_hf_kv_cache_mri
+
+        rep = scan_hf_kv_cache_mri(
+            model_id=args.model,
+            revision=args.revision,
+            dtype_str=args.dtype,
+            n_surgery_probes=args.kv_surgery_probes,
+            max_scale_tokens=min(args.max_kernel_tokens, 2048),
+            seed=args.seed,
+        )
+    elif args.arch == "rwkv7_pth":
         if not args.vocab:
             raise SystemExit("--vocab is required for --arch rwkv7_pth")
         rep = scan_rwkv7_pth_model(
@@ -2108,10 +2124,21 @@ def main() -> None:
             eval_multikey_retrieval=args.eval_multikey_retrieval,
             seed=args.seed,
         )
+        if args.scan_kv_cache:
+            from omri_kv_cache_scanner import scan_hf_kv_cache_mri
+
+            rep["level6_kv_cache_mri"] = scan_hf_kv_cache_mri(
+                model_id=args.model,
+                revision=args.revision,
+                dtype_str=args.dtype,
+                n_surgery_probes=args.kv_surgery_probes,
+                max_scale_tokens=min(args.max_kernel_tokens, 2048),
+                seed=args.seed,
+            )
     out_p = pathlib.Path(args.out_json)
     out_p.parent.mkdir(parents=True, exist_ok=True)
     out_p.write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[Universal Neural MRI v1.0.6] Saved report -> {out_p} ({rep['elapsed_sec']}s)", flush=True)
+    print(f"[Universal Neural MRI] Saved report -> {out_p} ({rep['elapsed_sec']}s)", flush=True)
 
 
 if __name__ == "__main__":
