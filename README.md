@@ -2,7 +2,7 @@
 
 > **`Мы принимаем критику · Мы любим критику · Мы растём на критике`** (`Science(Honesty) = Result`)  
 > **`We welcome criticism · We love criticism · We grow through criticism`**  
-> **Website:** https://a-rk-on.github.io/#omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25320885`](https://doi.org/10.5281/zenodo.25320885) (`v1.0.5` pinned; `v1.0.6` Zenodo webhook queued)
+> **Website:** https://a-rk-on.github.io/#omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25330409`](https://doi.org/10.5281/zenodo.25330409) (`v1.0.6`)
 
 ---
 
@@ -47,6 +47,6 @@ cargo install omri --version "=1.0.6"
 
 | Artifact | Permanent `Concept DOI` | Pinned `Version / Preprint DOI` | Files |
 | :--- | :---: | :---: | :--- |
-| **`OMRI` Software Suite** | [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) | [`10.5281/zenodo.25320885`](https://doi.org/10.5281/zenodo.25320885) (`v1.0.5` pinned; `v1.0.6` Zenodo webhook queued) | Modular `omri/` Python package + Rust CLI + `tools/repro_v1_0_5/` |
+| **`OMRI` Software Suite** | [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) | [`10.5281/zenodo.25330409`](https://doi.org/10.5281/zenodo.25330409) (`v1.0.6`) | Modular `omri/` Python package + Rust CLI + `tools/repro_v1_0_5/` |
 | **Preprint #1 (`OMRI` Levels `1–5`)** | — | [`10.5281/zenodo.25321036`](https://doi.org/10.5281/zenodo.25321036) | [`docs/OMRI_Paper1_Layer_MRI.md`](docs/OMRI_Paper1_Layer_MRI.md) · [`paper/OMRI_Paper1_Universal_Neural_MRI_v1_0_5.pdf`](paper/OMRI_Paper1_Universal_Neural_MRI_v1_0_5.pdf) |
 | **Preprint #2 (`OMRI-KV` Levels `KV-0..KV-3`)** | — | [`10.5281/zenodo.25321394`](https://doi.org/10.5281/zenodo.25321394) | [`docs/OMRI_KV_Paper2_Live_Cache_MRI.md`](docs/OMRI_KV_Paper2_Live_Cache_MRI.md) · [`paper/OMRI_KV_Paper2_Live_Cache_Tomography_v1_0_5.pdf`](paper/OMRI_KV_Paper2_Live_Cache_Tomography_v1_0_5.pdf) |
