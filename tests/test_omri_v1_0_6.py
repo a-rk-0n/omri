@@ -1,0 +1,336 @@
+# SPDX-License-Identifier: Apache-2.0
+"""
+Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.0.6 (`B01–B43`).
+"""
+
+from __future__ import annotations
+
+import ast
+import pathlib
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+
+class TestOMRIv106Suite(unittest.TestCase):
+    def test_01_import_hygiene_and_pep701_ast(self) -> None:
+        orig_bytecode_flag = sys.dont_write_bytecode
+        import omri
+        from omri import kv_scanner, scanner, unified_scanner  # noqa: F401
+
+        self.assertEqual(omri.__version__, "1.0.6")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.0.6")
+        self.assertEqual(sys.dont_write_bytecode, orig_bytecode_flag)
+
+        omri_dir = REPO_ROOT / "omri"
+        py_files = sorted(omri_dir.rglob("*.py"))
+        self.assertGreaterEqual(len(py_files), 18)
+
+        for pf in py_files:
+            src = pf.read_text(encoding="utf-8")
+            # Zero sys.path or sys.dont_write_bytecode hacks inside package modules
+            self.assertNotIn("sys.path.insert", src, f"sys.path hack found in {pf}")
+            self.assertNotIn("sys.dont_write_bytecode", src, f"bytecode mutation found in {pf}")
+            self.assertNotIn("100%" + " RNN", src, f"forbidden phrase in {pf}")
+            tr = ast.parse(src, filename=str(pf))
+            for node in ast.walk(tr):
+                if isinstance(node, ast.JoinedStr):
+                    for v in node.values:
+                        if isinstance(v, ast.FormattedValue):
+                            vseg = ast.get_source_segment(src, v) or ""
+                            self.assertNotIn("\\", vseg, f"PEP-701 f-string backslash in {pf}:{node.lineno}")
+
+    def test_02_exact_frequentist_and_conformal_statistics(self) -> None:
+        from omri.core.stats import (
+            clopper_pearson_ci95,
+            holm_bonferroni,
+            mcnemar_exact,
+            sign_flip_pvalue,
+            split_conformal_upper_bound,
+            wilson_ci95,
+        )
+
+        w_lo, w_hi = wilson_ci95(24, 24)
+        self.assertAlmostEqual(round(w_lo * 100.0, 1), 86.2, places=1)
+        self.assertAlmostEqual(w_hi, 1.0, places=6)
+
+        cp_lo, cp_hi = clopper_pearson_ci95(24, 24)
+        self.assertAlmostEqual(round(cp_lo * 100.0, 1), 85.8, places=1)
+        self.assertAlmostEqual(cp_hi, 1.0, places=6)
+
+        cp21_lo, cp21_hi = clopper_pearson_ci95(21, 24)
+        self.assertAlmostEqual(round(cp21_lo * 100.0, 1), 67.6, places=1)
+        self.assertAlmostEqual(round(cp21_hi * 100.0, 1), 97.3, places=1)
+
+        # Exact McNemar on 10 discordant pairs (10 vs 0 -> 2 * 0.5^10 = 0.001953125)
+        a = [1] * 20 + [0] * 4
+        b = [1] * 10 + [0] * 14
+        mc = mcnemar_exact(a, b)
+        self.assertEqual(mc["n10_a_only_correct"], 10)
+        self.assertEqual(mc["n01_b_only_correct"], 0)
+        self.assertAlmostEqual(mc["p_exact"], 0.00195312, places=6)
+
+        adj_p, _ = holm_bonferroni([0.001953125] + [0.5] * 7)
+        self.assertAlmostEqual(adj_p[0], round(0.001953125 * 8, 8), places=5)
+
+        # Split-Conformal finite-sample quantile (n=24, alpha=0.05 -> rank ceil(25*0.95) = 24)
+        from omri.recipes.verify_slim import build_closed_loop_slim_certificate
+
+        scores = [float(i) * 0.01 for i in range(1, 25)]
+        sc = split_conformal_upper_bound(scores, alpha=0.05)
+        self.assertTrue(sc["finite_sample_valid"])
+        self.assertEqual(sc["conformal_rank_k"], 24)
+        self.assertAlmostEqual(sc["q_hat_upper_bound"], 0.24, places=6)
+
+        # Under-sampled calibration (n=10 < 19 at alpha=0.05) MUST NOT certify SAFE even if KL==0!
+        cert_small = build_closed_loop_slim_certificate([0.001] * 10, kl_budget_nats=0.15, alpha=0.05)
+        self.assertFalse(cert_small["kl_finite_sample_valid"])
+        self.assertEqual(cert_small["verdict"], "BUDGET_EXCEEDED_REVIEW_REQUIRED")
+        # Omitted passkey MUST emit CERTIFIED_SAFE_KL_ONLY_NO_PASSKEY, never unqualified CERTIFIED_SAFE (`Grok-4.7 B1`)
+        cert_nopk = build_closed_loop_slim_certificate([0.001] * 20, kl_budget_nats=0.15, alpha=0.05)
+        self.assertEqual(cert_nopk["verdict"], "CERTIFIED_SAFE_KL_ONLY_NO_PASSKEY")
+        # Fail-closed on NaN / +inf calibration scores (`Claude-Opus-5.5 B-3`)
+        sc_nan = split_conformal_upper_bound([0.01] * 19 + [float("nan")], alpha=0.05)
+        self.assertFalse(sc_nan["finite_sample_valid"])
+        sc_inf = split_conformal_upper_bound([0.01] * 19 + [float("inf")], alpha=0.05)
+        self.assertFalse(sc_inf["finite_sample_valid"])
+        cert_valid = build_closed_loop_slim_certificate([0.001] * 20, [1] * 24, [1] * 24, kl_budget_nats=0.15, alpha=0.05)
+        self.assertTrue(cert_valid["kl_finite_sample_valid"])
+        self.assertEqual(cert_valid["verdict"], "CERTIFIED_SAFE")
+
+        # Sign-flip exact enumeration on symmetric zero-mean signed deltas
+        p_null = sign_flip_pvalue([1.0, -1.0, 2.0, -2.0])
+        self.assertEqual(p_null, 1.0)
+
+    def test_03_scale_invariant_fp64_numerics_and_strict_json(self) -> None:
+        from omri.config import atomic_write_json, dumps_strict_json, write_npz_sidecar
+        from omri.core.numerics import compute_three_spectral_ranks, kl_divergence_from_logits
+
+        sv = np.array([10.0, 5.0, 2.0, 1.0], dtype=np.float64)
+        r_base = compute_three_spectral_ranks(sv)
+        r_tiny = compute_three_spectral_ranks(sv * 1e-12)
+        r_huge = compute_three_spectral_ranks(sv * 1e12)
+        self.assertEqual(r_base, r_tiny)
+        self.assertEqual(r_base, r_huge)
+
+        kl0, fl0 = kl_divergence_from_logits(np.array([1.0, 2.0, 3.0]), np.array([1.0, 2.0, 3.0]))
+        self.assertAlmostEqual(kl0, 0.0, places=12)
+        self.assertFalse(fl0)
+
+        with self.assertRaises(ValueError):
+            dumps_strict_json({"bad": float("nan")})
+
+        with tempfile.TemporaryDirectory() as td:
+            jp = pathlib.Path(td) / "rep.json"
+            sha_j = atomic_write_json(jp, {"ok": 1, "val": 0.25})
+            self.assertEqual(len(sha_j), 64)
+            np_meta = write_npz_sidecar(pathlib.Path(td) / "probes.npz", {"kls": np.array([0.1, 0.2])})
+            self.assertEqual(np_meta["n_arrays"], 1)
+            self.assertEqual(len(np_meta["sha256"]), 64)
+
+    def test_04_stratified_probe_bank_and_zero_leakage_split_registry(self) -> None:
+        from omri.core.probes import SplitRegistry, build_standardized_320_probe_bank
+
+        bank = build_standardized_320_probe_bank(seed=20261216)
+        self.assertEqual(len(bank), 320)
+        self.assertEqual(len({p["prompt"] for p in bank}), 320)
+
+        # Even default slice [:128] or [:32] on seed=20261216 MUST contain all 4 domains & all 4 languages!
+        slice128 = bank[:128]
+        doms = {p["domain"] for p in slice128}
+        langs = {p["lang"] for p in slice128 if p["domain"] == "multilingual_pivot"}
+        self.assertEqual(doms, {"code_alg", "math_deduction", "factual_kv", "multilingual_pivot"})
+        self.assertEqual(langs, {"en", "ru", "zh", "de"})
+
+        sr = SplitRegistry.create(seed=20261216, n_layer_probes=128, n_kv_probes=24)
+        cert = sr.audit_certificate(n_kv_probes=24)
+        self.assertTrue(cert["verified_zero_prompt_leakage"])
+        self.assertEqual(cert["layer_probe_intersection_count"], 0)
+        self.assertEqual(cert["kv_calib_vs_conformal_intersection_count"], 0)
+
+    def test_05_all_seven_cache_layouts_and_verified_snapshot(self) -> None:
+        import torch
+        import torch.nn as nn
+
+        from omri.config import CacheInspectionUnsupported
+        from omri.core.cache_adapter import inspect_past_key_values
+        from omri.core.snapshot import VerifiedSnapshot
+
+        class DummyCfg:
+            num_hidden_layers = 4
+            layer_types = ["mamba", "full_attention", "mamba", "full_attention"]
+            sliding_window = None
+
+        # 1. ModuleList cache.layers (`transformers >= 5.0`)
+        class ModLayer(nn.Module):
+            def __init__(self, li: int) -> None:
+                super().__init__()
+                self.layer_idx = li
+                self.keys = torch.randn(1, 2, 16, 8)
+                self.values = torch.randn(1, 2, 16, 8)
+
+        class ModListCache:
+            def __init__(self) -> None:
+                self.layers = nn.ModuleList([ModLayer(1), ModLayer(3)])
+
+        mc = ModListCache()
+        insp_ml = inspect_past_key_values(mc, config=DummyCfg(), strict=True)
+        self.assertEqual([e.model_layer_idx for e in insp_ml.attention_layers], [1, 3])
+
+        # 2. StaticCache (allocated=64, logical=12)
+        class FakeStaticCache:
+            def __init__(self) -> None:
+                self.key_cache = [torch.randn(1, 2, 64, 8)]
+                self.value_cache = [torch.randn(1, 2, 64, 8)]
+
+            def get_seq_length(self, layer_idx: int = 0) -> int:
+                return 12
+
+        sc = FakeStaticCache()
+        insp_st = inspect_past_key_values(sc)
+        self.assertEqual(insp_st.seq_len_cached, 12)
+        self.assertLess(insp_st.kv_total_bytes, insp_st.kv_allocated_capacity_bytes)
+
+        # 3. HybridMambaAttentionDynamicCache with stacked `torch.Tensor` SSM states (`transformers >= 5.0`)
+        class HybridStackedTensorCache:
+            def __init__(self) -> None:
+                self.transformer_layers = [1, 3]
+                self.key_cache = [torch.tensor([]), torch.randn(1, 2, 10, 8), torch.tensor([]), torch.randn(1, 2, 10, 8)]
+                self.value_cache = [torch.tensor([]), torch.randn(1, 2, 10, 8), torch.tensor([]), torch.randn(1, 2, 10, 8)]
+                self.conv_states = torch.randn(4, 1, 16, 4)
+                self.ssm_states = torch.randn(4, 1, 4, 8, 16)
+                self._seen_tokens = 10
+
+        hc = HybridStackedTensorCache()
+        insp_hyb = inspect_past_key_values(hc, config=DummyCfg(), strict=True)
+        self.assertEqual([e.model_layer_idx for e in insp_hyb.attention_layers], [1, 3])
+        self.assertGreater(insp_hyb.recurrent_total_bytes, 0)
+
+        snap_h = VerifiedSnapshot(hc, config=DummyCfg())
+        orig_ssm = hc.ssm_states.clone()
+        orig_k1 = hc.key_cache[1].clone()
+        # Mutate live cache as a decode step would
+        hc.ssm_states.add_(99.0)
+        hc.key_cache[1] = torch.cat([hc.key_cache[1], torch.zeros(1, 2, 1, 8)], dim=-2)
+        hc._seen_tokens = 11
+        snap_h.restore(hc)
+        self.assertEqual(hc._seen_tokens, 10)
+        self.assertEqual(tuple(hc.key_cache[1].shape), (1, 2, 10, 8))
+        self.assertEqual(float((hc.ssm_states - orig_ssm).abs().max().item()), 0.0)
+        self.assertEqual(float((hc.key_cache[1] - orig_k1).abs().max().item()), 0.0)
+
+        # 4. DeepSeek MLA compressed latent cache
+        class MLACache:
+            def __init__(self) -> None:
+                self.compressed_kv_cache = [torch.randn(1, 1, 20, 64)]
+                self.k_pe_cache = [torch.randn(1, 1, 20, 16)]
+
+        insp_mla = inspect_past_key_values(MLACache(), strict=True)
+        self.assertEqual(insp_mla.mla_latent_layers, 1)
+        self.assertEqual(insp_mla.seq_len_cached, 20)
+
+        # 5. Unknown non-empty cache object MUST raise CacheInspectionUnsupported (no fake 16.50 MiB!)
+        class OpaqueBrokenCache:
+            foo = 42
+
+        with self.assertRaises(CacheInspectionUnsupported):
+            inspect_past_key_values(OpaqueBrokenCache(), config=DummyCfg(), strict=True)
+
+    def test_06_rope_repairs_kivi_exact_bytes_pareto_dplr_diff_and_atlas(self) -> None:
+        from omri.config import IncompatibleReportsError
+        from omri.instruments.dplr import analyze_dplr_transition_batch
+        from omri.recipes.allocator import solve_lagrangian_pareto_kv_allocation
+        from omri.recipes.kivi_snapkv import (
+            audit_eviction_policy_non_degeneracy,
+            compute_kivi_exact_byte_budget,
+        )
+        from omri.recipes.rope_repair import verify_zero_cost_inference_patch_identities
+        from omri.report.atlas import render_html_atlas
+        from omri.report.diff import compare_unified_omri_reports
+        from omri.report.fuse import build_zero_kv_recurrent_report, synthesize_unified_omri_report
+
+        # 1. Qwen §2 Zero-Cost b_K & gamma_pair algebraic patch identities
+        alg = verify_zero_cost_inference_patch_identities(head_dim=64, seq_len=48)
+        self.assertTrue(alg["verified"])
+        self.assertLess(alg["bk_rank_d_patch_max_abs_err"], 1e-5)
+        self.assertLess(alg["gamma_pair_query_fold_max_abs_err"], 1e-5)
+
+        # 2. Exact KIVI byte ledger at T=705, g=32, r=32, bits=4 -> 65.53% (Qwen arithmetic check!)
+        kb = compute_kivi_exact_byte_budget(1, 8, 705, 128, bits=4, group_size=32, residual_len=32, fp_elem_bytes=2)
+        self.assertEqual(kb["quantized_prefix_tokens"], 672)
+        self.assertEqual(kb["fp16_residual_tokens"], 33)
+        self.assertAlmostEqual(kb["savings_pct"], 65.53, places=2)
+
+        # 3. Mask non-degeneracy canary
+        deg_yes = audit_eviction_policy_non_degeneracy({0: [4, 5, 6]}, {0: [4, 5, 6]}, seq_len_prev=256)
+        self.assertTrue(deg_yes["DEGENERATE_BASELINE"])
+        deg_no = audit_eviction_policy_non_degeneracy({0: [4, 5, 6]}, {0: [4, 7, 9]}, seq_len_prev=256)
+        self.assertFalse(deg_no["DEGENERATE_BASELINE"])
+
+        # 4. Lagrangian Rate-Distortion Pareto Allocator
+        rd_res = solve_lagrangian_pareto_kv_allocation(
+            [
+                {
+                    "layer_idx": 0,
+                    "full_bytes": 1000,
+                    "modes": [
+                        {"mode": "full_fp16", "bytes": 1000, "kl_mean": 0.0},
+                        {"mode": "kivi_int4_g32_r32", "bytes": 350, "kl_mean": 0.02},
+                        {"mode": "sink4_local64", "bytes": 100, "kl_mean": 0.80},  # Retrieval pillar!
+                    ],
+                },
+                {
+                    "layer_idx": 1,
+                    "full_bytes": 1000,
+                    "modes": [
+                        {"mode": "full_fp16", "bytes": 1000, "kl_mean": 0.0},
+                        {"mode": "kivi_int4_g32_r32", "bytes": 350, "kl_mean": 0.01},
+                        {"mode": "sink4_local64", "bytes": 100, "kl_mean": 0.005},  # Local layer!
+                    ],
+                },
+            ],
+            target_retention_budgets_pct=(25.0, 60.0),
+        )
+        self.assertTrue(rd_res["enabled"])
+        b25 = rd_res["budget_allocations"]["budget_25pct"]
+        # Layer 0 (pillar) gets 350B KIVI-4 while Layer 1 (local) gets 100B local64 -> 450B <= 500B (22.5%)!
+        self.assertEqual(b25["per_layer_schedule"]["0"], "kivi_int4_g32_r32")
+        self.assertEqual(b25["per_layer_schedule"]["1"], "sink4_local64")
+
+        # 5. RWKV-7 DPLR Determinant-Exact Secular Test vs Full Eigenvalues
+        rng = np.random.default_rng(20261216)
+        w_d = rng.uniform(0.35, 0.99, size=(48, 16))
+        kh = rng.normal(size=(48, 16))
+        a_v = rng.uniform(0.20, 0.98, size=(48, 16))
+        dplr_res = analyze_dplr_transition_batch(w_d, kh, a_v, max_eig_check_samples=48)
+        self.assertEqual(dplr_res["secular_vs_eigvals_agreement_pct"], 100.0)
+        self.assertGreaterEqual(dplr_res["secular_det_sign_flip_pct"], dplr_res["rayleigh_negative_directional_pct"])
+
+        # 6. Zero-KV builder never invents 16.50 MiB for unknown 32-layer models; Merge/Diff guards + HTML Atlas
+        fake_32 = {"model_id": "test/m1", "n_layers": 32, "level2_causal_memory_kernel": {"K_KL_nats": {"4": 0.2, "64": 0.05}, "effective_nonlocal_horizon_delta90": 512}}
+        zk = build_zero_kv_recurrent_report(fake_32)
+        self.assertEqual(zk["level_kv0_integrity_and_scaling"]["measured_trajectory"][0]["total_cache_mib"], 0.0)
+
+        with self.assertRaises(IncompatibleReportsError):
+            synthesize_unified_omri_report(fake_32, {"model_id": "test/m2", "n_total_layers": 28})
+
+        u_bef = synthesize_unified_omri_report(fake_32, zk)
+        fake_32_lob = {"model_id": "test/m1-quant", "n_layers": 32, "level2_causal_memory_kernel": {"K_KL_nats": {"4": 0.2, "64": 0.001}, "effective_nonlocal_horizon_delta90": 64}}
+        u_aft = synthesize_unified_omri_report(fake_32_lob, build_zero_kv_recurrent_report(fake_32_lob))
+        diff_rep = compare_unified_omri_reports(u_bef, u_aft)
+        self.assertTrue(diff_rep["silent_long_context_lobotomy_detected"])
+        self.assertEqual(diff_rep["verdict"], "WARN_REGRESSION_DETECTED")
+
+        html_doc = render_html_atlas(u_bef)
+        self.assertIn("<svg", html_doc)
+        self.assertNotIn("https://cdn.", html_doc)
+
+
+if __name__ == "__main__":
+    unittest.main()

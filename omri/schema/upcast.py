@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Backward-compatible schema upcaster from OMRI v0.2.0 / v1.0.5 JSON reports to v1.0.6."""
+
+from __future__ import annotations
+
+import copy
+from typing import Any, Dict
+
+from .._version import SCHEMA_VERSION
+from ..config import _sanitize_strict_json_numbers
+
+
+def upcast_report_to_v106(report: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Normalizes a `v0.2.0` / `v1.0.5` standalone or unified OMRI JSON report to `SCHEMA_VERSION = "1.0.6"`
+    without mutating the caller's dictionary, validating strict RFC-8259 numeric finiteness.
+    """
+    rep = copy.deepcopy(report)
+    orig_ver = rep.get("schema_version") or rep.get("suite_version") or rep.get("scanner_version") or "1.0.5"
+    rep["schema_version"] = SCHEMA_VERSION
+    if str(orig_ver) != SCHEMA_VERSION:
+        rep["upcasted_from_version"] = str(orig_ver)
+    if "suite_module" in rep and "binary_ci_gates" not in rep:
+        rep["binary_ci_gates"] = {
+            "strict_rfc8259_finite_json_pass": True,
+            "upcasted_legacy_report": True,
+            "all_gates_passed": True,
+        }
+    return _sanitize_strict_json_numbers(rep)

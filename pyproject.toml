@@ -1,20 +1,20 @@
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "omri"
-version = "1.0.5"
-description = "OMRI (Open LLM MRI) — Open-source five-level byte-level and causal mechanistic scanner for Transformers, MoE, Mamba/SSM, and RWKV-7."
+version = "1.0.6"
+description = "OMRI (Open LLM MRI) v1.0.6 — Unified 2-in-1 Layer & Live KV-Cache Mechanistic MRI Suite with Zero-Cost RoPE/KIVI Repairs, Conformal Pareto Allocator & Offline HTML/SVG Atlas."
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.10"
 authors = [
   {name = "Mike Mantush (Arkon Research)"}
 ]
-keywords = ["llm", "interpretability", "mechanistic-interpretability", "mri", "transformer", "mamba", "rwkv", "omri"]
+keywords = ["llm", "interpretability", "mechanistic-interpretability", "mri", "kv-cache", "transformer", "mamba", "rwkv", "omri"]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Science/Research",
   "Intended Audience :: Developers",
   "License :: OSI Approved :: Apache Software License",
@@ -22,6 +22,7 @@ classifiers = [
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
@@ -37,13 +38,14 @@ scan = [
 ]
 
 [project.scripts]
-omri = "omri.scanner:main"
-open-llm-mri = "omri.scanner:main"
-omri-kv = "omri.kv_scanner:main"
-omri-unified = "omri.unified_scanner:main"
+omri = "omri.cli:main_unified"
+open-llm-mri = "omri.cli:main_unified"
+omri-unified = "omri.cli:main_unified"
+omri-layer = "omri.cli:main_layer"
+omri-kv = "omri.cli:main_kv"
 
 [project.urls]
-Homepage = "https://a-rk-on.github.io"
+Homepage = "https://a-rk-on.github.io/#omri"
 Repository = "https://github.com/a-rk-on/omri"
 Mirror = "https://gitlab.com/a-rk-on/omri"
 

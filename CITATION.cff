@@ -1,8 +1,9 @@
 cff-version: 1.2.0
-message: "If you use OMRI (Open LLM MRI) or OMRI-KV in academic work, please cite this software and its companion papers."
-title: "OMRI (Open LLM MRI) & OMRI-KV: Vendor-Neutral Five-Level Layer, Continuation-State & Counterfactual Live KV-Cache Tomography Suite"
-version: "1.0.5"
+message: "If you use OMRI (Open LLM MRI) or OMRI-KV in research or production, please cite this software and its CERN Zenodo preprints."
+title: "OMRI (Open LLM MRI) & OMRI-KV: Modular Single-Session Layer, Continuation-State & Counterfactual Live KV-Cache Tomography Suite"
+version: "1.0.6"
 date-released: "2026-12-17"
+doi: "10.5281/zenodo.25320885"
 license: Apache-2.0
 url: "https://a-rk-on.github.io/#omri"
 repository-code: "https://github.com/a-rk-on/omri"
@@ -10,4 +11,3 @@ authors:
   - family-names: "Mantush"
     given-names: "Mike"
     orcid: "https://orcid.org/0009-0004-8539-6661"
-doi: "10.5281/zenodo.25320885"

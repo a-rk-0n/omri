@@ -1,0 +1,298 @@
+# SPDX-License-Identifier: Apache-2.0
+"""
+Zero-CDN Deterministic Offline `HTML5 + Inline SVG` MRI Atlas Renderer (`--out-html`).
+
+Renders any Unified or Standalone OMRI v1.0.5 / v1.0.6 JSON report into a self-contained,
+offline, black-and-white high-contrast academic HTML dashboard (with Light/Dark mode switch,
+0 external network requests, 0 external JS/CSS CDNs, and deterministic byte output).
+"""
+
+from __future__ import annotations
+
+import html
+import math
+import os
+import pathlib
+from typing import Any, Dict, List, Optional
+
+from .._version import __version__
+from ..schema.upcast import upcast_report_to_v106
+
+
+def _esc(val: Any) -> str:
+    return html.escape(str(val if val is not None else "—"))
+
+
+def _svg_layer_anatomy_chart(per_layer: List[Dict[str, Any]]) -> str:
+    if not per_layer:
+        return "<p>No per-layer joint tomography entries present.</p>"
+    n = len(per_layer)
+    w = max(680, min(1120, 100 + n * 24))
+    h = 260
+    pad_l, pad_r, pad_t, pad_b = 56, 24, 28, 46
+    pw = w - pad_l - pad_r
+    ph = h - pad_t - pad_b
+
+    kls = [float(((r.get("weights_and_causal_anatomy") or {}).get("causal_resample_kl_mean")) or 0.0) for r in per_layer]
+    hydras = [float(((r.get("weights_and_causal_anatomy") or {}).get("hydra_self_repair_ratio")) or 0.0) for r in per_layer]
+    max_kl = max(max(kls, default=0.01), 1e-4)
+    bar_w = max(4.0, (pw / max(n, 1)) * 0.68)
+    step_x = pw / max(n, 1)
+
+    bars: List[str] = []
+    pts_hydra: List[str] = []
+    x_labels: List[str] = []
+
+    for i, r in enumerate(per_layer):
+        cx = pad_l + (i + 0.5) * step_x
+        bx = cx - 0.5 * bar_w
+        bh = (kls[i] / max_kl) * ph
+        by = pad_t + ph - bh
+        is_pil = bool(r.get("is_long_range_retrieval_pillar"))
+        fill = "var(--accent-strong)" if is_pil else "var(--bar-muted)"
+        title = f"L{i}: role={r.get('functional_role')} | Resample KL={kls[i]:.4f} | Hydra={hydras[i]:.3f}"
+        bars.append(
+            f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bar_w:.1f}" height="{max(1.0, bh):.1f}" fill="{fill}" rx="1.5">'
+            f"<title>{_esc(title)}</title></rect>"
+        )
+        if is_pil:
+            bars.append(
+                f'<circle cx="{cx:.1f}" cy="{max(10.0, by - 6.0):.1f}" r="3.2" fill="var(--accent-strong)" />'
+            )
+        hy_y = pad_t + ph - min(1.0, max(0.0, hydras[i])) * ph
+        pts_hydra.append(f"{cx:.1f},{hy_y:.1f}")
+        if n <= 32 or i % max(1, n // 16) == 0 or i == n - 1:
+            x_labels.append(
+                f'<text x="{cx:.1f}" y="{pad_t + ph + 16}" text-anchor="middle" font-size="10" fill="var(--fg-muted)">{i}</text>'
+            )
+
+    poly = f'<polyline fill="none" stroke="var(--line-contrast)" stroke-width="1.6" stroke-dasharray="3,2" points="{" ".join(pts_hydra)}" />'
+    return (
+        f'<svg viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="Layer Causal Anatomy">'
+        f'<line x1="{pad_l}" y1="{pad_t + ph}" x2="{w - pad_r}" y2="{pad_t + ph}" stroke="var(--border)" />'
+        f'<line x1="{pad_l}" y1="{pad_t}" x2="{pad_l}" y2="{pad_t + ph}" stroke="var(--border)" />'
+        f'<text x="{pad_l - 8}" y="{pad_t + 8}" text-anchor="end" font-size="10" fill="var(--fg-muted)">{max_kl:.3f}</text>'
+        f'<text x="{pad_l - 8}" y="{pad_t + ph}" text-anchor="end" font-size="10" fill="var(--fg-muted)">0</text>'
+        f'<text x="{pad_l}" y="15" font-size="11" font-weight="600" fill="var(--fg)">Bars: Causal Resample KL (dark + dot = Retrieval Pillar) | Dashed: Hydra Self-Repair [0..1]</text>'
+        + "".join(bars)
+        + poly
+        + "".join(x_labels)
+        + f'<text x="{pad_l + pw / 2:.1f}" y="{h - 6}" text-anchor="middle" font-size="11" fill="var(--fg-muted)">Decoder Layer Index (0 .. {n - 1})</text>'
+        + "</svg>"
+    )
+
+
+def _svg_memory_kernel_chart(k_kl: Dict[str, Any], task_k: Optional[Dict[str, Any]]) -> str:
+    if not k_kl:
+        return "<p>No causal memory kernel curve recorded.</p>"
+    lags = sorted((int(k), float(v)) for k, v in k_kl.items() if str(k).isdigit())
+    if not lags:
+        return "<p>No numeric lag points recorded.</p>"
+
+    w, h = 680, 220
+    pad_l, pad_r, pad_t, pad_b = 58, 24, 28, 42
+    pw, ph = w - pad_l - pad_r, h - pad_t - pad_b
+
+    xs_log = [math.log2(max(1, d)) for d, _ in lags]
+    ys_log = [math.log10(max(val, 1e-7)) for _, val in lags]
+    xmin, xmax = min(xs_log), max(max(xs_log), min(xs_log) + 1.0)
+    ymin, ymax = -7.0, max(max(ys_log, default=-1.0), 0.5)
+
+    def _pt(lx: float, ly: float) -> str:
+        px = pad_l + ((lx - xmin) / (xmax - xmin)) * pw
+        py = pad_t + ph - ((ly - ymin) / max(ymax - ymin, 1e-6)) * ph
+        return f"{px:.1f},{py:.1f}"
+
+    pts_main = [_pt(lx, ly) for lx, ly in zip(xs_log, ys_log)]
+    dots = []
+    ticks = []
+    for (d, val), pt_s in zip(lags, pts_main):
+        px, py = pt_s.split(",")
+        dots.append(f'<circle cx="{px}" cy="{py}" r="3.0" fill="var(--accent-strong)"><title>Delta={d}: K_KL={val:.6f} nats</title></circle>')
+        ticks.append(f'<text x="{px}" y="{pad_t + ph + 16}" text-anchor="middle" font-size="9.5" fill="var(--fg-muted)">{d}</text>')
+
+    task_poly = ""
+    if isinstance(task_k, dict) and task_k.get("enabled") and isinstance(task_k.get("per_lag"), dict):
+        t_lags = sorted(
+            (int(k), float(((v.get("target_patch_kl_ci95") or {}).get("mean")) or 0.0))
+            for k, v in task_k["per_lag"].items()
+            if str(k).isdigit()
+        )
+        if t_lags:
+            t_pts = [_pt(math.log2(max(1, d)), math.log10(max(v, 1e-7))) for d, v in t_lags]
+            task_poly = f'<polyline fill="none" stroke="var(--line-contrast)" stroke-width="2.0" stroke-dasharray="4,2" points="{" ".join(t_pts)}" />'
+
+    return (
+        f'<svg viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="Causal Memory Kernel">'
+        f'<line x1="{pad_l}" y1="{pad_t + ph}" x2="{w - pad_r}" y2="{pad_t + ph}" stroke="var(--border)" />'
+        f'<line x1="{pad_l}" y1="{pad_t}" x2="{pad_l}" y2="{pad_t + ph}" stroke="var(--border)" />'
+        f'<text x="{pad_l}" y="15" font-size="11" font-weight="600" fill="var(--fg)">log10 K_KL(Delta) [solid] &amp; Task-Conditioned K_task(Delta | q) [dashed] vs Lag Delta (tokens)</text>'
+        f'<polyline fill="none" stroke="var(--accent-strong)" stroke-width="2.0" points="{" ".join(pts_main)}" />'
+        + task_poly
+        + "".join(dots)
+        + "".join(ticks)
+        + "</svg>"
+    )
+
+
+def render_html_atlas(
+    report: Dict[str, Any],
+    out_html_path: Optional[str | pathlib.Path] = None,
+) -> str:
+    """Renders a self-contained offline HTML5 + inline SVG MRI Atlas and optionally writes it atomically."""
+    rep = upcast_report_to_v106(report)
+    # Support both unified reports and standalone Layer or KV reports
+    if "unified_physical_passport" in rep:
+        passport = rep["unified_physical_passport"] or {}
+        per_layer = rep.get("per_layer_joint_tomography") or []
+        gates = rep.get("binary_ci_gates") or {}
+        blueprint = (rep.get("unified_slim_and_transplant_blueprint") or {}).get("kv_cache_schedule") or {}
+        k_kl = (((rep.get("standalone_omri_layer_report") or {}).get("level2_causal_memory_kernel")) or {}).get("K_KL_nats") or {}
+        task_k = rep.get("task_conditioned_memory_kernel")
+    else:
+        passport = {
+            "model_id": rep.get("model_id"),
+            "revision": rep.get("revision"),
+            "architecture_class": rep.get("architecture_class") or rep.get("model_class"),
+            "total_parameters": rep.get("total_parameters"),
+            "n_total_layers": rep.get("n_layers") or rep.get("n_total_layers"),
+        }
+        per_layer = []
+        gates = rep.get("binary_ci_gates") or {}
+        blueprint = {}
+        k_kl = ((rep.get("level2_causal_memory_kernel") or {}).get("K_KL_nats")) or {}
+        task_k = None
+
+    model_title = _esc(passport.get("model_id") or "Model")
+    rev_short = _esc(str(passport.get("revision") or "main")[:12])
+    arch_cls = _esc(passport.get("architecture_class") or "Unknown")
+
+    gate_badges = []
+    for gk, gv in gates.items():
+        if gk == "all_gates_passed":
+            continue
+        mark = "PASS" if gv else "FAIL"
+        cls_g = "badge-ok" if gv else "badge-warn"
+        gate_badges.append(f'<span class="badge {cls_g}">{_esc(gk)}: {mark}</span>')
+
+    cards = [
+        ("Parameters", f"{int(passport.get('total_parameters') or 0):,}" if passport.get("total_parameters") else "—"),
+        ("Layers (KV / Rec)", f"{_esc(passport.get('n_total_layers'))} ({_esc(passport.get('n_attention_kv_layers', 0))} / {_esc(passport.get('n_recurrent_state_layers', 0))})"),
+        ("Horizon Delta_50 / Delta_90", f"{_esc(passport.get('causal_memory_horizon_delta50_tokens'))} / {_esc(passport.get('causal_memory_horizon_delta90_tokens'))} tok"),
+        ("KV Growth / Token", f"{_esc(passport.get('kv_growth_kib_per_token'))} KiB/tok"),
+        ("State @ 2K (B=1) / 128K (B=16)", f"{_esc(passport.get('operational_state_mib_at_2048_b1'))} MiB / {_esc(passport.get('operational_state_gib_at_128k_b16'))} GiB"),
+        ("Active KV Efficiency / Sink Tax", f"{_esc(passport.get('active_kv_vram_efficiency_pct'))}% / {_esc(passport.get('softmax_sink_pos0_tax_pct'))}%"),
+        ("8-Key Passkey (Full / Pillars)", f"{_esc(passport.get('passkey_8key_full_kv_acc_pct'))}% / {_esc(passport.get('passkey_8key_omri_pillar_hybrid_acc_pct'))}%"),
+        ("Recommended Key Recipe", _esc(blueprint.get("recommended_key_quantization") or "—")),
+    ]
+    cards_html = "".join(
+        f'<div class="card"><div class="card-k">{_esc(k)}</div><div class="card-v">{v}</div></div>'
+        for k, v in cards
+    )
+
+    rows_html: List[str] = []
+    for r in per_layer:
+        wca = r.get("weights_and_causal_anatomy") or {}
+        kvp = r.get("kv_cache_operational_physics") or {}
+        rows_html.append(
+            "<tr>"
+            f"<td>{int(r['layer_idx'])}</td>"
+            f"<td><code>{_esc(r.get('functional_role'))}</code></td>"
+            f"<td>{_esc(wca.get('seq_entropic_rank'))} / {_esc(wca.get('ffn_entropic_rank'))}</td>"
+            f"<td>{_esc(wca.get('causal_resample_kl_mean'))}</td>"
+            f"<td>{_esc(wca.get('hydra_self_repair_ratio'))}</td>"
+            f"<td>{_esc(kvp.get('key_dc_carrier_energy_pct'))}</td>"
+            f"<td>{_esc(kvp.get('key_channel_outlier_ratio'))}</td>"
+            f"<td>{_esc(kvp.get('sink_pos0_prob_pct'))}</td>"
+            f"<td>{_esc(kvp.get('persistent_32step_per_head_zombie_kv_pct'))}</td>"
+            f"<td>{_esc(kvp.get('long_kv_eviction_kl_mean'))}</td>"
+            "</tr>"
+        )
+
+    doc = f"""<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OMRI v{_esc(__version__)} MRI Atlas — {model_title}</title>
+<style>
+:root, [data-theme="light"] {{
+  --bg: #ffffff; --bg-panel: #f7f7f8; --fg: #111111; --fg-muted: #555555;
+  --border: #d4d4d8; --accent-strong: #111111; --bar-muted: #9ca3af; --line-contrast: #2563eb;
+}}
+[data-theme="dark"] {{
+  --bg: #0b0b0c; --bg-panel: #161618; --fg: #f4f4f5; --fg-muted: #a1a1aa;
+  --border: #2e2e34; --accent-strong: #f4f4f5; --bar-muted: #52525b; --line-contrast: #60a5fa;
+}}
+* {{ box-sizing: border-box; }}
+body {{ margin: 0; padding: 24px; background: var(--bg); color: var(--fg); font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; line-height: 1.45; }}
+.wrap {{ max-width: 1180px; margin: 0 auto; }}
+header {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 2px solid var(--fg); padding-bottom: 14px; margin-bottom: 18px; }}
+h1 {{ font-size: 1.35rem; margin: 0; letter-spacing: -0.01em; }}
+.sub {{ font-size: 0.86rem; color: var(--fg-muted); }}
+button.theme-btn {{ background: var(--bg-panel); color: var(--fg); border: 1px solid var(--fg); padding: 6px 12px; font-size: 0.82rem; cursor: pointer; font-weight: 600; }}
+.badges {{ display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }}
+.badge {{ font-size: 0.74rem; padding: 3px 8px; border: 1px solid var(--border); font-family: ui-monospace, monospace; background: var(--bg-panel); }}
+.badge-ok {{ border-color: var(--fg); font-weight: 600; }}
+.badge-warn {{ border-width: 2px; font-weight: 700; }}
+.grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 10px; margin-bottom: 20px; }}
+.card {{ background: var(--bg-panel); border: 1px solid var(--border); padding: 12px; }}
+.card-k {{ font-size: 0.75rem; color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.03em; }}
+.card-v {{ font-size: 1.02rem; font-weight: 700; margin-top: 4px; font-family: ui-monospace, monospace; word-break: break-word; }}
+section {{ background: var(--bg-panel); border: 1px solid var(--border); padding: 16px; margin-bottom: 18px; overflow-x: auto; }}
+h2 {{ font-size: 1.0rem; margin: 0 0 12px 0; }}
+table {{ width: 100%; border-collapse: collapse; font-size: 0.80rem; font-family: ui-monospace, monospace; }}
+th, td {{ border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: left; }}
+th {{ font-weight: 700; background: var(--bg); position: sticky; top: 0; }}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>OMRI (Open LLM MRI) v{_esc(__version__)} — {model_title}</h1>
+      <div class="sub">Architecture: {arch_cls} &middot; Revision: <code>{rev_short}</code> &middot; Zero-CDN Offline Mechanistic Tomography Atlas</div>
+    </div>
+    <button class="theme-btn" onclick="var d=document.documentElement;d.setAttribute('data-theme',d.getAttribute('data-theme')==='dark'?'light':'dark')">Light / Dark</button>
+  </header>
+  <div class="badges">{"".join(gate_badges)}</div>
+  <div class="grid">{cards_html}</div>
+  <section>
+    <h2>1. Layer-by-Layer Joint Causal &amp; Retrieval Pillar Anatomy</h2>
+    {_svg_layer_anatomy_chart(per_layer)}
+  </section>
+  <section>
+    <h2>2. Causal Memory Horizon Curve K_KL(Delta)</h2>
+    {_svg_memory_kernel_chart(k_kl, task_k)}
+  </section>
+  <section>
+    <h2>3. Per-Layer Structural &amp; Live KV-Cache Table (0 .. L-1)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>L</th><th>Role</th><th>Rank (Seq/FFN)</th><th>Resample KL</th><th>Hydra</th>
+          <th>K DC%</th><th>K Outlier</th><th>Sink0%</th><th>Zombie%</th><th>Long-KV KL</th>
+        </tr>
+      </thead>
+      <tbody>{"".join(rows_html)}</tbody>
+    </table>
+  </section>
+</div>
+</body>
+</html>
+"""
+
+    if out_html_path is not None:
+        out_p = pathlib.Path(out_html_path)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        tmp_p = out_p.with_suffix(out_p.suffix + f".tmp.{os.getpid()}")
+        try:
+            tmp_p.write_text(doc, encoding="utf-8")
+            os.replace(str(tmp_p), str(out_p))
+        finally:
+            if tmp_p.exists():
+                try:
+                    tmp_p.unlink()
+                except OSError:
+                    pass
+    return doc

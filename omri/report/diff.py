@@ -1,0 +1,229 @@
+# SPDX-License-Identifier: Apache-2.0
+"""
+Forensic Differential QA & `Silent Long-Context Lobotomy Detector` (`Diff v2`, `omri/report/diff.py`).
+
+Compares `before` vs `after` unified OMRI reports (e.g., Base vs SFT/RL/LoRA/NF4/AWQ/GGUF/distilled)
+with a strict comparability gate and 5 targeted mechanistic anomaly detectors:
+  1. `SILENT_LONG_CONTEXT_LOBOTOMY` (short-lag prose intact, long-range `Delta_90` / `Task Kernel` /
+     `Retrieval Pillar` or `Passkey` collapsed),
+  2. `ATTENTION_SINK_INFLATION`,
+  3. `KEY_CHANNEL_OUTLIER_EXPLOSION`,
+  4. `MOE_ROUTER_COLLAPSE`,
+  5. `LOCALIZED_LAYER_SURGICAL_TAMPERING`.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional
+
+import numpy as np
+
+from .._version import SCHEMA_VERSION, __version__
+from ..config import IncompatibleReportsError
+from ..schema.upcast import upcast_report_to_v106
+
+
+def compare_unified_omri_reports(
+    before_rep: Dict[str, Any],
+    after_rep: Dict[str, Any],
+    allow_layer_mismatch: bool = False,
+) -> Dict[str, Any]:
+    """Executes Forensic Diff v2 between two Unified OMRI reports."""
+    bef = upcast_report_to_v106(before_rep)
+    aft = upcast_report_to_v106(after_rep)
+
+    p_bef = bef.get("unified_physical_passport") or {}
+    p_aft = aft.get("unified_physical_passport") or {}
+
+    nl_b = int(p_bef.get("n_total_layers") or len(bef.get("per_layer_joint_tomography") or []))
+    nl_a = int(p_aft.get("n_total_layers") or len(aft.get("per_layer_joint_tomography") or []))
+    if not allow_layer_mismatch and nl_b > 0 and nl_a > 0 and nl_b != nl_a:
+        raise IncompatibleReportsError(
+            f"Diff v2 comparability gate blocked: before report has {nl_b} layers, after report has {nl_a} layers"
+        )
+
+    comp_warnings: List[str] = []
+    sb = ((bef.get("standalone_omri_layer_report") or {}).get("split_leakage_audit") or {}).get("probe_bank_sha256")
+    sa = ((aft.get("standalone_omri_layer_report") or {}).get("split_leakage_audit") or {}).get("probe_bank_sha256")
+    if sb and sa and sb != sa:
+        comp_warnings.append("PROBE_BANK_SHA256_MISMATCH: reports used different probe bank versions or seeds")
+
+    kb_len = ((bef.get("standalone_omri_layer_report") or {}).get("level2_causal_memory_kernel") or {}).get("sequence_length_tokens")
+    ka_len = ((aft.get("standalone_omri_layer_report") or {}).get("level2_causal_memory_kernel") or {}).get("sequence_length_tokens")
+    if isinstance(kb_len, int) and isinstance(ka_len, int) and abs(kb_len - ka_len) > 64:
+        comp_warnings.append(f"CARRIER_SEQ_LEN_DRIFT: before={kb_len} vs after={ka_len} tokens")
+
+    def _delta(key: str) -> Optional[float]:
+        a, b = p_bef.get(key), p_aft.get(key)
+        if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+            return round(float(b) - float(a), 4)
+        return None
+
+    j_bef = {int(r["layer_idx"]): r for r in (bef.get("per_layer_joint_tomography") or [])}
+    j_aft = {int(r["layer_idx"]): r for r in (aft.get("per_layer_joint_tomography") or [])}
+    shared_layers = sorted(set(j_bef.keys()) & set(j_aft.keys()))
+
+    alerts: List[str] = []
+    structured_findings: List[Dict[str, Any]] = []
+
+    # 1. Silent Long-Context Lobotomy Detector
+    d_h90 = _delta("causal_memory_horizon_delta90_tokens")
+    d_tk90 = _delta("task_conditioned_horizon_delta90_tokens")
+    d_pk_full = _delta("passkey_8key_full_kv_acc_pct")
+
+    lobotomy_reasons: List[str] = []
+    if d_h90 is not None and (p_bef.get("causal_memory_horizon_delta90_tokens") or 0) > 0:
+        rel_h = d_h90 / float(p_bef["causal_memory_horizon_delta90_tokens"])
+        if rel_h <= -0.25:
+            msg = f"LONG_CONTEXT_HORIZON_DROP: Delta_90 dropped by {round(rel_h * 100.0, 1)}% ({d_h90} tokens)"
+            alerts.append(msg)
+            lobotomy_reasons.append(msg)
+
+    if d_tk90 is not None and (p_bef.get("task_conditioned_horizon_delta90_tokens") or 0) > 0:
+        rel_tk = d_tk90 / float(p_bef["task_conditioned_horizon_delta90_tokens"])
+        if rel_tk <= -0.25:
+            msg = f"TASK_KERNEL_HORIZON_DROP: Task Delta_90 dropped by {round(rel_tk * 100.0, 1)}% ({d_tk90} tokens)"
+            alerts.append(msg)
+            lobotomy_reasons.append(msg)
+
+    if d_pk_full is not None and d_pk_full <= -15.0:
+        msg = f"PASSKEY_RETRIEVAL_COLLAPSE: Full-KV 8-key accuracy dropped by {d_pk_full} pp"
+        alerts.append(msg)
+        lobotomy_reasons.append(msg)
+
+    # Check BOTH fixed-index attenuation of original retrieval pillars AND post-model native pillar capacity (`GPT-OSS-120B` / `Claude-Opus-5.5`)
+    def _extract_long_kv_kl(row: Dict[str, Any]) -> Optional[float]:
+        phys = row.get("kv_cache_operational_physics")
+        if not isinstance(phys, dict):
+            return None
+        val = phys.get("long_kv_eviction_kl_mean")
+        return float(val) if isinstance(val, (int, float)) and np.isfinite(val) else None
+
+    pil_b = [
+        v for li in shared_layers if j_bef[li].get("is_long_range_retrieval_pillar")
+        for v in (_extract_long_kv_kl(j_bef[li]),) if v is not None
+    ]
+    pil_a_same_idx = [
+        v for li in shared_layers if j_bef[li].get("is_long_range_retrieval_pillar")
+        for v in (_extract_long_kv_kl(j_aft[li]),) if v is not None
+    ]
+    pil_a_native = [
+        v for li in shared_layers if j_aft[li].get("is_long_range_retrieval_pillar")
+        for v in (_extract_long_kv_kl(j_aft[li]),) if v is not None
+    ]
+    if pil_b and float(np.mean(pil_b)) > 0.05:
+        mean_pb = float(np.mean(pil_b))
+        if not pil_a_native and not pil_a_same_idx:
+            comp_warnings.append("MISSING_AFTER_KV_PILLAR_METRICS: after report lacks KV pillar eviction measurements")
+        else:
+            mean_pa_same = float(np.mean(pil_a_same_idx)) if pil_a_same_idx else 0.0
+            mean_pa_nat = float(np.mean(pil_a_native)) if pil_a_native else 0.0
+            if mean_pa_nat < 0.4 * mean_pb:
+                msg = (
+                    f"RETRIEVAL_PILLAR_ATTENUATION: mean native pillar long-KV coupling dropped from "
+                    f"{round(mean_pb, 4)} to {round(mean_pa_nat, 4)} nats (original-index mean={round(mean_pa_same, 4)})"
+                )
+                alerts.append(msg)
+                lobotomy_reasons.append(msg)
+            elif pil_a_same_idx and mean_pa_same < 0.4 * mean_pb:
+                comp_warnings.append(
+                    f"RETRIEVAL_PILLAR_LAYER_MIGRATION: original pillar indices attenuated ({round(mean_pb, 4)} -> {round(mean_pa_same, 4)} nats), "
+                    f"but native post-model pillars remained active ({round(mean_pa_nat, 4)} nats)"
+                )
+
+    if lobotomy_reasons:
+        structured_findings.append(
+            {
+                "code": "SILENT_LONG_CONTEXT_LOBOTOMY",
+                "severity": "HIGH",
+                "evidence": lobotomy_reasons,
+            }
+        )
+
+    # 2. Attention Sink Inflation
+    d_sink = _delta("softmax_sink_pos0_tax_pct")
+    if d_sink is not None and d_sink >= 10.0:
+        msg = f"ATTENTION_SINK_INFLATION: pos-0 sink tax grew by +{d_sink} percentage points"
+        alerts.append(msg)
+        structured_findings.append({"code": "ATTENTION_SINK_INFLATION", "severity": "MEDIUM", "delta_pp": d_sink})
+
+    # 3. MoE Router Collapse
+    moe_b = ((bef.get("mla_and_moe_mri") or {}).get("sparse_moe_router_mri")) or {}
+    moe_a = ((aft.get("mla_and_moe_mri") or {}).get("sparse_moe_router_mri")) or {}
+    if moe_b and moe_a:
+        dead_d = float(moe_a.get("mean_dead_experts_pct", 0.0)) - float(moe_b.get("mean_dead_experts_pct", 0.0))
+        ele_d = float(moe_a.get("mean_expert_load_entropy_norm", 1.0)) - float(moe_b.get("mean_expert_load_entropy_norm", 1.0))
+        if dead_d >= 15.0 or ele_d <= -0.20:
+            msg = f"MOE_ROUTER_COLLAPSE: dead_experts_delta=+{round(dead_d, 2)}pp, ELE_delta={round(ele_d, 4)}"
+            alerts.append(msg)
+            structured_findings.append({"code": "MOE_ROUTER_COLLAPSE", "severity": "HIGH", "detail": msg})
+
+    # 4 & 5. Per-Layer Outlier Explosion & Localized Surgical Tampering
+    layer_drifts: List[Dict[str, Any]] = []
+    abs_kl_shifts: List[float] = []
+    for li in shared_layers:
+        wb = j_bef[li].get("weights_and_causal_anatomy") or {}
+        wa = j_aft[li].get("weights_and_causal_anatomy") or {}
+        kb = j_bef[li].get("kv_cache_operational_physics") or {}
+        ka = j_aft[li].get("kv_cache_operational_physics") or {}
+
+        kl_b = float(wb.get("causal_resample_kl_mean") or 0.0)
+        kl_a = float(wa.get("causal_resample_kl_mean") or 0.0)
+        out_b = float(kb.get("key_channel_outlier_ratio") or 0.0) if kb else 0.0
+        out_a = float(ka.get("key_channel_outlier_ratio") or 0.0) if ka else 0.0
+
+        if out_b > 0 and out_a >= max(35.0, out_b * 2.0):
+            msg = f"LAYER_{li}_KEY_OUTLIER_SPIKE: {round(out_b, 2)}x -> {round(out_a, 2)}x"
+            alerts.append(msg)
+            structured_findings.append({"code": "KEY_CHANNEL_OUTLIER_EXPLOSION", "layer_idx": li, "before": out_b, "after": out_a})
+
+        d_kl = kl_a - kl_b
+        abs_kl_shifts.append(abs(d_kl))
+        layer_drifts.append(
+            {
+                "layer_idx": li,
+                "role_before": j_bef[li].get("functional_role"),
+                "role_after": j_aft[li].get("functional_role"),
+                "causal_resample_kl_delta": round(d_kl, 6),
+                "seq_entropic_rank_delta": (
+                    round(float(wa["seq_entropic_rank"]) - float(wb["seq_entropic_rank"]), 4)
+                    if (wb.get("seq_entropic_rank") is not None and wa.get("seq_entropic_rank") is not None)
+                    else None
+                ),
+                "key_channel_outlier_delta": round(out_a - out_b, 4) if (kb and ka) else None,
+            }
+        )
+
+    if len(abs_kl_shifts) >= 6:
+        med_shift = max(float(np.median(abs_kl_shifts)), 1e-4)
+        spiked_layers = [shared_layers[i] for i, s in enumerate(abs_kl_shifts) if s >= max(0.25, 8.0 * med_shift)]
+        if 1 <= len(spiked_layers) <= max(2, len(shared_layers) // 8):
+            msg = f"LOCALIZED_LAYER_SURGICAL_SHIFT: anomalous >8x causal jump isolated to layers {spiked_layers}"
+            alerts.append(msg)
+            structured_findings.append({"code": "LOCALIZED_LAYER_SURGICAL_TAMPERING", "layers": spiked_layers})
+
+    return {
+        "suite_module": "omri_unified_diff",
+        "suite_version": __version__,
+        "schema_version": SCHEMA_VERSION,
+        "model_before": bef.get("model_id"),
+        "model_after": aft.get("model_id"),
+        "comparability_warnings": comp_warnings,
+        "verdict": (
+            "WARN_REGRESSION_DETECTED"
+            if alerts
+            else ("PASS_WITH_COMPARABILITY_WARNINGS" if comp_warnings else "PASS_CLEAN")
+        ),
+        "silent_long_context_lobotomy_detected": len(lobotomy_reasons) > 0,
+        "alerts": alerts,
+        "structured_findings": structured_findings,
+        "passport_deltas": {
+            "causal_memory_horizon_delta90_tokens": d_h90,
+            "task_conditioned_horizon_delta90_tokens": d_tk90,
+            "active_kv_vram_efficiency_pct": _delta("active_kv_vram_efficiency_pct"),
+            "softmax_sink_pos0_tax_pct": d_sink,
+            "passkey_8key_full_kv_acc_pct": d_pk_full,
+            "passkey_8key_omri_pillar_hybrid_acc_pct": _delta("passkey_8key_omri_pillar_hybrid_acc_pct"),
+        },
+        "per_layer_drifts": layer_drifts,
+    }

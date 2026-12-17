@@ -18,11 +18,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Configure package name (open-llm-mri) & build wheel/sdist
+      - name: Configure package name (open-llm-mri), run unit suite & build wheel/sdist
         run: |
-          python -m pip install --upgrade build
-          sed -i 's/^name = .*/name = "open-llm-mri"/' pyproject.toml
-          sed -i 's/^description = .*/description = "OMRI (Open LLM MRI) — Compatibility package for omri five-level byte and causal neural scanner. Prefer: pip install omri."/' pyproject.toml
+          rm -rf dist
+          python -m pip install --upgrade build numpy
+          python -m unittest -v tests/test_omri_v1_0_6.py
+          python - << 'PY'
+          import pathlib, re
+          p = pathlib.Path("pyproject.toml")
+          t = p.read_text("utf-8")
+          t = re.sub(r'^name\s*=.*', 'name = "open-llm-mri"', t, count=1, flags=re.M)
+          t = re.sub(r'^description\s*=.*', 'description = "OMRI (Open LLM MRI) v1.0.6 — Compatibility package for omri unified 2-in-1 layer & live KV-cache mechanistic MRI suite. Prefer: pip install omri."', t, count=1, flags=re.M)
+          p.write_text(t, "utf-8")
+          PY
           python -m build
       - name: Publish to PyPI via Trusted Publisher OIDC
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true

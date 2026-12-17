@@ -1,8 +1,8 @@
 {
-  "title": "OMRI (Open LLM MRI) & OMRI-KV v1.0.5: Open-Source Five-Level Layer, Continuation-State & Counterfactual Live KV-Cache Tomography Suite for Language Models",
+  "title": "OMRI (Open LLM MRI) & OMRI-KV v1.0.6: Modular Single-Session 2-in-1 Layer & Counterfactual Live KV-Cache Tomography Suite with Conformal Pareto Compression & Offline HTML/SVG Atlas",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "publication_date": "2026-12-17",
   "creators": [
     {
@@ -10,5 +10,5 @@
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "Standalone v1.0.5 release of OMRI (Open LLM MRI, pip install omri / cargo install omri) and OMRI-KV: vendor-neutral mechanistic scanners (tools/universal_layer_mri.py, tools/omri_kv_cache_scanner.py, tools/omri_unified_scanner.py) and two multi-round Consilium-audited scientific papers (PDF, LaTeX & Markdown): (1) OMRI Levels 1-5 auditing 10 open-weight checkpoints across 9 model families + 72-run Holm-Bonferroni causal factorization (9.61/10); (2) OMRI-KV Levels KV-0..KV-3 auditing live past_key_values across 8 architectures up to 7.24B + C0 + 3,840 zero-leakage paired McNemar passkey trials (9.69/10)."
+  "description": "Standalone v1.0.6 release of OMRI (Open LLM MRI, pip install omri==1.0.6 / cargo install omri --version '=1.0.6'): 22-module Python package closing 43/43 11-LLM Consilium code findings (single-load ModelSession, native nf4_fp16, universal transformers 5.x CacheAdapter & zero-drift VerifiedSnapshot, --emit-kivi-config zero-cost b_K & pair-gamma patches, --rate-distortion Lagrangian Pareto KV allocator, --verify-slim-recipe Split-Conformal & Clopper-Pearson verifier, --task-kernel non-ceiling K_task(Delta|q), determinant-exact RWKV-7 DPLR secular test, Diff v2 lobotomy detector, zero-CDN offline HTML5/SVG Atlas) verified across 5 architectures on Tesla T4 GPU, plus byte-exact v1.0.5 paper repro scripts (tools/repro_v1_0_5/) and self-deposited CERN Zenodo preprints (10.5281/zenodo.25321036, 10.5281/zenodo.25321394)."
 }

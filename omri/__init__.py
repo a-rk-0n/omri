@@ -1,28 +1,71 @@
-"""OMRI (Open LLM MRI) — Five-Level Byte & Causal Neural MRI Scanner."""
+# SPDX-License-Identifier: Apache-2.0
+"""
+OMRI (`Open LLM MRI`) v1.0.6 — Unified Mechanistic Layer & Live KV-Cache Tomography Suite.
 
-__version__ = "1.0.5"
+Public API:
+  - `run_unified_omri_scan`: Single-load 2-in-1 Layer + KV-Cache + Repair + Pareto + Task-Kernel + MLA/MoE scan
+  - `scan_huggingface_model` / `scan_rwkv7_pth_model`: Levels 1-5 Layer & Recurrent State MRI
+  - `scan_hf_kv_cache_mri`: Levels KV-0..KV-3 Live `past_key_values` Tomography & Closed-Loop Repairs
+  - `synthesize_unified_omri_report` / `compare_unified_omri_reports` / `render_html_atlas`
+"""
 
-from .scanner import (
-    build_standardized_320_probe_bank,
-    compute_three_spectral_ranks,
-    fit_and_eval_affine_tuned_lens,
-    measure_causal_memory_kernel_hf,
-    measure_multikey_passkey_curve,
-    resolve_hf_backbone_anatomy,
-    scan_huggingface_model,
-    scan_rwkv7_pth_model,
+from __future__ import annotations
+
+from . import kv_scanner, scanner, unified_scanner
+from ._version import SCHEMA_VERSION, __version__
+from .cli import run_unified_omri_scan
+from .config import (
+    CacheInspectionUnsupported,
+    IncompatibleReportsError,
+    OMRIError,
+    ScanConfig,
+    SnapshotRestoreError,
+    atomic_write_json,
+    write_npz_sidecar,
 )
+from .core.cache_adapter import CacheInspection, LayerKVEntry, inspect_past_key_values
+from .core.probes import SplitRegistry, build_standardized_320_probe_bank
+from .core.session import ModelSession
+from .core.snapshot import LiveCacheSnapshot, VerifiedSnapshot
+from .instruments.kv_mri import scan_hf_kv_cache_mri
+from .instruments.layer_mri import scan_huggingface_model, scan_rwkv7_pth_model
+from .instruments.mla_moe import run_mla_and_moe_mri
+from .instruments.task_kernel import measure_task_conditioned_memory_kernel
+from .report.atlas import render_html_atlas
+from .report.diff import compare_unified_omri_reports
+from .report.fuse import build_zero_kv_recurrent_report, synthesize_unified_omri_report
+from .schema.upcast import upcast_report_to_v106
 
 __all__ = [
+    "SCHEMA_VERSION",
     "__version__",
+    "CacheInspection",
+    "CacheInspectionUnsupported",
+    "IncompatibleReportsError",
+    "LayerKVEntry",
+    "LiveCacheSnapshot",
+    "ModelSession",
+    "OMRIError",
+    "ScanConfig",
+    "SnapshotRestoreError",
+    "SplitRegistry",
+    "VerifiedSnapshot",
+    "atomic_write_json",
     "build_standardized_320_probe_bank",
-    "compute_three_spectral_ranks",
-    "fit_and_eval_affine_tuned_lens",
-    "measure_causal_memory_kernel_hf",
-    "measure_multikey_passkey_curve",
-    "resolve_hf_backbone_anatomy",
+    "build_zero_kv_recurrent_report",
+    "compare_unified_omri_reports",
+    "inspect_past_key_values",
+    "kv_scanner",
+    "measure_task_conditioned_memory_kernel",
+    "render_html_atlas",
+    "run_mla_and_moe_mri",
+    "run_unified_omri_scan",
+    "scan_hf_kv_cache_mri",
     "scan_huggingface_model",
     "scan_rwkv7_pth_model",
+    "scanner",
+    "synthesize_unified_omri_report",
+    "unified_scanner",
+    "upcast_report_to_v106",
+    "write_npz_sidecar",
 ]
-
-from . import kv_scanner, unified_scanner  # noqa: E402,F401

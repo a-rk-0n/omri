@@ -1,0 +1,462 @@
+# SPDX-License-Identifier: Apache-2.0
+"""
+Unified Orchestrator & CLI Entrypoints (`omri`, `open-llm-mri`, `omri-unified`, `omri-layer`, `omri-kv`)
+for OMRI v1.0.6 (`B01–B11, B39–B43`).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import time
+from typing import Any, Dict, List, Optional, Sequence
+
+import numpy as np
+
+from ._version import SCHEMA_VERSION, __version__
+from .config import ScanConfig, atomic_write_json, write_npz_sidecar
+from .core.cache_adapter import infer_configured_attention_layer_indices, inspect_past_key_values
+from .core.probes import SplitRegistry
+from .core.session import ModelSession
+from .instruments.kv_mri import scan_hf_kv_cache_mri
+from .instruments.layer_mri import scan_huggingface_model, scan_rwkv7_pth_model
+from .instruments.mla_moe import detect_mla_and_moe_anatomy, run_mla_and_moe_mri
+from .instruments.task_kernel import measure_task_conditioned_memory_kernel
+from .report.atlas import render_html_atlas
+from .report.diff import compare_unified_omri_reports
+from .report.fuse import build_zero_kv_recurrent_report, synthesize_unified_omri_report
+
+
+def run_unified_omri_scan(
+    model_id: str,
+    arch: str = "hf",
+    vocab_path: Optional[str] = None,
+    label: Optional[str] = None,
+    revision: Optional[str] = None,
+    dtype_str: str = "float16",
+    strict_dtype: bool = False,
+    trust_remote_code: bool = False,
+    n_layer_probes: int = 128,
+    max_kernel_tokens: int = 2048,
+    n_kv_surgery_probes: int = 24,
+    kv_surgery_seq_len: int = 768,
+    passkey_lag: int = 640,
+    passkey_trials: int = 48,
+    eval_multikey_curve: bool = False,
+    run_rope_repairs: bool = True,
+    emit_kivi_config: Optional[str] = None,
+    run_rate_distortion: bool = False,
+    verify_slim_recipe: bool = False,
+    run_task_kernel: bool = False,
+    task_kernel_num_keys: int = 32,
+    run_mla_moe: bool = False,
+    run_state_certificate: bool = False,
+    seed: int = 20261216,
+    out_npz: Optional[str] = None,
+    loaded_model: Optional[Any] = None,
+    loaded_tokenizer: Optional[Any] = None,
+) -> Dict[str, Any]:
+    """
+    Executes the end-to-end 2-in-1 OMRI v1.0.6 Tomography Pipeline using a SINGLE `ModelSession`
+    load in VRAM (`single_model_load_reused = True`), zero silent dtype downgrades, and zero
+    fake Zero-KV fallbacks.
+    """
+    t0 = time.time()
+    eff_n_layer = max(32, int(n_layer_probes))
+    raw_arrays: Dict[str, np.ndarray] = {}
+    splits = SplitRegistry.create(seed=seed, n_layer_probes=eff_n_layer, n_kv_probes=max(1, n_kv_surgery_probes))
+
+    cfg = ScanConfig(
+        model_id=model_id,
+        arch=arch,
+        vocab_path=vocab_path,
+        label=label,
+        revision=revision,
+        dtype_str=dtype_str,
+        strict_dtype=strict_dtype,
+        trust_remote_code=trust_remote_code,
+        n_layer_probes=eff_n_layer,
+        max_kernel_tokens=max_kernel_tokens,
+        eval_multikey_curve=eval_multikey_curve,
+        n_kv_surgery_probes=n_kv_surgery_probes,
+        kv_surgery_seq_len=kv_surgery_seq_len,
+        max_scale_tokens=min(max_kernel_tokens, 2048),
+        passkey_lag=passkey_lag,
+        passkey_trials=passkey_trials,
+        run_rope_repairs=run_rope_repairs,
+        emit_kivi_config=emit_kivi_config,
+        run_rate_distortion=run_rate_distortion,
+        verify_slim_recipe=verify_slim_recipe,
+        run_task_kernel=run_task_kernel,
+        task_kernel_num_keys=task_kernel_num_keys,
+        run_mla_moe=run_mla_moe,
+        run_state_certificate=run_state_certificate,
+        seed=seed,
+        out_npz=out_npz,
+    )
+
+    task_k_rep: Optional[Dict[str, Any]] = None
+    mla_moe_rep: Optional[Dict[str, Any]] = None
+
+    if arch == "rwkv7_pth":
+        if not vocab_path:
+            raise ValueError("`vocab_path` (`--vocab`) is required when `--arch rwkv7_pth`")
+        layer_rep = scan_rwkv7_pth_model(
+            pth_path=model_id,
+            vocab_path=vocab_path,
+            model_label=label or pathlib.Path(model_id).name,
+            revision=revision or "main",
+            n_probes=eff_n_layer,
+            max_kernel_tokens=max_kernel_tokens,
+            eval_multikey_retrieval=eval_multikey_curve,
+            seed=seed,
+            raw_arrays_out=raw_arrays if out_npz else None,
+        )
+        kv_rep = build_zero_kv_recurrent_report(layer_rep)
+        single_load_flag = True
+    else:
+        import torch
+
+        with ModelSession(cfg, loaded_model=loaded_model, loaded_tokenizer=loaded_tokenizer) as session:
+            single_load_flag = True
+            layer_rep = scan_huggingface_model(
+                model_id=model_id,
+                revision=revision,
+                dtype_str=dtype_str,
+                n_probes=eff_n_layer,
+                max_kernel_tokens=max_kernel_tokens,
+                eval_multikey_retrieval=eval_multikey_curve,
+                seed=seed,
+                trust_remote_code=trust_remote_code,
+                run_state_certificate=run_state_certificate,
+                session=session,
+                split_registry=splits,
+                raw_arrays_out=raw_arrays if out_npz else None,
+            )
+
+            configured_attn = infer_configured_attention_layer_indices(session.model.config, session.model)
+            if configured_attn is not None and len(configured_attn) == 0:
+                # Verified pure recurrent/SSM HuggingFace checkpoint (e.g. pure Mamba-2): measure real recurrent bytes!
+                rec_bytes_meas = 0
+                try:
+                    sample_ids = torch.tensor(
+                        [session.tokenizer.encode("State size probe", add_special_tokens=True) or [0]],
+                        dtype=torch.long,
+                        device=session.device,
+                    )
+                    with torch.no_grad():
+                        o_rec = session.model(sample_ids, use_cache=True)
+                    insp_rec = inspect_past_key_values(o_rec.past_key_values, config=session.model.config, model=session.model)
+                    rec_bytes_meas = insp_rec.recurrent_total_bytes
+                except Exception:
+                    rec_bytes_meas = 0
+                kv_rep = build_zero_kv_recurrent_report(layer_rep, measured_recurrent_bytes=rec_bytes_meas)
+            else:
+                kv_rep = scan_hf_kv_cache_mri(
+                    model_id=model_id,
+                    revision=revision,
+                    dtype_str=dtype_str,
+                    n_surgery_probes=n_kv_surgery_probes,
+                    surgery_seq_len=kv_surgery_seq_len,
+                    max_scale_tokens=min(max_kernel_tokens, 2048),
+                    passkey_lag=passkey_lag,
+                    passkey_trials=passkey_trials,
+                    seed=seed,
+                    trust_remote_code=trust_remote_code,
+                    run_rope_repairs=run_rope_repairs,
+                    emit_kivi_config=emit_kivi_config,
+                    run_rate_distortion=run_rate_distortion,
+                    verify_slim_recipe=verify_slim_recipe,
+                    session=session,
+                    split_registry=splits,
+                    raw_arrays_out=raw_arrays if out_npz else None,
+                )
+
+            if run_task_kernel:
+                pad_id = int(session.tokenizer.eos_token_id if getattr(session.tokenizer, "eos_token_id", None) is not None else 0)
+                with session.mamba_chunk_override(max_chunk=64), torch.no_grad():
+                    def _fwd_tk(prompt_str: str) -> Any:
+                        ids = session.tokenizer.encode(prompt_str, add_special_tokens=True) or [pad_id]
+                        t_in = torch.tensor([ids], dtype=torch.long, device=session.device)
+                        try:
+                            return session.model(t_in, logits_to_keep=1, use_cache=False).logits[0, -1].detach().float().cpu()
+                        except TypeError:
+                            return session.model(t_in, use_cache=False).logits[0, -1].detach().float().cpu()
+
+                    eff_tk_max = min(max_kernel_tokens, 1024) if session.has_hybrid_mamba_cache() else max_kernel_tokens
+                    task_k_rep = measure_task_conditioned_memory_kernel(
+                        forward_last_logits_fn=_fwd_tk,
+                        encode_fn=lambda s: list(session.tokenizer.encode(s, add_special_tokens=False)),
+                        m_keys=task_kernel_num_keys,
+                        max_seq_len=eff_tk_max,
+                        seed=splits.task_kernel_seed,
+                    )
+
+            det_mm = detect_mla_and_moe_anatomy(session.model)
+            if run_mla_moe or det_mm["has_mla"] or det_mm["has_moe"]:
+                with session.mamba_chunk_override(max_chunk=64):
+                    mla_moe_rep = run_mla_and_moe_mri(
+                        model=session.model,
+                        tokenizer=session.tokenizer,
+                        probes=splits.all_layer_probes(),
+                        device=session.device,
+                        seed=seed,
+                    )
+
+    unified = synthesize_unified_omri_report(
+        layer_report=layer_rep,
+        kv_report=kv_rep,
+        task_kernel_report=task_k_rep,
+        mla_moe_report=mla_moe_rep,
+    )
+    unified["single_model_session_reused"] = single_load_flag
+    unified["total_unified_elapsed_sec"] = round(time.time() - t0, 2)
+
+    if out_npz and raw_arrays:
+        unified["npz_raw_probes_sidecar"] = write_npz_sidecar(out_npz, raw_arrays)
+
+    return unified
+
+
+def _add_common_output_args(ap: argparse.ArgumentParser) -> None:
+    ap.add_argument("--version", action="version", version=f"omri {__version__} (schema {SCHEMA_VERSION})")
+    ap.add_argument("--out", "--out-json", dest="out_json", required=False, default=None, help="Output JSON report path")
+    ap.add_argument("--out-npz", default=None, help="Optional compressed .npz sidecar of raw per-probe vectors")
+    ap.add_argument("--out-html", default=None, help="Optional zero-CDN offline HTML5/SVG MRI Atlas path")
+    ap.add_argument("--trust-remote-code", action="store_true", help="Explicitly allow HuggingFace custom Python code")
+    ap.add_argument("--strict-dtype", action="store_true", help="Disable automatic sm75 BF16->FP16 / CPU FP32 fallback")
+
+
+def main_unified(argv: Optional[Sequence[str]] = None) -> int:
+    ap = argparse.ArgumentParser(
+        prog="omri",
+        description=f"OMRI (Open LLM MRI) v{__version__} — Unified 2-in-1 Layer & Live KV-Cache Mechanistic MRI Suite",
+    )
+    _add_common_output_args(ap)
+    ap.add_argument("--mode", default="full", choices=["full", "merge", "diff", "atlas"], help="Execution mode")
+    ap.add_argument("--arch", default="hf", choices=["hf", "rwkv7_pth"], help="Backend family for `--mode full`")
+    ap.add_argument("--model", default=None, help="HuggingFace model ID or `.pth` path for `--mode full`")
+    ap.add_argument("--vocab", default=None, help="Vocab file for `--arch rwkv7_pth`")
+    ap.add_argument("--label", default=None, help="Display label for `--arch rwkv7_pth`")
+    ap.add_argument("--revision", default=None, help="Optional git revision / 40-char commit SHA")
+    ap.add_argument("--dtype", default="float16", choices=["bfloat16", "float16", "float32", "nf4_fp16"])
+    ap.add_argument("--n-layer-probes", type=int, default=128)
+    ap.add_argument("--max-kernel-tokens", type=int, default=2048)
+    ap.add_argument("--n-kv-surgery-probes", type=int, default=24)
+    ap.add_argument("--kv-surgery-seq-len", type=int, default=768)
+    ap.add_argument("--passkey-lag", type=int, default=640)
+    ap.add_argument("--passkey-trials", type=int, default=48)
+    ap.add_argument("--eval-multikey-curve", action="store_true")
+    ap.add_argument("--emit-kivi-config", default=None, help="Export zero-cost deployable KIVI/RoPE repair JSON")
+    ap.add_argument("--rate-distortion", action="store_true", help="Run Lagrangian Pareto KV-Cache budget allocator")
+    ap.add_argument("--verify-slim-recipe", action="store_true", help="Run closed-loop Split-Conformal & Clopper-Pearson verifier")
+    ap.add_argument("--task-kernel", action="store_true", help="Measure non-ceiling task-conditioned memory kernel K_task(Delta|q)")
+    ap.add_argument("--task-kernel-keys", type=int, default=32, help="Competing keys M (32 or 64) for --task-kernel")
+    ap.add_argument("--mla-moe", action="store_true", help="Run DeepSeek MLA latent & Sparse MoE router MRI")
+    ap.add_argument("--state-certificate", action="store_true", help="Run Runtime-vs-Config SWA & Mamba chunk invariance audit")
+    ap.add_argument("--layer-json", default=None, help="Existing Layer MRI JSON (`--mode merge` or `--mode atlas`)")
+    ap.add_argument("--kv-json", default=None, help="Existing KV-Cache MRI JSON (`--mode merge`)")
+    ap.add_argument("--allow-mismatch", action="store_true", help="Override model/layer compatibility guard in merge/diff")
+    ap.add_argument("--before-json", default=None, help="Baseline unified JSON for `--mode diff`")
+    ap.add_argument("--after-json", default=None, help="Candidate unified JSON for `--mode diff`")
+    ap.add_argument("--seed", type=int, default=20261216)
+    args = ap.parse_args(list(argv) if argv is not None else None)
+
+    if args.mode == "atlas":
+        src_p = args.layer_json or args.out_json
+        if not src_p or not args.out_html:
+            raise SystemExit("--layer-json (or --out) and --out-html are required for --mode atlas")
+        rep = json.loads(pathlib.Path(src_p).read_text(encoding="utf-8"))
+        render_html_atlas(rep, out_html_path=args.out_html)
+        return 0
+
+    if not args.out_json:
+        raise SystemExit("--out (or --out-json) is required")
+
+    if args.mode == "merge":
+        if not args.layer_json:
+            raise SystemExit("--layer-json is required for --mode merge")
+        l_rep = json.loads(pathlib.Path(args.layer_json).read_text(encoding="utf-8"))
+        k_rep = json.loads(pathlib.Path(args.kv_json).read_text(encoding="utf-8")) if args.kv_json else None
+        out_obj = synthesize_unified_omri_report(l_rep, k_rep, allow_mismatch=args.allow_mismatch)
+    elif args.mode == "diff":
+        if not args.before_json or not args.after_json:
+            raise SystemExit("--before-json and --after-json are required for --mode diff")
+        b_rep = json.loads(pathlib.Path(args.before_json).read_text(encoding="utf-8"))
+        a_rep = json.loads(pathlib.Path(args.after_json).read_text(encoding="utf-8"))
+        out_obj = compare_unified_omri_reports(b_rep, a_rep, allow_layer_mismatch=args.allow_mismatch)
+    else:
+        if not args.model:
+            raise SystemExit("--model is required for --mode full")
+        out_obj = run_unified_omri_scan(
+            model_id=args.model,
+            arch=args.arch,
+            vocab_path=args.vocab,
+            label=args.label,
+            revision=args.revision,
+            dtype_str=args.dtype,
+            strict_dtype=args.strict_dtype,
+            trust_remote_code=args.trust_remote_code,
+            n_layer_probes=args.n_layer_probes,
+            max_kernel_tokens=args.max_kernel_tokens,
+            n_kv_surgery_probes=args.n_kv_surgery_probes,
+            kv_surgery_seq_len=args.kv_surgery_seq_len,
+            passkey_lag=args.passkey_lag,
+            passkey_trials=args.passkey_trials,
+            eval_multikey_curve=args.eval_multikey_curve,
+            emit_kivi_config=args.emit_kivi_config,
+            run_rate_distortion=args.rate_distortion,
+            verify_slim_recipe=args.verify_slim_recipe,
+            run_task_kernel=args.task_kernel,
+            task_kernel_num_keys=args.task_kernel_keys,
+            run_mla_moe=args.mla_moe,
+            run_state_certificate=args.state_certificate,
+            seed=args.seed,
+            out_npz=args.out_npz,
+        )
+
+    atomic_write_json(args.out_json, out_obj)
+    if args.out_html and args.mode in ("full", "merge"):
+        render_html_atlas(out_obj, out_html_path=args.out_html)
+    return 0
+
+
+def main_layer(argv: Optional[Sequence[str]] = None) -> int:
+    ap = argparse.ArgumentParser(
+        prog="omri-layer",
+        description=f"OMRI v{__version__} — Levels 1-5 Layer & Recurrent State MRI Scanner",
+    )
+    _add_common_output_args(ap)
+    ap.add_argument("--arch", default="hf", choices=["hf", "rwkv7_pth"])
+    ap.add_argument("--model", required=True, help="HuggingFace model ID or `.pth` file path")
+    ap.add_argument("--vocab", default=None, help="RWKV World vocab file (required for `--arch rwkv7_pth`)")
+    ap.add_argument("--label", default=None)
+    ap.add_argument("--revision", default=None)
+    ap.add_argument("--dtype", default="float16", choices=["bfloat16", "float16", "float32", "nf4_fp16"])
+    ap.add_argument("--n-probes", type=int, default=128)
+    ap.add_argument("--max-kernel-tokens", type=int, default=2048)
+    ap.add_argument("--eval-multikey", "--eval-multikey-curve", dest="eval_multikey", action="store_true")
+    ap.add_argument("--state-certificate", action="store_true")
+    ap.add_argument("--seed", type=int, default=20261216)
+    args = ap.parse_args(list(argv) if argv is not None else None)
+
+    if not args.out_json:
+        raise SystemExit("--out (or --out-json) is required")
+
+    raw_arrays: Dict[str, np.ndarray] = {}
+    if args.arch == "rwkv7_pth":
+        if not args.vocab:
+            raise SystemExit("--vocab is required for --arch rwkv7_pth")
+        rep = scan_rwkv7_pth_model(
+            pth_path=args.model,
+            vocab_path=args.vocab,
+            model_label=args.label or pathlib.Path(args.model).name,
+            revision=args.revision or "main",
+            n_probes=args.n_probes,
+            max_kernel_tokens=args.max_kernel_tokens,
+            eval_multikey_retrieval=args.eval_multikey,
+            seed=args.seed,
+            raw_arrays_out=raw_arrays if args.out_npz else None,
+        )
+    else:
+        cfg = ScanConfig(
+            model_id=args.model,
+            revision=args.revision,
+            dtype_str=args.dtype,
+            strict_dtype=args.strict_dtype,
+            trust_remote_code=args.trust_remote_code,
+            n_layer_probes=args.n_probes,
+            max_kernel_tokens=args.max_kernel_tokens,
+            eval_multikey_curve=args.eval_multikey,
+            run_state_certificate=args.state_certificate,
+            seed=args.seed,
+        )
+        with ModelSession(cfg) as session:
+            rep = scan_huggingface_model(
+                model_id=args.model,
+                revision=args.revision,
+                dtype_str=args.dtype,
+                n_probes=args.n_probes,
+                max_kernel_tokens=args.max_kernel_tokens,
+                eval_multikey_retrieval=args.eval_multikey,
+                seed=args.seed,
+                trust_remote_code=args.trust_remote_code,
+                run_state_certificate=args.state_certificate,
+                session=session,
+                raw_arrays_out=raw_arrays if args.out_npz else None,
+            )
+
+    if args.out_npz and raw_arrays:
+        rep["npz_raw_probes_sidecar"] = write_npz_sidecar(args.out_npz, raw_arrays)
+    atomic_write_json(args.out_json, rep)
+    if args.out_html:
+        render_html_atlas(rep, out_html_path=args.out_html)
+    return 0
+
+
+def main_kv(argv: Optional[Sequence[str]] = None) -> int:
+    ap = argparse.ArgumentParser(
+        prog="omri-kv",
+        description=f"OMRI-KV v{__version__} — Levels KV-0..KV-3 Live KV-Cache Tomography & Repair Scanner",
+    )
+    _add_common_output_args(ap)
+    ap.add_argument("--model", required=True, help="HuggingFace model ID")
+    ap.add_argument("--revision", default=None)
+    ap.add_argument("--dtype", default="float16", choices=["bfloat16", "float16", "float32", "nf4_fp16"])
+    ap.add_argument("--n-surgery-probes", type=int, default=24)
+    ap.add_argument("--surgery-seq-len", type=int, default=768)
+    ap.add_argument("--max-scale-tokens", type=int, default=2048)
+    ap.add_argument("--passkey-lag", type=int, default=640)
+    ap.add_argument("--passkey-trials", type=int, default=48)
+    ap.add_argument("--emit-kivi-config", default=None)
+    ap.add_argument("--rate-distortion", action="store_true")
+    ap.add_argument("--verify-slim-recipe", action="store_true")
+    ap.add_argument("--seed", type=int, default=20261216)
+    args = ap.parse_args(list(argv) if argv is not None else None)
+
+    if not args.out_json:
+        raise SystemExit("--out (or --out-json) is required")
+
+    raw_arrays: Dict[str, np.ndarray] = {}
+    cfg = ScanConfig(
+        model_id=args.model,
+        revision=args.revision,
+        dtype_str=args.dtype,
+        strict_dtype=args.strict_dtype,
+        trust_remote_code=args.trust_remote_code,
+        n_kv_surgery_probes=args.n_surgery_probes,
+        kv_surgery_seq_len=args.surgery_seq_len,
+        max_scale_tokens=args.max_scale_tokens,
+        passkey_lag=args.passkey_lag,
+        passkey_trials=args.passkey_trials,
+        emit_kivi_config=args.emit_kivi_config,
+        run_rate_distortion=args.rate_distortion,
+        verify_slim_recipe=args.verify_slim_recipe,
+        seed=args.seed,
+    )
+    with ModelSession(cfg) as session:
+        rep = scan_hf_kv_cache_mri(
+            model_id=args.model,
+            revision=args.revision,
+            dtype_str=args.dtype,
+            n_surgery_probes=args.n_surgery_probes,
+            surgery_seq_len=args.surgery_seq_len,
+            max_scale_tokens=args.max_scale_tokens,
+            passkey_lag=args.passkey_lag,
+            passkey_trials=args.passkey_trials,
+            seed=args.seed,
+            trust_remote_code=args.trust_remote_code,
+            emit_kivi_config=args.emit_kivi_config,
+            run_rate_distortion=args.rate_distortion,
+            verify_slim_recipe=args.verify_slim_recipe,
+            session=session,
+            raw_arrays_out=raw_arrays if args.out_npz else None,
+        )
+
+    if args.out_npz and raw_arrays:
+        rep["npz_raw_probes_sidecar"] = write_npz_sidecar(args.out_npz, raw_arrays)
+    atomic_write_json(args.out_json, rep)
+    if args.out_html:
+        render_html_atlas(rep, out_html_path=args.out_html)
+    return 0
