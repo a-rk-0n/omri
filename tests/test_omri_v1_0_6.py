@@ -259,12 +259,11 @@ class TestOMRIv106Suite(unittest.TestCase):
         from omri.report.diff import compare_unified_omri_reports
         from omri.report.fuse import build_zero_kv_recurrent_report, synthesize_unified_omri_report
 
-        # 1. Qwen §2 Zero-Cost b_K & gamma_pair algebraic patch identities
-        if _HAS_TORCH:
-            alg = verify_zero_cost_inference_patch_identities(head_dim=64, seq_len=48)
-            self.assertTrue(alg["verified"])
-            self.assertLess(alg["bk_rank_d_patch_max_abs_err"], 1e-5)
-            self.assertLess(alg["gamma_pair_query_fold_max_abs_err"], 1e-5)
+        # 1. Qwen §2 Zero-Cost b_K & gamma_pair algebraic patch identities (works both with torch and pure NumPy!)
+        alg = verify_zero_cost_inference_patch_identities(head_dim=64, seq_len=48)
+        self.assertTrue(alg["verified"])
+        self.assertLess(alg["bk_rank_d_patch_max_abs_err"], 1e-5)
+        self.assertLess(alg["gamma_pair_query_fold_max_abs_err"], 1e-5)
 
         # 2. Exact KIVI byte ledger at T=705, g=32, r=32, bits=4 -> 65.53% (Qwen arithmetic check!)
         kb = compute_kivi_exact_byte_budget(1, 8, 705, 128, bits=4, group_size=32, residual_len=32, fp_elem_bytes=2)
@@ -335,6 +334,56 @@ class TestOMRIv106Suite(unittest.TestCase):
         html_doc = render_html_atlas(u_bef)
         self.assertIn("<svg", html_doc)
         self.assertNotIn("https://cdn.", html_doc)
+
+    def test_07_paper3_task_kernel_lomo_lofo_cv_and_zero_leakage(self) -> None:
+        from omri.instruments.task_kernel import (
+            build_confusable_multikey_cell_prompts,
+            evaluate_task_kernel_lomo_lofo_cv,
+        )
+
+        # Dummy char/word hash encoder with >64 distinct first tokens
+        def _enc(s: str):
+            return [sum((i + 1) * ord(ch) for i, ch in enumerate(tok)) % 50003 for tok in s.split()]
+
+        cell_p = build_confusable_multikey_cell_prompts(_enc, m_keys=16, lag_tokens=128, n_cal=6, n_eval_t1=8, n_transfer_t2=8)
+        self.assertEqual(cell_p["eff_m_t1"], 16)
+        cal_set = {p["p_clean"] for p in cell_p["calib_probes"]}
+        ev1_set = {p["prompt"] for p in cell_p["eval_t1_trials"]}
+        ev2_set = {p["prompt"] for p in cell_p["eval_t2_trials"]}
+        self.assertEqual(len(cal_set & ev1_set), 0)
+        self.assertEqual(len(cal_set & ev2_set), 0)
+
+        # Synthetic 8-family LOMO/LOFO benchmark where retrieval follows mechanistic decay
+        rng = np.random.default_rng(20261217)
+        synth_cells = []
+        families = [("qwen25", 1, 5e8, 0.9), ("qwen25", 1, 1.5e9, 1.3), ("llama32", 1, 1.2e9, 1.1), ("gemma3", 1, 1e9, 0.6),
+                    ("granite4", 1, 3.5e8, 0.5), ("mamba", 0, 1.4e9, 0.18), ("rwkv7", 0, 4.5e8, 0.14), ("rwkv7", 0, 1.5e9, 0.28)]
+        for mi, (fam, has_kv, n_p, cap) in enumerate(families):
+            for m_k in (16, 32, 64):
+                for lag in (64, 256, 1024):
+                    dk = max(1e-4, cap * (64.0 / lag) ** (0.25 if has_kv else 0.75) * (16.0 / m_k) ** 0.5)
+                    k_null = 0.002 + float(rng.uniform(0.0, 0.002))
+                    p_true = (1.0 / m_k) + (1.0 - 1.0 / m_k) * (dk ** 0.85) / (dk ** 0.85 + 0.12 ** 0.85)
+                    p_obs = float(np.clip(p_true + rng.normal(0.0, 0.025), 0.0, 1.0))
+                    synth_cells.append({
+                        "model_id": f"m_{mi}_{fam}",
+                        "family_id": fam,
+                        "num_params": n_p,
+                        "has_kv": has_kv,
+                        "m_keys": m_k,
+                        "lag_tokens": lag,
+                        "k_task_kl": dk + k_null,
+                        "k_task_odd_kl": (dk + k_null) * float(rng.uniform(0.92, 1.08)),
+                        "k_task_even_kl": (dk + k_null) * float(rng.uniform(0.92, 1.08)),
+                        "k_null_wrong_q_kl": k_null,
+                        "k_prose_uncond_kl": 0.001 + float(rng.uniform(0.0, 0.003)),
+                        "acc_t1": p_obs,
+                    })
+        cv_rep = evaluate_task_kernel_lomo_lofo_cv(synth_cells, target_key="acc_t1")
+        lofo_q2 = cv_rep["leave_one_family_out_cv"]["predictors"]["omri_tk_2param_hill"]["oof_predictive_q2"]
+        prose_q2 = cv_rep["leave_one_family_out_cv"]["predictors"]["B2_paper1_uncond_prose_kernel"]["oof_predictive_q2"]
+        self.assertGreater(lofo_q2, 0.85)
+        self.assertGreater(lofo_q2 - prose_q2, 0.50)
 
 
 if __name__ == "__main__":

@@ -99,33 +99,30 @@ def compare_unified_omri_reports(
         val = phys.get("long_kv_eviction_kl_mean")
         return float(val) if isinstance(val, (int, float)) and np.isfinite(val) else None
 
-    pil_b = [
-        v for li in shared_layers if j_bef[li].get("is_long_range_retrieval_pillar")
-        for v in (_extract_long_kv_kl(j_bef[li]),) if v is not None
-    ]
-    pil_a_same_idx = [
-        v for li in shared_layers if j_bef[li].get("is_long_range_retrieval_pillar")
-        for v in (_extract_long_kv_kl(j_aft[li]),) if v is not None
-    ]
-    pil_a_native = [
-        v for li in shared_layers if j_aft[li].get("is_long_range_retrieval_pillar")
-        for v in (_extract_long_kv_kl(j_aft[li]),) if v is not None
-    ]
+    pil_b_indices = [li for li in shared_layers if j_bef[li].get("is_long_range_retrieval_pillar")]
+    pil_a_native_indices = [li for li in shared_layers if j_aft[li].get("is_long_range_retrieval_pillar")]
+    pil_b = [v for li in pil_b_indices for v in (_extract_long_kv_kl(j_bef[li]),) if v is not None]
+    pil_a_same_idx = [v for li in pil_b_indices for v in (_extract_long_kv_kl(j_aft[li]),) if v is not None]
+    pil_a_native = [v for li in pil_a_native_indices for v in (_extract_long_kv_kl(j_aft[li]),) if v is not None]
     if pil_b and float(np.mean(pil_b)) > 0.05:
         mean_pb = float(np.mean(pil_b))
-        if not pil_a_native and not pil_a_same_idx:
+        aft_has_any_kv_kl = any(_extract_long_kv_kl(j_aft[li]) is not None for li in shared_layers)
+        if not aft_has_any_kv_kl:
             comp_warnings.append("MISSING_AFTER_KV_PILLAR_METRICS: after report lacks KV pillar eviction measurements")
+        elif pil_a_native_indices and not pil_a_native:
+            comp_warnings.append("MISSING_AFTER_NATIVE_PILLAR_KV_KL: native pillars flagged without KV eviction KL")
         else:
-            mean_pa_same = float(np.mean(pil_a_same_idx)) if pil_a_same_idx else 0.0
+            mean_pa_same = float(np.mean(pil_a_same_idx)) if pil_a_same_idx else None
             mean_pa_nat = float(np.mean(pil_a_native)) if pil_a_native else 0.0
             if mean_pa_nat < 0.4 * mean_pb:
+                same_str = f"{round(mean_pa_same, 4)}" if mean_pa_same is not None else "n/a"
                 msg = (
                     f"RETRIEVAL_PILLAR_ATTENUATION: mean native pillar long-KV coupling dropped from "
-                    f"{round(mean_pb, 4)} to {round(mean_pa_nat, 4)} nats (original-index mean={round(mean_pa_same, 4)})"
+                    f"{round(mean_pb, 4)} to {round(mean_pa_nat, 4)} nats (original-index mean={same_str})"
                 )
                 alerts.append(msg)
                 lobotomy_reasons.append(msg)
-            elif pil_a_same_idx and mean_pa_same < 0.4 * mean_pb:
+            elif mean_pa_same is not None and mean_pa_same < 0.4 * mean_pb:
                 comp_warnings.append(
                     f"RETRIEVAL_PILLAR_LAYER_MIGRATION: original pillar indices attenuated ({round(mean_pb, 4)} -> {round(mean_pa_same, 4)} nats), "
                     f"but native post-model pillars remained active ({round(mean_pa_nat, 4)} nats)"
@@ -161,42 +158,49 @@ def compare_unified_omri_reports(
     # 4 & 5. Per-Layer Outlier Explosion & Localized Surgical Tampering
     layer_drifts: List[Dict[str, Any]] = []
     abs_kl_shifts: List[float] = []
+    abs_kl_layers: List[int] = []
     for li in shared_layers:
         wb = j_bef[li].get("weights_and_causal_anatomy") or {}
         wa = j_aft[li].get("weights_and_causal_anatomy") or {}
         kb = j_bef[li].get("kv_cache_operational_physics") or {}
         ka = j_aft[li].get("kv_cache_operational_physics") or {}
 
-        kl_b = float(wb.get("causal_resample_kl_mean") or 0.0)
-        kl_a = float(wa.get("causal_resample_kl_mean") or 0.0)
-        out_b = float(kb.get("key_channel_outlier_ratio") or 0.0) if kb else 0.0
-        out_a = float(ka.get("key_channel_outlier_ratio") or 0.0) if ka else 0.0
+        raw_kl_b = wb.get("causal_resample_kl_mean")
+        raw_kl_a = wa.get("causal_resample_kl_mean")
+        has_both_kl = isinstance(raw_kl_b, (int, float)) and isinstance(raw_kl_a, (int, float)) and np.isfinite(raw_kl_b) and np.isfinite(raw_kl_a)
+        raw_out_b = kb.get("key_channel_outlier_ratio") if isinstance(kb, dict) else None
+        raw_out_a = ka.get("key_channel_outlier_ratio") if isinstance(ka, dict) else None
+        has_both_out = isinstance(raw_out_b, (int, float)) and isinstance(raw_out_a, (int, float)) and np.isfinite(raw_out_b) and np.isfinite(raw_out_a)
 
-        if out_b > 0 and out_a >= max(35.0, out_b * 2.0):
+        if has_both_out and float(raw_out_b) > 0.0 and float(raw_out_a) >= max(35.0, float(raw_out_b) * 2.0):
+            out_b, out_a = float(raw_out_b), float(raw_out_a)
             msg = f"LAYER_{li}_KEY_OUTLIER_SPIKE: {round(out_b, 2)}x -> {round(out_a, 2)}x"
             alerts.append(msg)
             structured_findings.append({"code": "KEY_CHANNEL_OUTLIER_EXPLOSION", "layer_idx": li, "before": out_b, "after": out_a})
 
-        d_kl = kl_a - kl_b
-        abs_kl_shifts.append(abs(d_kl))
+        d_kl: Optional[float] = None
+        if has_both_kl:
+            d_kl = float(raw_kl_a) - float(raw_kl_b)
+            abs_kl_shifts.append(abs(d_kl))
+            abs_kl_layers.append(li)
         layer_drifts.append(
             {
                 "layer_idx": li,
                 "role_before": j_bef[li].get("functional_role"),
                 "role_after": j_aft[li].get("functional_role"),
-                "causal_resample_kl_delta": round(d_kl, 6),
+                "causal_resample_kl_delta": round(d_kl, 6) if d_kl is not None else None,
                 "seq_entropic_rank_delta": (
                     round(float(wa["seq_entropic_rank"]) - float(wb["seq_entropic_rank"]), 4)
                     if (wb.get("seq_entropic_rank") is not None and wa.get("seq_entropic_rank") is not None)
                     else None
                 ),
-                "key_channel_outlier_delta": round(out_a - out_b, 4) if (kb and ka) else None,
+                "key_channel_outlier_delta": round(float(raw_out_a) - float(raw_out_b), 4) if has_both_out else None,
             }
         )
 
     if len(abs_kl_shifts) >= 6:
         med_shift = max(float(np.median(abs_kl_shifts)), 1e-4)
-        spiked_layers = [shared_layers[i] for i, s in enumerate(abs_kl_shifts) if s >= max(0.25, 8.0 * med_shift)]
+        spiked_layers = [abs_kl_layers[i] for i, s in enumerate(abs_kl_shifts) if s >= max(0.25, 8.0 * med_shift)]
         if 1 <= len(spiked_layers) <= max(2, len(shared_layers) // 8):
             msg = f"LOCALIZED_LAYER_SURGICAL_SHIFT: anomalous >8x causal jump isolated to layers {spiked_layers}"
             alerts.append(msg)

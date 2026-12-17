@@ -30,7 +30,12 @@ from .core.snapshot import LiveCacheSnapshot, VerifiedSnapshot
 from .instruments.kv_mri import scan_hf_kv_cache_mri
 from .instruments.layer_mri import scan_huggingface_model, scan_rwkv7_pth_model
 from .instruments.mla_moe import run_mla_and_moe_mri
-from .instruments.task_kernel import measure_task_conditioned_memory_kernel
+from .instruments.task_kernel import (
+    build_confusable_multikey_cell_prompts,
+    evaluate_task_kernel_lomo_lofo_cv,
+    fit_hill_task_kernel_law,
+    measure_task_conditioned_memory_kernel,
+)
 from .report.atlas import render_html_atlas
 from .report.diff import compare_unified_omri_reports
 from .report.fuse import build_zero_kv_recurrent_report, synthesize_unified_omri_report
@@ -51,9 +56,12 @@ __all__ = [
     "SplitRegistry",
     "VerifiedSnapshot",
     "atomic_write_json",
+    "build_confusable_multikey_cell_prompts",
     "build_standardized_320_probe_bank",
     "build_zero_kv_recurrent_report",
     "compare_unified_omri_reports",
+    "evaluate_task_kernel_lomo_lofo_cv",
+    "fit_hill_task_kernel_law",
     "inspect_past_key_values",
     "kv_scanner",
     "measure_task_conditioned_memory_kernel",

@@ -277,7 +277,52 @@ def verify_zero_cost_inference_patch_identities(
          PLUS exact Pre-RoPE per-channel scale invariance:
            `R(theta, s)(gamma * u_s) -> q_t^T R(theta, s)(gamma * u_s)`.
     """
-    import torch
+    try:
+        import torch as _torch
+    except ImportError:
+        _torch = None  # type: ignore[assignment]
+
+    if _torch is None:
+        rng = np.random.default_rng(seed)
+        d2 = head_dim // 2
+        idx_f = np.arange(0, head_dim, 2, dtype=np.float64)
+        inv_f = 1.0 / (10000.0 ** (idx_f / float(head_dim)))
+
+        def _rope_np(x: np.ndarray, pos: np.ndarray, inv: bool = False) -> np.ndarray:
+            ang = pos[:, None] * inv_f[None, :]
+            c, s = np.cos(ang)[None, None, :, :], np.sin(ang)[None, None, :, :]
+            if inv:
+                s = -s
+            x1, x2 = x[..., :d2], x[..., d2:]
+            return np.concatenate([x1 * c - x2 * s, x2 * c + x1 * s], axis=-1)
+
+        q_pre = rng.normal(size=(1, 4, 1, head_dim))
+        w_kh = rng.normal(size=(1, 4, seq_len, head_dim))
+        b_k = rng.normal(size=(1, 4, 1, head_dim)) * 12.0
+        pos_q = np.array([float(seq_len)], dtype=np.float64)
+        pos_k = np.arange(seq_len, dtype=np.float64)
+        q_t = _rope_np(q_pre, pos_q, inv=False)
+        k_s = _rope_np(w_kh + b_k, pos_k, inv=False)
+        scores_exact = np.matmul(q_t, np.swapaxes(k_s, -1, -2))
+        b_rot_table = _rope_np(np.broadcast_to(b_k, (1, 4, seq_len, head_dim)), pos_k, inv=False)
+        k_core = k_s - b_rot_table
+        scores_patched_bk = np.matmul(q_t, np.swapaxes(k_core, -1, -2)) + np.matmul(q_t, np.swapaxes(b_rot_table, -1, -2))
+        bk_err = float(np.max(np.abs(scores_exact - scores_patched_bk)))
+        gamma_raw = np.exp(np.linspace(-1.5, 2.3, head_dim, dtype=np.float64)).reshape(1, 1, 1, head_dim)
+        g1, g2 = gamma_raw[..., :d2], gamma_raw[..., d2:]
+        g_pair = np.concatenate([np.sqrt(0.5 * (g1 * g1 + g2 * g2))] * 2, axis=-1)
+        scores_gamma_fold = np.matmul(q_t * g_pair, np.swapaxes(k_s / g_pair, -1, -2))
+        gamma_fold_err = float(np.max(np.abs(scores_exact - scores_gamma_fold)))
+        k_rerot = _rope_np(_rope_np(k_s, pos_k, inv=True), pos_k, inv=False)
+        roundtrip_err = float(np.max(np.abs(k_s - k_rerot)))
+        return {
+            "rope_roundtrip_max_abs_err": round(roundtrip_err, 9),
+            "bk_rank_d_patch_max_abs_err": round(bk_err, 9),
+            "gamma_pair_query_fold_max_abs_err": round(gamma_fold_err, 9),
+            "verified": bool(roundtrip_err < 1e-4 and bk_err < 1e-4 and gamma_fold_err < 1e-4),
+        }
+
+    torch = _torch
 
     g = torch.Generator().manual_seed(seed)
     idx_f = torch.arange(0, head_dim, 2, dtype=torch.float64)

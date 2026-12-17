@@ -1,0 +1,81 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,hyperref,array}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+
+\title{\textbf{OMRI-TK (\texttt{v1.0.6+} Preprint \#3): Non-Ceiling Query-Conditioned Causal Memory Tomography and Cross-Architecture Associative Transfer Laws Across Ten Open-Weight Language Models}}
+\author{Mike Mantush (\texttt{ORCID: 0009-0004-8539-6661}) \\ Arkon Research (\texttt{Science(Honesty) = Result})}
+\date{December 2026 \quad (\textit{Self-Deposited Scientific Preprint; Software DOI: \texttt{10.5281/zenodo.25330409}})}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In Preprint \#1 (\texttt{OMRI} Levels 1--5), we showed that the unconditioned forward perturbation kernel $K_{\mathrm{KL}}^{\mathrm{prose}}(\Delta)$ measured on generic prose continuations fails to predict associative passkey retrieval across architectures ($R^2 < 0$), both because 8-key passkey saturates near 100\% ceiling accuracy on attention models and because associative bindings remain dormant in the forward carrier until addressed by an active lookup query. We introduce \textbf{OMRI-TK}, an unsupervised query-conditioned counterfactual memory tomograph that measures the differential \texttt{FP64} Kullback--Leibler response $\Delta K_{\mathrm{task}}(\Delta \mid q, M) = \max(0, K_{\mathrm{task}}(\Delta \mid q, M) - K_{\mathrm{null}}(\Delta \mid q_{\mathrm{wrong}}, M))$ under single-slot value patching across $M \in \{16, 32, 64\}$ actively overwritten competing keys and lags $\Delta \in \{64, 256, 512, 1024, 2048\}$, mapping $\Delta K_{\mathrm{task}}$ to held-out $M$-way retrieval accuracy via a chance-anchored Hill / Shannon--Fano channel law without accessing target-model accuracy labels. Across \textbf{10 pinned open-weight checkpoints (340M--1.71B) spanning 8 strictly disjoint vendor-architecture families and 6 sequence-mixing paradigms} (\texttt{GQA+Bias}, \texttt{GQA+QK-RMSNorm}, \texttt{Dense MHA}, \texttt{Local-SWA512/Global RoPE}, \texttt{28:4 Mamba-2+NoPE Hybrid}, \texttt{Pure Mamba-2 SSM}, and \texttt{Pure DPLR RWKV-7}; 150 cells = 16,800 clean-room \texttt{Tesla T4} forward evaluations, Dataset A SHA-256: \texttt{44d68f8b54321b62...}), blind \textbf{Leave-One-Family-Out Cross-Validation (\texttt{LOFO-CV})} achieves out-of-fold \textbf{$Q^2_{\mathrm{OOF}} = 0.8093$} (2-param) / \textbf{$0.8430$} (3-param, $\approx 93\%$ of the symmetric double-attenuated Spearman--Brown replicate ceiling $R^2_{\mathrm{rel}} = \rho_{XX'}^2 = 0.9088$, 95\% cluster CI $[0.8076, 0.9396]$; \textbf{$0.8582$} on the outcome-blind covariate-defined high-interference stratum $M \ge 32, \Delta \ge 256$) on structured registry retrieval (\texttt{T1}), \textbf{$Q^2_{\mathrm{OOF}} = 0.8739$} / \textbf{$0.8935$} ($\approx 98\%$ of $R^2_{\mathrm{rel}}$; \texttt{Split-Conformal 90\%} empirical coverage 89.33\%) on independent ticket routing (\texttt{T2}, 0\% lexical overlap with \texttt{T1}), and \textbf{$Q^2_{\mathrm{OOF}} = 0.6450$} (\textbf{$0.6697$} on the 80-cell covariate stratum) under \textbf{zero-shot cross-schema transfer} (\texttt{T1} kernel $\to$ \texttt{T2} accuracy, 0 \texttt{T2} probes). Exact cluster sign-flip permutation tests over $G=8$ disjoint families confirm superiority over constant mean \texttt{B0} ($p = 0.00781$, 8/8 families), metadata+scale+KV GLM \texttt{B1} ($p \le 0.01563$), Paper \#1 prose kernel \texttt{B2} ($Q^2 = -0.0624$, $p = 0.00781$), and wrong-query null \texttt{B3} ($p = 0.00781$). Finally, comparing 150 unaligned mixed-numeric cells (Dataset B, SHA-256: \texttt{9aa897d9dc82176c...}) establishes the \textbf{Single-Token Boundary Invariant}, showing how \texttt{tiktoken} leading-space masking ($P(X_T=\text{`\ '}) \to 1$, $776\times$ mean \texttt{KL} attenuation) and single-digit BPE truncation collapse cross-schema $Q^2$ by $34.5\times$ ($0.6450 \to 0.0187$) unless eliminated.
+\end{abstract}
+
+\section{Cohort, Four-Split Zero-Leakage Protocol, and Boundary Theorem}
+
+All 10 checkpoints are evaluated in native \texttt{FP16} (\texttt{FP32} on \texttt{Gemma-3-1B-PT} to prevent \texttt{sm75} logit overflow; 0 \texttt{NF4} quantization) with \texttt{FP64} log-softmax \texttt{KL} reduction across 10 dedicated \texttt{NVIDIA Tesla T4} GPUs (0 orphan VMs). Checkpoints sharing an architecture family (\texttt{qwen25}: \texttt{Qwen2.5-0.5B/1.5B}; \texttt{rwkv7\_dplr}: \texttt{RWKV7-World-0.4B/1.5B}) are held out jointly in \texttt{LOFO-CV} (Table~\ref{tab:cohort}).
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\caption{Ten-Model / Eight-Family Clean-Room Cohort (340.3M Granite-4 to 1711.4M SmolLM2; Dataset A \texttt{seed=20261217}).}
+\label{tab:cohort}
+\begin{tabular}{lllrccrrr}
+\toprule
+Checkpoint & Family & Paradigm & Params & Weight / Commit SHA$^{\dagger}$ & KV & $\overline{K}_{T1}$ & $\overline{\mathrm{Acc}}_{T1}$ & $\overline{\mathrm{Acc}}_{T2}$ \\
+\midrule
+\texttt{Qwen/Qwen2.5-0.5B} & \texttt{qwen25} & GQA+Bias+RoPE & 494.0M & \texttt{060db6499f32} & Yes & 0.2238 & 34.7\% & 51.4\% \\
+\texttt{Qwen/Qwen2.5-1.5B} & \texttt{qwen25} & GQA+Bias+RoPE & 1543.7M & \texttt{8faed761d45a} & Yes & 2.7131 & 89.7\% & 71.7\% \\
+\texttt{Qwen/Qwen3-0.6B-Base} & \texttt{qwen3} & GQA+QKNorm+RoPE & 596.0M & \texttt{da87bfb608c1} & Yes & 0.5957 & 53.1\% & 70.6\% \\
+\texttt{HuggingFaceTB/SmolLM2-1.7B} & \texttt{smollm2} & Dense MHA+RoPE & 1711.4M & \texttt{effd688a1292} & Yes & 0.5173 & 38.1\% & 34.2\% \\
+\texttt{unsloth/Llama-3.2-1B} & \texttt{llama32} & GQA+\texttt{<bos>}+RoPE & 1235.8M & \texttt{9535bd9b1d1d} & Yes & 2.1506 & 86.1\% & 92.2\% \\
+\texttt{unsloth/gemma-3-1b-pt} & \texttt{gemma3\_swa} & SWA512+Global (\texttt{FP32}) & 999.9M & \texttt{34a98bf3eaec} & Yes & 1.7771 & 79.2\% & 67.2\% \\
+\texttt{ibm-granite/granite-4.0-h-350m} & \texttt{granite4} & 28 Mamba2 + 4 NoPE & 340.3M & \texttt{3b17b717b8f2} & 4L & 0.2180 & 27.2\% & 12.2\% \\
+\texttt{AntonV/mamba2-1.3b-hf} & \texttt{mamba2\_ssm} & Pure SSD SSM (0-KV) & 1343.8M & \texttt{703e19a43f39} & No & 0.5206 & 29.4\% & 48.3\% \\
+\texttt{BlinkDL/rwkv7-world-0.4B} & \texttt{rwkv7\_dplr} & Pure DPLR RNN (0-KV) & 450.8M & \texttt{pth:c08cf602b33e} & No & 0.0347 & 6.7\% & 2.5\% \\
+\texttt{BlinkDL/rwkv7-world-1.5B} & \texttt{rwkv7\_dplr} & Pure DPLR RNN (0-KV) & 1527.4M & \texttt{pth:23e13ff62ac6} & No & 0.2775 & 12.8\% & 8.9\% \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\par\raggedright\scriptsize $^{\dagger}$Full 40-char HF commit SHAs and 64-char weight SHA-256s are archived in Dataset A JSON (\texttt{44d68f8b54321b62...}). Both RWKV-7 \texttt{.pth} files reside in multi-checkpoint repo \texttt{BlinkDL/rwkv-7-world@2c0ebae3b3a784e690e3d46bf545ecf44deceb10} with distinct 64-char LFS SHA-256s: \texttt{0.4B} (\texttt{901,794,466\,B}): \texttt{c08cf602b33e59a5717b8f0cafaf7f04c50c1c67166e477aa2f47c5ca180da4a}; \texttt{1.5B} (\texttt{3,055,062,345\,B}): \texttt{23e13ff62ac6f80b28910ffc230324939e80ddb00b98f892a5951c0da071e700}.
+\end{table}
+
+\textbf{Four-Split Zero-Leakage Protocol \& Transfer Law.} For each cell $(m, M, \Delta)$, \texttt{SeedSequence.spawn(4)} generates disjoint prompt sets: \texttt{Split A1} ($n_{\mathrm{cal}}=8$ unsupervised \texttt{T1} probes measuring $K_{\mathrm{task}}$, wrong-query null $K_{\mathrm{null}}$, prose carrier $K_{\mathrm{prose}}$, and odd/even split-half reliability $R^2_{\mathrm{rel}}$), \texttt{Split A2} ($n_{\mathrm{cal,2}}=4$ unsupervised \texttt{T2} probes), \texttt{Split B} ($n=24$ held-out \texttt{T1} trials, \texttt{Record-7xx = <word>}), and \texttt{Split C} ($n=24$ held-out \texttt{T2} trials, \texttt{Ticket SV-3xx: <word>}, $\mathcal{W}_{T1} \cap \mathcal{W}_{T2} = \emptyset$). Training folds fit only $(\tau_{\mathrm{cal}}, \beta)$ ($\gamma_M=0$ for 2-param Hill; $\gamma_M \ge 0$ for 3-param Shannon--Fano channel):
+\begin{equation}
+\hat{P}_{\mathrm{acc}}(\Delta K_{\mathrm{task}}, M) = \frac{1}{M} + \left(1 - \frac{1}{M}\right)\frac{\Delta K_{\mathrm{task}}^{\,\beta}}{\Delta K_{\mathrm{task}}^{\,\beta} + \bigl[\tau_{\mathrm{cal}}(\ln M)^{\gamma_M}\bigr]^{\beta}}, \qquad \Delta K_{\mathrm{task}} = \max(0, K_{\mathrm{task}} - K_{\mathrm{null}}).
+\end{equation}
+
+\textbf{Single-Token Boundary Invariant.} Terminal next-token tomography at query $p_q$ requires every candidate $w \in \mathcal{C}_M$ to satisfy fail-closed (i) $\operatorname{enc}(p_q \oplus \text{`\ '} \oplus w) = \operatorname{enc}(p_q) \oplus [t_w]$, (ii) $\operatorname{enc}(p_c \oplus \text{`\ '} \oplus w) = \operatorname{enc}(p_c) \oplus [t_w]$ with distinct $t_w$, and (iii) non-absorption of trailing \texttt{`;'} in greedy tries. Violating (i) with 3-digit numbers in \texttt{tiktoken}/\texttt{Llama-3.2} ($\operatorname{enc}(\text{`\ 107'}) = [\text{`\ '}, \text{`107'}]$) causes near-deterministic whitespace emission $P(X_T = \text{`\ '}) \to 1$ at \texttt{` ='}, attenuating mean $K_{\mathrm{task}}$ across $M \in \{16,32\}$ by $776\times$ ($1.4746 \to 0.0019$\,nats in Dataset B), while single-digit BPE truncates $M=64 \to 39..41$.
+
+\section{Out-of-Fold Predictive Results (\texttt{LOMO-CV} \& \texttt{LOFO-CV})}
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\caption{Out-of-Fold Predictive Validation ($R^2_{\mathrm{rel}}=\rho_{XX'}^2=0.9088$, 95\% Cluster CI $[0.8076, 0.9396]$; Exact Paired Cluster Sign-Flip $p$ Over $2^G$ Sign Vectors, $G\!\in\!\{10,8\}$; Outcome-Blind Covariate Stratum $M\!\ge\!32,\Delta\!\ge\!256$ Has No Separate Pre-Registration).}
+\label{tab:cv}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Benchmark \& Stratum & Scheme & \textbf{TK-2 $Q^2$ [95\% CI]} & \textbf{TK-3 $Q^2$} & TK-2 MAE & $\rho$ & B1 $Q^2$ & B2 $Q^2$ & Sign-Flip $p$ (B0/B1/B2/B3) \\
+\midrule
+\texttt{T1} All 150 (45.7\%) & LOMO (10) & \textbf{0.7984} [.660, .884] & \textbf{0.8323} & 12.10\,pp & 0.8688 & 0.3454 & $-0.0682$ & .00195 / .00391 / .00195 / .00195 \\
+\texttt{T1} All 150 (45.7\%) & \textbf{LOFO (8)} & \textbf{0.8093} [.643, .888] & \textbf{0.8430} & 12.07\,pp & 0.8686 & 0.3503 & $-0.0624$ & \textbf{.00781 / .01563 / .00781 / .00781} \\
+\texttt{T1} Stratum 80 ($M\!\ge\!32,\Delta\!\ge\!256$) & \textbf{LOFO (8)} & \textbf{0.8582} [.657, .933] & \textbf{0.8625} & 10.44\,pp & 0.8827 & 0.3064 & $-0.0403$ & \textbf{.00781 / .02344 / .00781 / .00781} \\
+\texttt{T2} Within All 150 (45.9\%) & LOMO (10) & \textbf{0.8636} [.749, .924] & \textbf{0.8850} & 10.43\,pp & 0.9115 & 0.2049 & $-0.0250$ & .00195 / .00391 / .00195 / .00391 \\
+\texttt{T2} Within All 150 (45.9\%) & \textbf{LOFO (8)} & \textbf{0.8739} [.745, .937] & \textbf{0.8935} & 10.50\,pp & 0.9120 & 0.0977 & $-0.0229$ & \textbf{.00781 / .00781 / .00781 / .00781} \\
+\texttt{T2} Within Stratum 80 (42.9\%) & \textbf{LOFO (8)} & \textbf{0.8791} [.728, .960] & \textbf{0.8920} & 10.21\,pp & 0.8910 & 0.2140 & $-0.0170$ & \textbf{.00781 / .00781 / .00781 / .00781} \\
+Zero-Shot \texttt{T1$\to$T2} All 150 & \textbf{LOFO (8)} & \textbf{0.6450} [.334, .800] & \textbf{0.6605} & 18.23\,pp & 0.7498 & 0.0977 & $-0.0229$ & \textbf{.01563 / .04688 / .01563 / .01563} \\
+Zero-Shot \texttt{T1$\to$T2} Stratum 80 & \textbf{LOFO (8)} & \textbf{0.6697} [.317, .855] & \textbf{0.6848} & 17.32\,pp & 0.7691 & 0.2140 & $-0.0170$ & .02344 / .06250 / .02344 / .03125 \\
+\midrule
+Dataset B Unaligned BPE \texttt{T1} (150) & LOFO (8) & 0.6454 [.098, .824] & 0.6710 & 11.25\,pp & 0.7366 & 0.2078 & 0.0373 & .03906 / .19531 / .03125 / .04688 \\
+Dataset B Unaligned \texttt{T1$\to$T2} (150) & LOFO (8) & 0.0187 [$-.609$, .330] & 0.0223 & 30.78\,pp & 0.1078 & 0.4070 & $-0.1777$ & 1.0000 / .42969 / .03125 / .96875 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Out-of-Fold Skill Decomposition, Honest Disclaimer \& Limitations.} This manuscript is a self-deposited scientific preprint and has not yet undergone external journal or conference peer review. Across all 8 blind \texttt{LOFO-CV} folds, every family achieves positive $Q^2_{\mathrm{OOF}} \in [+0.3156, +0.9294]$ on \texttt{T1} ($[+0.1560, +0.9740]$ on the 80-cell non-ceiling grid) and $[+0.6249, +0.9646]$ on \texttt{T2}, with invariant global Hill parameters ($\hat{\tau}_{\mathrm{cal}} = 0.4465$ vs $0.5012$\,nats, $\hat{\beta} = 0.925$ vs $0.950$) and calibrated \texttt{Split-Conformal 90\%} coverage ($88.00\%$ on \texttt{T1}, $89.33\%$--$90.00\%$ on \texttt{T2}). Decomposing \texttt{T2} out-of-fold predictive skill ($Q^2_{\mathrm{OOF}}$) separates \textbf{64.5\%} zero-shot schema-invariant associative capacity (\texttt{T1$\to$T2}), \textbf{+22.9\%} prompt/delimiter readout coupling (\texttt{=} vs \texttt{:}, captured by 4 unsupervised \texttt{Split A2} probes to reach 87.4\%; global $R^2_{\mathrm{glob}}$ shares: $54.7\% + 29.2\% = 83.9\%$), and \textbf{$\sim$12.6\%} residual finite-sample noise. Scope is bounded to single-token associative value readout on 340.3M--1711.4M checkpoints at $\Delta \le 2048$; multi-hop scratchpad decoding and 7B--70B+ scaling ($M \in [128,512]$, $\Delta \ge 8\mathrm{K}$) remain open extensions. Full reproducible code and JSON certificates are archived in \texttt{docs/27\_OMRI\_TK\_Paper3\_Task\_Conditioned\_Memory\_Kernel.md}.
+
+\end{document}
