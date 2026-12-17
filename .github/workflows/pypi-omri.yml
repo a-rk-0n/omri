@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   pypi-publish:
-    if: github.repository_owner == 'a-rk-on'
+    if: github.repository == 'a-rk-on/omri'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

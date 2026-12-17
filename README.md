@@ -1,4 +1,4 @@
-# OMRI (`Open LLM MRI`) — Open-Source Unified Layer (`Levels 1–5`) & Live KV-Cache (`Levels KV-0..KV-3`) Neural MRI Suite (`v1.0.5`)
+# OMRI (`Open LLM MRI`) — Open-Source Unified Layer (`Levels 1–5`) & Live KV-Cache (`Levels KV-0..KV-3`) Neural MRI Suite (`v1.0.5` · CERN Zenodo DOI: [`10.5281/zenodo.25320885`](https://doi.org/10.5281/zenodo.25320885))
 
 > **`Мы принимаем критику · Мы любим критику · Мы растём на критике` (`Science(Honesty) = Result`)**  
 > **`We welcome criticism · We love criticism · We grow through criticism`**
@@ -48,8 +48,8 @@ Licensed under **Apache-2.0**. Created by **Mike Mantush** ([ORCID `0009-0004-85
 
 ## Live `KV-Cache` Tomography (`OMRI-KV` Levels `KV-0..KV-3`) & Canonical Papers (`v1.0.5`)
 
-- **Paper #1 (`OMRI` Levels 1–5, `9.61 / 10 Freeze Ready`):** [`docs/16_Arkon_v1_0_6_Universal_Neural_MRI_Paper.md`](docs/16_Arkon_v1_0_6_Universal_Neural_MRI_Paper.md) · PDF: [`paper/OMRI_Paper1_Universal_Neural_MRI_v1_0_5.pdf`](paper/OMRI_Paper1_Universal_Neural_MRI_v1_0_5.pdf)
-- **Paper #2 (`OMRI-KV` Levels KV-0..KV-3, `9.69 / 10 Freeze Ready`):** [`docs/18_OMRI_KV_Live_Cache_Tomography_Paper.md`](docs/18_OMRI_KV_Live_Cache_Tomography_Paper.md) · PDF: [`paper/OMRI_KV_Paper2_Live_Cache_Tomography_v1_0_5.pdf`](paper/OMRI_KV_Paper2_Live_Cache_Tomography_v1_0_5.pdf)
+- **Paper #1 (`OMRI` Levels 1–5, `9.61 / 10 Freeze Ready`):** [`docs/16_Arkon_v1_0_6_Universal_Neural_MRI_Paper.md`](docs/16_Arkon_v1_0_6_Universal_Neural_MRI_Paper.md) · PDF: [`paper/OMRI_Paper1_Universal_Neural_MRI_v1_0_5.pdf`](paper/OMRI_Paper1_Universal_Neural_MRI_v1_0_5.pdf) · CERN Zenodo Preprint DOI: [`10.5281/zenodo.25321036`](https://doi.org/10.5281/zenodo.25321036)
+- **Paper #2 (`OMRI-KV` Levels KV-0..KV-3, `9.69 / 10 Freeze Ready`):** [`docs/18_OMRI_KV_Live_Cache_Tomography_Paper.md`](docs/18_OMRI_KV_Live_Cache_Tomography_Paper.md) · PDF: [`paper/OMRI_KV_Paper2_Live_Cache_Tomography_v1_0_5.pdf`](paper/OMRI_KV_Paper2_Live_Cache_Tomography_v1_0_5.pdf) · CERN Zenodo Preprint DOI: [`10.5281/zenodo.25321394`](https://doi.org/10.5281/zenodo.25321394)
 
 ```bash
 pip install "omri[scan]==1.0.5"
