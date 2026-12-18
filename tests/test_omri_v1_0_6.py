@@ -385,6 +385,44 @@ class TestOMRIv106Suite(unittest.TestCase):
         self.assertGreater(lofo_q2, 0.85)
         self.assertGreater(lofo_q2 - prose_q2, 0.50)
 
+    def test_08_yates_2x2x2_factorial_anova_and_capacity_matching(self) -> None:
+        from omri.instruments.factorial_anova import (
+            _student_t_two_sided_pvalue_exact,
+            compute_yates_2x2x2_factorial_anova,
+            evaluate_capacity_matched_moe_vs_dense,
+        )
+
+        # Verify closed-form Student-t tail accuracy at df=1 (Cauchy) and df=2 even at extreme t=500
+        p_df1_500 = _student_t_two_sided_pvalue_exact(500.0, 1)
+        self.assertAlmostEqual(p_df1_500, (2.0 / np.pi) * np.arctan2(1.0, 500.0), places=14)
+        p_df2_28 = _student_t_two_sided_pvalue_exact(28.3406, 2)
+        self.assertAlmostEqual(p_df2_28, 1.0 - 28.3406 / np.sqrt(28.3406**2 + 2.0), places=13)
+
+        rng = np.random.default_rng(20261217)
+        base = 6.20 + rng.normal(0.0, 0.02, size=6)
+        cube = {
+            "000": base,
+            "100": base - 0.24 + rng.normal(0.0, 0.005, size=6),
+            "010": base - 0.01 + rng.normal(0.0, 0.005, size=6),
+            "001": base - 0.06 + rng.normal(0.0, 0.005, size=6),
+            "110": base - 0.25 + rng.normal(0.0, 0.005, size=6),
+            "101": base - 0.30 + rng.normal(0.0, 0.005, size=6),
+            "011": base - 0.07 + rng.normal(0.0, 0.005, size=6),
+            "111": base - 0.31 + rng.normal(0.0, 0.005, size=6),
+        }
+        res = compute_yates_2x2x2_factorial_anova(cube, ("Conv1D", "Pyramid", "MoE"))
+        effs = res["orthogonal_yates_effects"]
+        ss_diag = res["descriptive_ss_partition"]
+        self.assertLess(ss_diag["parseval_ss_abs_error"], 1e-12)
+        self.assertLess(ss_diag["r_int_identity_abs_error"], 1e-12)
+        self.assertTrue(effs["main_Conv1D"]["holm_fwer05_significant"])
+        self.assertGreater(effs["main_Conv1D"]["variance_ss_share_pct"], 80.0)
+        self.assertFalse(effs["int_Conv1D_x_Pyramid"]["holm_fwer05_significant"])
+
+        cap = evaluate_capacity_matched_moe_vs_dense(cube["000"], cube["001"], base - 0.058 + rng.normal(0.0, 0.004, size=6))
+        self.assertLess(abs(cap["true_moe_vs_total_param_matched_dense"]["mean"]), 0.02)
+        self.assertIn("p_holm_3", cap["true_moe_vs_total_param_matched_dense"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,83 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,hyperref,array}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+
+\title{\textbf{OMRI-FA (\texttt{v1.0.6} Preprint \#4): Two-Tier Orthogonal $2^3$ Yates Factorial Tomography and Zero-Parameter-Discrepancy \texttt{Sparse MoE} vs \texttt{Dense} Probe (21M--25M Reference Cube and 0.52B--0.84B Early Pre-Training Probe)}}
+\author{Mike Mantush (\texttt{ORCID: 0009-0004-8539-6661}) \\ Arkon Research}
+\date{December 2026 \quad (\textit{Self-Deposited Scientific Preprint; Software DOI: \texttt{10.5281/zenodo.25330409}})}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In Preprint \#1 (\texttt{OMRI} Levels 1--5, DOI: \texttt{10.5281/zenodo.25321036}), a 72-run ($12\times 6$ seeds) ablation study on \texttt{DPLR} matrix-recurrent (\texttt{RWKV-7}) backbones ($L=6, D=256, T=256$, 21.4M--24.6M total / 4.57M--7.81M non-embedding parameters, 420 steps $=1.72\mathrm{M}$ tokens/run) identified $\delta_0$-initialized 4-tap causal \texttt{Conv1D(k=4)} (replacing the 2-tap boxcar FFN shift $0.5(h_t+h_{t-1})$) and \texttt{C2} (1-shared $+$ Top-2/6 routed) \texttt{Sparse MoE} as primary cross-entropy reducers, leaving open four design questions: (i) missing pairwise vertices $(1,1,0), (1,0,1), (0,1,1)$ needed to close the orthogonal $2^3$ Yates cube; (ii) whether \texttt{Conv1D(k=4)} requires \texttt{A1--A4} state modifications (\texttt{A0+Conv1D} control); (iii) a \textbf{zero-parameter-discrepancy (\texttt{0}-scalar-diff) trainable-parameter-matched \texttt{Dense} control}; and (iv) an independent \textbf{same-batch 0.52B--0.84B early pre-training $2^3$ probe} ($T=1024$ primary, where Factors A and C share Tier 1's structural rules while Factor B tests \texttt{Pyramid $64^2\!\to\!128^2\!\to\!256^2$} instead of Tier 1's \texttt{Q14.18 QAT}). We introduce \textbf{OMRI-FA} (\texttt{omri.instruments.factorial\_anova}) and execute \textbf{58 new from-scratch \texttt{NVIDIA Tesla T4} runs} (\texttt{RWKV-World} $V=65{,}536$ tokenizer across \texttt{en\_edu, ru\_wiki, code\_py, math}): 31 Tier-1 runs completing a \textbf{102-run ($17\times 6$ seeds) ledger} ($+1$ cross-session \texttt{A4} canary), and \textbf{27 same-batch Tier-2 runs ($9\times 3$ paired seeds) at 0.52B--0.84B} (\textbf{522.85M--837.73M total / 438.96M--753.84M non-embedding parameters}, $\approx 96\times$ within-class non-embedding jump, $L=24, D=1280$, 160 steps $\times 4\times 1024 = 655{,}360$ tokens/run, $\mathrm{CE}\approx 7.33\text{--}8.09$\,nats). First, in Tier 1 ($S=6$), unrounded main effects capture \textbf{99.84\%} of descriptive cell-mean $\mathrm{SS}$ (\texttt{Conv1D}: $-0.2269$\,nats, $p_{\mathrm{Holm}(7)}=1.46\times 10^{-5}$, \textbf{93.76\%}; \texttt{MoE}: $-0.0578$\,nats, $p_{\mathrm{Holm}(7)}=0.00195$, \textbf{6.09\%}; \texttt{QAT}: $+0.0002$\,nats, 95\% CI $[-0.0066,+0.0071]$, equivalent within $\pm 0.0071$\,nats). While cross-session mixing (`110, 101, 011` new vs 5 archived cells; 1-seed canary $|\Delta|=0.0163$\,nats, shifting $E_{ABC}$ up to $-3\delta/4 \approx -0.012$\,nats) bounds individual Tier-1 interactions (`0.16\%` $\mathrm{SS}$), the \textbf{batch-clean corner residual $R_{\mathrm{int}}=+0.0063$\,nats} (unadjusted $p_t=0.6951$, archived cells only) confirms 3-factor additivity. Second, \texttt{Conv1D(k=4)} does not require \texttt{A1--A4}: its gain on \texttt{A0} ($-0.2593$\,nats to $5.9807$) is not smaller within CI than on \texttt{A4} ($-0.2318$\,nats to $5.9818$; difference $+0.0275$\,nats, 95\% CI $[-0.0021,+0.0571]$, $p_t=0.0628$). Third, in the \textbf{same-batch 0.52B--0.84B early probe ($T=1024, S=3$; exact sign-flip floor $0.25$ at $S=3$; inference parametric via $t_2$)}, replacing the 2-tap boxcar shift with $\delta_0$-initialized 4-tap causal FIR (`Factor A`, off-identity tap energy $\le 4\times 10^{-5}$) yields \textbf{$-0.4055$\,nats} ($p_{\mathrm{Holm}(7)}=0.00870$, \textbf{58.38\%} $\mathrm{SS}$), \texttt{MoE} (`Factor C`) yields \textbf{$-0.3414$\,nats} (nominal $p_t=0.01112$, $p_{\mathrm{Holm}(7)}=0.06672$, \textbf{41.39\%} $\mathrm{SS}$), \texttt{Pyramid} (`Factor B`) shows no detectable benefit ($+0.0182$\,nats, $p_t=0.1671$), and individual interactions sum to \textbf{0.11\%} quadratic $\mathrm{SS}$ (unadjusted corner $R_{\mathrm{int}}=+0.0442$\,nats, $p_t=0.0285$, $5.7\%$ sub-additivity). Fourth, at \textbf{exact zero scalar parameter discrepancy} ($d_{\mathrm{ff}}=1923 \Rightarrow 24{,}583{,}040$ params in Tier 1, active $-40.30\%$ non-emb / $-12.80\%$ total; $d_{\mathrm{ff}}=9603 \Rightarrow 837{,}729{,}280$ params in Tier 2, active $-41.73\%$ non-emb / $-37.55\%$ total), the \textbf{early-training optimization-speed advantage of \texttt{MoE} over \texttt{0}-diff \texttt{Dense}} is $-0.0268$\,nats in Tier 1 (nominal $p_t=0.0300$, $p_{\mathrm{Holm}(3)}=0.0600$, sign-flip $0.0625$, cross-batch caveat) and \textbf{$-0.1716$\,nats in same-batch Tier 2} ($50.8\%$ of apparent gain, $t_2=-15.16$, nominal $p_t=0.00432$, \textbf{$p_{\mathrm{Holm}(3)}=0.01023$}, joint sensitivity \textbf{$p_{\mathrm{Holm}(10)}=0.03025$}; exact sign-flip floor $0.25$ at $S=3$; inference parametric).
+\end{abstract}
+
+\section{Orthogonal Yates $2^3$ Algebra and Exact Zero-Discrepancy Parameter Parity}
+
+For binary factors $(a,b,c)\in\{0,1\}^3$ ($x_a=2a-1 \in \{-1,+1\}$) across $S$ paired seeds (identical data-order PRNG stream per seed; architecture-dependent tensor shapes), \texttt{omri.instruments.factorial\_anova} evaluates the seven normalized Yates contrasts ($1/4 = 2^{-(3-1)}$ divisor) and verifies Parseval's descriptive cell-mean sum-of-squares identity ($\le 4.5\times 10^{-16}$ error):
+\begin{equation}
+E_A^{(s)} = \frac{1}{4}\sum_{a,b,c} x_a Y^{(s)}_{abc}, \quad \dots, \quad
+E_{ABC}^{(s)} = \frac{1}{4}\sum_{a,b,c} x_a x_b x_c Y^{(s)}_{abc}, \quad
+\mathrm{SS}_{\mathrm{cells}} = \sum_{a,b,c}(\bar{Y}_{abc}-\bar{Y}_{\cdots})^2 = 2\sum_{e\in\mathcal{E}}\bar{E}_e^2.
+\end{equation}
+Expanding the corner residual $R_{\mathrm{int}}^{(s)} \triangleq (Y^{(s)}_{111}-Y^{(s)}_{000}) - \sum_{i\in\{100,010,001\}}(Y^{(s)}_i-Y^{(s)}_{000}) = Y^{(s)}_{111}-Y^{(s)}_{100}-Y^{(s)}_{010}-Y^{(s)}_{001}+2Y^{(s)}_{000}$ on $H_8$ ($\sum w\,x_a x_b = +4$, $\sum w\,x_a x_b x_c = -4$) yields the exact algebraic identity (verified across all cubes to $\le 1.8\times 10^{-15}$):
+\begin{equation}
+R_{\mathrm{int}}^{(s)} \;=\; 2\Bigl(E_{AB}^{(s)} + E_{AC}^{(s)} + E_{BC}^{(s)}\Bigr) - 2 E_{ABC}^{(s)}.
+\end{equation}
+Two-sided paired Student-$t$ $p$-values use the Abramowitz--Stegun 26.7.3/26.7.4 closed-form finite trigonometric recurrence ($<10^{-12}$ absolute error for all integer $df\ge 1$), step-down Holm--Bonferroni is applied to unrounded internal $p$-values (formatted to 6 significant figures in JSON), and \texttt{omri.core.stats.sign\_flip\_pvalue} enumerates all $2^S$ sign vectors exhaustively for $1\le S\le 15$ (\texttt{seed} unused). For \texttt{C2 Sparse MoE} ($1$ shared expert $d_{\mathrm{sh}}$, $N_E=6$ routed experts $d_{\mathrm{exp}}$, active top-$2$, bias-free linear router $N_E\times D$ with non-trainable sign-balanced buffer), per-layer trainable FFN parameters equal $2D(d_{\mathrm{sh}} + 6d_{\mathrm{exp}} + 3)$ and $4$ inactive experts/layer ($8Dd_{\mathrm{exp}}$ params/layer) are skipped per token. Setting bias-free \texttt{Dense} width to $d_{\mathrm{ff}}^{\star} = d_{\mathrm{sh}} + 6d_{\mathrm{exp}} + 3$ gives \textbf{exact zero scalar parameter discrepancy}:
+(i) \textbf{Tier 1} ($L=6, D=256, d_{\mathrm{sh}}=384, d_{\mathrm{exp}}=256, d_{\mathrm{act}}=896$): $d_{\mathrm{ff}}^{\star}=\mathbf{1923} \Rightarrow 24{,}583{,}040 == 24{,}583{,}040$ total ($7{,}805{,}824$ non-emb; $3{,}145{,}728$ inactive/tok $\Rightarrow$ \texttt{A5c} activates \textbf{$4{,}660{,}096$ non-emb [$-40.30\%$] and $21{,}437{,}312$ total [$-12.80\%$] params/tok}; $+9{,}216$ [$+0.043\%$] router params vs \texttt{A4});
+(ii) \textbf{Tier 2} ($L=24, D=1280, d_{\mathrm{sh}}=1920, d_{\mathrm{exp}}=1280, d_{\mathrm{act}}=4480$): $d_{\mathrm{ff}}^{\star}=\mathbf{9603} \Rightarrow 837{,}729{,}280 == 837{,}729{,}280$ total ($753{,}843{,}200$ non-emb; $314{,}572{,}800$ inactive/tok $\Rightarrow$ \texttt{S111} activates \textbf{$439{,}270{,}400$ non-emb [$-41.73\%$] and $523{,}156{,}480$ total [$-37.55\%$] params/tok}; $+184{,}320$ [$+0.035\%$] router params vs \texttt{S110}).
+
+\section{Empirical Results: 102-Run Reference Matrix and Same-Batch 0.52B--0.84B Probe}
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\caption{Two-Tier Orthogonal Yates $2^3$ ANOVA: Tier-1 Reference Cube ($L=6, D=256, T=256, S=6$ Seeds $=48$ Runs on \texttt{A4}: $\delta_0$-\texttt{Conv1D} $\times$ \texttt{Q14.18 QAT} $\times$ \texttt{MoE}; `110, 101, 011` new vs 5 archived vertices) and Tier-2 Same-Batch 0.52B--0.84B Early Probe ($L=24, D=1280, T=1024$ Primary, $S=3$ Seeds $=24$ Runs, 160 Steps $=655\mathrm{K}$ Tokens: \texttt{FIR4\_identity\_init\_vs\_boxcar2} $\times$ \texttt{Pyramid} $\times$ \texttt{MoE}). Descriptive $\%SS = 2\bar{E}_e^2 / \mathrm{SS}_{\mathrm{cells}}$ is quadratic in $\bar{E}_e$; $R_{\mathrm{int}}$ is reported on a separate unadjusted row.}
+\label{tab:yates}
+\begin{tabular}{lrrrrr|rrrrr}
+\toprule
+& \multicolumn{5}{c|}{\textbf{Tier 1 Reference ($21.4\mathrm{M}\text{--}24.6\mathrm{M}, T=256, df=5$)}} & \multicolumn{5}{c}{\textbf{Tier 2 Probe ($522.8\mathrm{M}\text{--}837.7\mathrm{M}, T=1024, df=2$)}} \\
+Contrast & Mean (nats) & $t_5$ & $p_t$ & $p_{\mathrm{Holm}(7)}$ & $\%SS$ & Factor / Mean (nats) & $t_2$ & $p_t$ & $p_{\mathrm{Holm}(7)}$ & $\%SS$ \\
+\midrule
+\textbf{Main A (\texttt{FIR4})} & \textbf{$-0.2269$} & $-24.55$ & $2.09\mathrm{e}{-6}$ & \textbf{$1.46\mathrm{e}{-5}$} & \textbf{93.76\%} & \textbf{FIR4 vs Box2: $-0.4055$} & $-28.34$ & $0.00124$ & \textbf{$0.00870$} & \textbf{58.38\%} \\
+\textbf{Main B} & $+0.0002$ (QAT) & $+0.08$ & $0.93878$ & $1.00000$ & 0.00\% & Pyramid: $+0.0182$ & $+2.13$ & $0.16711$ & $0.66843$ & 0.12\% \\
+\textbf{Main C (\texttt{MoE})} & \textbf{$-0.0578$} & $-8.74$ & $0.00033$ & \textbf{$0.00195$} & \textbf{6.09\%} & \textbf{MoE: $-0.3414$} & $-9.40$ & \textbf{$0.01112$} & $0.06672$ & \textbf{41.39\%} \\
+\texttt{2-Way AB} & $-0.0027$ & $-0.63$ & $0.55675$ & $1.00000$ & 0.01\% & $+0.0103$ & $+3.08$ & $0.09142$ & $0.45711$ & 0.04\% \\
+\texttt{2-Way AC} & $+0.0087$ & $+1.07$ & $0.33393$ & $1.00000$ & 0.14\% & $+0.0127$ & $+1.12$ & $0.37813$ & $1.00000$ & 0.06\% \\
+\texttt{2-Way BC} & $-0.0017$ & $-0.53$ & $0.61624$ & $1.00000$ & 0.01\% & $-0.0049$ & $-1.26$ & $0.33619$ & $1.00000$ & 0.01\% \\
+\texttt{3-Way ABC} & $+0.0011$ & $+0.23$ & $0.82386$ & $1.00000$ & 0.00\% & $-0.0040$ & $-0.60$ & $0.60999$ & $1.00000$ & 0.01\% \\
+\midrule
+Unrounded $\%SS$ (Mains / Int) & — & — & — & — & \textbf{99.84 / 0.16\%} & — & — & — & — & \textbf{99.89 / 0.11\%} \\
+Corner $R_{\mathrm{int}}$ (unadjusted) & $+0.0063$ & $+0.42$ & $0.69514$ & *(unadj.)* & — & $+0.0442$ & $+5.80$ & $0.02846$ & *(unadj.)* & — \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\caption{Tier-2 Same-Batch 0.52B--0.84B Nine-Arm Ledger ($L=24, D=1280, V=65{,}536$ Tied, Batch $=4\times 1024$ Tok/Step, 160 Steps $= 655{,}360$ Tok/Run, \texttt{BF16StateAdamW} [\texttt{FP32} Master $+$ \texttt{BF16}-Stored Moments Upcast to \texttt{FP32} on Turing \texttt{T4}, \texttt{FP16} Autocast], Cosine $\mathrm{lr}: 3\mathrm{e}{-4}\!\to\!6\mathrm{e}{-5}$, 16-Step Warmup, $\mathrm{wd}=0.05$, $S=3$ Seeds). Primary \texttt{CE@1024} (and secondary \texttt{Late$-$Early} $=\mathrm{CE}_{[512:1024]}-\mathrm{CE}_{[0:256]}$) uses the disjoint $[0:8\times 1025]$ shard prefix; secondary \texttt{CE@256} uses separate curated \texttt{duel\_val\_sets\_v1.npz} ($0.17\text{--}0.22$\,nats lower baseline entropy).}
+\label{tab:tier2}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Code & 0.52B--0.84B Arm Configuration & Total Params & Active Params & CE@1024 ($\pm$SD) & Mean PPL & CE@256 & Late$-$Early & VRAM \\
+\midrule
+\texttt{000} & Uniform $64^2$ + 2-tap Boxcar + Dense 4480 & 522,849,280 & 522,849,280 & $8.0832 \pm 0.0845$ & 3247.1 & $7.9120$ & $+0.0131$ & 7.99\,GiB \\
+\texttt{100} & Uniform $64^2$ + 4-tap FIR + Dense 4480 & 522,972,160 & 522,972,160 & \textbf{$7.6507 \pm 0.0523$} & 2104.1 & $7.4299$ & \textbf{$-0.0065$} & 7.99\,GiB \\
+\texttt{010} & Pyramid + 2-tap Boxcar + Dense 4480 & 522,849,280 & 522,849,280 & $8.0920 \pm 0.1119$ & 3281.6 & $7.9219$ & $+0.0145$ & 7.99\,GiB \\
+\texttt{001} & Uniform $64^2$ + 2-tap Boxcar + \texttt{MoE} & 837,606,400 & 523,033,600 & $7.7299 \pm 0.0395$ & 2276.6 & $7.5400$ & $+0.0098$ & 11.29\,GiB \\
+\texttt{110} & Pyramid + 4-tap FIR + Dense 4480 & 522,972,160 & 522,972,160 & $7.6881 \pm 0.0608$ & 2184.9 & $7.4700$ & \textbf{$-0.0072$} & 7.99\,GiB \\
+\texttt{101} & Uniform $64^2$ + 4-tap FIR + \texttt{MoE} & 837,729,280 & 523,156,480 & \textbf{$7.3309 \pm 0.0230$} & \textbf{1527.1} & \textbf{$7.1113$} & \textbf{$-0.0132$} & 11.29\,GiB \\
+\texttt{011} & Pyramid + 2-tap Boxcar + \texttt{MoE} & 837,606,400 & 523,033,600 & $7.7370 \pm 0.0415$ & 2292.9 & $7.5475$ & $+0.0086$ & 11.31\,GiB \\
+\texttt{111} & Pyramid + 4-tap FIR + \texttt{MoE} & \textbf{837,729,280} & \textbf{523,156,480} & \textbf{$7.3505 \pm 0.0360$} & \textbf{1557.7} & \textbf{$7.1310$} & \textbf{$-0.0180$} & 11.31\,GiB \\
+\textbf{\texttt{11D}} & \textbf{Pyramid + 4-tap FIR + Dense 9603 (0-Diff)} & \textbf{837,729,280} & \textbf{837,729,280} & \textbf{$7.5221 \pm 0.0501$} & \textbf{1849.4} & \textbf{$7.2955$} & $-0.0048$ & 12.19\,GiB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Zero-Discrepancy Optimization Audit, Multiplicity Sensitivity, DSP Mechanism \& Limitations.} (1) \textit{Tier-1 batch algebra:} Adding a session offset $+\delta$ ($|\Delta_{\mathrm{canary}}|=0.0163$\,nats on 1 \texttt{A4} seed; 80\%-power MDE for $E_{AC}$ is $\approx 0.028$\,nats) to new vertices \texttt{110, 101, 011} shifts $E_{A,B,C}$ by $+\delta/4$, $E_{AB,AC,BC}$ by $-\delta/4$, and $E_{ABC}$ by $-3\delta/4 \approx -0.012$\,nats, whereas archived-only $R_{\mathrm{int}}=+0.0063$\,nats ($p_t=0.6951$) is batch-clean. Standalone \texttt{A0+Conv1D} ($5.9807$, $\Delta=-0.2593$, $p_t=7.94\times 10^{-7}$) is not smaller within CI than on \texttt{A4} ($-0.2318$). In the 3-contrast family (\texttt{Holm(3)}), Tier-1 \texttt{A5c}$-$\texttt{Dense-1923} $= -0.0268$\,nats ($p_t=0.0300, p_{\mathrm{Holm}(3)}=0.0600$, sign-flip $0.0625$) is suggestive under the batch caveat. (2) \textit{Same-batch Tier-2 primary $T=1024$ audit (0 batch drift):} Apparent \texttt{MoE} gain (\texttt{S111}$-$\texttt{S110} $= -0.3376$\,nats, $p_{\mathrm{Holm}(3)}=0.01023$) splits into \textbf{49.2\%} width effect (\texttt{S11D}$-$\texttt{S110} $= -0.1660$\,nats, $p_{\mathrm{Holm}(3)}=0.01023$) and \textbf{50.8\%} early-training \texttt{MoE} advantage at 0-param diff (\texttt{S111}$-$\texttt{S11D} $= \mathbf{-0.1716}$\,nats, 95\% CI $[-0.2203,-0.1229]$, $t_2=-15.16$, nominal $p_t=0.00432$, \textbf{$p_{\mathrm{Holm}(3)}=0.01023$}, and \textbf{$p_{\mathrm{Holm}(10)}=0.03025$} when pooling all $7+3=10$ primary $T=1024$ contrasts; secondary $T=256$: $-0.1645$\,nats, $p_{\mathrm{Holm}(3)}=0.01767$). Given $7.82\times 10^{-4}$\,tok/param and $\mathrm{MI}=0.0096\text{--}0.0196$\,bits, this $-0.1716$-nat residual reflects early optimization-speed conditioning (output fan-in scaling $1/\sqrt{1280}$ vs $1/\sqrt{9603}$ under fixed $\mathrm{lr}=3\mathrm{e}{-4}$); isolating asymptotic semantic routing requires frozen/random-router controls, $\mu$P/LR sweeps, $S\ge 6$ seeds, and $\ge 10^9$-token runs. (3) \textit{DSP mechanism:} Boxcar $0.5(h_t+h_{t-1})$ imposes $|\cos(\omega/2)|$ ($-3\,\mathrm{dB}$ at $f_s/4$, $-\infty\,\mathrm{dB}$ null at Nyquist $\omega=\pi$); off-identity tap energy $\in [2.6\mathrm{e}{-5}, 4.0\mathrm{e}{-5}]$ shows Factor A's $-0.4055$-nat gain (and secondary $-0.0227 \pm 0.0088$\,SD shift in \texttt{Late$-$Early}, $t_2=-4.49$, unadjusted $p_t=0.0462$) removes boxcar attenuation. Dataset SHA-256: \texttt{0e06f86bb4bfe243b791f802032dfdeb507648cc4246d6f56fee9a8119aeecd6}; Worker SHA-256: \texttt{63d91eca8e0e3055978e1c59f164e4baf9589f12632eb93afd53bb4510e78589}. Self-deposited scientific preprint; not yet externally peer-reviewed.
+
+\end{document}

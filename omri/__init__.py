@@ -27,6 +27,11 @@ from .core.cache_adapter import CacheInspection, LayerKVEntry, inspect_past_key_
 from .core.probes import SplitRegistry, build_standardized_320_probe_bank
 from .core.session import ModelSession
 from .core.snapshot import LiveCacheSnapshot, VerifiedSnapshot
+from .instruments.factorial_anova import (
+    compute_yates_2x2x2_factorial_anova,
+    evaluate_capacity_matched_moe_vs_dense,
+    paired_contrast_summary,
+)
 from .instruments.kv_mri import scan_hf_kv_cache_mri
 from .instruments.layer_mri import scan_huggingface_model, scan_rwkv7_pth_model
 from .instruments.mla_moe import run_mla_and_moe_mri
@@ -60,11 +65,14 @@ __all__ = [
     "build_standardized_320_probe_bank",
     "build_zero_kv_recurrent_report",
     "compare_unified_omri_reports",
+    "compute_yates_2x2x2_factorial_anova",
+    "evaluate_capacity_matched_moe_vs_dense",
     "evaluate_task_kernel_lomo_lofo_cv",
     "fit_hill_task_kernel_law",
     "inspect_past_key_values",
     "kv_scanner",
     "measure_task_conditioned_memory_kernel",
+    "paired_contrast_summary",
     "render_html_atlas",
     "run_mla_and_moe_mri",
     "run_unified_omri_scan",

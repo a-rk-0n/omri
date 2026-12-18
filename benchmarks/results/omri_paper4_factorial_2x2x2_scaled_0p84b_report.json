@@ -1,0 +1,2396 @@
+{
+  "suite": "OMRI-FA Task #4: Complete 102-Run Reference Yates 2^3 Cube & Scaled 0.84B (837.73M, L=24, D=1280, T=1024) 2^3 Factorial Ladder",
+  "timestamp_utc": "2026-12-18T00:38:46Z",
+  "elapsed_wall_sec": 0.4,
+  "worker_script_sha256": "63d91eca8e0e3055978e1c59f164e4baf9589f12632eb93afd53bb4510e78589",
+  "gpu_environment": {
+    "gpu_name": "Tesla T4",
+    "n_parallel_t4_pool_workers": 12,
+    "orphan_vms_remaining": 0
+  },
+  "tier1_complete_102run_6seed_reference_ladder": {
+    "canary_A4_seed20261215_observed_ce": 6.204701,
+    "canary_A4_archived_ce": 6.18837,
+    "canary_abs_diff_nats": 0.016331,
+    "yates_2x2x2_on_A4_48runs": {
+      "n_seeds": 6,
+      "factor_names": [
+        "Conv1D_k4",
+        "Q14_18_QAT",
+        "C2_Sparse_MoE"
+      ],
+      "cells": {
+        "000": {
+          "mean_ce": 6.213612,
+          "sd_ce": 0.029813,
+          "mean_ppl": 499.688,
+          "ppl_of_mean_ce": 499.502,
+          "delta_ce_vs_000": 0.0
+        },
+        "100": {
+          "mean_ce": 5.98182,
+          "sd_ce": 0.015803,
+          "mean_ppl": 396.202,
+          "ppl_of_mean_ce": 396.161,
+          "delta_ce_vs_000": -0.231792
+        },
+        "010": {
+          "mean_ce": 6.219348,
+          "sd_ce": 0.039589,
+          "mean_ppl": 502.705,
+          "ppl_of_mean_ce": 502.376,
+          "delta_ce_vs_000": 0.005737
+        },
+        "001": {
+          "mean_ce": 6.14995,
+          "sd_ce": 0.031547,
+          "mean_ppl": 468.888,
+          "ppl_of_mean_ce": 468.694,
+          "delta_ce_vs_000": -0.063662
+        },
+        "110": {
+          "mean_ce": 5.980007,
+          "sd_ce": 0.022817,
+          "mean_ppl": 395.529,
+          "ppl_of_mean_ce": 395.443,
+          "delta_ce_vs_000": -0.233605
+        },
+        "101": {
+          "mean_ce": 5.933351,
+          "sd_ce": 0.016252,
+          "mean_ppl": 377.458,
+          "ppl_of_mean_ce": 377.417,
+          "delta_ce_vs_000": -0.280261
+        },
+        "011": {
+          "mean_ce": 6.150084,
+          "sd_ce": 0.023519,
+          "mean_ppl": 468.864,
+          "ppl_of_mean_ce": 468.757,
+          "delta_ce_vs_000": -0.063528
+        },
+        "111": {
+          "mean_ce": 5.930155,
+          "sd_ce": 0.01624,
+          "mean_ppl": 376.254,
+          "ppl_of_mean_ce": 376.213,
+          "delta_ce_vs_000": -0.283457
+        }
+      },
+      "orthogonal_yates_effects": {
+        "main_Conv1D_k4": {
+          "n_seeds": 6,
+          "mean": -0.226915,
+          "sd": 0.022643,
+          "ci95": [
+            -0.250678,
+            -0.203153
+          ],
+          "t_stat": -24.5477,
+          "p_student_t": 2.092e-06,
+          "p_sign_flip_perm": 0.03125,
+          "seeds_negative": "6/6",
+          "variance_ss_share_pct": 93.76,
+          "p_holm_7": 1.4644e-05,
+          "holm_fwer05_significant": true
+        },
+        "main_Q14_18_QAT": {
+          "n_seeds": 6,
+          "mean": 0.000215,
+          "sd": 0.006537,
+          "ci95": [
+            -0.006645,
+            0.007075
+          ],
+          "t_stat": 0.0807,
+          "p_student_t": 0.938783,
+          "p_sign_flip_perm": 1.0,
+          "seeds_negative": "2/6",
+          "variance_ss_share_pct": 0.0,
+          "p_holm_7": 1.0,
+          "holm_fwer05_significant": false
+        },
+        "main_C2_Sparse_MoE": {
+          "n_seeds": 6,
+          "mean": -0.057812,
+          "sd": 0.0162,
+          "ci95": [
+            -0.074813,
+            -0.040811
+          ],
+          "t_stat": -8.7411,
+          "p_student_t": 0.000325,
+          "p_sign_flip_perm": 0.03125,
+          "seeds_negative": "6/6",
+          "variance_ss_share_pct": 6.09,
+          "p_holm_7": 0.001948,
+          "holm_fwer05_significant": true
+        },
+        "int_Conv1D_k4_x_Q14_18_QAT": {
+          "n_seeds": 6,
+          "mean": -0.00272,
+          "sd": 0.010586,
+          "ci95": [
+            -0.01383,
+            0.00839
+          ],
+          "t_stat": -0.6294,
+          "p_student_t": 0.556751,
+          "p_sign_flip_perm": 0.59375,
+          "seeds_negative": "4/6",
+          "variance_ss_share_pct": 0.01,
+          "p_holm_7": 1.0,
+          "holm_fwer05_significant": false
+        },
+        "int_Conv1D_k4_x_C2_Sparse_MoE": {
+          "n_seeds": 6,
+          "mean": 0.008651,
+          "sd": 0.019823,
+          "ci95": [
+            -0.012152,
+            0.029454
+          ],
+          "t_stat": 1.069,
+          "p_student_t": 0.333932,
+          "p_sign_flip_perm": 0.34375,
+          "seeds_negative": "2/6",
+          "variance_ss_share_pct": 0.14,
+          "p_holm_7": 1.0,
+          "holm_fwer05_significant": false
+        },
+        "int_Q14_18_QAT_x_C2_Sparse_MoE": {
+          "n_seeds": 6,
+          "mean": -0.001746,
+          "sd": 0.00801,
+          "ci95": [
+            -0.010153,
+            0.00666
+          ],
+          "t_stat": -0.534,
+          "p_student_t": 0.616236,
+          "p_sign_flip_perm": 0.59375,
+          "seeds_negative": "4/6",
+          "variance_ss_share_pct": 0.01,
+          "p_holm_7": 1.0,
+          "holm_fwer05_significant": false
+        },
+        "int_Conv1D_k4_x_Q14_18_QAT_x_C2_Sparse_MoE": {
+          "n_seeds": 6,
+          "mean": 0.001055,
+          "sd": 0.011018,
+          "ci95": [
+            -0.010507,
+            0.012618
+          ],
+          "t_stat": 0.2346,
+          "p_student_t": 0.823855,
+          "p_sign_flip_perm": 0.8125,
+          "seeds_negative": "3/6",
+          "variance_ss_share_pct": 0.0,
+          "p_holm_7": 1.0,
+          "holm_fwer05_significant": false
+        }
+      },
+      "descriptive_ss_partition": {
+        "ss_total_from_cell_means": 0.1098385384,
+        "ss_total_from_yates_effects": 0.1098385384,
+        "parseval_ss_abs_error": 1.11e-16,
+        "sum_main_effects_ss_share_pct": 99.84,
+        "sum_interactions_ss_share_pct": 0.16,
+        "r_int_identity_abs_error": 1.332e-15
+      },
+      "aggregate_interaction_residual_R_int": {
+        "n_seeds": 6,
+        "mean": 0.00626,
+        "sd": 0.036922,
+        "ci95": [
+          -0.032487,
+          0.045007
+        ],
+        "t_stat": 0.4153,
+        "p_student_t": 0.695138,
+        "p_sign_flip_perm": 0.6875,
+        "seeds_negative": "1/6"
+      }
+    },
+    "conv1d_x_state_geometry_A0_vs_A4_24runs": {
+      "conv1d_on_uniform_A0": {
+        "n_seeds": 6,
+        "mean": -0.259261,
+        "sd": 0.021289,
+        "ci95": [
+          -0.281603,
+          -0.23692
+        ],
+        "t_stat": -29.8304,
+        "p_student_t": 7.93954e-07,
+        "p_sign_flip_perm": 0.03125,
+        "seeds_negative": "6/6"
+      },
+      "conv1d_on_pyramid_A4": {
+        "n_seeds": 6,
+        "mean": -0.231792,
+        "sd": 0.031023,
+        "ci95": [
+          -0.264349,
+          -0.199235
+        ],
+        "t_stat": -18.3015,
+        "p_student_t": 8.95522e-06,
+        "p_sign_flip_perm": 0.03125,
+        "seeds_negative": "6/6"
+      },
+      "interaction_conv1d_x_A4_vs_A0": {
+        "n_seeds": 6,
+        "mean": 0.02747,
+        "sd": 0.028216,
+        "ci95": [
+          -0.002142,
+          0.057081
+        ],
+        "t_stat": 2.3847,
+        "p_student_t": 0.062801,
+        "p_sign_flip_perm": 0.0625,
+        "seeds_negative": "1/6"
+      }
+    },
+    "capacity_matched_moe_vs_dense1923_18runs": {
+      "apparent_moe_vs_active_matched_dense": {
+        "n_seeds": 6,
+        "mean": -0.063662,
+        "sd": 0.041061,
+        "ci95": [
+          -0.106753,
+          -0.02057
+        ],
+        "t_stat": -3.7977,
+        "p_student_t": 0.012658,
+        "p_sign_flip_perm": 0.0625,
+        "seeds_negative": "5/6",
+        "p_holm_3": 0.037975,
+        "holm3_fwer05_significant": true
+      },
+      "true_moe_vs_total_param_matched_dense": {
+        "n_seeds": 6,
+        "mean": -0.026758,
+        "sd": 0.021826,
+        "ci95": [
+          -0.049663,
+          -0.003853
+        ],
+        "t_stat": -3.003,
+        "p_student_t": 0.029994,
+        "p_sign_flip_perm": 0.0625,
+        "seeds_negative": "5/6",
+        "p_holm_3": 0.059989,
+        "holm3_fwer05_significant": false
+      },
+      "total_param_dense_vs_active_matched_dense": {
+        "n_seeds": 6,
+        "mean": -0.036904,
+        "sd": 0.031236,
+        "ci95": [
+          -0.069683,
+          -0.004124
+        ],
+        "t_stat": -2.894,
+        "p_student_t": 0.034029,
+        "p_sign_flip_perm": 0.0625,
+        "seeds_negative": "5/6",
+        "p_holm_3": 0.059989,
+        "holm3_fwer05_significant": false
+      }
+    },
+    "full_17arm_6seed_ce_ledger": {
+      "A0_vanilla_rwkv7": [
+        6.20348,
+        6.26854,
+        6.24878,
+        6.19057,
+        6.2462,
+        6.28221
+      ],
+      "A1_forward_mri_pyramid": [
+        6.1878,
+        6.19712,
+        6.19847,
+        6.1826,
+        6.22782,
+        6.29594
+      ],
+      "A1m_middle_peaked_mri_pyramid": [
+        6.20304,
+        6.20376,
+        6.25662,
+        6.16458,
+        6.26871,
+        6.26392
+      ],
+      "A2_inverted_mri_pyramid": [
+        6.27371,
+        6.31844,
+        6.24166,
+        6.16203,
+        6.236,
+        6.23694
+      ],
+      "A3_forward_plus_so8_torus": [
+        6.18133,
+        6.23738,
+        6.20694,
+        6.22788,
+        6.31108,
+        6.22861
+      ],
+      "A3b_unconstrained_linear_seam": [
+        6.18321,
+        6.26485,
+        6.21139,
+        6.22414,
+        6.29054,
+        6.21837
+      ],
+      "A4_plus_liquid_dt_origin_gate": [
+        6.18837,
+        6.25535,
+        6.20037,
+        6.2172,
+        6.17975,
+        6.24063
+      ],
+      "A5a_plus_conv1d_only": [
+        5.9692,
+        5.99923,
+        5.98422,
+        5.95842,
+        5.99705,
+        5.9828
+      ],
+      "A5b_plus_q1418_qat_only": [
+        6.22043,
+        6.26853,
+        6.17773,
+        6.20348,
+        6.18169,
+        6.26423
+      ],
+      "A5c_plus_c2_sparse_moe_only": [
+        6.10335,
+        6.15718,
+        6.14226,
+        6.13292,
+        6.19521,
+        6.16878
+      ],
+      "A5_plus_c2_sparse_moe_qat": [
+        5.92633,
+        5.93582,
+        5.92982,
+        5.90165,
+        5.95054,
+        5.93677
+      ],
+      "A6_full_arkon_zero_rosa": [
+        5.87079,
+        5.90086,
+        5.86312,
+        5.8335,
+        5.89621,
+        5.87955
+      ],
+      "A0_plus_conv1d_only": [
+        5.973836,
+        5.986384,
+        6.006436,
+        5.934681,
+        5.983491,
+        5.999384
+      ],
+      "A4_plus_dense_matched_1923": [
+        6.128504,
+        6.195555,
+        6.167994,
+        6.149377,
+        6.189942,
+        6.228877
+      ],
+      "A5ab_plus_conv1d_qat": [
+        5.954252,
+        5.995973,
+        6.004542,
+        5.949666,
+        5.992313,
+        5.983294
+      ],
+      "A5ac_plus_conv1d_moe": [
+        5.932425,
+        5.947389,
+        5.930096,
+        5.903511,
+        5.946667,
+        5.940016
+      ],
+      "A5bc_plus_qat_moe": [
+        6.107485,
+        6.175715,
+        6.153582,
+        6.155489,
+        6.143629,
+        6.164605
+      ]
+    },
+    "newly_trained_31_runs": [
+      {
+        "arm": "A4_canary_check",
+        "seed": 20261215,
+        "total_params": 21428096,
+        "non_emb_params": 4650880,
+        "mean_ce_t256": 6.204701,
+        "mean_ppl_t256": 495.071,
+        "domain_ce_t256": {
+          "en_edu": 6.7818,
+          "ru_wiki": 5.685851,
+          "code_py": 5.749133,
+          "math": 6.602021
+        },
+        "moe_mi_bits": 0.0,
+        "elapsed_sec": 234.3
+      },
+      {
+        "arm": "A0_plus_conv1d_only",
+        "seed": 20261215,
+        "total_params": 21357056,
+        "non_emb_params": 4579840,
+        "mean_ce_t256": 5.973836,
+        "mean_ppl_t256": 393.01,
+        "domain_ce_t256": {
+          "en_edu": 6.667096,
+          "ru_wiki": 5.229079,
+          "code_py": 5.539561,
+          "math": 6.459607
+        },
+        "moe_mi_bits": 0.0,
+        "elapsed_sec": 226.5
+      },
+      {
+        "arm": "A0_plus_conv1d_only",
+        "seed": 20261216,
+        "total_params": 21357056,
+        "non_emb_params": 4579840,
+        "mean_ce_t256": 5.986384,
+        "mean_ppl_t256": 397.973,
+        "domain_ce_t256": {
+          "en_edu": 6.687653,
+          "ru_wiki": 5.28361,
+          "code_py": 5.573789,
+          "math": 6.400483
+        },
+        "moe_mi_bits": 0.0,
+        "elapsed_sec": 227.6
+      },
+      {
+        "arm": "A0_plus_conv1d_only",
+        "seed": 20261217,
+        "total_params": 21357056,
+        "non_emb_params": 4579840,
+        "mean_ce_t256": 6.006436,
+        "mean_ppl_t256": 406.034,
+        "domain_ce_t256": {
+          "en_edu": 6.699743,
+          "ru_wiki": 5.282643,
+          "code_py": 5.603113,
+          "math": 6.440244
+        },
+        "moe_mi_bits": 0.0,
+        "elapsed_sec": 227.0
+      },
+      {
+        "arm": "A0_plus_conv1d_only",
+        "seed": 20261218,
+        "total_params": 21357056,
+        "non_emb_params": 4579840,
+        "mean_ce_t256": 5.934681,
+        "mean_ppl_t256": 377.92,
+        "domain_ce_t256": {
+          "en_edu": 6.622583,
+          "ru_wiki": 5.190641,
+          "code_py": 5.537948,
+          "math": 6.387553
+        },
+        "moe_mi_bits": 0.0,
+        "elapsed_sec": 226.0
+      },
+      {
+        "arm": "A0_plus_conv1d_only",
+        "seed": 20261219,
+        "total_params": 21357056,
+        "non_emb_params": 4579840,
+        "mean_ce_t256": 5.983491,
+        "mean_ppl_t256": 396.823,
+        "domain_ce_t256": {
+          "en_edu": 6.659122,
+          "ru_wiki": 5.265718,
+          "code_py": 5.575386,
+          "math": 6.433739
+        },
+        "moe_mi_bits": 0.0,
+        "elapsed_sec": 235.8
+      },
+      {
+        "arm": "A0_plus_conv1d_only",
+        "seed": 20261220,
+        "total_params": 21357056,
+        "non_emb_params": 4579840,
+        "mean_ce_t256": 5.999384,
+        "mean_ppl_t256": 403.18,
+        "domain_ce_t256": {
+          "en_edu": 6.699122,
+          "ru_wiki": 5.278335,
+          "code_py": 5.622445,
+          "math": 6.397633
+        },
+        "moe_mi_bits": 0.0,
+        "elapsed_sec": 232.3
+      },
+      {
+        "arm": "A4_plus_dense_matched_1923",
+        "seed": 20261215,
+        "total_params": 24583040,
+        "non_emb_params": 7805824,
+        "mean_ce_t256": 6.128504,
+        "mean_ppl_t256": 458.749,
+        "domain_ce_t256": {
+          "en_edu": 6.719738,
+          "ru_wiki": 5.618161,
+          "code_py": 5.654304,
+          "math": 6.521814
+        },
+        "moe_mi_bits": 0.0,
+        "elapsed_sec": 253.2
+      },
+      {
+        "arm": "A4_plus_dense_matched_1923",
+        "seed": 20261216,
+        "total_params": 24583040,
+        "non_emb_params": 7805824,
+        "mean_ce_t256": 6.195555,
+        "mean_ppl_t256": 490.563,
+        "domain_ce_t256": {
+          "en_edu": 6.804085,
+          "ru_wiki": 5.709442,
+          "code_py": 5.719374,
+          "math": 6.549317
+        },
+        "moe_mi_bits": 0.0,
+        "elapsed_sec": 253.5
+      },
+      {
+        "arm": "A4_plus_dense_matched_1923",
+        "seed": 20261217,
+        "total_params": 24583040,
+        "non_emb_params": 7805824,
+        "mean_ce_t256": 6.167994,
+        "mean_ppl_t256": 477.228,
+        "domain_ce_t256": {
+          "en_edu": 6.807786,
+          "ru_wiki": 5.602739,
+          "code_py": 5.732341,
+          "math": 6.52911
+        },
+        "moe_mi_bits": 0.0,
+        "elapsed_sec": 253.8
+      },
+      {
+        "arm": "A4_plus_dense_matched_1923",
+        "seed": 20261218,
+        "total_params": 24583040,
+        "non_emb_params": 7805824,
+        "mean_ce_t256": 6.149377,
+        "mean_ppl_t256": 468.425,
+        "domain_ce_t256": {
+          "en_edu": 6.758379,
+          "ru_wiki": 5.65023,
+          "code_py": 5.6776,
+          "math": 6.511299
+        },
+        "moe_mi_bits": 0.0,
+        "elapsed_sec": 240.4
+      },
+      {
+        "arm": "A4_plus_dense_matched_1923",
+        "seed": 20261219,
+        "total_params": 24583040,
+        "non_emb_params": 7805824,
+        "mean_ce_t256": 6.189942,
+        "mean_ppl_t256": 487.818,
+        "domain_ce_t256": {
+          "en_edu": 6.800672,
+          "ru_wiki": 5.634844,
+          "code_py": 5.714031,
+          "math": 6.61022
+        },
+        "moe_mi_bits": 0.0,
+        "elapsed_sec": 247.7
+      },
+      {
+        "arm": "A4_plus_dense_matched_1923",
+        "seed": 20261220,
+        "total_params": 24583040,
+        "non_emb_params": 7805824,
+        "mean_ce_t256": 6.228877,
+        "mean_ppl_t256": 507.185,
+        "domain_ce_t256": {
+          "en_edu": 6.802938,
+          "ru_wiki": 5.732638,
+          "code_py": 5.842652,
+          "math": 6.537279
+        },
+        "moe_mi_bits": 0.0,
+        "elapsed_sec": 248.2
+      },
+      {
+        "arm": "A5ab_plus_conv1d_qat",
+        "seed": 20261215,
+        "total_params": 21434240,
+        "non_emb_params": 4657024,
+        "mean_ce_t256": 5.954252,
+        "mean_ppl_t256": 385.389,
+        "domain_ce_t256": {
+          "en_edu": 6.631126,
+          "ru_wiki": 5.221599,
+          "code_py": 5.540265,
+          "math": 6.42402
+        },
+        "moe_mi_bits": 0.0,
+        "elapsed_sec": 241.5
+      },
+      {
+        "arm": "A5ab_plus_conv1d_qat",
+        "seed": 20261216,
+        "total_params": 21434240,
+        "non_emb_params": 4657024,
+        "mean_ce_t256": 5.995973,
+        "mean_ppl_t256": 401.807,
+        "domain_ce_t256": {
+          "en_edu": 6.704109,
+          "ru_wiki": 5.292448,
+          "code_py": 5.584713,
+          "math": 6.402621
+        },
+        "moe_mi_bits": 0.0,
+        "elapsed_sec": 240.8
+      },
+      {
+        "arm": "A5ab_plus_conv1d_qat",
+        "seed": 20261217,
+        "total_params": 21434240,
+        "non_emb_params": 4657024,
+        "mean_ce_t256": 6.004542,
+        "mean_ppl_t256": 405.265,
+        "domain_ce_t256": {
+          "en_edu": 6.700696,
+          "ru_wiki": 5.268054,
+          "code_py": 5.617774,
+          "math": 6.431643
+        },
+        "moe_mi_bits": 0.0,
+        "elapsed_sec": 247.1
+      },
+      {
+        "arm": "A5ab_plus_conv1d_qat",
+        "seed": 20261218,
+        "total_params": 21434240,
+        "non_emb_params": 4657024,
+        "mean_ce_t256": 5.949666,
+        "mean_ppl_t256": 383.625,
+        "domain_ce_t256": {
+          "en_edu": 6.650697,
+          "ru_wiki": 5.209289,
+          "code_py": 5.53577,
+          "math": 6.402909
+        },
+        "moe_mi_bits": 0.0,
+        "elapsed_sec": 242.9
+      },
+      {
+        "arm": "A5ab_plus_conv1d_qat",
+        "seed": 20261219,
+        "total_params": 21434240,
+        "non_emb_params": 4657024,
+        "mean_ce_t256": 5.992313,
+        "mean_ppl_t256": 400.34,
+        "domain_ce_t256": {
+          "en_edu": 6.690744,
+          "ru_wiki": 5.254016,
+          "code_py": 5.583721,
+          "math": 6.440773
+        },
+        "moe_mi_bits": 0.0,
+        "elapsed_sec": 242.0
+      },
+      {
+        "arm": "A5ab_plus_conv1d_qat",
+        "seed": 20261220,
+        "total_params": 21434240,
+        "non_emb_params": 4657024,
+        "mean_ce_t256": 5.983294,
+        "mean_ppl_t256": 396.745,
+        "domain_ce_t256": {
+          "en_edu": 6.694147,
+          "ru_wiki": 5.224505,
+          "code_py": 5.63645,
+          "math": 6.378073
+        },
+        "moe_mi_bits": 0.0,
+        "elapsed_sec": 242.5
+      },
+      {
+        "arm": "A5ac_plus_conv1d_moe",
+        "seed": 20261215,
+        "total_params": 24589184,
+        "non_emb_params": 7811968,
+        "mean_ce_t256": 5.932425,
+        "mean_ppl_t256": 377.068,
+        "domain_ce_t256": {
+          "en_edu": 6.635647,
+          "ru_wiki": 5.161966,
+          "code_py": 5.521736,
+          "math": 6.41035
+        },
+        "moe_mi_bits": 0.0251,
+        "elapsed_sec": 319.3
+      },
+      {
+        "arm": "A5ac_plus_conv1d_moe",
+        "seed": 20261216,
+        "total_params": 24589184,
+        "non_emb_params": 7811968,
+        "mean_ce_t256": 5.947389,
+        "mean_ppl_t256": 382.753,
+        "domain_ce_t256": {
+          "en_edu": 6.645894,
+          "ru_wiki": 5.21174,
+          "code_py": 5.564442,
+          "math": 6.367481
+        },
+        "moe_mi_bits": 0.0393,
+        "elapsed_sec": 333.4
+      },
+      {
+        "arm": "A5ac_plus_conv1d_moe",
+        "seed": 20261217,
+        "total_params": 24589184,
+        "non_emb_params": 7811968,
+        "mean_ce_t256": 5.930096,
+        "mean_ppl_t256": 376.191,
+        "domain_ce_t256": {
+          "en_edu": 6.675755,
+          "ru_wiki": 5.157215,
+          "code_py": 5.501315,
+          "math": 6.3861
+        },
+        "moe_mi_bits": 0.0281,
+        "elapsed_sec": 325.7
+      },
+      {
+        "arm": "A5ac_plus_conv1d_moe",
+        "seed": 20261218,
+        "total_params": 24589184,
+        "non_emb_params": 7811968,
+        "mean_ce_t256": 5.903511,
+        "mean_ppl_t256": 366.322,
+        "domain_ce_t256": {
+          "en_edu": 6.607324,
+          "ru_wiki": 5.130579,
+          "code_py": 5.478018,
+          "math": 6.398125
+        },
+        "moe_mi_bits": 0.0507,
+        "elapsed_sec": 325.9
+      },
+      {
+        "arm": "A5ac_plus_conv1d_moe",
+        "seed": 20261219,
+        "total_params": 24589184,
+        "non_emb_params": 7811968,
+        "mean_ce_t256": 5.946667,
+        "mean_ppl_t256": 382.477,
+        "domain_ce_t256": {
+          "en_edu": 6.652632,
+          "ru_wiki": 5.174732,
+          "code_py": 5.542851,
+          "math": 6.416454
+        },
+        "moe_mi_bits": 0.0215,
+        "elapsed_sec": 326.4
+      },
+      {
+        "arm": "A5ac_plus_conv1d_moe",
+        "seed": 20261220,
+        "total_params": 24589184,
+        "non_emb_params": 7811968,
+        "mean_ce_t256": 5.940016,
+        "mean_ppl_t256": 379.941,
+        "domain_ce_t256": {
+          "en_edu": 6.66073,
+          "ru_wiki": 5.160401,
+          "code_py": 5.609915,
+          "math": 6.329017
+        },
+        "moe_mi_bits": 0.0332,
+        "elapsed_sec": 328.3
+      },
+      {
+        "arm": "A5bc_plus_qat_moe",
+        "seed": 20261215,
+        "total_params": 24583040,
+        "non_emb_params": 7805824,
+        "mean_ce_t256": 6.107485,
+        "mean_ppl_t256": 449.208,
+        "domain_ce_t256": {
+          "en_edu": 6.729119,
+          "ru_wiki": 5.498123,
+          "code_py": 5.659032,
+          "math": 6.543667
+        },
+        "moe_mi_bits": 0.0867,
+        "elapsed_sec": 335.5
+      },
+      {
+        "arm": "A5bc_plus_qat_moe",
+        "seed": 20261216,
+        "total_params": 24583040,
+        "non_emb_params": 7805824,
+        "mean_ce_t256": 6.175715,
+        "mean_ppl_t256": 480.927,
+        "domain_ce_t256": {
+          "en_edu": 6.7887,
+          "ru_wiki": 5.654648,
+          "code_py": 5.711586,
+          "math": 6.547928
+        },
+        "moe_mi_bits": 0.034,
+        "elapsed_sec": 331.3
+      },
+      {
+        "arm": "A5bc_plus_qat_moe",
+        "seed": 20261217,
+        "total_params": 24583040,
+        "non_emb_params": 7805824,
+        "mean_ce_t256": 6.153582,
+        "mean_ppl_t256": 470.399,
+        "domain_ce_t256": {
+          "en_edu": 6.815026,
+          "ru_wiki": 5.57829,
+          "code_py": 5.706465,
+          "math": 6.514547
+        },
+        "moe_mi_bits": 0.0903,
+        "elapsed_sec": 331.9
+      },
+      {
+        "arm": "A5bc_plus_qat_moe",
+        "seed": 20261218,
+        "total_params": 24583040,
+        "non_emb_params": 7805824,
+        "mean_ce_t256": 6.155489,
+        "mean_ppl_t256": 471.297,
+        "domain_ce_t256": {
+          "en_edu": 6.748518,
+          "ru_wiki": 5.650036,
+          "code_py": 5.692549,
+          "math": 6.530854
+        },
+        "moe_mi_bits": 0.0764,
+        "elapsed_sec": 330.5
+      },
+      {
+        "arm": "A5bc_plus_qat_moe",
+        "seed": 20261219,
+        "total_params": 24583040,
+        "non_emb_params": 7805824,
+        "mean_ce_t256": 6.143629,
+        "mean_ppl_t256": 465.741,
+        "domain_ce_t256": {
+          "en_edu": 6.743753,
+          "ru_wiki": 5.589211,
+          "code_py": 5.691697,
+          "math": 6.549854
+        },
+        "moe_mi_bits": 0.0495,
+        "elapsed_sec": 331.8
+      },
+      {
+        "arm": "A5bc_plus_qat_moe",
+        "seed": 20261220,
+        "total_params": 24583040,
+        "non_emb_params": 7805824,
+        "mean_ce_t256": 6.164605,
+        "mean_ppl_t256": 475.613,
+        "domain_ce_t256": {
+          "en_edu": 6.771765,
+          "ru_wiki": 5.602551,
+          "code_py": 5.778348,
+          "math": 6.505754
+        },
+        "moe_mi_bits": 0.0701,
+        "elapsed_sec": 330.6
+      }
+    ]
+  },
+  "tier2_scaled_0p84b_837m_t1024_factorial_ladder": {
+    "architecture_scale": {
+      "n_layers": 24,
+      "d_model": 1280,
+      "vocab_size": 65536,
+      "seq_len_train_eval": 1024,
+      "active_matched_dense_params_no_conv": 522849280,
+      "active_matched_dense_params_with_conv": 522972160,
+      "sparse_moe_total_params_with_conv": 837729280,
+      "sparse_moe_active_params_with_conv": 523156480,
+      "total_param_matched_dense_params_with_conv": 837729280,
+      "exact_param_diff_S111_moe_minus_S11D_dense": 0,
+      "tokens_per_run": 655360,
+      "n_paired_seeds": 3,
+      "n_total_0p84b_runs": 27
+    },
+    "yates_2x2x2_at_T1024": {
+      "n_seeds": 3,
+      "factor_names": [
+        "FIR4_identity_init_vs_boxcar2",
+        "Pyramid_State_64_128_256",
+        "C2_Sparse_MoE_837M"
+      ],
+      "cells": {
+        "000": {
+          "mean_ce": 8.083162,
+          "sd_ce": 0.084509,
+          "mean_ppl": 3247.055,
+          "ppl_of_mean_ce": 3239.459,
+          "delta_ce_vs_000": 0.0
+        },
+        "100": {
+          "mean_ce": 7.650716,
+          "sd_ce": 0.05233,
+          "mean_ppl": 2104.053,
+          "ppl_of_mean_ce": 2102.149,
+          "delta_ce_vs_000": -0.432446
+        },
+        "010": {
+          "mean_ce": 8.092007,
+          "sd_ce": 0.111883,
+          "mean_ppl": 3281.606,
+          "ppl_of_mean_ce": 3268.24,
+          "delta_ce_vs_000": 0.008845
+        },
+        "001": {
+          "mean_ce": 7.729927,
+          "sd_ce": 0.039549,
+          "mean_ppl": 2276.631,
+          "ppl_of_mean_ce": 2275.435,
+          "delta_ce_vs_000": -0.353235
+        },
+        "110": {
+          "mean_ce": 7.688095,
+          "sd_ce": 0.060755,
+          "mean_ppl": 2184.876,
+          "ppl_of_mean_ce": 2182.214,
+          "delta_ce_vs_000": -0.395066
+        },
+        "101": {
+          "mean_ce": 7.330948,
+          "sd_ce": 0.022971,
+          "mean_ppl": 1527.098,
+          "ppl_of_mean_ce": 1526.828,
+          "delta_ce_vs_000": -0.752214
+        },
+        "011": {
+          "mean_ce": 7.737009,
+          "sd_ce": 0.04145,
+          "mean_ppl": 2292.931,
+          "ppl_of_mean_ce": 2291.608,
+          "delta_ce_vs_000": -0.346153
+        },
+        "111": {
+          "mean_ce": 7.350542,
+          "sd_ce": 0.036031,
+          "mean_ppl": 1557.717,
+          "ppl_of_mean_ce": 1557.04,
+          "delta_ce_vs_000": -0.73262
+        }
+      },
+      "orthogonal_yates_effects": {
+        "main_FIR4_identity_init_vs_boxcar2": {
+          "n_seeds": 3,
+          "mean": -0.405451,
+          "sd": 0.024779,
+          "ci95": [
+            -0.467006,
+            -0.343896
+          ],
+          "t_stat": -28.3406,
+          "p_student_t": 0.001243,
+          "p_sign_flip_perm": 0.25,
+          "seeds_negative": "3/3",
+          "variance_ss_share_pct": 58.38,
+          "p_holm_7": 0.008699,
+          "holm_fwer05_significant": true
+        },
+        "main_Pyramid_State_64_128_256": {
+          "n_seeds": 3,
+          "mean": 0.018225,
+          "sd": 0.014832,
+          "ci95": [
+            -0.01862,
+            0.05507
+          ],
+          "t_stat": 2.1283,
+          "p_student_t": 0.167108,
+          "p_sign_flip_perm": 0.25,
+          "seeds_negative": "0/3",
+          "variance_ss_share_pct": 0.12,
+          "p_holm_7": 0.668434,
+          "holm_fwer05_significant": false
+        },
+        "main_C2_Sparse_MoE_837M": {
+          "n_seeds": 3,
+          "mean": -0.341389,
+          "sd": 0.062881,
+          "ci95": [
+            -0.497595,
+            -0.185183
+          ],
+          "t_stat": -9.4035,
+          "p_student_t": 0.011121,
+          "p_sign_flip_perm": 0.25,
+          "seeds_negative": "3/3",
+          "variance_ss_share_pct": 41.39,
+          "p_holm_7": 0.066724,
+          "holm_fwer05_significant": false
+        },
+        "int_FIR4_identity_init_vs_boxcar2_x_Pyramid_State_64_128_256": {
+          "n_seeds": 3,
+          "mean": 0.010262,
+          "sd": 0.005778,
+          "ci95": [
+            -0.004092,
+            0.024615
+          ],
+          "t_stat": 3.0761,
+          "p_student_t": 0.091421,
+          "p_sign_flip_perm": 0.25,
+          "seeds_negative": "0/3",
+          "variance_ss_share_pct": 0.04,
+          "p_holm_7": 0.457105,
+          "holm_fwer05_significant": false
+        },
+        "int_FIR4_identity_init_vs_boxcar2_x_C2_Sparse_MoE_837M": {
+          "n_seeds": 3,
+          "mean": 0.012728,
+          "sd": 0.019631,
+          "ci95": [
+            -0.036038,
+            0.061493
+          ],
+          "t_stat": 1.123,
+          "p_student_t": 0.378134,
+          "p_sign_flip_perm": 0.5,
+          "seeds_negative": "1/3",
+          "variance_ss_share_pct": 0.06,
+          "p_holm_7": 1.0,
+          "holm_fwer05_significant": false
+        },
+        "int_Pyramid_State_64_128_256_x_C2_Sparse_MoE_837M": {
+          "n_seeds": 3,
+          "mean": -0.004887,
+          "sd": 0.006744,
+          "ci95": [
+            -0.021639,
+            0.011865
+          ],
+          "t_stat": -1.2552,
+          "p_student_t": 0.336194,
+          "p_sign_flip_perm": 0.5,
+          "seeds_negative": "2/3",
+          "variance_ss_share_pct": 0.01,
+          "p_holm_7": 1.0,
+          "holm_fwer05_significant": false
+        },
+        "int_FIR4_identity_init_vs_boxcar2_x_Pyramid_State_64_128_256_x_C2_Sparse_MoE_837M": {
+          "n_seeds": 3,
+          "mean": -0.004006,
+          "sd": 0.011583,
+          "ci95": [
+            -0.032778,
+            0.024767
+          ],
+          "t_stat": -0.599,
+          "p_student_t": 0.609987,
+          "p_sign_flip_perm": 0.75,
+          "seeds_negative": "2/3",
+          "variance_ss_share_pct": 0.01,
+          "p_holm_7": 1.0,
+          "holm_fwer05_significant": false
+        }
+      },
+      "descriptive_ss_partition": {
+        "ss_total_from_cell_means": 0.5631520094,
+        "ss_total_from_yates_effects": 0.5631520094,
+        "parseval_ss_abs_error": 4.441e-16,
+        "sum_main_effects_ss_share_pct": 99.89,
+        "sum_interactions_ss_share_pct": 0.11,
+        "r_int_identity_abs_error": 1.332e-15
+      },
+      "aggregate_interaction_residual_R_int": {
+        "n_seeds": 3,
+        "mean": 0.044216,
+        "sd": 0.013203,
+        "ci95": [
+          0.011417,
+          0.077015
+        ],
+        "t_stat": 5.8004,
+        "p_student_t": 0.028459,
+        "p_sign_flip_perm": 0.25,
+        "seeds_negative": "0/3"
+      }
+    },
+    "yates_2x2x2_at_T256": {
+      "n_seeds": 3,
+      "factor_names": [
+        "FIR4_identity_init_vs_boxcar2",
+        "Pyramid_State_64_128_256",
+        "C2_Sparse_MoE_837M"
+      ],
+      "cells": {
+        "000": {
+          "mean_ce": 7.912001,
+          "sd_ce": 0.094683,
+          "mean_ppl": 2737.88,
+          "ppl_of_mean_ce": 2729.847,
+          "delta_ce_vs_000": 0.0
+        },
+        "100": {
+          "mean_ce": 7.429893,
+          "sd_ce": 0.066809,
+          "mean_ppl": 1688.139,
+          "ppl_of_mean_ce": 1685.627,
+          "delta_ce_vs_000": -0.482108
+        },
+        "010": {
+          "mean_ce": 7.921927,
+          "sd_ce": 0.114752,
+          "mean_ppl": 2768.938,
+          "ppl_of_mean_ce": 2757.078,
+          "delta_ce_vs_000": 0.009926
+        },
+        "001": {
+          "mean_ce": 7.540005,
+          "sd_ce": 0.021725,
+          "mean_ppl": 1882.134,
+          "ppl_of_mean_ce": 1881.839,
+          "delta_ce_vs_000": -0.371996
+        },
+        "110": {
+          "mean_ce": 7.469977,
+          "sd_ce": 0.061892,
+          "mean_ppl": 1756.785,
+          "ppl_of_mean_ce": 1754.567,
+          "delta_ce_vs_000": -0.442023
+        },
+        "101": {
+          "mean_ce": 7.111338,
+          "sd_ce": 0.006292,
+          "mean_ppl": 1225.803,
+          "ppl_of_mean_ce": 1225.787,
+          "delta_ce_vs_000": -0.800662
+        },
+        "011": {
+          "mean_ce": 7.547483,
+          "sd_ce": 0.020745,
+          "mean_ppl": 1896.236,
+          "ppl_of_mean_ce": 1895.964,
+          "delta_ce_vs_000": -0.364518
+        },
+        "111": {
+          "mean_ce": 7.130996,
+          "sd_ce": 0.01774,
+          "mean_ppl": 1250.253,
+          "ppl_of_mean_ce": 1250.122,
+          "delta_ce_vs_000": -0.781004
+        }
+      },
+      "orthogonal_yates_effects": {
+        "main_FIR4_identity_init_vs_boxcar2": {
+          "n_seeds": 3,
+          "mean": -0.444803,
+          "sd": 0.029755,
+          "ci95": [
+            -0.518718,
+            -0.370887
+          ],
+          "t_stat": -25.8921,
+          "p_student_t": 0.001488,
+          "p_sign_flip_perm": 0.25,
+          "seeds_negative": "3/3",
+          "variance_ss_share_pct": 61.43,
+          "p_holm_7": 0.010418,
+          "holm_fwer05_significant": true
+        },
+        "main_Pyramid_State_64_128_256": {
+          "n_seeds": 3,
+          "mean": 0.019287,
+          "sd": 0.015142,
+          "ci95": [
+            -0.018328,
+            0.056902
+          ],
+          "t_stat": 2.2061,
+          "p_student_t": 0.158126,
+          "p_sign_flip_perm": 0.25,
+          "seeds_negative": "0/3",
+          "variance_ss_share_pct": 0.12,
+          "p_holm_7": 0.559742,
+          "holm_fwer05_significant": false
+        },
+        "main_C2_Sparse_MoE_837M": {
+          "n_seeds": 3,
+          "mean": -0.350994,
+          "sd": 0.070179,
+          "ci95": [
+            -0.525328,
+            -0.17666
+          ],
+          "t_stat": -8.6627,
+          "p_student_t": 0.013065,
+          "p_sign_flip_perm": 0.25,
+          "seeds_negative": "3/3",
+          "variance_ss_share_pct": 38.25,
+          "p_holm_7": 0.078391,
+          "holm_fwer05_significant": false
+        },
+        "int_FIR4_identity_init_vs_boxcar2_x_Pyramid_State_64_128_256": {
+          "n_seeds": 3,
+          "mean": 0.010585,
+          "sd": 0.005902,
+          "ci95": [
+            -0.004077,
+            0.025246
+          ],
+          "t_stat": 3.1062,
+          "p_student_t": 0.089887,
+          "p_sign_flip_perm": 0.25,
+          "seeds_negative": "0/3",
+          "variance_ss_share_pct": 0.03,
+          "p_holm_7": 0.449435,
+          "holm_fwer05_significant": false
+        },
+        "int_FIR4_identity_init_vs_boxcar2_x_C2_Sparse_MoE_837M": {
+          "n_seeds": 3,
+          "mean": 0.022226,
+          "sd": 0.016524,
+          "ci95": [
+            -0.018822,
+            0.063274
+          ],
+          "t_stat": 2.3298,
+          "p_student_t": 0.145166,
+          "p_sign_flip_perm": 0.25,
+          "seeds_negative": "0/3",
+          "variance_ss_share_pct": 0.15,
+          "p_holm_7": 0.559742,
+          "holm_fwer05_significant": false
+        },
+        "int_Pyramid_State_64_128_256_x_C2_Sparse_MoE_837M": {
+          "n_seeds": 3,
+          "mean": -0.005719,
+          "sd": 0.004155,
+          "ci95": [
+            -0.01604,
+            0.004602
+          ],
+          "t_stat": -2.3841,
+          "p_student_t": 0.139936,
+          "p_sign_flip_perm": 0.25,
+          "seeds_negative": "3/3",
+          "variance_ss_share_pct": 0.01,
+          "p_holm_7": 0.559742,
+          "holm_fwer05_significant": false
+        },
+        "int_FIR4_identity_init_vs_boxcar2_x_Pyramid_State_64_128_256_x_C2_Sparse_MoE_837M": {
+          "n_seeds": 3,
+          "mean": -0.004495,
+          "sd": 0.010493,
+          "ci95": [
+            -0.030561,
+            0.021572
+          ],
+          "t_stat": -0.7419,
+          "p_student_t": 0.535449,
+          "p_sign_flip_perm": 0.75,
+          "seeds_negative": "2/3",
+          "variance_ss_share_pct": 0.01,
+          "p_holm_7": 0.559742,
+          "holm_fwer05_significant": false
+        }
+      },
+      "descriptive_ss_partition": {
+        "ss_total_from_cell_means": 0.6441537281,
+        "ss_total_from_yates_effects": 0.6441537281,
+        "parseval_ss_abs_error": 2.22e-16,
+        "sum_main_effects_ss_share_pct": 99.8,
+        "sum_interactions_ss_share_pct": 0.2,
+        "r_int_identity_abs_error": 1.776e-15
+      },
+      "aggregate_interaction_residual_R_int": {
+        "n_seeds": 3,
+        "mean": 0.063173,
+        "sd": 0.019573,
+        "ci95": [
+          0.014552,
+          0.111794
+        ],
+        "t_stat": 5.5904,
+        "p_student_t": 0.030539,
+        "p_sign_flip_perm": 0.25,
+        "seeds_negative": "0/3"
+      }
+    },
+    "capacity_matched_moe837m_vs_dense837m_at_T1024": {
+      "apparent_moe_vs_active_matched_dense": {
+        "n_seeds": 3,
+        "mean": -0.337553,
+        "sd": 0.035827,
+        "ci95": [
+          -0.426552,
+          -0.248555
+        ],
+        "t_stat": -16.319,
+        "p_student_t": 0.003734,
+        "p_sign_flip_perm": 0.25,
+        "seeds_negative": "3/3",
+        "p_holm_3": 0.010227,
+        "holm3_fwer05_significant": true
+      },
+      "true_moe_vs_total_param_matched_dense": {
+        "n_seeds": 3,
+        "mean": -0.171573,
+        "sd": 0.0196,
+        "ci95": [
+          -0.220261,
+          -0.122885
+        ],
+        "t_stat": -15.1622,
+        "p_student_t": 0.004322,
+        "p_sign_flip_perm": 0.25,
+        "seeds_negative": "3/3",
+        "p_holm_3": 0.010227,
+        "holm3_fwer05_significant": true
+      },
+      "total_param_dense_vs_active_matched_dense": {
+        "n_seeds": 3,
+        "mean": -0.165981,
+        "sd": 0.016828,
+        "ci95": [
+          -0.207784,
+          -0.124177
+        ],
+        "t_stat": -17.0837,
+        "p_student_t": 0.003409,
+        "p_sign_flip_perm": 0.25,
+        "seeds_negative": "3/3",
+        "p_holm_3": 0.010227,
+        "holm3_fwer05_significant": true
+      }
+    },
+    "capacity_matched_moe837m_vs_dense837m_at_T256": {
+      "apparent_moe_vs_active_matched_dense": {
+        "n_seeds": 3,
+        "mean": -0.338981,
+        "sd": 0.045529,
+        "ci95": [
+          -0.45208,
+          -0.225882
+        ],
+        "t_stat": -12.8959,
+        "p_student_t": 0.005959,
+        "p_sign_flip_perm": 0.25,
+        "seeds_negative": "3/3",
+        "p_holm_3": 0.011919,
+        "holm3_fwer05_significant": true
+      },
+      "true_moe_vs_total_param_matched_dense": {
+        "n_seeds": 3,
+        "mean": -0.164548,
+        "sd": 0.038399,
+        "ci95": [
+          -0.259936,
+          -0.06916
+        ],
+        "t_stat": -7.4222,
+        "p_student_t": 0.017673,
+        "p_sign_flip_perm": 0.25,
+        "seeds_negative": "3/3",
+        "p_holm_3": 0.017673,
+        "holm3_fwer05_significant": true
+      },
+      "total_param_dense_vs_active_matched_dense": {
+        "n_seeds": 3,
+        "mean": -0.174433,
+        "sd": 0.016943,
+        "ci95": [
+          -0.216522,
+          -0.132345
+        ],
+        "t_stat": -17.8322,
+        "p_student_t": 0.00313,
+        "p_sign_flip_perm": 0.25,
+        "seeds_negative": "3/3",
+        "p_holm_3": 0.00939,
+        "holm3_fwer05_significant": true
+      }
+    },
+    "late_minus_early_ce_conv1d_yates_main_effect": {
+      "n_seeds": 3,
+      "mean": -0.022727,
+      "sd": 0.008772,
+      "ci95": [
+        -0.044517,
+        -0.000936
+      ],
+      "t_stat": -4.4875,
+      "p_student_t": 0.04624,
+      "p_sign_flip_perm": 0.25,
+      "seeds_negative": "3/3"
+    },
+    "per_arm_shards": [
+      {
+        "tier": "tier2_scaled_0p84b",
+        "arm": "S000_uniform_shift2_dense523m",
+        "code": "000",
+        "gpu_name": "Tesla T4",
+        "mean_ce_t1024_3seed": 8.083162,
+        "mean_ce_t256_3seed": 7.912001,
+        "mean_late_minus_early_ce": 0.013084,
+        "mean_conv1d_past_tap_share": 0.0,
+        "mean_moe_mi_bits": 0.0,
+        "runs": [
+          {
+            "arm": "S000_uniform_shift2_dense523m",
+            "code": "000",
+            "seed": 20261215,
+            "total_params": 522849280,
+            "active_params": 522849280,
+            "non_emb_params": 438963200,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 8.123945,
+            "mean_ppl_t1024": 3374.306,
+            "mean_ce_t256": 7.981905,
+            "mean_ppl_t256": 2927.503,
+            "late_minus_early_ce_t1024": -0.004206,
+            "domain_ce_t1024": {
+              "en_edu": 8.167536,
+              "ru_wiki": 8.145552,
+              "code_py": 8.159303,
+              "math": 8.023389
+            },
+            "domain_ce_t256": {
+              "en_edu": 8.108141,
+              "ru_wiki": 8.132093,
+              "code_py": 7.733356,
+              "math": 7.954031
+            },
+            "conv1d_past_tap_energy_share": 0.0,
+            "moe_mi_bits": 0.0,
+            "peak_vram_mib": 7990.22,
+            "elapsed_sec": 2415.0
+          },
+          {
+            "arm": "S000_uniform_shift2_dense523m",
+            "code": "000",
+            "seed": 20261216,
+            "total_params": 522849280,
+            "active_params": 522849280,
+            "non_emb_params": 438963200,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.985996,
+            "mean_ppl_t1024": 2939.503,
+            "mean_ce_t256": 7.804248,
+            "mean_ppl_t256": 2450.992,
+            "late_minus_early_ce_t1024": 0.025437,
+            "domain_ce_t1024": {
+              "en_edu": 7.906771,
+              "ru_wiki": 7.794624,
+              "code_py": 8.321711,
+              "math": 7.920877
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.827899,
+              "ru_wiki": 7.820843,
+              "code_py": 7.724464,
+              "math": 7.843786
+            },
+            "conv1d_past_tap_energy_share": 0.0,
+            "moe_mi_bits": 0.0,
+            "peak_vram_mib": 7990.22,
+            "elapsed_sec": 2420.6
+          },
+          {
+            "arm": "S000_uniform_shift2_dense523m",
+            "code": "000",
+            "seed": 20261217,
+            "total_params": 522849280,
+            "active_params": 522849280,
+            "non_emb_params": 438963200,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 8.139544,
+            "mean_ppl_t1024": 3427.353,
+            "mean_ce_t256": 7.949849,
+            "mean_ppl_t256": 2835.148,
+            "late_minus_early_ce_t1024": 0.018021,
+            "domain_ce_t1024": {
+              "en_edu": 8.101345,
+              "ru_wiki": 7.915456,
+              "code_py": 8.487627,
+              "math": 8.053746
+            },
+            "domain_ce_t256": {
+              "en_edu": 8.052452,
+              "ru_wiki": 7.907979,
+              "code_py": 7.856792,
+              "math": 7.982174
+            },
+            "conv1d_past_tap_energy_share": 0.0,
+            "moe_mi_bits": 0.0,
+            "peak_vram_mib": 7990.22,
+            "elapsed_sec": 2454.6
+          }
+        ]
+      },
+      {
+        "tier": "tier2_scaled_0p84b",
+        "arm": "S100_uniform_conv1d_dense523m",
+        "code": "100",
+        "gpu_name": "Tesla T4",
+        "mean_ce_t1024_3seed": 7.650716,
+        "mean_ce_t256_3seed": 7.429893,
+        "mean_late_minus_early_ce": -0.006545,
+        "mean_conv1d_past_tap_share": 2.7e-05,
+        "mean_moe_mi_bits": 0.0,
+        "runs": [
+          {
+            "arm": "S100_uniform_conv1d_dense523m",
+            "code": "100",
+            "seed": 20261215,
+            "total_params": 522972160,
+            "active_params": 522972160,
+            "non_emb_params": 439086080,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.690546,
+            "mean_ppl_t1024": 2187.568,
+            "mean_ce_t256": 7.498171,
+            "mean_ppl_t256": 1804.739,
+            "late_minus_early_ce_t1024": -0.032471,
+            "domain_ce_t1024": {
+              "en_edu": 7.715671,
+              "ru_wiki": 7.48235,
+              "code_py": 7.934664,
+              "math": 7.629497
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.683594,
+              "ru_wiki": 7.466202,
+              "code_py": 7.270617,
+              "math": 7.572272
+            },
+            "conv1d_past_tap_energy_share": 2.6e-05,
+            "moe_mi_bits": 0.0,
+            "peak_vram_mib": 7991.63,
+            "elapsed_sec": 2470.2
+          },
+          {
+            "arm": "S100_uniform_conv1d_dense523m",
+            "code": "100",
+            "seed": 20261216,
+            "total_params": 522972160,
+            "active_params": 522972160,
+            "non_emb_params": 439086080,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.591449,
+            "mean_ppl_t1024": 1981.182,
+            "mean_ce_t256": 7.364656,
+            "mean_ppl_t256": 1579.172,
+            "late_minus_early_ce_t1024": 0.012273,
+            "domain_ce_t1024": {
+              "en_edu": 7.514266,
+              "ru_wiki": 7.345862,
+              "code_py": 7.961738,
+              "math": 7.543929
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.453476,
+              "ru_wiki": 7.362019,
+              "code_py": 7.182257,
+              "math": 7.460872
+            },
+            "conv1d_past_tap_energy_share": 2.8e-05,
+            "moe_mi_bits": 0.0,
+            "peak_vram_mib": 7991.63,
+            "elapsed_sec": 2443.3
+          },
+          {
+            "arm": "S100_uniform_conv1d_dense523m",
+            "code": "100",
+            "seed": 20261217,
+            "total_params": 522972160,
+            "active_params": 522972160,
+            "non_emb_params": 439086080,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.670152,
+            "mean_ppl_t1024": 2143.407,
+            "mean_ce_t256": 7.426851,
+            "mean_ppl_t256": 1680.506,
+            "late_minus_early_ce_t1024": 0.000564,
+            "domain_ce_t1024": {
+              "en_edu": 7.598488,
+              "ru_wiki": 7.446951,
+              "code_py": 8.00755,
+              "math": 7.627618
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.555112,
+              "ru_wiki": 7.454324,
+              "code_py": 7.148186,
+              "math": 7.54978
+            },
+            "conv1d_past_tap_energy_share": 2.8e-05,
+            "moe_mi_bits": 0.0,
+            "peak_vram_mib": 7991.63,
+            "elapsed_sec": 2439.9
+          }
+        ]
+      },
+      {
+        "tier": "tier2_scaled_0p84b",
+        "arm": "S010_pyramid_shift2_dense523m",
+        "code": "010",
+        "gpu_name": "Tesla T4",
+        "mean_ce_t1024_3seed": 8.092007,
+        "mean_ce_t256_3seed": 7.921927,
+        "mean_late_minus_early_ce": 0.014475,
+        "mean_conv1d_past_tap_share": 0.0,
+        "mean_moe_mi_bits": 0.0,
+        "runs": [
+          {
+            "arm": "S010_pyramid_shift2_dense523m",
+            "code": "010",
+            "seed": 20261215,
+            "total_params": 522849280,
+            "active_params": 522849280,
+            "non_emb_params": 438963200,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 8.147737,
+            "mean_ppl_t1024": 3455.549,
+            "mean_ce_t256": 7.999511,
+            "mean_ppl_t256": 2979.5,
+            "late_minus_early_ce_t1024": 0.003305,
+            "domain_ce_t1024": {
+              "en_edu": 8.190494,
+              "ru_wiki": 8.144606,
+              "code_py": 8.212986,
+              "math": 8.042861
+            },
+            "domain_ce_t256": {
+              "en_edu": 8.128283,
+              "ru_wiki": 8.130064,
+              "code_py": 7.769185,
+              "math": 7.970511
+            },
+            "conv1d_past_tap_energy_share": 0.0,
+            "moe_mi_bits": 0.0,
+            "peak_vram_mib": 7990.22,
+            "elapsed_sec": 2499.3
+          },
+          {
+            "arm": "S010_pyramid_shift2_dense523m",
+            "code": "010",
+            "seed": 20261216,
+            "total_params": 522849280,
+            "active_params": 522849280,
+            "non_emb_params": 438963200,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.963204,
+            "mean_ppl_t1024": 2873.264,
+            "mean_ce_t256": 7.79011,
+            "mean_ppl_t256": 2416.584,
+            "late_minus_early_ce_t1024": 0.016233,
+            "domain_ce_t1024": {
+              "en_edu": 7.916718,
+              "ru_wiki": 7.780529,
+              "code_py": 8.245328,
+              "math": 7.910241
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.838164,
+              "ru_wiki": 7.809706,
+              "code_py": 7.676338,
+              "math": 7.836233
+            },
+            "conv1d_past_tap_energy_share": 0.0,
+            "moe_mi_bits": 0.0,
+            "peak_vram_mib": 7990.22,
+            "elapsed_sec": 2435.5
+          },
+          {
+            "arm": "S010_pyramid_shift2_dense523m",
+            "code": "010",
+            "seed": 20261217,
+            "total_params": 522849280,
+            "active_params": 522849280,
+            "non_emb_params": 438963200,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 8.16508,
+            "mean_ppl_t1024": 3516.003,
+            "mean_ce_t256": 7.976159,
+            "mean_ppl_t256": 2910.73,
+            "late_minus_early_ce_t1024": 0.023886,
+            "domain_ce_t1024": {
+              "en_edu": 8.11192,
+              "ru_wiki": 7.99288,
+              "code_py": 8.486423,
+              "math": 8.069097
+            },
+            "domain_ce_t256": {
+              "en_edu": 8.072762,
+              "ru_wiki": 7.983764,
+              "code_py": 7.854198,
+              "math": 7.993913
+            },
+            "conv1d_past_tap_energy_share": 0.0,
+            "moe_mi_bits": 0.0,
+            "peak_vram_mib": 7990.22,
+            "elapsed_sec": 2450.9
+          }
+        ]
+      },
+      {
+        "tier": "tier2_scaled_0p84b",
+        "arm": "S001_uniform_shift2_moe837m",
+        "code": "001",
+        "gpu_name": "Tesla T4",
+        "mean_ce_t1024_3seed": 7.729927,
+        "mean_ce_t256_3seed": 7.540005,
+        "mean_late_minus_early_ce": 0.009828,
+        "mean_conv1d_past_tap_share": 0.0,
+        "mean_moe_mi_bits": 0.0196,
+        "runs": [
+          {
+            "arm": "S001_uniform_shift2_moe837m",
+            "code": "001",
+            "seed": 20261215,
+            "total_params": 837606400,
+            "active_params": 523033600,
+            "non_emb_params": 753720320,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.709748,
+            "mean_ppl_t1024": 2229.98,
+            "mean_ce_t256": 7.549888,
+            "mean_ppl_t256": 1900.529,
+            "late_minus_early_ce_t1024": -0.012016,
+            "domain_ce_t1024": {
+              "en_edu": 7.74392,
+              "ru_wiki": 7.366654,
+              "code_py": 8.003018,
+              "math": 7.725399
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.678553,
+              "ru_wiki": 7.32131,
+              "code_py": 7.568667,
+              "math": 7.631021
+            },
+            "conv1d_past_tap_energy_share": 0.0,
+            "moe_mi_bits": 0.0223,
+            "peak_vram_mib": 11292.69,
+            "elapsed_sec": 2602.6
+          },
+          {
+            "arm": "S001_uniform_shift2_moe837m",
+            "code": "001",
+            "seed": 20261216,
+            "total_params": 837606400,
+            "active_params": 523033600,
+            "non_emb_params": 753720320,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.704537,
+            "mean_ppl_t1024": 2218.39,
+            "mean_ce_t256": 7.515095,
+            "mean_ppl_t256": 1835.542,
+            "late_minus_early_ce_t1024": 0.02303,
+            "domain_ce_t1024": {
+              "en_edu": 7.711892,
+              "ru_wiki": 7.315778,
+              "code_py": 8.060431,
+              "math": 7.730047
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.644656,
+              "ru_wiki": 7.32104,
+              "code_py": 7.446739,
+              "math": 7.647945
+            },
+            "conv1d_past_tap_energy_share": 0.0,
+            "moe_mi_bits": 0.0203,
+            "peak_vram_mib": 11292.69,
+            "elapsed_sec": 2574.7
+          },
+          {
+            "arm": "S001_uniform_shift2_moe837m",
+            "code": "001",
+            "seed": 20261217,
+            "total_params": 837606400,
+            "active_params": 523033600,
+            "non_emb_params": 753720320,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.775495,
+            "mean_ppl_t1024": 2381.523,
+            "mean_ce_t256": 7.555032,
+            "mean_ppl_t256": 1910.331,
+            "late_minus_early_ce_t1024": 0.018469,
+            "domain_ce_t1024": {
+              "en_edu": 7.744427,
+              "ru_wiki": 7.362405,
+              "code_py": 8.233998,
+              "math": 7.761152
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.676304,
+              "ru_wiki": 7.345309,
+              "code_py": 7.527305,
+              "math": 7.67121
+            },
+            "conv1d_past_tap_energy_share": 0.0,
+            "moe_mi_bits": 0.0162,
+            "peak_vram_mib": 11292.69,
+            "elapsed_sec": 2604.7
+          }
+        ]
+      },
+      {
+        "tier": "tier2_scaled_0p84b",
+        "arm": "S110_pyramid_conv1d_dense523m",
+        "code": "110",
+        "gpu_name": "Tesla T4",
+        "mean_ce_t1024_3seed": 7.688095,
+        "mean_ce_t256_3seed": 7.469977,
+        "mean_late_minus_early_ce": -0.0072,
+        "mean_conv1d_past_tap_share": 2.8e-05,
+        "mean_moe_mi_bits": 0.0,
+        "runs": [
+          {
+            "arm": "S110_pyramid_conv1d_dense523m",
+            "code": "110",
+            "seed": 20261215,
+            "total_params": 522972160,
+            "active_params": 522972160,
+            "non_emb_params": 439086080,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.708469,
+            "mean_ppl_t1024": 2227.13,
+            "mean_ce_t256": 7.516087,
+            "mean_ppl_t256": 1837.364,
+            "late_minus_early_ce_t1024": -0.032224,
+            "domain_ce_t1024": {
+              "en_edu": 7.718695,
+              "ru_wiki": 7.540782,
+              "code_py": 7.934639,
+              "math": 7.639761
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.687037,
+              "ru_wiki": 7.52778,
+              "code_py": 7.27206,
+              "math": 7.577472
+            },
+            "conv1d_past_tap_energy_share": 2.6e-05,
+            "moe_mi_bits": 0.0,
+            "peak_vram_mib": 7991.63,
+            "elapsed_sec": 2434.9
+          },
+          {
+            "arm": "S110_pyramid_conv1d_dense523m",
+            "code": "110",
+            "seed": 20261216,
+            "total_params": 522972160,
+            "active_params": 522972160,
+            "non_emb_params": 439086080,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.619772,
+            "mean_ppl_t1024": 2038.097,
+            "mean_ce_t256": 7.399636,
+            "mean_ppl_t256": 1635.39,
+            "late_minus_early_ce_t1024": 0.014814,
+            "domain_ce_t1024": {
+              "en_edu": 7.531737,
+              "ru_wiki": 7.395911,
+              "code_py": 7.974319,
+              "math": 7.57712
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.469676,
+              "ru_wiki": 7.417695,
+              "code_py": 7.20669,
+              "math": 7.504485
+            },
+            "conv1d_past_tap_energy_share": 2.9e-05,
+            "moe_mi_bits": 0.0,
+            "peak_vram_mib": 7991.63,
+            "elapsed_sec": 2451.6
+          },
+          {
+            "arm": "S110_pyramid_conv1d_dense523m",
+            "code": "110",
+            "seed": 20261217,
+            "total_params": 522972160,
+            "active_params": 522972160,
+            "non_emb_params": 439086080,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.736045,
+            "mean_ppl_t1024": 2289.399,
+            "mean_ce_t256": 7.494209,
+            "mean_ppl_t256": 1797.603,
+            "late_minus_early_ce_t1024": -0.004189,
+            "domain_ce_t1024": {
+              "en_edu": 7.709995,
+              "ru_wiki": 7.564783,
+              "code_py": 7.970513,
+              "math": 7.698887
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.673953,
+              "ru_wiki": 7.573156,
+              "code_py": 7.120475,
+              "math": 7.609253
+            },
+            "conv1d_past_tap_energy_share": 2.9e-05,
+            "moe_mi_bits": 0.0,
+            "peak_vram_mib": 7991.63,
+            "elapsed_sec": 2456.4
+          }
+        ]
+      },
+      {
+        "tier": "tier2_scaled_0p84b",
+        "arm": "S101_uniform_conv1d_moe837m",
+        "code": "101",
+        "gpu_name": "Tesla T4",
+        "mean_ce_t1024_3seed": 7.330948,
+        "mean_ce_t256_3seed": 7.111338,
+        "mean_late_minus_early_ce": -0.013151,
+        "mean_conv1d_past_tap_share": 2.6e-05,
+        "mean_moe_mi_bits": 0.0126,
+        "runs": [
+          {
+            "arm": "S101_uniform_conv1d_moe837m",
+            "code": "101",
+            "seed": 20261215,
+            "total_params": 837729280,
+            "active_params": 523156480,
+            "non_emb_params": 753843200,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.314079,
+            "mean_ppl_t1024": 1501.289,
+            "mean_ce_t256": 7.116753,
+            "mean_ppl_t256": 1232.442,
+            "late_minus_early_ce_t1024": -0.034614,
+            "domain_ce_t1024": {
+              "en_edu": 7.330028,
+              "ru_wiki": 6.997993,
+              "code_py": 7.581546,
+              "math": 7.34675
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.284368,
+              "ru_wiki": 6.985269,
+              "code_py": 6.941268,
+              "math": 7.256108
+            },
+            "conv1d_past_tap_energy_share": 2.6e-05,
+            "moe_mi_bits": 0.0144,
+            "peak_vram_mib": 11294.1,
+            "elapsed_sec": 2632.3
+          },
+          {
+            "arm": "S101_uniform_conv1d_moe837m",
+            "code": "101",
+            "seed": 20261216,
+            "total_params": 837729280,
+            "active_params": 523156480,
+            "non_emb_params": 753843200,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.321655,
+            "mean_ppl_t1024": 1512.705,
+            "mean_ce_t256": 7.112827,
+            "mean_ppl_t256": 1227.614,
+            "late_minus_early_ce_t1024": 0.006122,
+            "domain_ce_t1024": {
+              "en_edu": 7.348599,
+              "ru_wiki": 6.988768,
+              "code_py": 7.574084,
+              "math": 7.375167
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.296504,
+              "ru_wiki": 7.007805,
+              "code_py": 6.867552,
+              "math": 7.279449
+            },
+            "conv1d_past_tap_energy_share": 2.5e-05,
+            "moe_mi_bits": 0.0106,
+            "peak_vram_mib": 11294.1,
+            "elapsed_sec": 2650.4
+          },
+          {
+            "arm": "S101_uniform_conv1d_moe837m",
+            "code": "101",
+            "seed": 20261217,
+            "total_params": 837729280,
+            "active_params": 523156480,
+            "non_emb_params": 753843200,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.357109,
+            "mean_ppl_t1024": 1567.299,
+            "mean_ce_t256": 7.104435,
+            "mean_ppl_t256": 1217.354,
+            "late_minus_early_ce_t1024": -0.010962,
+            "domain_ce_t1024": {
+              "en_edu": 7.339933,
+              "ru_wiki": 6.952099,
+              "code_py": 7.747348,
+              "math": 7.389057
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.303315,
+              "ru_wiki": 6.949085,
+              "code_py": 6.867161,
+              "math": 7.298178
+            },
+            "conv1d_past_tap_energy_share": 2.7e-05,
+            "moe_mi_bits": 0.0128,
+            "peak_vram_mib": 11294.1,
+            "elapsed_sec": 2656.5
+          }
+        ]
+      },
+      {
+        "tier": "tier2_scaled_0p84b",
+        "arm": "S011_pyramid_shift2_moe837m",
+        "code": "011",
+        "gpu_name": "Tesla T4",
+        "mean_ce_t1024_3seed": 7.737009,
+        "mean_ce_t256_3seed": 7.547483,
+        "mean_late_minus_early_ce": 0.008621,
+        "mean_conv1d_past_tap_share": 0.0,
+        "mean_moe_mi_bits": 0.0153,
+        "runs": [
+          {
+            "arm": "S011_pyramid_shift2_moe837m",
+            "code": "011",
+            "seed": 20261215,
+            "total_params": 837606400,
+            "active_params": 523033600,
+            "non_emb_params": 753720320,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.710819,
+            "mean_ppl_t1024": 2232.37,
+            "mean_ce_t256": 7.549416,
+            "mean_ppl_t256": 1899.633,
+            "late_minus_early_ce_t1024": -0.012087,
+            "domain_ce_t1024": {
+              "en_edu": 7.742836,
+              "ru_wiki": 7.36994,
+              "code_py": 8.015012,
+              "math": 7.715488
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.672455,
+              "ru_wiki": 7.32776,
+              "code_py": 7.567165,
+              "math": 7.630285
+            },
+            "conv1d_past_tap_energy_share": 0.0,
+            "moe_mi_bits": 0.0228,
+            "peak_vram_mib": 11304.93,
+            "elapsed_sec": 2603.7
+          },
+          {
+            "arm": "S011_pyramid_shift2_moe837m",
+            "code": "011",
+            "seed": 20261216,
+            "total_params": 837606400,
+            "active_params": 523033600,
+            "non_emb_params": 753720320,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.71541,
+            "mean_ppl_t1024": 2242.641,
+            "mean_ce_t256": 7.525839,
+            "mean_ppl_t256": 1855.37,
+            "late_minus_early_ce_t1024": 0.021866,
+            "domain_ce_t1024": {
+              "en_edu": 7.711771,
+              "ru_wiki": 7.32437,
+              "code_py": 8.089505,
+              "math": 7.735992
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.64464,
+              "ru_wiki": 7.328857,
+              "code_py": 7.468225,
+              "math": 7.661635
+            },
+            "conv1d_past_tap_energy_share": 0.0,
+            "moe_mi_bits": 0.0121,
+            "peak_vram_mib": 11308.25,
+            "elapsed_sec": 2618.4
+          },
+          {
+            "arm": "S011_pyramid_shift2_moe837m",
+            "code": "011",
+            "seed": 20261217,
+            "total_params": 837606400,
+            "active_params": 523033600,
+            "non_emb_params": 753720320,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.784798,
+            "mean_ppl_t1024": 2403.781,
+            "mean_ce_t256": 7.567193,
+            "mean_ppl_t256": 1933.705,
+            "late_minus_early_ce_t1024": 0.016084,
+            "domain_ce_t1024": {
+              "en_edu": 7.741756,
+              "ru_wiki": 7.391577,
+              "code_py": 8.230434,
+              "math": 7.775426
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.673514,
+              "ru_wiki": 7.374031,
+              "code_py": 7.535443,
+              "math": 7.685785
+            },
+            "conv1d_past_tap_energy_share": 0.0,
+            "moe_mi_bits": 0.0109,
+            "peak_vram_mib": 11301.96,
+            "elapsed_sec": 2605.7
+          }
+        ]
+      },
+      {
+        "tier": "tier2_scaled_0p84b",
+        "arm": "S111_pyramid_conv1d_moe837m",
+        "code": "111",
+        "gpu_name": "Tesla T4",
+        "mean_ce_t1024_3seed": 7.350542,
+        "mean_ce_t256_3seed": 7.130996,
+        "mean_late_minus_early_ce": -0.018003,
+        "mean_conv1d_past_tap_share": 2.6e-05,
+        "mean_moe_mi_bits": 0.0096,
+        "runs": [
+          {
+            "arm": "S111_pyramid_conv1d_moe837m",
+            "code": "111",
+            "seed": 20261215,
+            "total_params": 837729280,
+            "active_params": 523156480,
+            "non_emb_params": 753843200,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.33957,
+            "mean_ppl_t1024": 1540.05,
+            "mean_ce_t256": 7.138295,
+            "mean_ppl_t256": 1259.279,
+            "late_minus_early_ce_t1024": -0.034113,
+            "domain_ce_t1024": {
+              "en_edu": 7.334165,
+              "ru_wiki": 7.049111,
+              "code_py": 7.621724,
+              "math": 7.35328
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.287888,
+              "ru_wiki": 7.033034,
+              "code_py": 6.973664,
+              "math": 7.258594
+            },
+            "conv1d_past_tap_energy_share": 2.7e-05,
+            "moe_mi_bits": 0.0066,
+            "peak_vram_mib": 11309.69,
+            "elapsed_sec": 2667.6
+          },
+          {
+            "arm": "S111_pyramid_conv1d_moe837m",
+            "code": "111",
+            "seed": 20261216,
+            "total_params": 837729280,
+            "active_params": 523156480,
+            "non_emb_params": 753843200,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.321272,
+            "mean_ppl_t1024": 1512.126,
+            "mean_ce_t256": 7.110771,
+            "mean_ppl_t256": 1225.092,
+            "late_minus_early_ce_t1024": 0.002847,
+            "domain_ce_t1024": {
+              "en_edu": 7.351409,
+              "ru_wiki": 6.979272,
+              "code_py": 7.5797,
+              "math": 7.374707
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.297763,
+              "ru_wiki": 6.989502,
+              "code_py": 6.866513,
+              "math": 7.289307
+            },
+            "conv1d_past_tap_energy_share": 2.4e-05,
+            "moe_mi_bits": 0.0086,
+            "peak_vram_mib": 11308.3,
+            "elapsed_sec": 2706.6
+          },
+          {
+            "arm": "S111_pyramid_conv1d_moe837m",
+            "code": "111",
+            "seed": 20261217,
+            "total_params": 837729280,
+            "active_params": 523156480,
+            "non_emb_params": 753843200,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.390784,
+            "mean_ppl_t1024": 1620.976,
+            "mean_ce_t256": 7.143923,
+            "mean_ppl_t256": 1266.387,
+            "late_minus_early_ce_t1024": -0.022743,
+            "domain_ce_t1024": {
+              "en_edu": 7.355653,
+              "ru_wiki": 7.02152,
+              "code_py": 7.784497,
+              "math": 7.401466
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.318101,
+              "ru_wiki": 7.021927,
+              "code_py": 6.920676,
+              "math": 7.31499
+            },
+            "conv1d_past_tap_energy_share": 2.6e-05,
+            "moe_mi_bits": 0.0136,
+            "peak_vram_mib": 11303.04,
+            "elapsed_sec": 2659.9
+          }
+        ]
+      },
+      {
+        "tier": "tier2_scaled_0p84b",
+        "arm": "S11D_pyramid_conv1d_dense837m",
+        "code": "11D",
+        "gpu_name": "Tesla T4",
+        "mean_ce_t1024_3seed": 7.522115,
+        "mean_ce_t256_3seed": 7.295544,
+        "mean_late_minus_early_ce": -0.004835,
+        "mean_conv1d_past_tap_share": 4e-05,
+        "mean_moe_mi_bits": 0.0,
+        "runs": [
+          {
+            "arm": "S11D_pyramid_conv1d_dense837m",
+            "code": "11D",
+            "seed": 20261215,
+            "total_params": 837729280,
+            "active_params": 837729280,
+            "non_emb_params": 753843200,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.525573,
+            "mean_ppl_t1024": 1854.876,
+            "mean_ce_t256": 7.344171,
+            "mean_ppl_t256": 1547.151,
+            "late_minus_early_ce_t1024": -0.030305,
+            "domain_ce_t1024": {
+              "en_edu": 7.457874,
+              "ru_wiki": 7.31842,
+              "code_py": 7.814935,
+              "math": 7.511064
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.403047,
+              "ru_wiki": 7.313415,
+              "code_py": 7.244911,
+              "math": 7.415309
+            },
+            "conv1d_past_tap_energy_share": 3.8e-05,
+            "moe_mi_bits": 0.0,
+            "peak_vram_mib": 12194.09,
+            "elapsed_sec": 2650.9
+          },
+          {
+            "arm": "S11D_pyramid_conv1d_dense837m",
+            "code": "11D",
+            "seed": 20261216,
+            "total_params": 837729280,
+            "active_params": 837729280,
+            "non_emb_params": 753843200,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.470531,
+            "mean_ppl_t1024": 1755.538,
+            "mean_ce_t256": 7.240746,
+            "mean_ppl_t256": 1395.134,
+            "late_minus_early_ce_t1024": 0.012024,
+            "domain_ce_t1024": {
+              "en_edu": 7.420093,
+              "ru_wiki": 7.129152,
+              "code_py": 7.866392,
+              "math": 7.466486
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.353361,
+              "ru_wiki": 7.15386,
+              "code_py": 7.07406,
+              "math": 7.381701
+            },
+            "conv1d_past_tap_energy_share": 4e-05,
+            "moe_mi_bits": 0.0,
+            "peak_vram_mib": 12194.09,
+            "elapsed_sec": 2668.7
+          },
+          {
+            "arm": "S11D_pyramid_conv1d_dense837m",
+            "code": "11D",
+            "seed": 20261217,
+            "total_params": 837729280,
+            "active_params": 837729280,
+            "non_emb_params": 753843200,
+            "tokens_trained": 655360,
+            "mean_ce_t1024": 7.57024,
+            "mean_ppl_t1024": 1939.606,
+            "mean_ce_t256": 7.301715,
+            "mean_ppl_t256": 1482.841,
+            "late_minus_early_ce_t1024": 0.003776,
+            "domain_ce_t1024": {
+              "en_edu": 7.463929,
+              "ru_wiki": 7.210813,
+              "code_py": 8.094341,
+              "math": 7.511878
+            },
+            "domain_ce_t256": {
+              "en_edu": 7.408909,
+              "ru_wiki": 7.216782,
+              "code_py": 7.157829,
+              "math": 7.423341
+            },
+            "conv1d_past_tap_energy_share": 4.3e-05,
+            "moe_mi_bits": 0.0,
+            "peak_vram_mib": 12194.09,
+            "elapsed_sec": 2644.5
+          }
+        ]
+      }
+    ]
+  }
+}
