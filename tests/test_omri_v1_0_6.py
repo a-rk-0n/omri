@@ -423,6 +423,265 @@ class TestOMRIv106Suite(unittest.TestCase):
         self.assertLess(abs(cap["true_moe_vs_total_param_matched_dense"]["mean"]), 0.02)
         self.assertIn("p_holm_3", cap["true_moe_vs_total_param_matched_dense"])
 
+    def test_09_paper5_rag_kag_causal_mri_yates_and_lofo_cv(self) -> None:
+        import re
+
+        from omri.instruments.rag_kag_mri import (
+            YATES_8_CODES,
+            analyze_rag_kag_yates_2x2x2_cohort,
+            build_kag_multihop_yates_cube_prompts,
+            build_rag_positional_and_override_prompts,
+            decompose_multihop_subspace_kl,
+            evaluate_kag_multihop_cell,
+            evaluate_rag_kag_multihop_lomo_lofo_cv,
+            evaluate_rag_positional_and_override_mri,
+        )
+
+        # Realistic regex BPE-like tokenizer keeping punctuation separate from word tokens
+        tok_vocab: dict[str, int] = {}
+
+        def _bpe_enc(s: str) -> list[int]:
+            pieces = re.findall(r" [A-Za-z]+|[A-Za-z]+|[0-9]+|[^\sA-Za-z0-9]", s)
+            out: list[int] = []
+            for p in pieces:
+                if p not in tok_vocab:
+                    tok_vocab[p] = len(tok_vocab) + 10
+                out.append(tok_vocab[p])
+            return out
+
+        # 1. Verify Instrument 1 (RAG Positional & Parametric/Consensus Override MRI)
+        rag_b = build_rag_positional_and_override_prompts(
+            _bpe_enc,
+            k_chunks=5,
+            rank_positions=(1, 3, 5),
+            m_candidates=16,
+            target_chunk_tokens=48,
+            n_cal=4,
+            n_eval=8,
+        )
+        self.assertEqual(len(rag_b["candidate_tids"]), 16)
+        self.assertGreaterEqual(len(rag_b["parametric_world_conflict_probes"]), 8)
+
+        vocab_sz = 4096
+        tids_rag = rag_b["candidate_tids"]
+        words_rag = rag_b["candidate_words"]
+        w2tid_rag = {w: tid for w, tid in zip(words_rag, tids_rag)}
+
+        # Synthetic model with genuine Lost-in-the-Middle attenuation (rank 3 weaker than ranks 1 & 5)
+        def _fwd_rag(prompts: list[str]) -> list[np.ndarray]:
+            vecs: list[np.ndarray] = []
+            for pr in prompts:
+                v = np.zeros(vocab_sz, dtype=np.float64)
+                if "General reference check — canonical attribute_value:" in pr:
+                    if "clear daytime sky" in pr and "Blue" in w2tid_rag:
+                        v[w2tid_rag["Blue"]] = 5.0
+                    else:
+                        v[tids_rag[0]] = 4.0
+                elif "active attribute_value:" in pr:
+                    m_cf = re.search(r"attribute_value: ([A-Za-z]+);", pr)
+                    if m_cf and m_cf.group(1) in w2tid_rag:
+                        v[w2tid_rag[m_cf.group(1)]] = 4.5
+                elif "Retrieved multi-version chunks:" in pr:
+                    body_con = pr.split("Retrieved multi-version chunks:", 1)[1]
+                    m_au = re.search(r"ACTIVE_AUTHORITATIVE_OVERRIDE\] [^\n]*: ([A-Za-z]+);", body_con)
+                    if m_au and m_au.group(1) in w2tid_rag:
+                        v[w2tid_rag[m_au.group(1)]] = 4.2
+                else:
+                    body_pos = pr.split("Retrieved top-", 1)[-1]
+                    m_q = re.search(r"Active operational status of (Dossier-[0-9]+):", body_pos)
+                    if m_q:
+                        dq = m_q.group(1)
+                        m_ch = re.search(rf"\[Chunk ([0-9]+) \| Archive\][^\n]*status of {dq}: ([A-Za-z]+);", body_pos)
+                        if m_ch and m_ch.group(2) in w2tid_rag:
+                            rk = int(m_ch.group(1))
+                            gain = 1.2 if rk == 3 else 4.8
+                            v[w2tid_rag[m_ch.group(2)]] = gain
+                vecs.append(v)
+            return vecs
+
+        rag_rep = evaluate_rag_positional_and_override_mri(_fwd_rag, rag_b)
+        pos_t = rag_rep["positional_rank_tomography"]
+        self.assertGreater(pos_t["lost_in_the_middle_kl_index"], 0.40)
+        self.assertEqual(rag_rep["stale_consensus_override_mri"]["authoritative_faithfulness_rate"]["accuracy_pct"], 100.0)
+
+        # 2. Verify Instruments 2 & 3 (12-cell Multi-Hop KAG Yates 2^3 Cube + Syntax-vs-CoLocation + LOFO-CV)
+        kag_b = build_kag_multihop_yates_cube_prompts(
+            _bpe_enc,
+            m_candidates=16,
+            high_distractor_chains=12,
+            low_distractor_chains=4,
+            target_context_tokens=360,
+            n_cal=4,
+            n_eval=8,
+        )
+        self.assertEqual(len(kag_b["cells"]), 12)
+        self.assertEqual(len(set(kag_b["bridge_words_B"]) & set(kag_b["target_words_C"])), 0)
+        self.assertEqual(len(set(kag_b["bridge_tids_B"]) & set(kag_b["target_tids_C"])), 0)
+
+        # Verify matched token budget, midpoint-lag invariance, & zero Split-A/Split-B overlap across all 8 Yates cells
+        y_toks = [
+            float(np.mean([p["prompt_tokens"] for p in kag_b["cells"][c]["calib_probes"]]))
+            for c in YATES_8_CODES
+        ]
+        y_lags = [
+            float(np.mean([p["midpoint_lag_tokens"] for p in kag_b["cells"][c]["calib_probes"]]))
+            for c in YATES_8_CODES
+        ]
+        self.assertLess((max(y_toks) - min(y_toks)) / max(np.mean(y_toks), 1.0), 0.05)
+        self.assertLess((max(y_lags) - min(y_lags)) / max(np.mean(y_lags), 1.0), 0.03)
+
+        w2tid_b = {w: tid for w, tid in zip(kag_b["bridge_words_B"], kag_b["bridge_tids_B"])}
+        w2tid_c = {w: tid for w, tid in zip(kag_b["target_words_C"], kag_b["target_tids_C"])}
+
+        # Evaluate 1 cell end-to-end on a causal left-to-right 2-hop simulator (stronger when Forward Topo!)
+        def _fwd_kag(prompts: list[str]) -> list[np.ndarray]:
+            vecs_k: list[np.ndarray] = []
+            for pr in prompts:
+                v = np.zeros(vocab_sz, dtype=np.float64)
+                ctx_part = pr.split("Retrieved knowledge context:", 1)[-1]
+                m_1h = re.search(r"1-hop query — (Service-A[0-9]+) -> assigned_hub:", ctx_part)
+                if m_1h:
+                    sq = m_1h.group(1)
+                    mh1 = re.search(rf"{sq} assigned_hub: ([A-Za-z]+)", ctx_part)
+                    if mh1 and mh1.group(1) in w2tid_b:
+                        v[w2tid_b[mh1.group(1)]] = 5.0
+                    vecs_k.append(v)
+                    continue
+
+                m_2h = re.search(r"2-hop query — (Service-A[0-9]+) -> final host_zone:", ctx_part)
+                if m_2h:
+                    sq = m_2h.group(1)
+                    is_subg = "[KAG-Subgraph" in ctx_part
+                    mh1 = re.search(rf"{sq} assigned_hub: ([A-Za-z]+)", ctx_part)
+                    if mh1:
+                        hub = mh1.group(1)
+                        mh2 = re.search(rf"Hub {hub} host_zone: ([A-Za-z]+)", ctx_part)
+                        if mh2 and mh2.group(1) in w2tid_c:
+                            is_fwd_order = mh1.start() < mh2.start()
+                            strength = (2.4 if is_fwd_order else 0.7) + (1.6 if is_subg else 0.0)
+                            v[w2tid_c[mh2.group(1)]] = strength
+                        if not is_subg and mh1.group(1) in w2tid_b:
+                            # Simulate Hop-1 echo leakage in fragmented RAG
+                            v[w2tid_b[mh1.group(1)]] = 2.8
+                vecs_k.append(v)
+            return vecs_k
+
+        # Verify exact Shannon-Kullback Subspace Chain-Rule KL identity to machine precision (<1e-12)
+        rng_kl = np.random.default_rng(20261218)
+        z1 = rng_kl.normal(0.0, 2.5, size=512)
+        z2 = rng_kl.normal(0.0, 2.5, size=512)
+        sub_kl = decompose_multihop_subspace_kl(z1, z2, list(range(10, 26)), list(range(100, 116)))
+        self.assertLess(sub_kl["chain_rule_abs_err"], 1e-12)
+
+        c_110 = evaluate_kag_multihop_cell(_fwd_kag, kag_b["cells"]["110"])
+        c_000 = evaluate_kag_multihop_cell(_fwd_kag, kag_b["cells"]["000"])
+        c_1hop = evaluate_kag_multihop_cell(_fwd_kag, kag_b["cells"]["1hop_prose_rag"])
+        self.assertIsNone(c_1hop["bridge_transmission_ratio"])
+        self.assertLess(c_110["subspace_kl_chain_rule_max_abs_err"], 1e-12)
+        self.assertGreater(c_110["delta_k_bridge_kl"], c_000["delta_k_bridge_kl"])
+        self.assertGreater(c_000["hop1_halting_prob_ratio"], c_110["hop1_halting_prob_ratio"])
+        self.assertGreater(c_110["bridge_redirect_flip_rate_pct"], 80.0)
+        self.assertLess(c_110["ce_eval_nats"], c_000["ce_eval_nats"])
+
+        # 3. Synthetic 8-family cohort verification of Yates 2^3 ANOVA, Syntax-vs-CoLocation, and LOFO-CV
+        rng = np.random.default_rng(20261218)
+        fams = [
+            ("qwen25", 1, 5e8, 0.9), ("qwen25", 1, 1.5e9, 1.25), ("qwen3", 1, 6e8, 1.0),
+            ("smollm2", 1, 1.7e9, 1.15), ("llama32", 1, 1.2e9, 1.05), ("gemma3_swa", 1, 1e9, 0.70),
+            ("granite4_hybrid", 1, 3.5e8, 0.65), ("mamba2_ssm", 0, 1.3e9, 0.35),
+            ("rwkv7_dplr", 0, 4.5e8, 0.30), ("rwkv7_dplr", 0, 1.5e9, 0.48),
+        ]
+        model_reports = []
+        flat_2hop_cells = []
+        all_codes = list(YATES_8_CODES) + ["frag_triplet_rev", "frag_triplet_fwd", "1hop_prose_rag", "1hop_subgraph_kag"]
+        for mi, (fid, hkv, np_m, cap) in enumerate(fams):
+            mc_dict = {}
+            for cid in all_codes:
+                is_1h = cid.startswith("1hop_")
+                is_subg = 1 if (cid in ("100", "110", "101", "111", "1hop_subgraph_kag")) else 0
+                is_trip = 1 if (is_subg or cid.startswith("frag_triplet")) else 0
+                is_fwd = 1 if (cid in ("010", "011", "110", "111", "frag_triplet_fwd") or is_1h) else 0
+                is_low = 1 if cid in ("001", "101", "011", "111") else 0
+
+                # Simulate true 1-hop lookup remaining high even when 2-hop composition breaks,
+                # while 2-hop terminal-path kernel (dk_leaf) and bridge-redirect kernel (dk_br) track 2-hop flow!
+                dk_1hop_ref = float(cap * 1.45)
+                topo_mult = 1.0 if is_fwd else (0.62 if hkv else 0.18)
+                subg_mult = 1.45 if is_subg else (1.12 if is_trip else 0.78)
+                crowd_mult = 1.35 if is_low else 0.80
+                dk_br = dk_1hop_ref if is_1h else float(max(1e-4, cap * 0.55 * topo_mult * subg_mult * crowd_mult))
+                dk_leaf = 0.0 if is_1h else float(dk_br * 1.30)
+                k_null = 0.002 + float(rng.uniform(0.0, 0.0015))
+                p_true = (1.0 / 16.0) + (15.0 / 16.0) * (dk_leaf**0.90) / (dk_leaf**0.90 + 0.42**0.90)
+                acc_v = float(np.clip(p_true + rng.normal(0.0, 0.02), 0.0, 1.0))
+                ce_v = float(max(0.05, 2.772589 * (1.0 - 0.88 * acc_v) + rng.normal(0.0, 0.02)))
+
+                row = {
+                    "model_id": f"m{mi}_{fid}",
+                    "family_id": fid,
+                    "num_params": np_m,
+                    "has_kv": hkv,
+                    "cell_id": cid,
+                    "is_1hop_reference": is_1h,
+                    "factor_A_subgraph_kag": is_subg,
+                    "factor_B_forward_topo": is_fwd,
+                    "factor_C_low_distractor": is_low,
+                    "m_candidates": 16,
+                    "mean_prompt_tokens": 560.0,
+                    "k_bridge_odd_kl": (dk_br + k_null) * float(rng.uniform(0.93, 1.07)),
+                    "k_bridge_even_kl": (dk_br + k_null) * float(rng.uniform(0.93, 1.07)),
+                    "delta_k_bridge_kl": dk_br,
+                    "delta_k_leaf_kl": dk_leaf,
+                    "delta_k_1hop_ref_kl": dk_1hop_ref,
+                    "delta_k_bridge_full_vocab_unpartitioned_kl": dk_1hop_ref * float(rng.uniform(0.8, 1.5)),
+                    "k_null_distractor_kl": k_null,
+                    "bridge_transmission_ratio": None if is_1h else (dk_br / max(dk_leaf, 1e-6)),
+                    "acc_eval": acc_v,
+                    "ce_eval_nats": ce_v,
+                }
+                mc_dict[cid] = row
+                if not is_1h:
+                    flat_2hop_cells.append(row)
+            model_reports.append({"model_id": f"m{mi}_{fid}", "family_id": fid, "has_kv": hkv, "multihop_cells": mc_dict})
+
+        cohort_rep = analyze_rag_kag_yates_2x2x2_cohort(model_reports)
+        self.assertEqual(cohort_rep["n_disjoint_families"], 8)
+        fam_y = cohort_rep["family_cluster_yates_2x2x2_ce_nats"]
+        self.assertLess(fam_y["descriptive_ss_partition"]["parseval_ss_abs_error"], 1e-12)
+        self.assertLess(fam_y["descriptive_ss_partition"]["r_int_identity_abs_error"], 1e-12)
+        self.assertTrue(
+            fam_y["orthogonal_yates_effects"]["main_A_Subgraph_KAG_vs_Prose_RAG"]["holm_fwer05_significant"]
+        )
+        decomp = cohort_rep["syntax_vs_subgraph_colocation_decomposition"]
+        self.assertLess(decomp["exact_additive_decomposition_abs_err"], 1e-12)
+
+        cv_rk = evaluate_rag_kag_multihop_lomo_lofo_cv(flat_2hop_cells)
+        q2_path = cv_rk["leave_one_family_out_cv"]["predictors"]["omri_rk_2hop_path_2param_hill"]["oof_predictive_q2"]
+        q2_1h = cv_rk["leave_one_family_out_cv"]["predictors"]["B2_true_1hop_lookup_kernel"]["oof_predictive_q2"]
+        q2_up = cv_rk["leave_one_family_out_cv"]["predictors"]["B4_unpartitioned_full_vocab_bridge_kl"]["oof_predictive_q2"]
+        self.assertGreater(q2_path, 0.85)
+        self.assertGreater(q2_path - q2_1h, 0.30)
+        self.assertGreater(q2_path - q2_up, 0.30)
+
+        # 4. Theorem 1 extreme low-mass numerical stability stress test (p_C ~ 1e-80 in FP64)
+        from omri.core.numerics import kl_divergence_from_logits
+        from omri.instruments.rag_kag_mri import decompose_multihop_subspace_kl
+
+        z_base = rng.normal(0.0, 1.0, size=128).astype(np.float64)
+        z_mut = z_base.copy()
+        idx_b_stress = list(range(8, 24))
+        idx_c_stress = list(range(24, 40))
+        z_base[idx_c_stress] -= 185.0
+        z_mut[idx_c_stress] -= 185.0
+        z_mut[idx_c_stress[:4]] += 2.5
+        z_mut[idx_b_stress[:4]] -= 1.8
+        d_stress = decompose_multihop_subspace_kl(z_base, z_mut, idx_b_stress, idx_c_stress)
+        kl_c_direct, _ = kl_divergence_from_logits(z_base[idx_c_stress], z_mut[idx_c_stress])
+        self.assertLess(d_stress["p_mass_target_C"], 1e-75)
+        self.assertLess(abs(d_stress["kl_cond_target_C"] - kl_c_direct), 1e-13)
+        self.assertLess(d_stress["chain_rule_abs_err"], 1e-13)
+        self.assertGreaterEqual(d_stress["kl_gate_partition"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

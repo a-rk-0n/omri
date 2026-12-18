@@ -35,6 +35,17 @@ from .instruments.factorial_anova import (
 from .instruments.kv_mri import scan_hf_kv_cache_mri
 from .instruments.layer_mri import scan_huggingface_model, scan_rwkv7_pth_model
 from .instruments.mla_moe import run_mla_and_moe_mri
+from .instruments.rag_kag_mri import (
+    YATES_8_CODES,
+    YATES_RAG_KAG_FACTOR_NAMES,
+    analyze_rag_kag_yates_2x2x2_cohort,
+    build_kag_multihop_yates_cube_prompts,
+    build_rag_positional_and_override_prompts,
+    decompose_multihop_subspace_kl,
+    evaluate_kag_multihop_cell,
+    evaluate_rag_kag_multihop_lomo_lofo_cv,
+    evaluate_rag_positional_and_override_mri,
+)
 from .instruments.task_kernel import (
     build_confusable_multikey_cell_prompts,
     evaluate_task_kernel_lomo_lofo_cv,
@@ -60,13 +71,22 @@ __all__ = [
     "SnapshotRestoreError",
     "SplitRegistry",
     "VerifiedSnapshot",
+    "YATES_8_CODES",
+    "YATES_RAG_KAG_FACTOR_NAMES",
+    "analyze_rag_kag_yates_2x2x2_cohort",
     "atomic_write_json",
     "build_confusable_multikey_cell_prompts",
+    "build_kag_multihop_yates_cube_prompts",
+    "build_rag_positional_and_override_prompts",
     "build_standardized_320_probe_bank",
     "build_zero_kv_recurrent_report",
     "compare_unified_omri_reports",
     "compute_yates_2x2x2_factorial_anova",
+    "decompose_multihop_subspace_kl",
     "evaluate_capacity_matched_moe_vs_dense",
+    "evaluate_kag_multihop_cell",
+    "evaluate_rag_kag_multihop_lomo_lofo_cv",
+    "evaluate_rag_positional_and_override_mri",
     "evaluate_task_kernel_lomo_lofo_cv",
     "fit_hill_task_kernel_law",
     "inspect_past_key_values",
