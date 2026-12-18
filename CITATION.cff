@@ -3,7 +3,7 @@ message: "If you use OMRI (Open LLM MRI) in research or production, please cite 
 title: "OMRI (Open LLM MRI) v1.1.0: Unified Layer, Live KV-Cache, Task-Kernel, Factorial & RAG/KAG Subspace Causal MRI Suite"
 version: "1.1.0"
 date-released: "2026-12-18"
-doi: "10.5281/zenodo.25330409"
+doi: "10.5281/zenodo.25372912"
 license: Apache-2.0
 url: "https://a-rk-on.github.io/#section-omri"
 repository-code: "https://github.com/a-rk-on/omri"
