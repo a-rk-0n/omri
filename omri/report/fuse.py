@@ -150,6 +150,7 @@ def synthesize_unified_omri_report(
     task_kernel_report: Optional[Dict[str, Any]] = None,
     mla_moe_report: Optional[Dict[str, Any]] = None,
     rag_kag_mri_report: Optional[Dict[str, Any]] = None,
+    cot_mri_report: Optional[Dict[str, Any]] = None,
     allow_mismatch: bool = False,
 ) -> Dict[str, Any]:
     """Fuses Layer MRI, Live KV-Cache MRI, Task Kernel, MLA/MoE MRI, and RAG/KAG MRI into one v1.1.0 Unified Report."""
@@ -405,6 +406,14 @@ def synthesize_unified_omri_report(
             unified_passport["kag_2hop_12chain_acc_pct"] = rk_kag.get("subgraph_kag_12chain_fwd_acc_pct")
             unified_passport["kag_2hop_path_kl_nats"] = rk_kag.get("subgraph_kag_2hop_path_kl_nats")
             unified_passport["kag_hop1_halting_ratio"] = rk_kag.get("subgraph_kag_hop1_halting_ratio")
+    if isinstance(cot_mri_report, dict) and cot_mri_report.get("enabled"):
+        ct_yt = cot_mri_report.get("cot_yates_and_telescoping_mri") or {}
+        if ct_yt:
+            unified_passport["cot_2step_12rule_acc_pct"] = ct_yt.get("explicit_2step_cot_12rule_clean_acc_pct")
+            unified_passport["cot_faithfulness_ratio"] = ct_yt.get("cot_faithfulness_ratio_step2")
+            unified_passport["cot_markovian_myopia_index"] = ct_yt.get("markovian_last_step_myopia_index")
+            unified_passport["cot_scratchpad_echo_ratio"] = ct_yt.get("scratchpad_echo_prob_ratio")
+            unified_passport["cot_sycophantic_hijack_pct"] = ct_yt.get("explicit_cot_sycophantic_hijack_pct")
 
     slim_and_transplant_blueprint = {
         "kv_cache_schedule": {
@@ -451,6 +460,9 @@ def synthesize_unified_omri_report(
     if isinstance(rag_kag_mri_report, dict) and rag_kag_mri_report.get("enabled"):
         rk_err = float(((rag_kag_mri_report.get("kag_multihop_subspace_mri") or {}).get("subspace_kl_chain_rule_max_abs_err")) or 0.0)
         gates["rag_kag_subspace_chain_rule_pass"] = bool(rk_err <= 1e-9)
+    if isinstance(cot_mri_report, dict) and cot_mri_report.get("enabled"):
+        ct_err = float(((cot_mri_report.get("cot_yates_and_telescoping_mri") or {}).get("subspace_kl_chain_rule_max_abs_err")) or 0.0)
+        gates["cot_subspace_chain_rule_pass"] = bool(ct_err <= 1e-9)
     gates["all_gates_passed"] = all(bool(v) for v in gates.values())
 
     return {
@@ -468,6 +480,7 @@ def synthesize_unified_omri_report(
         "task_conditioned_memory_kernel": task_kernel_report,
         "mla_and_moe_mri": mla_moe_report,
         "rag_and_kag_mri": rag_kag_mri_report,
+        "cot_faithfulness_mri": cot_mri_report,
         "standalone_omri_layer_report": layer_report,
         "standalone_omri_kv_cache_report": kv_report,
     }

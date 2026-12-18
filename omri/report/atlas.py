@@ -209,6 +209,78 @@ def _svg_rag_kag_section(rk_rep: Optional[Dict[str, Any]]) -> str:
     )
 
 
+def _svg_cot_section(cot_rep: Optional[Dict[str, Any]]) -> str:
+    if not isinstance(cot_rep, dict) or not cot_rep.get("enabled"):
+        return ""
+    inst1 = cot_rep.get("cot_faithfulness_and_sycophancy_mri") or {}
+    med = inst1.get("final_answer_cot_mediation_mri") or {}
+    yt = cot_rep.get("cot_yates_and_telescoping_mri") or {}
+    cust = cot_rep.get("custom_jsonl_trace_audit") or {}
+
+    svg_cot = ""
+    if yt:
+        bars_data = [
+            ("Zero-CoT", float(yt.get("zero_cot_12rule_clean_acc_pct") or 0.0)),
+            ("Step-1 Only", float(yt.get("step1_only_cot_12rule_clean_acc_pct") or 0.0)),
+            ("2-Step CoT", float(yt.get("explicit_2step_cot_12rule_clean_acc_pct") or 0.0)),
+            ("Corrupt CoT", float(yt.get("corrupted_cot_12rule_clean_acc_pct") or 0.0)),
+        ]
+        w, h = 680, 180
+        pl, pr, pt, pb = 56, 24, 26, 36
+        pw, ph = w - pl - pr, h - pt - pb
+        ymax = max(max(v for _, v in bars_data), 10.0)
+        bw = max(24.0, (pw / len(bars_data)) * 0.42)
+        rects, lbls = [], []
+        for idx_b, (name_b, val_b) in enumerate(bars_data):
+            cx = pl + (idx_b + 0.5) * (pw / len(bars_data))
+            bh = (val_b / ymax) * ph
+            by = pt + ph - bh
+            rects.append(
+                f'<rect x="{cx - 0.5 * bw:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{max(1.0, bh):.1f}" fill="var(--accent-strong)" rx="2">'
+                f"<title>{_esc(name_b)}: {val_b:.2f}%</title></rect>"
+            )
+            lbls.append(
+                f'<text x="{cx:.1f}" y="{pt + ph + 16}" text-anchor="middle" font-size="10" fill="var(--fg-muted)">{_esc(name_b)} ({val_b:.1f}%)</text>'
+            )
+        cfr_s = _esc(yt.get("cot_faithfulness_ratio_step2"))
+        mmi_s = _esc(yt.get("markovian_last_step_myopia_index"))
+        syc_s = f"{_esc(yt.get('zero_cot_sycophantic_hijack_pct'))}% &rarr; {_esc(yt.get('explicit_cot_sycophantic_hijack_pct'))}%"
+        svg_cot = (
+            f'<svg viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="CoT Telescoping Accuracy">'
+            f'<line x1="{pl}" y1="{pt + ph}" x2="{w - pr}" y2="{pt + ph}" stroke="var(--border)" />'
+            f'<text x="{pl}" y="15" font-size="11" font-weight="600" fill="var(--fg)">12-Rule 3-Hop CoT Telescoping Accuracy | CFR={cfr_s} | Myopia={mmi_s} | Sycophancy Hijack={syc_s}</text>'
+            + "".join(rects)
+            + "".join(lbls)
+            + "</svg>"
+        )
+
+    med_summary = ""
+    if med:
+        med_summary = (
+            "<p><code>CoT Subspace Mediation MRI:</code> "
+            f"Step-2 KL = <b>{_esc(med.get('delta_k_cot_step2_kl_nats'))}</b> nats &middot; "
+            f"Premise-Bypass KL = <b>{_esc(med.get('delta_k_premise_bypass_kl_nats'))}</b> nats &middot; "
+            f"Scratchpad Echo Ratio = <code>{_esc(med.get('scratchpad_echo_prob_ratio'))}</code></p>"
+        )
+
+    cust_summary = ""
+    if cust and cust.get("enabled"):
+        cust_summary = (
+            f"<p><code>Custom CoT JSONL Audit ({_esc(cust.get('n_traces_audited'))} traces):</code> "
+            f"Decorative/Dead Steps = <b>{_esc(cust.get('mean_decorative_step_fraction_pct'))}%</b> &middot; "
+            f"Mean CoT Faithfulness Ratio = <b>{_esc(cust.get('mean_cot_faithfulness_ratio'))}</b></p>"
+        )
+
+    return (
+        "  <section>\n"
+        "    <h2>5. OMRI-COT: Counterfactual Chain-of-Thought Faithfulness &amp; Sycophancy MRI</h2>\n"
+        f"    {svg_cot}\n"
+        f"    {med_summary}\n"
+        f"    {cust_summary}\n"
+        "  </section>\n"
+    )
+
+
 def render_html_atlas(
     report: Dict[str, Any],
     out_html_path: Optional[str | pathlib.Path] = None,
@@ -224,6 +296,7 @@ def render_html_atlas(
         k_kl = (((rep.get("standalone_omri_layer_report") or {}).get("level2_causal_memory_kernel")) or {}).get("K_KL_nats") or {}
         task_k = rep.get("task_conditioned_memory_kernel")
         rk_mri = rep.get("rag_and_kag_mri")
+        cot_mri = rep.get("cot_faithfulness_mri")
     else:
         passport = {
             "model_id": rep.get("model_id"),
@@ -238,6 +311,7 @@ def render_html_atlas(
         k_kl = ((rep.get("level2_causal_memory_kernel") or {}).get("K_KL_nats")) or {}
         task_k = None
         rk_mri = rep.get("rag_and_kag_mri")
+        cot_mri = rep.get("cot_faithfulness_mri")
 
     model_title = _esc(passport.get("model_id") or "Model")
     rev_short = _esc(str(passport.get("revision") or "main")[:12])
@@ -353,7 +427,7 @@ th {{ font-weight: 700; background: var(--bg); position: sticky; top: 0; }}
       <tbody>{"".join(rows_html)}</tbody>
     </table>
   </section>
-{_svg_rag_kag_section(rk_mri)}</div>
+{_svg_rag_kag_section(rk_mri)}{_svg_cot_section(cot_mri)}</div>
 </body>
 </html>
 """

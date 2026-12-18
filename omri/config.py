@@ -74,6 +74,8 @@ class ScanConfig:
     run_state_certificate: bool = False
     run_rag_kag_mri: bool = False
     rag_kag_jsonl: Optional[str] = None
+    run_cot_mri: bool = False
+    cot_jsonl: Optional[str] = None
     batch_size_lmin: int = 8
 
     # Determinism & Outputs
@@ -97,7 +99,16 @@ class ScanConfig:
     def to_public_dict(self) -> Dict[str, Any]:
         d = dataclasses.asdict(self)
         # Strip host-specific local filesystem paths from public JSON provenance
-        for path_key in ("out_json", "out_npz", "out_html", "emit_kivi_config", "offload_dir", "vocab_path", "rag_kag_jsonl"):
+        for path_key in (
+            "out_json",
+            "out_npz",
+            "out_html",
+            "emit_kivi_config",
+            "offload_dir",
+            "vocab_path",
+            "rag_kag_jsonl",
+            "cot_jsonl",
+        ):
             if d.get(path_key):
                 d[path_key] = pathlib.Path(str(d[path_key])).name
         if self.arch == "rwkv7_pth" and d.get("model_id"):
