@@ -149,9 +149,10 @@ def synthesize_unified_omri_report(
     kv_report: Optional[Dict[str, Any]] = None,
     task_kernel_report: Optional[Dict[str, Any]] = None,
     mla_moe_report: Optional[Dict[str, Any]] = None,
+    rag_kag_mri_report: Optional[Dict[str, Any]] = None,
     allow_mismatch: bool = False,
 ) -> Dict[str, Any]:
-    """Fuses Layer MRI, Live KV-Cache MRI, Task Kernel, and MLA/MoE MRI into one v1.0.6 Unified Report."""
+    """Fuses Layer MRI, Live KV-Cache MRI, Task Kernel, MLA/MoE MRI, and RAG/KAG MRI into one v1.1.0 Unified Report."""
     if kv_report is None:
         kv_report = build_zero_kv_recurrent_report(layer_report)
     else:
@@ -391,6 +392,19 @@ def synthesize_unified_omri_report(
         "passkey_8key_snapkv_132_acc_pct": snapkv_pk_acc,
         "passkey_8key_omri_pillar_hybrid_acc_pct": pillar_pk_acc,
     }
+    if isinstance(rag_kag_mri_report, dict) and rag_kag_mri_report.get("enabled"):
+        rk_pos = ((rag_kag_mri_report.get("rag_positional_and_conflict_mri") or {}).get("positional_rank_tomography")) or {}
+        rk_stl = ((rag_kag_mri_report.get("rag_positional_and_conflict_mri") or {}).get("stale_consensus_override_mri")) or {}
+        rk_kag = rag_kag_mri_report.get("kag_multihop_subspace_mri") or {}
+        if rk_pos:
+            unified_passport["rag_lost_in_middle_kl_index"] = rk_pos.get("lost_in_the_middle_kl_index")
+            unified_passport["rag_recency_skew_kl_index"] = rk_pos.get("recency_skew_kl_index")
+        if rk_stl:
+            unified_passport["rag_stale_consensus_override_pct"] = (rk_stl.get("stale_consensus_override_rate") or {}).get("accuracy_pct")
+        if rk_kag:
+            unified_passport["kag_2hop_12chain_acc_pct"] = rk_kag.get("subgraph_kag_12chain_fwd_acc_pct")
+            unified_passport["kag_2hop_path_kl_nats"] = rk_kag.get("subgraph_kag_2hop_path_kl_nats")
+            unified_passport["kag_hop1_halting_ratio"] = rk_kag.get("subgraph_kag_hop1_halting_ratio")
 
     slim_and_transplant_blueprint = {
         "kv_cache_schedule": {
@@ -434,6 +448,9 @@ def synthesize_unified_omri_report(
         "b32_vs_b1_causal_invariance_pass": bool(b32_diff <= b32_tol),
         "strict_rfc8259_finite_json_pass": True,
     }
+    if isinstance(rag_kag_mri_report, dict) and rag_kag_mri_report.get("enabled"):
+        rk_err = float(((rag_kag_mri_report.get("kag_multihop_subspace_mri") or {}).get("subspace_kl_chain_rule_max_abs_err")) or 0.0)
+        gates["rag_kag_subspace_chain_rule_pass"] = bool(rk_err <= 1e-9)
     gates["all_gates_passed"] = all(bool(v) for v in gates.values())
 
     return {
@@ -450,6 +467,7 @@ def synthesize_unified_omri_report(
         "per_layer_joint_tomography": per_layer_joint,
         "task_conditioned_memory_kernel": task_kernel_report,
         "mla_and_moe_mri": mla_moe_report,
+        "rag_and_kag_mri": rag_kag_mri_report,
         "standalone_omri_layer_report": layer_report,
         "standalone_omri_kv_cache_report": kv_report,
     }

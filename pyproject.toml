@@ -4,15 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omri"
-version = "1.0.6"
-description = "OMRI (Open LLM MRI) v1.0.6 — Unified 2-in-1 Layer & Live KV-Cache Mechanistic MRI Suite with Zero-Cost RoPE/KIVI Repairs, Conformal Pareto Allocator & Offline HTML/SVG Atlas."
+version = "1.1.0"
+description = "OMRI (Open LLM MRI) v1.1.0 — Unified Layer, Live KV-Cache, Task-Kernel, 2^3 Yates Factorial & RAG/KAG Subspace Causal MRI Suite with Offline HTML5/SVG Atlas."
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.10"
 authors = [
   {name = "Mike Mantush (Arkon Research)"}
 ]
-keywords = ["llm", "interpretability", "mechanistic-interpretability", "mri", "kv-cache", "transformer", "mamba", "rwkv", "omri"]
+keywords = ["llm", "interpretability", "mechanistic-interpretability", "mri", "kv-cache", "rag", "kag", "graphrag", "transformer", "mamba", "rwkv", "omri"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Science/Research",
@@ -45,7 +45,7 @@ omri-layer = "omri.cli:main_layer"
 omri-kv = "omri.cli:main_kv"
 
 [project.urls]
-Homepage = "https://a-rk-on.github.io/#omri"
+Homepage = "https://a-rk-on.github.io/#section-omri"
 Repository = "https://github.com/a-rk-on/omri"
 Mirror = "https://gitlab.com/a-rk-on/omri"
 

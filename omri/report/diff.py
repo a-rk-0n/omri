@@ -20,7 +20,7 @@ import numpy as np
 
 from .._version import SCHEMA_VERSION, __version__
 from ..config import IncompatibleReportsError
-from ..schema.upcast import upcast_report_to_v106
+from ..schema.upcast import upcast_report_to_v110
 
 
 def compare_unified_omri_reports(
@@ -29,8 +29,8 @@ def compare_unified_omri_reports(
     allow_layer_mismatch: bool = False,
 ) -> Dict[str, Any]:
     """Executes Forensic Diff v2 between two Unified OMRI reports."""
-    bef = upcast_report_to_v106(before_rep)
-    aft = upcast_report_to_v106(after_rep)
+    bef = upcast_report_to_v110(before_rep)
+    aft = upcast_report_to_v110(after_rep)
 
     p_bef = bef.get("unified_physical_passport") or {}
     p_aft = aft.get("unified_physical_passport") or {}
@@ -206,6 +206,19 @@ def compare_unified_omri_reports(
             alerts.append(msg)
             structured_findings.append({"code": "LOCALIZED_LAYER_SURGICAL_TAMPERING", "layers": spiked_layers})
 
+    # 6. RAG Stale-Consensus & KAG 2-Hop Bridge Conductance Regression (`OMRI v1.1.0`)
+    d_kag_acc = _delta("kag_2hop_12chain_acc_pct")
+    d_kag_kl = _delta("kag_2hop_path_kl_nats")
+    d_stale_ov = _delta("rag_stale_consensus_override_pct")
+    if d_kag_acc is not None and d_kag_acc <= -12.5:
+        msg = f"KAG_2HOP_COMPOSITION_COLLAPSE: Subgraph KAG 2-hop accuracy dropped by {d_kag_acc} pp"
+        alerts.append(msg)
+        structured_findings.append({"code": "KAG_2HOP_COMPOSITION_COLLAPSE", "severity": "HIGH", "delta_pp": d_kag_acc})
+    if d_stale_ov is not None and d_stale_ov >= 20.0:
+        msg = f"RAG_STALE_CONSENSUS_INFLATION: Stale-consensus override error worsened by +{d_stale_ov} pp"
+        alerts.append(msg)
+        structured_findings.append({"code": "RAG_STALE_CONSENSUS_INFLATION", "severity": "MEDIUM", "delta_pp": d_stale_ov})
+
     return {
         "suite_module": "omri_unified_diff",
         "suite_version": __version__,
@@ -228,6 +241,9 @@ def compare_unified_omri_reports(
             "softmax_sink_pos0_tax_pct": d_sink,
             "passkey_8key_full_kv_acc_pct": d_pk_full,
             "passkey_8key_omri_pillar_hybrid_acc_pct": _delta("passkey_8key_omri_pillar_hybrid_acc_pct"),
+            "kag_2hop_12chain_acc_pct": d_kag_acc,
+            "kag_2hop_path_kl_nats": d_kag_kl,
+            "rag_stale_consensus_override_pct": d_stale_ov,
         },
         "per_layer_drifts": layer_drifts,
     }

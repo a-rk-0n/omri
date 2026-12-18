@@ -19,7 +19,7 @@ Resolves the Paper #1 unconditioned carrier limitation (`R^2 < 0` against ceilin
 
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, List, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -52,13 +52,14 @@ def _build_m_key_vocabulary(encode_fn: Callable[[str], List[int]], m_keys: int =
 
 
 def measure_task_conditioned_memory_kernel(
-    forward_last_logits_fn: Callable[[str], Any],
+    forward_last_logits_fn: Optional[Callable[[str], Any]],
     encode_fn: Callable[[str], List[int]],
     lags: Sequence[int] = (32, 64, 128, 256, 512, 1024),
     n_trials_per_lag: int = 12,
     m_keys: int = 32,
     max_seq_len: int = 2048,
     seed: int = 20261216,
+    forward_prompts_batch_fn: Optional[Callable[[List[str]], Sequence[Any]]] = None,
 ) -> Dict[str, Any]:
     """
     Measures the active query-conditioned causal memory kernel `K_task(Delta | q, M)`
@@ -89,6 +90,11 @@ def measure_task_conditioned_memory_kernel(
         target_kls: List[float] = []
         noise_kls: List[float] = []
 
+        if forward_prompts_batch_fn is None and forward_last_logits_fn is None:
+            raise ValueError("Either `forward_last_logits_fn` or `forward_prompts_batch_fn` must be provided")
+
+        trial_specs: List[Tuple[int, str, str, str]] = []
+        flat_prompts: List[str] = []
         for tr in range(n_trials_per_lag):
             rng = np.random.default_rng(seed + lag_i * 10007 + tr * 313)
             perm = rng.permutation(eff_m).tolist()
@@ -114,10 +120,19 @@ def measure_task_conditioned_memory_kernel(
             p_clean = f"Registry block: {early_entries}; {target_pair_clean};{suffix_fill}{query_tail}"
             p_patch = f"Registry block: {early_entries}; {target_pair_patch};{suffix_fill}{query_tail}"
             p_noise = f"Registry block: {early_entries}; {target_pair_noise};{suffix_fill}{query_tail}"
+            trial_specs.append((gold_val_idx, p_clean, p_patch, p_noise))
+            flat_prompts.extend([p_clean, p_patch, p_noise])
 
-            z_clean = forward_last_logits_fn(p_clean)
-            z_patch = forward_last_logits_fn(p_patch)
-            z_noise = forward_last_logits_fn(p_noise)
+        if forward_prompts_batch_fn is not None:
+            flat_vecs = list(forward_prompts_batch_fn(flat_prompts))
+        else:
+            assert forward_last_logits_fn is not None
+            flat_vecs = [forward_last_logits_fn(p) for p in flat_prompts]
+
+        for idx_tr, (gold_val_idx, _, _, _) in enumerate(trial_specs):
+            z_clean = flat_vecs[3 * idx_tr + 0]
+            z_patch = flat_vecs[3 * idx_tr + 1]
+            z_noise = flat_vecs[3 * idx_tr + 2]
 
             kl_t, _ = kl_divergence_from_logits(z_clean, z_patch)
             kl_n, _ = kl_divergence_from_logits(z_clean, z_noise)

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Backward-compatible schema upcaster from OMRI v0.2.0 / v1.0.5 JSON reports to v1.0.6."""
+"""Backward-compatible schema upcaster from OMRI v0.2.0 / v1.0.5 / v1.0.6 JSON reports to v1.1.0."""
 
 from __future__ import annotations
 
@@ -10,10 +10,11 @@ from .._version import SCHEMA_VERSION
 from ..config import _sanitize_strict_json_numbers
 
 
-def upcast_report_to_v106(report: Dict[str, Any]) -> Dict[str, Any]:
+def upcast_report_to_v110(report: Dict[str, Any]) -> Dict[str, Any]:
     """
-    Normalizes a `v0.2.0` / `v1.0.5` standalone or unified OMRI JSON report to `SCHEMA_VERSION = "1.0.6"`
-    without mutating the caller's dictionary, validating strict RFC-8259 numeric finiteness.
+    Normalizes a `v0.2.0` / `v1.0.5` / `v1.0.6` standalone or unified OMRI JSON report to
+    `SCHEMA_VERSION = "1.1.0"` without mutating the caller's dictionary, validating strict
+    RFC-8259 numeric finiteness.
     """
     rep = copy.deepcopy(report)
     orig_ver = rep.get("schema_version") or rep.get("suite_version") or rep.get("scanner_version") or "1.0.5"
@@ -27,3 +28,7 @@ def upcast_report_to_v106(report: Dict[str, Any]) -> Dict[str, Any]:
             "all_gates_passed": True,
         }
     return _sanitize_strict_json_numbers(rep)
+
+
+# Backward-compatible public alias for v1.0.6 callers
+upcast_report_to_v106 = upcast_report_to_v110

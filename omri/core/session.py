@@ -22,7 +22,7 @@ import gc
 import math
 import pathlib
 import sys
-from typing import Any, Dict, Iterator, List, Optional, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
 from ..config import ScanConfig
 from .numerics import compute_three_spectral_ranks, set_deterministic_environment
@@ -157,6 +157,7 @@ class ModelSession:
         self.pre_ch_ranks: Dict[int, List[Dict[str, float]]] = {}
         self.pre_down_col_norms: Dict[int, Any] = {}
         self.anatomy: Optional[Dict[str, Any]] = None
+        self.lmin_batched_vs_bs1_max_diff: Optional[float] = None
 
     def open(self) -> "ModelSession":
         import torch
@@ -441,3 +442,131 @@ class ModelSession:
                 self.model.config.mamba_chunk_size = orig_cfg_chunk
             for mamba, old_c in saved_blk_chunks:
                 mamba.chunk_size = old_c
+
+    def forward_prompts_last_logits_lmin(
+        self,
+        prompts: Sequence[str],
+        batch_size: int = 8,
+        add_special_tokens: bool = True,
+        verify_invariance_once: bool = False,
+    ) -> List[Any]:
+        """
+        Bit-Exact Zero-Padding Batched Last-Token Logit Evaluator (`OMRI v1.1.0`):
+          1. Groups equal-length prompt sequences (`Delta_T == 0` counterfactual probes) into dense
+             `[B_sub, L]` forward passes with `0` pad tokens (`100%` pad-contamination-free across
+             Attention, Hybrid Mamba-Attention, and Pure SSM models);
+          2. For remaining variable-length sequences (`B_var >= 2`, `L_min >= 8`) on non-hybrid
+             KV-attention backbones, executes a shared `[B_var, :L_min]` cached prefill followed by
+             per-sequence tail continuation (`len(ids) - L_min` tokens), falling back cleanly to
+             unpadded `bs = 1` evaluation whenever a custom cache container cannot be batch-sliced.
+        Returns a list of CPU `float32` 1D `[vocab_size]` logit tensors in exact input order.
+        """
+        import torch
+
+        if self.model is None or self.tokenizer is None:
+            raise RuntimeError("ModelSession must be opened before calling `forward_prompts_last_logits_lmin`")
+        prompt_list = list(prompts)
+        n_total = len(prompt_list)
+        if n_total == 0:
+            return []
+
+        eff_bs = max(1, int(batch_size))
+        pad_id = int(
+            self.tokenizer.eos_token_id
+            if getattr(self.tokenizer, "eos_token_id", None) is not None
+            else 0
+        )
+        encoded_all: List[List[int]] = [
+            list(self.tokenizer.encode(p, add_special_tokens=add_special_tokens)) or [pad_id]
+            for p in prompt_list
+        ]
+        results: List[Any] = [None] * n_total
+        is_hybrid = self.has_hybrid_mamba_cache()
+
+        def _fwd_no_cache(batch_2d: Any) -> Any:
+            try:
+                return self.model(batch_2d, logits_to_keep=1, use_cache=False).logits[:, -1, :].detach().float().cpu()
+            except TypeError:
+                return self.model(batch_2d, use_cache=False).logits[:, -1, :].detach().float().cpu()
+
+        def _slice_kv_item(pkv: Any, idx_b: int) -> Any:
+            if hasattr(pkv, "key_cache") and hasattr(pkv, "value_cache"):
+                from transformers.cache_utils import DynamicCache
+
+                dc = DynamicCache()
+                for li in range(len(pkv.key_cache)):
+                    dc.update(
+                        pkv.key_cache[li][idx_b : idx_b + 1].contiguous(),
+                        pkv.value_cache[li][idx_b : idx_b + 1].contiguous(),
+                        li,
+                    )
+                return dc
+            if isinstance(pkv, tuple) and all(isinstance(layer_kv, tuple) and len(layer_kv) >= 2 for layer_kv in pkv):
+                return tuple((lk[0][idx_b : idx_b + 1].contiguous(), lk[1][idx_b : idx_b + 1].contiguous()) for lk in pkv)
+            return None
+
+        with self.mamba_chunk_override(max_chunk=64), torch.no_grad():
+            if verify_invariance_once and self.lmin_batched_vs_bs1_max_diff is None and n_total >= 2:
+                i0 = encoded_all[0]
+                i1 = encoded_all[1]
+                l_test = min(len(i0), len(i1))
+                if l_test >= 2:
+                    t_single = torch.tensor([i0[:l_test]], dtype=torch.long, device=self.device)
+                    t_pair = torch.tensor([i0[:l_test], i1[:l_test]], dtype=torch.long, device=self.device)
+                    z1 = _fwd_no_cache(t_single)[0]
+                    z2 = _fwd_no_cache(t_pair)[0]
+                    self.lmin_batched_vs_bs1_max_diff = float((z1 - z2).abs().max().item())
+
+            by_len: Dict[int, List[int]] = {}
+            for idx_p, seq in enumerate(encoded_all):
+                by_len.setdefault(len(seq), []).append(idx_p)
+
+            leftover_indices: List[int] = []
+            for seq_len, idx_group in by_len.items():
+                if len(idx_group) == 1 and eff_bs > 1 and not is_hybrid:
+                    leftover_indices.append(idx_group[0])
+                    continue
+                for s0 in range(0, len(idx_group), eff_bs):
+                    sub_idx = idx_group[s0 : s0 + eff_bs]
+                    t_batch = torch.tensor([encoded_all[j] for j in sub_idx], dtype=torch.long, device=self.device)
+                    z_batch = _fwd_no_cache(t_batch)
+                    for k_loc, orig_j in enumerate(sub_idx):
+                        results[orig_j] = z_batch[k_loc]
+
+            # Process variable-length singletons via L_min shared-prefix prefill + tail continuation
+            leftover_indices.sort(key=lambda j: len(encoded_all[j]))
+            for s0 in range(0, len(leftover_indices), eff_bs):
+                sub_idx = leftover_indices[s0 : s0 + eff_bs]
+                if len(sub_idx) == 1:
+                    j0 = sub_idx[0]
+                    t1 = torch.tensor([encoded_all[j0]], dtype=torch.long, device=self.device)
+                    results[j0] = _fwd_no_cache(t1)[0]
+                    continue
+                l_min = min(len(encoded_all[j]) for j in sub_idx)
+                if l_min < 8 or is_hybrid:
+                    for j0 in sub_idx:
+                        t1 = torch.tensor([encoded_all[j0]], dtype=torch.long, device=self.device)
+                        results[j0] = _fwd_no_cache(t1)[0]
+                    continue
+                try:
+                    t_pref = torch.tensor([encoded_all[j][:l_min] for j in sub_idx], dtype=torch.long, device=self.device)
+                    out_pref = self.model(t_pref, use_cache=True)
+                    pkv_pref = getattr(out_pref, "past_key_values", None)
+                    z_pref = out_pref.logits[:, -1, :].detach().float().cpu()
+                    for k_loc, orig_j in enumerate(sub_idx):
+                        tail_ids = encoded_all[orig_j][l_min:]
+                        if not tail_ids:
+                            results[orig_j] = z_pref[k_loc]
+                        else:
+                            item_cache = _slice_kv_item(pkv_pref, k_loc)
+                            if item_cache is None:
+                                raise TypeError("Unsupported cache slice container")
+                            t_tail = torch.tensor([tail_ids], dtype=torch.long, device=self.device)
+                            out_tail = self.model(t_tail, past_key_values=item_cache, use_cache=False)
+                            results[orig_j] = out_tail.logits[0, -1, :].detach().float().cpu()
+                except Exception:
+                    for j0 in sub_idx:
+                        t1 = torch.tensor([encoded_all[j0]], dtype=torch.long, device=self.device)
+                        results[j0] = _fwd_no_cache(t1)[0]
+
+        return results

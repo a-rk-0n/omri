@@ -1,14 +1,14 @@
 {
-  "title": "OMRI (Open LLM MRI) & OMRI-KV v1.0.6: Modular Single-Session 2-in-1 Layer & Counterfactual Live KV-Cache Tomography Suite with Conformal Pareto Compression & Offline HTML/SVG Atlas",
+  "title": "OMRI (Open LLM MRI) v1.1.0: Unified Layer, Live KV-Cache, Task-Conditioned Memory Kernel, Orthogonal 2^3 Yates Factorial & Counterfactual RAG/KAG Subspace Chain-Rule MRI Suite (Preprints #1-#5)",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.0.6",
-  "publication_date": "2026-12-17",
+  "version": "1.1.0",
+  "publication_date": "2026-12-18",
   "creators": [
     {
       "name": "Mantush, Mike",
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "Standalone v1.0.6 release of OMRI (Open LLM MRI, pip install omri==1.0.6 / cargo install omri --version '=1.0.6'): 22-module Python package closing 43/43 11-LLM Consilium code findings (single-load ModelSession, native nf4_fp16, universal transformers 5.x CacheAdapter & zero-drift VerifiedSnapshot, --emit-kivi-config zero-cost b_K & pair-gamma patches, --rate-distortion Lagrangian Pareto KV allocator, --verify-slim-recipe Split-Conformal & Clopper-Pearson verifier, --task-kernel non-ceiling K_task(Delta|q), determinant-exact RWKV-7 DPLR secular test, Diff v2 lobotomy detector, zero-CDN offline HTML5/SVG Atlas) verified across 5 architectures on Tesla T4 GPU, plus byte-exact v1.0.5 paper repro scripts (tools/repro_v1_0_5/) and self-deposited CERN Zenodo preprints (10.5281/zenodo.25321036, 10.5281/zenodo.25321394)."
+  "description": "Standalone v1.1.0 release of OMRI (Open LLM MRI, pip install omri==1.1.0 / cargo install omri --version '=1.1.0'): 24-module Python & Rust mechanistic neural MRI scanner integrating Preprints #1-#5: (1) Layer & Recurrent State MRI (Levels 1-5), (2) Live past_key_values KV-Cache MRI (Levels KV-0..KV-3) with zero-cost RoPE/KIVI repairs & Split-Conformal Pareto allocator, (3) OMRI-TK Non-Ceiling Task-Conditioned Memory Kernel (LOFO-CV Q^2=0.809-0.894), (4) OMRI-FA Orthogonal 2^3 Yates Factorial ANOVA & 0-Param-Diff Capacity Audit (up to 0.84B T=1024), and (5) OMRI-RK Open RAG & KAG Causal MRI Scanner (Theorem 1 Shannon-Kullback Subspace Chain-Rule KL, Stale-Consensus Override MRI, Bring-Your-Own-Chunks --rag-jsonl production trace auditor, and zero-padding L_min batched forward accelerator)."
 }

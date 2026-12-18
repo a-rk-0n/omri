@@ -158,6 +158,7 @@ def compute_yates_2x2x2_factorial_anova(
     cube_by_code: Mapping[str, Sequence[float]],
     factor_names: Tuple[str, str, str] = ("A_Conv1D_k4", "B_State_Geometry_or_QAT", "C_Sparse_MoE"),
     seed: int = 20261217,
+    metric_name: str = "ce_nats",
 ) -> Dict[str, Any]:
     """
     Executes an exact paired multi-seed Yates `2^3` factorial decomposition on an 8-cell cube
@@ -257,18 +258,29 @@ def compute_yates_2x2x2_factorial_anova(
 
     cell_table: Dict[str, Any] = {}
     base_000 = mats["000"]
+    is_ce_metric = str(metric_name).lower().startswith("ce")
     for c in req_codes:
         v = mats[c]
         mc = float(np.mean(v))
-        cell_table[c] = {
+        sd_c = round(float(np.std(v, ddof=1)), 6) if n_seeds > 1 else 0.0
+        d0 = round(float(np.mean(v - base_000)), 6)
+        entry: Dict[str, Any] = {
+            "metric_name": str(metric_name),
+            "mean_value": round(mc, 6),
+            "sd_value": sd_c,
+            "delta_vs_000": d0,
+            # Backward-compatible v1.0.6 aliases
             "mean_ce": round(mc, 6),
-            "sd_ce": round(float(np.std(v, ddof=1)), 6) if n_seeds > 1 else 0.0,
-            "mean_ppl": round(float(np.mean(np.exp(np.minimum(v, 20.0)))), 3),
-            "ppl_of_mean_ce": round(math.exp(min(mc, 20.0)), 3),
-            "delta_ce_vs_000": round(float(np.mean(v - base_000)), 6),
+            "sd_ce": sd_c,
+            "delta_ce_vs_000": d0,
         }
+        if is_ce_metric:
+            entry["mean_ppl"] = round(float(np.mean(np.exp(np.minimum(v, 20.0)))), 3)
+            entry["ppl_of_mean_ce"] = round(math.exp(min(mc, 20.0)), 3)
+        cell_table[c] = entry
 
     return {
+        "metric_name": str(metric_name),
         "n_seeds": n_seeds,
         "factor_names": list(factor_names),
         "cells": cell_table,

@@ -39,12 +39,15 @@ from .instruments.rag_kag_mri import (
     YATES_8_CODES,
     YATES_RAG_KAG_FACTOR_NAMES,
     analyze_rag_kag_yates_2x2x2_cohort,
+    audit_custom_rag_kag_jsonl,
+    audit_custom_rag_kag_traces,
     build_kag_multihop_yates_cube_prompts,
     build_rag_positional_and_override_prompts,
     decompose_multihop_subspace_kl,
     evaluate_kag_multihop_cell,
     evaluate_rag_kag_multihop_lomo_lofo_cv,
     evaluate_rag_positional_and_override_mri,
+    run_rag_kag_mri_suite,
 )
 from .instruments.task_kernel import (
     build_confusable_multikey_cell_prompts,
@@ -55,7 +58,7 @@ from .instruments.task_kernel import (
 from .report.atlas import render_html_atlas
 from .report.diff import compare_unified_omri_reports
 from .report.fuse import build_zero_kv_recurrent_report, synthesize_unified_omri_report
-from .schema.upcast import upcast_report_to_v106
+from .schema.upcast import upcast_report_to_v106, upcast_report_to_v110
 
 __all__ = [
     "SCHEMA_VERSION",
@@ -75,6 +78,8 @@ __all__ = [
     "YATES_RAG_KAG_FACTOR_NAMES",
     "analyze_rag_kag_yates_2x2x2_cohort",
     "atomic_write_json",
+    "audit_custom_rag_kag_jsonl",
+    "audit_custom_rag_kag_traces",
     "build_confusable_multikey_cell_prompts",
     "build_kag_multihop_yates_cube_prompts",
     "build_rag_positional_and_override_prompts",
@@ -95,6 +100,7 @@ __all__ = [
     "paired_contrast_summary",
     "render_html_atlas",
     "run_mla_and_moe_mri",
+    "run_rag_kag_mri_suite",
     "run_unified_omri_scan",
     "scan_hf_kv_cache_mri",
     "scan_huggingface_model",
@@ -103,5 +109,6 @@ __all__ = [
     "synthesize_unified_omri_report",
     "unified_scanner",
     "upcast_report_to_v106",
+    "upcast_report_to_v110",
     "write_npz_sidecar",
 ]

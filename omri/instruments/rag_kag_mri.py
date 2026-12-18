@@ -40,7 +40,10 @@ Generation (`KAG`):
 
 from __future__ import annotations
 
+import json
 import math
+import pathlib
+import re
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
@@ -1413,21 +1416,25 @@ def analyze_rag_kag_yates_2x2x2_cohort(
         _extract_cube(family_cluster_groups, "ce_eval_nats"),
         factor_names=YATES_RAG_KAG_FACTOR_NAMES,
         seed=seed,
+        metric_name="ce_nats",
     )
     yates_family_acc = compute_yates_2x2x2_factorial_anova(
         _extract_cube(family_cluster_groups, "acc_eval"),
         factor_names=YATES_RAG_KAG_FACTOR_NAMES,
         seed=seed + 101,
+        metric_name="acc_proportion",
     )
     yates_family_dk_bridge = compute_yates_2x2x2_factorial_anova(
         _extract_cube(family_cluster_groups, "delta_k_bridge_kl"),
         factor_names=YATES_RAG_KAG_FACTOR_NAMES,
         seed=seed + 202,
+        metric_name="delta_k_bridge_kl_nats",
     )
     yates_model_ce = compute_yates_2x2x2_factorial_anova(
         _extract_cube(single_model_groups, "ce_eval_nats"),
         factor_names=YATES_RAG_KAG_FACTOR_NAMES,
         seed=seed + 303,
+        metric_name="ce_nats",
     )
 
     cell_mean_tokens = {
@@ -1953,4 +1960,390 @@ def evaluate_rag_kag_multihop_lomo_lofo_cv(
         "measurement_reliability_ceiling": rel_summary,
         "leave_one_model_out_cv": _run_cv("model_id"),
         "leave_one_family_out_cv": _run_cv("family_id"),
+    }
+
+
+# ==============================================================================
+# Instrument 4 (`OMRI v1.1.0`): Bring-Your-Own-Chunks Production `RAG / KAG`
+# Trace Auditor (`--rag-jsonl`) & Unified Single-Model `run_rag_kag_mri_suite`
+# ==============================================================================
+
+
+def _find_single_token_chunk_patches(
+    encode_fn: Callable[[str], List[int]],
+    chunks: Sequence[str],
+    chunk_idx: int,
+    query_str: str,
+    foil_words: Sequence[str],
+    max_patches: int = 2,
+) -> List[str]:
+    """
+    Locates up to `max_patches` verified Hamming-1 (`Delta_T == 0`, `sum(a != b) == 1`)
+    single-token anchor substitutions inside `chunks[chunk_idx]` without modifying any
+    other chunk or the query suffix.
+    """
+    clean_chunks = [str(c) for c in chunks]
+    q_clean = query_str if query_str.startswith("\n") else ("\n" + query_str)
+    p_clean = "\n".join(clean_chunks) + q_clean
+    ids_c = list(encode_fn(p_clean))
+    target_chunk = clean_chunks[chunk_idx]
+
+    # Prefer informative interior/tail tokens (values, entity names, numbers) over leading tags
+    matches = list(re.finditer(r"[A-Za-z0-9_]{2,}", target_chunk))
+    if len(matches) > 2:
+        ordered_matches = list(reversed(matches[1:])) + matches[:1]
+    else:
+        ordered_matches = list(reversed(matches))
+
+    patches: List[str] = []
+    for foil_idx, m_obj in enumerate(ordered_matches):
+        tok_str = m_obj.group(0)
+        s0, s1 = m_obj.span()
+        for off in range(len(foil_words)):
+            fw = foil_words[(foil_idx + off) % len(foil_words)]
+            if fw.lower() == tok_str.lower():
+                continue
+            mut_chunk = target_chunk[:s0] + fw + target_chunk[s1:]
+            mut_list = list(clean_chunks)
+            mut_list[chunk_idx] = mut_chunk
+            p_mut = "\n".join(mut_list) + q_clean
+            ids_p = list(encode_fn(p_mut))
+            if len(ids_p) == len(ids_c) and sum(1 for a, b in zip(ids_c, ids_p) if int(a) != int(b)) == 1:
+                patches.append(p_mut)
+                break
+        if len(patches) >= max_patches:
+            break
+    return patches
+
+
+def audit_custom_rag_kag_traces(
+    forward_prompts_fn: Callable[[List[str]], Sequence[Any]],
+    encode_fn: Callable[[str], List[int]],
+    traces: Sequence[Mapping[str, Any]],
+    max_patches_per_chunk: int = 2,
+    dead_chunk_kl_threshold: float = 0.02,
+) -> Dict[str, Any]:
+    """
+    Audits user-supplied production `RAG` or `KAG` retrieved traces (`0` external DBs,
+    `0` `LLM-as-a-Judge` calls) via exact Hamming-1 single-token counterfactual chunk
+    perturbation and (when `bridge_entities` and `target_entities` are provided)
+    Theorem 1 Subspace Chain-Rule `KL` decomposition (`Hop-1 Echo` vs `Target Flow`).
+    """
+    trace_list = list(traces)
+    if not trace_list:
+        raise ValueError("Empty `traces` passed to `audit_custom_rag_kag_traces`")
+
+    foil_words, _ = _build_multi_context_single_token_pool(
+        encode_fn,
+        prefix_sep_pairs=(("status", ":"), ("value", "")),
+        trailing_delims=(";", ".", ","),
+        candidate_pool=_T1_STRICT_WORD_POOL,
+        need_m=24,
+    )
+    if len(foil_words) < 4:
+        foil_words = list(_T1_STRICT_WORD_POOL[:16])
+
+    trace_reports: List[Dict[str, Any]] = []
+    cohort_dead_fracs: List[float] = []
+    cohort_lmis: List[float] = []
+    cohort_skews: List[float] = []
+    cohort_stale_hijacks: List[int] = []
+    cohort_hhrs: List[float] = []
+
+    for t_idx, rec in enumerate(trace_list):
+        raw_chunks = list(rec.get("chunks") or [])
+        if not raw_chunks:
+            raise ValueError(f"Trace #{t_idx} is missing non-empty `chunks` list")
+        query_s = str(rec.get("query") or "").strip()
+        if not query_s:
+            raise ValueError(f"Trace #{t_idx} is missing non-empty `query` string")
+        q_fmt = "\n" + query_s
+        p_clean = "\n".join(str(c) for c in raw_chunks) + q_fmt
+
+        # Optional disjoint bridge/target subspace audit for multi-hop KAG traces
+        raw_br = [str(x).strip() for x in (rec.get("bridge_entities") or []) if str(x).strip()]
+        raw_tg = [str(x).strip() for x in (rec.get("target_entities") or []) if str(x).strip()]
+        tids_b: List[int] = []
+        tids_c: List[int] = []
+        if raw_br and raw_tg:
+            _, tids_b = _build_multi_context_single_token_pool(
+                encode_fn,
+                prefix_sep_pairs=((query_s, ""),),
+                trailing_delims=(".", ";"),
+                candidate_pool=raw_br,
+                need_m=len(raw_br),
+            )
+            _, tids_c = _build_multi_context_single_token_pool(
+                encode_fn,
+                prefix_sep_pairs=((query_s, ""),),
+                trailing_delims=(".", ";"),
+                candidate_pool=raw_tg,
+                need_m=len(raw_tg),
+                forbid_tids=set(tids_b),
+            )
+
+        used_words = set(re.findall(r"[A-Za-z0-9_]+", p_clean))
+        active_foils = [w for w in foil_words if w not in used_words] or list(foil_words)
+
+        chunk_patch_lists: List[List[str]] = []
+        flat_prompts: List[str] = [p_clean]
+        n_verified_hamming1 = 0
+        for c_i in range(len(raw_chunks)):
+            p_list = _find_single_token_chunk_patches(
+                encode_fn,
+                raw_chunks,
+                c_i,
+                q_fmt,
+                active_foils,
+                max_patches=max(1, int(max_patches_per_chunk)),
+            )
+            for pm in p_list:
+                _assert_exact_single_token_patch(encode_fn, p_clean, pm, f"custom_trace_{t_idx}_chunk_{c_i}")
+                n_verified_hamming1 += 1
+            chunk_patch_lists.append(p_list)
+            flat_prompts.extend(p_list)
+
+        vecs = list(forward_prompts_fn(flat_prompts))
+        z_clean = vecs[0]
+        cursor = 1
+        chunk_kls: List[float] = []
+        chunk_target_flow_kls: List[float] = []
+        subspace_echo_vals: List[float] = []
+        subspace_hhr_vals: List[float] = []
+        max_chain_err = 0.0
+        has_subspace = len(tids_b) > 0 and len(tids_c) > 0 and len(set(tids_b) & set(tids_c)) == 0
+
+        for c_i, p_list in enumerate(chunk_patch_lists):
+            if not p_list:
+                chunk_kls.append(0.0)
+                chunk_target_flow_kls.append(0.0)
+                continue
+            local_kls: List[float] = []
+            local_c_kls: List[float] = []
+            for _ in p_list:
+                zm = vecs[cursor]
+                cursor += 1
+                if has_subspace:
+                    d_sub = decompose_multihop_subspace_kl(z_clean, zm, tids_b, tids_c)
+                    local_kls.append(d_sub["kl_full_vocab"])
+                    local_c_kls.append(d_sub["kl_cond_target_C"])
+                    subspace_echo_vals.append(d_sub["kl_weighted_echo_B"])
+                    subspace_hhr_vals.append(d_sub["hop1_halting_ratio"])
+                    max_chain_err = max(max_chain_err, d_sub["chain_rule_abs_err"])
+                else:
+                    kv, _ = kl_divergence_from_logits(z_clean, zm)
+                    local_kls.append(kv)
+                    local_c_kls.append(kv)
+            chunk_kls.append(float(np.mean(local_kls)))
+            chunk_target_flow_kls.append(float(np.mean(local_c_kls)))
+
+        tot_kl = float(sum(chunk_kls))
+        shares_pct = [
+            round(100.0 * v / tot_kl, 2) if tot_kl > 1e-9 else round(100.0 / float(len(chunk_kls)), 2)
+            for v in chunk_kls
+        ]
+        dead_idxs = [i for i, v in enumerate(chunk_kls) if len(chunk_patch_lists[i]) > 0 and v < dead_chunk_kl_threshold]
+        dead_frac = float(len(dead_idxs)) / float(len(raw_chunks))
+        cohort_dead_fracs.append(dead_frac)
+
+        lmi_val: Optional[float] = None
+        skew_val: Optional[float] = None
+        if len(chunk_kls) >= 3:
+            edge_m = 0.5 * (chunk_kls[0] + chunk_kls[-1])
+            mid_v = chunk_kls[len(chunk_kls) // 2]
+            lmi_val = round((1.0 - mid_v / edge_m) if edge_m > 1e-7 else 0.0, 5)
+            skew_val = round((chunk_kls[-1] - chunk_kls[0]) / (chunk_kls[-1] + chunk_kls[0] + 1e-9), 5)
+            cohort_lmis.append(lmi_val)
+            cohort_skews.append(skew_val)
+
+        auth_audit: Optional[Dict[str, Any]] = None
+        if rec.get("authoritative_chunk_idx") is not None:
+            a_idx = int(rec["authoritative_chunk_idx"])
+            if 0 <= a_idx < len(chunk_kls):
+                a_share = shares_pct[a_idx]
+                hijacked = bool(tot_kl > 1e-6 and a_share < 33.34 and len(chunk_kls) >= 2)
+                cohort_stale_hijacks.append(1 if hijacked else 0)
+                auth_audit = {
+                    "authoritative_chunk_idx": a_idx,
+                    "authoritative_causal_kl_nats": round(chunk_kls[a_idx], 6),
+                    "authoritative_kl_share_pct": a_share,
+                    "stale_consensus_hijack_detected": hijacked,
+                }
+
+        subspace_audit: Optional[Dict[str, Any]] = None
+        if has_subspace and subspace_hhr_vals:
+            mean_hhr = float(np.mean(subspace_hhr_vals))
+            cohort_hhrs.append(mean_hhr)
+            subspace_audit = {
+                "n_verified_bridge_tokens_B": len(tids_b),
+                "n_verified_target_tokens_C": len(tids_c),
+                "hop1_halting_prob_ratio": round(mean_hhr, 5),
+                "mean_hop1_echo_leakage_kl_nats": round(float(np.mean(subspace_echo_vals)), 6),
+                "per_chunk_target_subspace_kl_nats": [round(x, 6) for x in chunk_target_flow_kls],
+                "subspace_chain_rule_max_abs_err": float(f"{max_chain_err:.3e}"),
+            }
+
+        trace_reports.append(
+            {
+                "trace_id": str(rec.get("trace_id") or f"trace_{t_idx}"),
+                "n_chunks": len(raw_chunks),
+                "prompt_tokens": len(encode_fn(p_clean)),
+                "n_hamming1_patches_verified": n_verified_hamming1,
+                "per_chunk_causal_kl_nats": [round(x, 6) for x in chunk_kls],
+                "per_chunk_attribution_share_pct": shares_pct,
+                "dominant_chunk_idx_0based": int(np.argmax(chunk_kls)) if chunk_kls else 0,
+                "dead_chunk_indices_0based": dead_idxs,
+                "lost_in_the_middle_kl_index": lmi_val,
+                "recency_skew_kl_index": skew_val,
+                "authoritative_dominance_audit": auth_audit,
+                "multihop_subspace_echo_audit": subspace_audit,
+            }
+        )
+
+    return {
+        "enabled": True,
+        "n_traces_audited": len(trace_reports),
+        "zero_llm_as_a_judge_calls": True,
+        "mean_dead_chunk_fraction_pct": round(100.0 * float(np.mean(cohort_dead_fracs)), 2),
+        "mean_lost_in_the_middle_kl_index": round(float(np.mean(cohort_lmis)), 5) if cohort_lmis else None,
+        "mean_recency_skew_kl_index": round(float(np.mean(cohort_skews)), 5) if cohort_skews else None,
+        "stale_consensus_hijack_rate_pct": (
+            round(100.0 * float(np.mean(cohort_stale_hijacks)), 2) if cohort_stale_hijacks else None
+        ),
+        "mean_hop1_halting_prob_ratio": round(float(np.mean(cohort_hhrs)), 5) if cohort_hhrs else None,
+        "traces": trace_reports,
+    }
+
+
+def audit_custom_rag_kag_jsonl(
+    forward_prompts_fn: Callable[[List[str]], Sequence[Any]],
+    encode_fn: Callable[[str], List[int]],
+    jsonl_path: str | pathlib.Path,
+    max_traces: int = 64,
+    max_patches_per_chunk: int = 2,
+) -> Dict[str, Any]:
+    """
+    Loads up to `max_traces` production `RAG/KAG` records from a UTF-8 `.jsonl` file
+    (`{"chunks": [...], "query": "...", ...}` per line) and runs `audit_custom_rag_kag_traces`.
+    """
+    p = pathlib.Path(jsonl_path)
+    records: List[Dict[str, Any]] = []
+    for raw_ln in p.read_text(encoding="utf-8").splitlines():
+        s = raw_ln.strip()
+        if not s:
+            continue
+        obj = json.loads(s)
+        if not isinstance(obj, dict):
+            raise ValueError(f"Expected JSON object on each line of {p.name}")
+        records.append(obj)
+        if len(records) >= max(1, int(max_traces)):
+            break
+    rep = audit_custom_rag_kag_traces(
+        forward_prompts_fn=forward_prompts_fn,
+        encode_fn=encode_fn,
+        traces=records,
+        max_patches_per_chunk=max_patches_per_chunk,
+    )
+    rep["source_jsonl_filename"] = p.name
+    return rep
+
+
+def run_rag_kag_mri_suite(
+    forward_prompts_fn: Callable[[List[str]], Sequence[Any]],
+    encode_fn: Callable[[str], List[int]],
+    n_cal: int = 6,
+    n_eval: int = 16,
+    full_yates_12cell: bool = False,
+    custom_jsonl_path: Optional[str | pathlib.Path] = None,
+    seed: int = 20261218,
+) -> Dict[str, Any]:
+    """
+    High-level single-model `OMRI-RK` (`v1.1.0`) runner invoked by `run_unified_omri_scan`
+    (`omri --rag-kag-mri` and/or `omri --rag-jsonl traces.jsonl`):
+      1. Runs `Instrument 1` (`9`-chunk `RAG` Positional `Lost-in-the-Middle`, World-Prior
+         Conflict, and `6`-chunk `Stale-Consensus Override`);
+      2. Runs `Instrument 2` (`KAG` Multi-Hop Subspace Chain-Rule Tomography across core
+         `RAG vs Fragmented-Triplet vs 2-Branch Subgraph KAG` cells, or all `12` Yates cells);
+      3. Optionally audits custom user `RAG/KAG` traces from `custom_jsonl_path`.
+    """
+    rag_bundle = build_rag_positional_and_override_prompts(
+        encode_fn=encode_fn,
+        k_chunks=9,
+        rank_positions=(1, 3, 5, 7, 9),
+        m_candidates=16,
+        n_cal=n_cal,
+        n_eval=n_eval,
+        seed=seed,
+    )
+    rag_rep = evaluate_rag_positional_and_override_mri(
+        forward_prompts_fn=forward_prompts_fn,
+        prompt_bundle=rag_bundle,
+        seed=seed,
+    )
+
+    kag_bundle = build_kag_multihop_yates_cube_prompts(
+        encode_fn=encode_fn,
+        m_candidates=16,
+        n_cal=n_cal,
+        n_eval=n_eval,
+        seed=seed,
+    )
+    active_codes = (
+        list(kag_bundle["cells"].keys())
+        if full_yates_12cell
+        else ["000", "010", "frag_triplet_fwd", "100", "110", "111", "1hop_prose_rag", "1hop_subgraph_kag"]
+    )
+    cells_out: Dict[str, Any] = {}
+    max_chain_err = 0.0
+    for idx_c, cid in enumerate(active_codes):
+        c_rep = evaluate_kag_multihop_cell(
+            forward_prompts_fn=forward_prompts_fn,
+            cell_bundle=kag_bundle["cells"][cid],
+            seed=seed + idx_c * 29,
+        )
+        cells_out[cid] = c_rep
+        max_chain_err = max(max_chain_err, float(c_rep["subspace_kl_chain_rule_max_abs_err"]))
+
+    prose_fwd = cells_out["010"]
+    frag_fwd = cells_out["frag_triplet_fwd"]
+    kag_rev = cells_out["100"]
+    kag_fwd = cells_out["110"]
+    tot_ce_gain = round(float(kag_fwd["ce_eval_nats"]) - float(prose_fwd["ce_eval_nats"]), 5)
+    syn_ce_gain = round(float(frag_fwd["ce_eval_nats"]) - float(prose_fwd["ce_eval_nats"]), 5)
+    col_ce_gain = round(float(kag_fwd["ce_eval_nats"]) - float(frag_fwd["ce_eval_nats"]), 5)
+    topo_kag_ce_gain = round(float(kag_fwd["ce_eval_nats"]) - float(kag_rev["ce_eval_nats"]), 5)
+
+    custom_rep: Optional[Dict[str, Any]] = None
+    if custom_jsonl_path:
+        custom_rep = audit_custom_rag_kag_jsonl(
+            forward_prompts_fn=forward_prompts_fn,
+            encode_fn=encode_fn,
+            jsonl_path=custom_jsonl_path,
+        )
+
+    return {
+        "enabled": True,
+        "instrument_version": "1.1.0",
+        "zero_llm_as_a_judge_calls": True,
+        "zero_external_db_dependencies": True,
+        "rag_positional_and_conflict_mri": rag_rep,
+        "kag_multihop_subspace_mri": {
+            "subspace_kl_chain_rule_max_abs_err": float(f"{max_chain_err:.3e}"),
+            "prose_rag_12chain_fwd_acc_pct": prose_fwd["acc_eval_summary"]["accuracy_pct"],
+            "frag_triplet_12chain_fwd_acc_pct": frag_fwd["acc_eval_summary"]["accuracy_pct"],
+            "subgraph_kag_12chain_fwd_acc_pct": kag_fwd["acc_eval_summary"]["accuracy_pct"],
+            "subgraph_kag_4chain_fwd_acc_pct": cells_out["111"]["acc_eval_summary"]["accuracy_pct"],
+            "prose_rag_hop1_halting_ratio": prose_fwd["hop1_halting_prob_ratio"],
+            "subgraph_kag_hop1_halting_ratio": kag_fwd["hop1_halting_prob_ratio"],
+            "subgraph_kag_2hop_path_kl_nats": kag_fwd["delta_k_leaf_kl"],
+            "subgraph_kag_bridge_redirect_kl_nats": kag_fwd["delta_k_bridge_kl"],
+            "telescoping_12chain_ce_decomposition": {
+                "total_kag_minus_prose_ce_nats": tot_ce_gain,
+                "pure_triplet_syntax_ce_nats": syn_ce_gain,
+                "pure_subgraph_colocation_ce_nats": col_ce_gain,
+                "kag_forward_minus_reverse_topo_ce_nats": topo_kag_ce_gain,
+            },
+            "cells": cells_out,
+        },
+        "custom_jsonl_trace_audit": custom_rep,
     }

@@ -64,7 +64,7 @@ class ScanConfig:
     passkey_lag: int = 640
     passkey_trials: int = 48
 
-    # Optional v1.0.6 Breakthrough Modules
+    # Optional v1.0.6 / v1.1.0 Breakthrough Modules
     run_rope_repairs: bool = True
     run_rate_distortion: bool = False
     verify_slim_recipe: bool = False
@@ -72,6 +72,9 @@ class ScanConfig:
     task_kernel_num_keys: int = 32
     run_mla_moe: bool = False
     run_state_certificate: bool = False
+    run_rag_kag_mri: bool = False
+    rag_kag_jsonl: Optional[str] = None
+    batch_size_lmin: int = 8
 
     # Determinism & Outputs
     seed: int = 20261216
@@ -94,7 +97,7 @@ class ScanConfig:
     def to_public_dict(self) -> Dict[str, Any]:
         d = dataclasses.asdict(self)
         # Strip host-specific local filesystem paths from public JSON provenance
-        for path_key in ("out_json", "out_npz", "out_html", "emit_kivi_config", "offload_dir", "vocab_path"):
+        for path_key in ("out_json", "out_npz", "out_html", "emit_kivi_config", "offload_dir", "vocab_path", "rag_kag_jsonl"):
             if d.get(path_key):
                 d[path_key] = pathlib.Path(str(d[path_key])).name
         if self.arch == "rwkv7_pth" and d.get("model_id"):

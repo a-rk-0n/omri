@@ -27,8 +27,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         import omri
         from omri import kv_scanner, scanner, unified_scanner  # noqa: F401
 
-        self.assertEqual(omri.__version__, "1.0.6")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.0.6")
+        self.assertEqual(omri.__version__, "1.1.0")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.1.0")
         self.assertEqual(sys.dont_write_bytecode, orig_bytecode_flag)
 
         omri_dir = REPO_ROOT / "omri"
@@ -681,6 +681,193 @@ class TestOMRIv106Suite(unittest.TestCase):
         self.assertLess(abs(d_stress["kl_cond_target_C"] - kl_c_direct), 1e-13)
         self.assertLess(d_stress["chain_rule_abs_err"], 1e-13)
         self.assertGreaterEqual(d_stress["kl_gate_partition"], 0.0)
+
+    def test_10_v1_1_0_lmin_batcher_custom_rag_jsonl_diff_and_html_atlas(self) -> None:
+        import json
+
+        from omri import (
+            ScanConfig,
+            audit_custom_rag_kag_jsonl,
+            compare_unified_omri_reports,
+            compute_yates_2x2x2_factorial_anova,
+            render_html_atlas,
+            run_rag_kag_mri_suite,
+            synthesize_unified_omri_report,
+            upcast_report_to_v110,
+        )
+
+        # 1. Legacy v1.0.6 -> v1.1.0 upcaster & unit-neutral factorial_anova schema
+        up = upcast_report_to_v110({"suite_module": "omri_unified_scanner", "schema_version": "1.0.6"})
+        self.assertEqual(up["schema_version"], "1.1.0")
+        self.assertEqual(up["upcasted_from_version"], "1.0.6")
+
+        acc_cube = {
+            c: [0.20 + 0.15 * int(c[0]) + 0.05 * int(c[1]) + 0.10 * int(c[2]), 0.24 + 0.15 * int(c[0])]
+            for c in ("000", "100", "010", "001", "110", "101", "011", "111")
+        }
+        ya_acc = compute_yates_2x2x2_factorial_anova(acc_cube, metric_name="acc_proportion")
+        self.assertEqual(ya_acc["metric_name"], "acc_proportion")
+        self.assertIn("mean_value", ya_acc["cells"]["111"])
+        self.assertNotIn("mean_ppl", ya_acc["cells"]["111"])
+
+        # 2. Bring-Your-Own-Chunks JSONL custom RAG/KAG audit + unified report + Diff + HTML Atlas
+        vocab_map = {"<unk>": 0}
+
+        def _enc(s: str) -> list[int]:
+            import re as _re
+
+            toks = _re.findall(r"[A-Za-z0-9_]+|[^\sA-Za-z0-9_]", s)
+            out = []
+            for tk in toks:
+                if tk not in vocab_map:
+                    vocab_map[tk] = len(vocab_map)
+                out.append(vocab_map[tk])
+            return out
+
+        sample_traces = [
+            {
+                "trace_id": "prod_stale_01",
+                "chunks": [
+                    "[Chunk 1 | rev=1] Ledger status of Order_501: Red; archived.",
+                    "[Chunk 2 | rev=2] Mirror status of Order_501: Red; outdated.",
+                    "[Chunk 3 | rev=4 | ACTIVE] Revocation sets status of Order_501: Blue; binding.",
+                    "[Chunk 4 | Telemetry] Unrelated heartbeat sensor_state: nominal.",
+                ],
+                "query": "Active status of Order_501:",
+                "authoritative_chunk_idx": 2,
+                "bridge_entities": ["Jade", "Ruby"],
+                "target_entities": ["North", "South"],
+            }
+        ]
+        # Pre-populate vocabulary
+        for w_pre in ("Red", "Blue", "Green", "Gold", "Black", "White", "Jade", "Ruby", "North", "South"):
+            _enc(w_pre)
+        for c_s in sample_traces[0]["chunks"]:
+            _enc(c_s)
+        _enc(sample_traces[0]["query"])
+
+        def _fwd_synth(prompts: list[str]) -> list[np.ndarray]:
+            v_sz = max(256, len(vocab_map) + 32)
+            out_vecs = []
+            for p_txt in prompts:
+                z = np.zeros(v_sz, dtype=np.float64)
+                # Simulate stale consensus hijacking (chunks 0 & 1 dominate over chunk 2, chunk 3 is dead!)
+                lines = p_txt.splitlines()
+                for li_idx, ln in enumerate(lines[:3]):
+                    weight = 3.2 if li_idx in (0, 1) else 0.7
+                    for w_cand in ("Red", "Blue", "Green", "Gold", "Black", "White", "Brown", "Silver"):
+                        if w_cand in ln and w_cand in vocab_map:
+                            z[vocab_map[w_cand]] += weight
+                if "Jade" in vocab_map:
+                    z[vocab_map["Jade"]] += 1.4
+                if "North" in vocab_map:
+                    z[vocab_map["North"]] += 0.9 if "Blue" in p_txt else 0.2
+                out_vecs.append(z)
+            return out_vecs
+
+        with tempfile.TemporaryDirectory() as td:
+            jl_p = pathlib.Path(td) / "traces.jsonl"
+            jl_p.write_text("\n".join(json.dumps(r) for r in sample_traces) + "\n", encoding="utf-8")
+            cust_rep = audit_custom_rag_kag_jsonl(_fwd_synth, _enc, jl_p)
+            self.assertTrue(cust_rep["enabled"])
+            self.assertEqual(cust_rep["n_traces_audited"], 1)
+            tr0 = cust_rep["traces"][0]
+            self.assertGreaterEqual(tr0["n_hamming1_patches_verified"], 4)
+            self.assertIn(3, tr0["dead_chunk_indices_0based"])
+            self.assertTrue(tr0["authoritative_dominance_audit"]["stale_consensus_hijack_detected"])
+            self.assertIsNotNone(tr0["multihop_subspace_echo_audit"])
+            self.assertLess(tr0["multihop_subspace_echo_audit"]["subspace_chain_rule_max_abs_err"], 1e-12)
+
+            rk_suite = run_rag_kag_mri_suite(_fwd_synth, _enc, n_cal=4, n_eval=8, custom_jsonl_path=jl_p)
+            self.assertTrue(rk_suite["enabled"])
+
+            layer_stub = {"model_id": "synth/test-v110", "revision": "abc1234", "n_layers": 2, "total_parameters": 1000}
+            u_bef = synthesize_unified_omri_report(layer_stub, rag_kag_mri_report=rk_suite)
+            self.assertEqual(u_bef["schema_version"], "1.1.0")
+            self.assertTrue(u_bef["binary_ci_gates"]["rag_kag_subspace_chain_rule_pass"])
+            html_out = render_html_atlas(u_bef)
+            self.assertIn("4. OMRI-RK: Counterfactual RAG Positional", html_out)
+            self.assertIn("Custom JSONL Trace Audit", html_out)
+
+            rk_degraded = json.loads(json.dumps(rk_suite))
+            rk_degraded["kag_multihop_subspace_mri"]["subgraph_kag_12chain_fwd_acc_pct"] = (
+                float(rk_suite["kag_multihop_subspace_mri"]["subgraph_kag_12chain_fwd_acc_pct"]) - 25.0
+            )
+            rk_degraded["rag_positional_and_conflict_mri"]["stale_consensus_override_mri"]["stale_consensus_override_rate"]["accuracy_pct"] = (
+                float(rk_suite["rag_positional_and_conflict_mri"]["stale_consensus_override_mri"]["stale_consensus_override_rate"]["accuracy_pct"]) + 30.0
+            )
+            u_aft = synthesize_unified_omri_report(layer_stub, rag_kag_mri_report=rk_degraded)
+            diff_rep = compare_unified_omri_reports(u_bef, u_aft)
+            codes = {f["code"] for f in diff_rep["structured_findings"]}
+            self.assertIn("KAG_2HOP_COMPOSITION_COLLAPSE", codes)
+            self.assertIn("RAG_STALE_CONSENSUS_INFLATION", codes)
+
+        # 3. Verify ModelSession.forward_prompts_last_logits_lmin bit-exactness vs bs=1 when PyTorch is installed
+        if _HAS_TORCH:
+            import torch
+            import torch.nn as nn
+            from omri.core.session import ModelSession
+
+            class _TinyTokenizer:
+                eos_token_id = 1
+
+                def encode(self, s: str, add_special_tokens: bool = True) -> list[int]:
+                    base = [2] if add_special_tokens else []
+                    return base + [((ord(ch) % 60) + 3) for ch in s]
+
+            class _TinyOut:
+                def __init__(self, logits: Any, past_key_values: Any = None) -> None:
+                    self.logits = logits
+                    self.past_key_values = past_key_values
+
+            class _TinyCausalLM(nn.Module):
+                def __init__(self) -> None:
+                    super().__init__()
+                    self.config = type("Cfg", (), {"hidden_size": 16, "vocab_size": 64, "architectures": ["TinyLM"]})()
+                    self.embed = nn.Embedding(64, 16)
+                    self.layers = nn.ModuleList([nn.Linear(16, 16)])
+                    self.norm = nn.LayerNorm(16)
+                    self.lm_head = nn.Linear(16, 64, bias=False)
+
+                def get_input_embeddings(self) -> Any:
+                    return self.embed
+
+                def forward(self, input_ids: Any, past_key_values: Any = None, use_cache: bool = False, **kwargs: Any) -> Any:
+                    # Causal cumulative position-weighted mixer so every prefix token causally affects T-1!
+                    x = self.embed(input_ids)
+                    if past_key_values is not None:
+                        prev_sum, prev_len = past_key_values[0]
+                        full_x = torch.cat([prev_sum, x], dim=1)
+                    else:
+                        full_x = x
+                    csum = torch.cumsum(full_x, dim=1) / torch.arange(
+                        1, full_x.size(1) + 1, device=full_x.device, dtype=full_x.dtype
+                    ).view(1, -1, 1)
+                    if past_key_values is not None:
+                        csum_cur = csum[:, -x.size(1) :, :]
+                    else:
+                        csum_cur = csum
+                    h = self.norm(torch.tanh(self.layers[0](csum_cur)))
+                    logits = self.lm_head(h)
+                    new_pkv = ((full_x, torch.zeros_like(full_x)),) if use_cache else None
+                    return _TinyOut(logits=logits, past_key_values=new_pkv)
+
+            torch.manual_seed(20261218)
+            tiny_m = _TinyCausalLM().eval()
+            tiny_tok = _TinyTokenizer()
+            with ModelSession(ScanConfig(model_id="tiny/lmin"), loaded_model=tiny_m, loaded_tokenizer=tiny_tok) as sess:
+                test_prompts = [
+                    "Alpha Beta Gamma 101",
+                    "Alpha Beta Gamma 202",  # exact equal length to [0]
+                    "Alpha Beta Gamma 303 extra_tail_1",
+                    "Alpha Beta Gamma 404 extra_tail_1234",
+                ]
+                batched_vecs = sess.forward_prompts_last_logits_lmin(test_prompts, batch_size=4, verify_invariance_once=True)
+                single_vecs = sess.forward_prompts_last_logits_lmin(test_prompts, batch_size=1)
+                self.assertIsNotNone(sess.lmin_batched_vs_bs1_max_diff)
+                self.assertLess(float(sess.lmin_batched_vs_bs1_max_diff), 1e-6)
+                for zb, zs in zip(batched_vecs, single_vecs):
+                    self.assertLess(float((zb - zs).abs().max().item()), 1e-5)
 
 
 if __name__ == "__main__":

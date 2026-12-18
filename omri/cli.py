@@ -22,6 +22,7 @@ from .core.session import ModelSession
 from .instruments.kv_mri import scan_hf_kv_cache_mri
 from .instruments.layer_mri import scan_huggingface_model, scan_rwkv7_pth_model
 from .instruments.mla_moe import detect_mla_and_moe_anatomy, run_mla_and_moe_mri
+from .instruments.rag_kag_mri import audit_custom_rag_kag_jsonl, run_rag_kag_mri_suite
 from .instruments.task_kernel import measure_task_conditioned_memory_kernel
 from .report.atlas import render_html_atlas
 from .report.diff import compare_unified_omri_reports
@@ -52,6 +53,9 @@ def run_unified_omri_scan(
     task_kernel_num_keys: int = 32,
     run_mla_moe: bool = False,
     run_state_certificate: bool = False,
+    run_rag_kag_mri: bool = False,
+    rag_kag_jsonl: Optional[str] = None,
+    batch_size_lmin: int = 8,
     seed: int = 20261216,
     out_npz: Optional[str] = None,
     loaded_model: Optional[Any] = None,
@@ -92,12 +96,16 @@ def run_unified_omri_scan(
         task_kernel_num_keys=task_kernel_num_keys,
         run_mla_moe=run_mla_moe,
         run_state_certificate=run_state_certificate,
+        run_rag_kag_mri=run_rag_kag_mri,
+        rag_kag_jsonl=rag_kag_jsonl,
+        batch_size_lmin=batch_size_lmin,
         seed=seed,
         out_npz=out_npz,
     )
 
     task_k_rep: Optional[Dict[str, Any]] = None
     mla_moe_rep: Optional[Dict[str, Any]] = None
+    rag_kag_rep: Optional[Dict[str, Any]] = None
 
     if arch == "rwkv7_pth":
         if not vocab_path:
@@ -174,24 +182,43 @@ def run_unified_omri_scan(
                 )
 
             if run_task_kernel:
-                pad_id = int(session.tokenizer.eos_token_id if getattr(session.tokenizer, "eos_token_id", None) is not None else 0)
-                with session.mamba_chunk_override(max_chunk=64), torch.no_grad():
-                    def _fwd_tk(prompt_str: str) -> Any:
-                        ids = session.tokenizer.encode(prompt_str, add_special_tokens=True) or [pad_id]
-                        t_in = torch.tensor([ids], dtype=torch.long, device=session.device)
-                        try:
-                            return session.model(t_in, logits_to_keep=1, use_cache=False).logits[0, -1].detach().float().cpu()
-                        except TypeError:
-                            return session.model(t_in, use_cache=False).logits[0, -1].detach().float().cpu()
+                eff_tk_max = min(max_kernel_tokens, 1024) if session.has_hybrid_mamba_cache() else max_kernel_tokens
+                task_k_rep = measure_task_conditioned_memory_kernel(
+                    forward_last_logits_fn=None,
+                    encode_fn=lambda s: list(session.tokenizer.encode(s, add_special_tokens=False)),
+                    m_keys=task_kernel_num_keys,
+                    max_seq_len=eff_tk_max,
+                    seed=splits.task_kernel_seed,
+                    forward_prompts_batch_fn=lambda ps: session.forward_prompts_last_logits_lmin(
+                        ps, batch_size=batch_size_lmin, verify_invariance_once=True
+                    ),
+                )
 
-                    eff_tk_max = min(max_kernel_tokens, 1024) if session.has_hybrid_mamba_cache() else max_kernel_tokens
-                    task_k_rep = measure_task_conditioned_memory_kernel(
-                        forward_last_logits_fn=_fwd_tk,
+            if run_rag_kag_mri:
+                rag_kag_rep = run_rag_kag_mri_suite(
+                    forward_prompts_fn=lambda ps: session.forward_prompts_last_logits_lmin(
+                        ps, batch_size=batch_size_lmin, verify_invariance_once=True
+                    ),
+                    encode_fn=lambda s: list(session.tokenizer.encode(s, add_special_tokens=False)),
+                    custom_jsonl_path=rag_kag_jsonl,
+                    seed=seed,
+                )
+            elif rag_kag_jsonl:
+                rag_kag_rep = {
+                    "enabled": True,
+                    "instrument_version": __version__,
+                    "zero_llm_as_a_judge_calls": True,
+                    "zero_external_db_dependencies": True,
+                    "rag_positional_and_conflict_mri": None,
+                    "kag_multihop_subspace_mri": None,
+                    "custom_jsonl_trace_audit": audit_custom_rag_kag_jsonl(
+                        forward_prompts_fn=lambda ps: session.forward_prompts_last_logits_lmin(
+                            ps, batch_size=batch_size_lmin, verify_invariance_once=True
+                        ),
                         encode_fn=lambda s: list(session.tokenizer.encode(s, add_special_tokens=False)),
-                        m_keys=task_kernel_num_keys,
-                        max_seq_len=eff_tk_max,
-                        seed=splits.task_kernel_seed,
-                    )
+                        jsonl_path=rag_kag_jsonl,
+                    ),
+                }
 
             det_mm = detect_mla_and_moe_anatomy(session.model)
             if run_mla_moe or det_mm["has_mla"] or det_mm["has_moe"]:
@@ -209,6 +236,7 @@ def run_unified_omri_scan(
         kv_report=kv_rep,
         task_kernel_report=task_k_rep,
         mla_moe_report=mla_moe_rep,
+        rag_kag_mri_report=rag_kag_rep,
     )
     unified["single_model_session_reused"] = single_load_flag
     unified["total_unified_elapsed_sec"] = round(time.time() - t0, 2)
@@ -255,6 +283,9 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--task-kernel-keys", type=int, default=32, help="Competing keys M (32 or 64) for --task-kernel")
     ap.add_argument("--mla-moe", action="store_true", help="Run DeepSeek MLA latent & Sparse MoE router MRI")
     ap.add_argument("--state-certificate", action="store_true", help="Run Runtime-vs-Config SWA & Mamba chunk invariance audit")
+    ap.add_argument("--rag-kag-mri", "--run-rag-kag-mri", dest="rag_kag_mri", action="store_true", help="Run OMRI-RK counterfactual RAG Positional, Stale-Consensus & KAG Subspace Multi-Hop MRI")
+    ap.add_argument("--rag-jsonl", default=None, help="Audit custom production RAG/KAG JSONL traces (zero LLM-as-a-Judge)")
+    ap.add_argument("--batch-size-lmin", type=int, default=8, help="Batch size for zero-padding L_min forward accelerator")
     ap.add_argument("--layer-json", default=None, help="Existing Layer MRI JSON (`--mode merge` or `--mode atlas`)")
     ap.add_argument("--kv-json", default=None, help="Existing KV-Cache MRI JSON (`--mode merge`)")
     ap.add_argument("--allow-mismatch", action="store_true", help="Override model/layer compatibility guard in merge/diff")
@@ -312,6 +343,9 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             task_kernel_num_keys=args.task_kernel_keys,
             run_mla_moe=args.mla_moe,
             run_state_certificate=args.state_certificate,
+            run_rag_kag_mri=args.rag_kag_mri,
+            rag_kag_jsonl=args.rag_jsonl,
+            batch_size_lmin=args.batch_size_lmin,
             seed=args.seed,
             out_npz=args.out_npz,
         )

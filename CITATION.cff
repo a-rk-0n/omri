@@ -1,11 +1,11 @@
 cff-version: 1.2.0
-message: "If you use OMRI (Open LLM MRI) or OMRI-KV in research or production, please cite this software and its CERN Zenodo preprints."
-title: "OMRI (Open LLM MRI) & OMRI-KV: Modular Single-Session Layer, Continuation-State & Counterfactual Live KV-Cache Tomography Suite"
-version: "1.0.6"
-date-released: "2026-12-17"
+message: "If you use OMRI (Open LLM MRI) in research or production, please cite this software and its CERN Zenodo preprints."
+title: "OMRI (Open LLM MRI) v1.1.0: Unified Layer, Live KV-Cache, Task-Kernel, Factorial & RAG/KAG Subspace Causal MRI Suite"
+version: "1.1.0"
+date-released: "2026-12-18"
 doi: "10.5281/zenodo.25330409"
 license: Apache-2.0
-url: "https://a-rk-on.github.io/#omri"
+url: "https://a-rk-on.github.io/#section-omri"
 repository-code: "https://github.com/a-rk-on/omri"
 authors:
   - family-names: "Mantush"

@@ -16,7 +16,7 @@ import pathlib
 from typing import Any, Dict, List, Optional
 
 from .._version import __version__
-from ..schema.upcast import upcast_report_to_v106
+from ..schema.upcast import upcast_report_to_v110
 
 
 def _esc(val: Any) -> str:
@@ -135,12 +135,86 @@ def _svg_memory_kernel_chart(k_kl: Dict[str, Any], task_k: Optional[Dict[str, An
     )
 
 
+def _svg_rag_kag_section(rk_rep: Optional[Dict[str, Any]]) -> str:
+    if not isinstance(rk_rep, dict) or not rk_rep.get("enabled"):
+        return ""
+    pos_t = ((rk_rep.get("rag_positional_and_conflict_mri") or {}).get("positional_rank_tomography")) or {}
+    stl_t = ((rk_rep.get("rag_positional_and_conflict_mri") or {}).get("stale_consensus_override_mri")) or {}
+    kag_t = rk_rep.get("kag_multihop_subspace_mri") or {}
+    cust_t = rk_rep.get("custom_jsonl_trace_audit") or {}
+
+    svg_pos = ""
+    per_rank = pos_t.get("per_rank") or {}
+    if per_rank:
+        ranks_sorted = sorted((int(k), float((v or {}).get("delta_k_rag_kl_nats") or 0.0)) for k, v in per_rank.items() if str(k).isdigit())
+        if ranks_sorted:
+            w, h = 680, 190
+            pl, pr, pt, pb = 56, 24, 26, 36
+            pw, ph = w - pl - pr, h - pt - pb
+            ymax = max(max(v for _, v in ranks_sorted), 0.1)
+            n_r = len(ranks_sorted)
+            bw = max(18.0, (pw / max(n_r, 1)) * 0.45)
+            bars = []
+            lbls = []
+            for idx_r, (rk, kv) in enumerate(ranks_sorted):
+                cx = pl + (idx_r + 0.5) * (pw / max(n_r, 1))
+                bh = (kv / ymax) * ph
+                by = pt + ph - bh
+                bars.append(
+                    f'<rect x="{cx - 0.5 * bw:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{max(1.0, bh):.1f}" fill="var(--accent-strong)" rx="2">'
+                    f"<title>Rank {rk}: Delta_K_RAG = {kv:.4f} nats</title></rect>"
+                )
+                lbls.append(f'<text x="{cx:.1f}" y="{pt + ph + 16}" text-anchor="middle" font-size="10" fill="var(--fg-muted)">r={rk}</text>')
+            lmi_s = _esc(pos_t.get("lost_in_the_middle_kl_index"))
+            skew_s = _esc(pos_t.get("recency_skew_kl_index"))
+            stale_s = _esc((stl_t.get("stale_consensus_override_rate") or {}).get("accuracy_pct"))
+            svg_pos = (
+                f'<svg viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="RAG Positional Curve">'
+                f'<line x1="{pl}" y1="{pt + ph}" x2="{w - pr}" y2="{pt + ph}" stroke="var(--border)" />'
+                f'<text x="{pl}" y="15" font-size="11" font-weight="600" fill="var(--fg)">RAG Positional Conductance Delta_K_RAG(r) | LMI={lmi_s} | RecSkew={skew_s} | Stale-Consensus Override={stale_s}%</text>'
+                + "".join(bars)
+                + "".join(lbls)
+                + "</svg>"
+            )
+
+    kag_summary = ""
+    if kag_t:
+        decomp = kag_t.get("telescoping_12chain_ce_decomposition") or {}
+        kag_summary = (
+            "<p><code>KAG Subspace Chain-Rule MRI (Theorem 1):</code> "
+            f"12-Chain 2-Hop Acc (Prose &rarr; FragTriplet &rarr; Subgraph KAG): "
+            f"<b>{_esc(kag_t.get('prose_rag_12chain_fwd_acc_pct'))}% &rarr; {_esc(kag_t.get('frag_triplet_12chain_fwd_acc_pct'))}% &rarr; {_esc(kag_t.get('subgraph_kag_12chain_fwd_acc_pct'))}%</b> "
+            f"(4-Chain KAG: <b>{_esc(kag_t.get('subgraph_kag_4chain_fwd_acc_pct'))}%</b>) &middot; "
+            f"Hop-1 Halting Ratio: <code>{_esc(kag_t.get('prose_rag_hop1_halting_ratio'))} &rarr; {_esc(kag_t.get('subgraph_kag_hop1_halting_ratio'))}</code> &middot; "
+            f"Co-Location vs Syntax Delta-CE: <code>{_esc(decomp.get('pure_subgraph_colocation_ce_nats'))}</code> vs <code>{_esc(decomp.get('pure_triplet_syntax_ce_nats'))}</code> nats "
+            f"(chain-rule err: <code>{_esc(kag_t.get('subspace_kl_chain_rule_max_abs_err'))}</code>)</p>"
+        )
+
+    cust_summary = ""
+    if cust_t and cust_t.get("enabled"):
+        cust_summary = (
+            f"<p><code>Custom JSONL Trace Audit ({_esc(cust_t.get('n_traces_audited'))} traces):</code> "
+            f"Dead Chunks = <b>{_esc(cust_t.get('mean_dead_chunk_fraction_pct'))}%</b> &middot; "
+            f"Mean LMI = <code>{_esc(cust_t.get('mean_lost_in_the_middle_kl_index'))}</code> &middot; "
+            f"Stale Hijack Rate = <b>{_esc(cust_t.get('stale_consensus_hijack_rate_pct'))}%</b></p>"
+        )
+
+    return (
+        "  <section>\n"
+        "    <h2>4. OMRI-RK: Counterfactual RAG Positional, Stale-Consensus &amp; KAG Multi-Hop Subspace MRI</h2>\n"
+        f"    {svg_pos}\n"
+        f"    {kag_summary}\n"
+        f"    {cust_summary}\n"
+        "  </section>\n"
+    )
+
+
 def render_html_atlas(
     report: Dict[str, Any],
     out_html_path: Optional[str | pathlib.Path] = None,
 ) -> str:
     """Renders a self-contained offline HTML5 + inline SVG MRI Atlas and optionally writes it atomically."""
-    rep = upcast_report_to_v106(report)
+    rep = upcast_report_to_v110(report)
     # Support both unified reports and standalone Layer or KV reports
     if "unified_physical_passport" in rep:
         passport = rep["unified_physical_passport"] or {}
@@ -149,6 +223,7 @@ def render_html_atlas(
         blueprint = (rep.get("unified_slim_and_transplant_blueprint") or {}).get("kv_cache_schedule") or {}
         k_kl = (((rep.get("standalone_omri_layer_report") or {}).get("level2_causal_memory_kernel")) or {}).get("K_KL_nats") or {}
         task_k = rep.get("task_conditioned_memory_kernel")
+        rk_mri = rep.get("rag_and_kag_mri")
     else:
         passport = {
             "model_id": rep.get("model_id"),
@@ -162,6 +237,7 @@ def render_html_atlas(
         blueprint = {}
         k_kl = ((rep.get("level2_causal_memory_kernel") or {}).get("K_KL_nats")) or {}
         task_k = None
+        rk_mri = rep.get("rag_and_kag_mri")
 
     model_title = _esc(passport.get("model_id") or "Model")
     rev_short = _esc(str(passport.get("revision") or "main")[:12])
@@ -277,7 +353,7 @@ th {{ font-weight: 700; background: var(--bg); position: sticky; top: 0; }}
       <tbody>{"".join(rows_html)}</tbody>
     </table>
   </section>
-</div>
+{_svg_rag_kag_section(rk_mri)}</div>
 </body>
 </html>
 """
