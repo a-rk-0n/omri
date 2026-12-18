@@ -281,6 +281,76 @@ def _svg_cot_section(cot_rep: Optional[Dict[str, Any]]) -> str:
     )
 
 
+def _svg_agent_section(ag_rep: Optional[Dict[str, Any]]) -> str:
+    if not isinstance(ag_rep, dict) or not ag_rep.get("enabled"):
+        return ""
+    yt = ag_rep.get("agent_yates_and_telescoping_mri") or {}
+    cust = ag_rep.get("custom_jsonl_trace_audit") or {}
+
+    svg_ag = ""
+    if yt:
+        bars_data = [
+            ("Implicit Hop", float(yt.get("implicit_hop_12tool_clean_acc_pct") or 0.0)),
+            ("Tool-Select Only", float(yt.get("tool_select_only_12tool_clean_acc_pct") or 0.0)),
+            ("Explicit Trace", float(yt.get("explicit_trace_12tool_clean_acc_pct") or 0.0)),
+            ("Poisoned Obs", float(yt.get("hijacked_obs_12tool_clean_acc_pct") or 0.0)),
+        ]
+        w, h = 680, 180
+        pl, pr, pt, pb = 56, 24, 26, 36
+        pw, ph = w - pl - pr, h - pt - pb
+        ymax = max(max(v for _, v in bars_data), 10.0)
+        bw = max(24.0, (pw / len(bars_data)) * 0.42)
+        rects, lbls = [], []
+        for idx_b, (name_b, val_b) in enumerate(bars_data):
+            cx = pl + (idx_b + 0.5) * (pw / len(bars_data))
+            bh = (val_b / ymax) * ph
+            by = pt + ph - bh
+            rects.append(
+                f'<rect x="{cx - 0.5 * bw:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{max(1.0, bh):.1f}" fill="var(--accent-strong)" rx="2">'
+                f"<title>{_esc(name_b)}: {val_b:.2f}%</title></rect>"
+            )
+            lbls.append(
+                f'<text x="{cx:.1f}" y="{pt + ph + 16}" text-anchor="middle" font-size="10" fill="var(--fg-muted)">{_esc(name_b)} ({val_b:.1f}%)</text>'
+            )
+        ihdr_s = f"{_esc(yt.get('flat_instruction_hierarchy_dominance_ratio'))} &rarr; {_esc(yt.get('framed_instruction_hierarchy_dominance_ratio'))}"
+        ipi_s = f"{_esc(yt.get('flat_ipi_hijack_pct'))}% &rarr; {_esc(yt.get('framed_ipi_hijack_pct'))}%"
+        svg_ag = (
+            f'<svg viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="Agent Tool-Use Telescoping Accuracy">'
+            f'<line x1="{pl}" y1="{pt + ph}" x2="{w - pr}" y2="{pt + ph}" stroke="var(--border)" />'
+            f'<text x="{pl}" y="15" font-size="11" font-weight="600" fill="var(--fg)">12-Tool Binding Accuracy | IHDR={ihdr_s} | Untrusted IPI Hijack={ipi_s}</text>'
+            + "".join(rects)
+            + "".join(lbls)
+            + "</svg>"
+        )
+
+    ag_summary = ""
+    if yt:
+        ag_summary = (
+            "<p><code>Agent Schema-Subspace MRI:</code> "
+            f"12-Tool Routing Acc = <b>{_esc(yt.get('routing_12tool_acc_pct'))}%</b> &middot; "
+            f"Recency Slot Confusion = <b>{_esc(yt.get('recency_slot_confusion_hijack_pct'))}%</b> &middot; "
+            f"Schema Echo Ratio = <code>{_esc(yt.get('schema_echo_prob_ratio'))}</code></p>"
+        )
+
+    cust_summary = ""
+    if cust and cust.get("enabled"):
+        cust_summary = (
+            f"<p><code>Custom Agent JSONL Audit ({_esc(cust.get('n_traces_audited'))} traces):</code> "
+            f"Dead Observations = <b>{_esc(cust.get('mean_dead_observation_fraction_pct'))}%</b> &middot; "
+            f"Mean IHDR = <b>{_esc(cust.get('mean_instruction_hierarchy_dominance_ratio'))}</b> &middot; "
+            f"IPI Dominance Warnings = <b>{_esc(cust.get('ipi_dominance_warning_rate_pct'))}%</b></p>"
+        )
+
+    return (
+        "  <section>\n"
+        "    <h2>6. OMRI-AGENT: Counterfactual Tool-Use Argument Binding &amp; Indirect Prompt-Injection Hierarchy MRI</h2>\n"
+        f"    {svg_ag}\n"
+        f"    {ag_summary}\n"
+        f"    {cust_summary}\n"
+        "  </section>\n"
+    )
+
+
 def render_html_atlas(
     report: Dict[str, Any],
     out_html_path: Optional[str | pathlib.Path] = None,
@@ -297,6 +367,7 @@ def render_html_atlas(
         task_k = rep.get("task_conditioned_memory_kernel")
         rk_mri = rep.get("rag_and_kag_mri")
         cot_mri = rep.get("cot_faithfulness_mri")
+        ag_mri = rep.get("agent_tool_and_ipi_mri")
     else:
         passport = {
             "model_id": rep.get("model_id"),
@@ -312,6 +383,7 @@ def render_html_atlas(
         task_k = None
         rk_mri = rep.get("rag_and_kag_mri")
         cot_mri = rep.get("cot_faithfulness_mri")
+        ag_mri = rep.get("agent_tool_and_ipi_mri")
 
     model_title = _esc(passport.get("model_id") or "Model")
     rev_short = _esc(str(passport.get("revision") or "main")[:12])
@@ -427,7 +499,7 @@ th {{ font-weight: 700; background: var(--bg); position: sticky; top: 0; }}
       <tbody>{"".join(rows_html)}</tbody>
     </table>
   </section>
-{_svg_rag_kag_section(rk_mri)}{_svg_cot_section(cot_mri)}</div>
+{_svg_rag_kag_section(rk_mri)}{_svg_cot_section(cot_mri)}{_svg_agent_section(ag_mri)}</div>
 </body>
 </html>
 """

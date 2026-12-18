@@ -76,6 +76,8 @@ class ScanConfig:
     rag_kag_jsonl: Optional[str] = None
     run_cot_mri: bool = False
     cot_jsonl: Optional[str] = None
+    run_agent_mri: bool = False
+    agent_jsonl: Optional[str] = None
     batch_size_lmin: int = 8
 
     # Determinism & Outputs
@@ -108,6 +110,7 @@ class ScanConfig:
             "vocab_path",
             "rag_kag_jsonl",
             "cot_jsonl",
+            "agent_jsonl",
         ):
             if d.get(path_key):
                 d[path_key] = pathlib.Path(str(d[path_key])).name

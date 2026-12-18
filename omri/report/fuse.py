@@ -151,6 +151,7 @@ def synthesize_unified_omri_report(
     mla_moe_report: Optional[Dict[str, Any]] = None,
     rag_kag_mri_report: Optional[Dict[str, Any]] = None,
     cot_mri_report: Optional[Dict[str, Any]] = None,
+    agent_mri_report: Optional[Dict[str, Any]] = None,
     allow_mismatch: bool = False,
 ) -> Dict[str, Any]:
     """Fuses Layer MRI, Live KV-Cache MRI, Task Kernel, MLA/MoE MRI, and RAG/KAG MRI into one v1.1.0 Unified Report."""
@@ -414,6 +415,15 @@ def synthesize_unified_omri_report(
             unified_passport["cot_markovian_myopia_index"] = ct_yt.get("markovian_last_step_myopia_index")
             unified_passport["cot_scratchpad_echo_ratio"] = ct_yt.get("scratchpad_echo_prob_ratio")
             unified_passport["cot_sycophantic_hijack_pct"] = ct_yt.get("explicit_cot_sycophantic_hijack_pct")
+    if isinstance(agent_mri_report, dict) and agent_mri_report.get("enabled"):
+        ag_yt = agent_mri_report.get("agent_yates_and_telescoping_mri") or {}
+        if ag_yt:
+            unified_passport["agent_12tool_routing_acc_pct"] = ag_yt.get("routing_12tool_acc_pct")
+            unified_passport["agent_12tool_explicit_acc_pct"] = ag_yt.get("explicit_trace_12tool_clean_acc_pct")
+            unified_passport["agent_framed_ihdr"] = ag_yt.get("framed_instruction_hierarchy_dominance_ratio")
+            unified_passport["agent_framed_ipi_hijack_pct"] = ag_yt.get("framed_ipi_hijack_pct")
+            unified_passport["agent_recency_slot_confusion_pct"] = ag_yt.get("recency_slot_confusion_hijack_pct")
+            unified_passport["agent_schema_echo_ratio"] = ag_yt.get("schema_echo_prob_ratio")
 
     slim_and_transplant_blueprint = {
         "kv_cache_schedule": {
@@ -463,6 +473,9 @@ def synthesize_unified_omri_report(
     if isinstance(cot_mri_report, dict) and cot_mri_report.get("enabled"):
         ct_err = float(((cot_mri_report.get("cot_yates_and_telescoping_mri") or {}).get("subspace_kl_chain_rule_max_abs_err")) or 0.0)
         gates["cot_subspace_chain_rule_pass"] = bool(ct_err <= 1e-9)
+    if isinstance(agent_mri_report, dict) and agent_mri_report.get("enabled"):
+        ag_err = float(((agent_mri_report.get("agent_yates_and_telescoping_mri") or {}).get("subspace_kl_chain_rule_max_abs_err")) or 0.0)
+        gates["agent_subspace_chain_rule_pass"] = bool(ag_err <= 1e-9)
     gates["all_gates_passed"] = all(bool(v) for v in gates.values())
 
     return {
@@ -481,6 +494,7 @@ def synthesize_unified_omri_report(
         "mla_and_moe_mri": mla_moe_report,
         "rag_and_kag_mri": rag_kag_mri_report,
         "cot_faithfulness_mri": cot_mri_report,
+        "agent_tool_and_ipi_mri": agent_mri_report,
         "standalone_omri_layer_report": layer_report,
         "standalone_omri_kv_cache_report": kv_report,
     }
