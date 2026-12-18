@@ -24,6 +24,11 @@ from .instruments.cot_mri import audit_custom_cot_jsonl, run_cot_mri_suite
 from .instruments.kv_mri import scan_hf_kv_cache_mri
 from .instruments.layer_mri import scan_huggingface_model, scan_rwkv7_pth_model
 from .instruments.mla_moe import detect_mla_and_moe_anatomy, run_mla_and_moe_mri
+from .instruments.quant_mri import (
+    evaluate_omri_ci_policy_gate,
+    load_ci_policy_json,
+    run_hf_quant_mri_suite,
+)
 from .instruments.rag_kag_mri import audit_custom_rag_kag_jsonl, run_rag_kag_mri_suite
 from .instruments.task_kernel import measure_task_conditioned_memory_kernel
 from .report.atlas import render_html_atlas
@@ -61,6 +66,8 @@ def run_unified_omri_scan(
     cot_jsonl: Optional[str] = None,
     run_agent_mri: bool = False,
     agent_jsonl: Optional[str] = None,
+    run_quant_mri: bool = False,
+    quant_lowbit_scheme: str = "w3_g64",
     batch_size_lmin: int = 8,
     seed: int = 20261216,
     out_npz: Optional[str] = None,
@@ -108,6 +115,8 @@ def run_unified_omri_scan(
         cot_jsonl=cot_jsonl,
         run_agent_mri=run_agent_mri,
         agent_jsonl=agent_jsonl,
+        run_quant_mri=run_quant_mri,
+        quant_lowbit_scheme=quant_lowbit_scheme,
         batch_size_lmin=batch_size_lmin,
         seed=seed,
         out_npz=out_npz,
@@ -118,6 +127,7 @@ def run_unified_omri_scan(
     rag_kag_rep: Optional[Dict[str, Any]] = None
     cot_rep: Optional[Dict[str, Any]] = None
     agent_rep: Optional[Dict[str, Any]] = None
+    quant_rep: Optional[Dict[str, Any]] = None
 
     if arch == "rwkv7_pth":
         if not vocab_path:
@@ -284,6 +294,17 @@ def run_unified_omri_scan(
                     ),
                 }
 
+            if run_quant_mri:
+                quant_rep = run_hf_quant_mri_suite(
+                    model=session.model,
+                    forward_prompts_fn=lambda ps: session.forward_prompts_last_logits_lmin(
+                        ps, batch_size=batch_size_lmin, verify_invariance_once=True
+                    ),
+                    encode_fn=lambda s: list(session.tokenizer.encode(s, add_special_tokens=False)),
+                    lowbit_scheme=quant_lowbit_scheme,
+                    seed=seed,
+                )
+
             det_mm = detect_mla_and_moe_anatomy(session.model)
             if run_mla_moe or det_mm["has_mla"] or det_mm["has_moe"]:
                 with session.mamba_chunk_override(max_chunk=64):
@@ -303,6 +324,7 @@ def run_unified_omri_scan(
         rag_kag_mri_report=rag_kag_rep,
         cot_mri_report=cot_rep,
         agent_mri_report=agent_rep,
+        quant_mri_report=quant_rep,
     )
     unified["single_model_session_reused"] = single_load_flag
     unified["total_unified_elapsed_sec"] = round(time.time() - t0, 2)
@@ -328,7 +350,7 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
         description=f"OMRI (Open LLM MRI) v{__version__} — Unified 2-in-1 Layer & Live KV-Cache Mechanistic MRI Suite",
     )
     _add_common_output_args(ap)
-    ap.add_argument("--mode", default="full", choices=["full", "merge", "diff", "atlas"], help="Execution mode")
+    ap.add_argument("--mode", default="full", choices=["full", "merge", "diff", "atlas", "check"], help="Execution mode")
     ap.add_argument("--arch", default="hf", choices=["hf", "rwkv7_pth"], help="Backend family for `--mode full`")
     ap.add_argument("--model", default=None, help="HuggingFace model ID or `.pth` path for `--mode full`")
     ap.add_argument("--vocab", default=None, help="Vocab file for `--arch rwkv7_pth`")
@@ -355,6 +377,9 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--cot-jsonl", default=None, help="Audit custom production <think>/CoT JSONL traces (zero LLM-as-a-Judge)")
     ap.add_argument("--agent-mri", "--run-agent-mri", dest="agent_mri", action="store_true", help="Run OMRI-AGENT counterfactual Tool-Use Argument Binding & Indirect Prompt-Injection Hierarchy MRI")
     ap.add_argument("--agent-jsonl", default=None, help="Audit custom production MCP/agent tool-use JSONL traces (zero LLM-as-a-Judge)")
+    ap.add_argument("--quant-mri", "--run-quant-mri", dest="quant_mri", action="store_true", help="Run OMRI-QUANT differential quantization fracture scan & bitrate-matched closed-loop pillar repair")
+    ap.add_argument("--quant-scheme", default="w3_g64", choices=["w8_per_channel", "nf4_g64", "w4_g128", "w3_g64"], help="Target low-bit quantization scheme for --quant-mri")
+    ap.add_argument("--policy", default=None, help="Optional JSON policy file for `--mode check` CI deployment gate")
     ap.add_argument("--batch-size-lmin", type=int, default=8, help="Batch size for zero-padding L_min forward accelerator")
     ap.add_argument("--layer-json", default=None, help="Existing Layer MRI JSON (`--mode merge` or `--mode atlas`)")
     ap.add_argument("--kv-json", default=None, help="Existing KV-Cache MRI JSON (`--mode merge`)")
@@ -371,6 +396,21 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
         rep = json.loads(pathlib.Path(src_p).read_text(encoding="utf-8"))
         render_html_atlas(rep, out_html_path=args.out_html)
         return 0
+
+    if args.mode == "check":
+        target_p = args.after_json or args.layer_json
+        if not target_p:
+            raise SystemExit("--after-json (or --layer-json) is required for --mode check")
+        target_rep = json.loads(pathlib.Path(target_p).read_text(encoding="utf-8"))
+        diff_rep = None
+        if args.before_json:
+            b_rep = json.loads(pathlib.Path(args.before_json).read_text(encoding="utf-8"))
+            diff_rep = compare_unified_omri_reports(b_rep, target_rep, allow_layer_mismatch=args.allow_mismatch)
+        pol = load_ci_policy_json(args.policy)
+        ci_rep = evaluate_omri_ci_policy_gate(target_rep, policy=pol, diff_report=diff_rep)
+        if args.out_json:
+            atomic_write_json(args.out_json, ci_rep)
+        return int(ci_rep["exit_code"])
 
     if not args.out_json:
         raise SystemExit("--out (or --out-json) is required")
@@ -419,6 +459,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             cot_jsonl=args.cot_jsonl,
             run_agent_mri=args.agent_mri,
             agent_jsonl=args.agent_jsonl,
+            run_quant_mri=args.quant_mri,
+            quant_lowbit_scheme=args.quant_scheme,
             batch_size_lmin=args.batch_size_lmin,
             seed=args.seed,
             out_npz=args.out_npz,

@@ -152,9 +152,10 @@ def synthesize_unified_omri_report(
     rag_kag_mri_report: Optional[Dict[str, Any]] = None,
     cot_mri_report: Optional[Dict[str, Any]] = None,
     agent_mri_report: Optional[Dict[str, Any]] = None,
+    quant_mri_report: Optional[Dict[str, Any]] = None,
     allow_mismatch: bool = False,
 ) -> Dict[str, Any]:
-    """Fuses Layer MRI, Live KV-Cache MRI, Task Kernel, MLA/MoE MRI, and RAG/KAG MRI into one v1.1.0 Unified Report."""
+    """Fuses Layer MRI, Live KV-Cache MRI, Task Kernel, MLA/MoE, RAG/KAG, CoT, Agent & Quant MRI into one v1.1.1 Unified Report."""
     if kv_report is None:
         kv_report = build_zero_kv_recurrent_report(layer_report)
     else:
@@ -424,6 +425,17 @@ def synthesize_unified_omri_report(
             unified_passport["agent_framed_ipi_hijack_pct"] = ag_yt.get("framed_ipi_hijack_pct")
             unified_passport["agent_recency_slot_confusion_pct"] = ag_yt.get("recency_slot_confusion_hijack_pct")
             unified_passport["agent_schema_echo_ratio"] = ag_yt.get("schema_echo_prob_ratio")
+    if isinstance(quant_mri_report, dict) and quant_mri_report.get("enabled"):
+        q_pil = quant_mri_report.get("pillar_selection") or {}
+        q_sum = quant_mri_report.get("summary_2hop_12rule") or {}
+        unified_passport["quant_top25_fracture_share_pct"] = q_pil.get("top_pillars_share_of_total_fracture_kl_pct")
+        unified_passport["quant_fp16_2hop12_acc_pct"] = q_sum.get("fp16_acc_pct")
+        unified_passport["quant_nf4_2hop12_acc_pct"] = q_sum.get("uniform_nf4_acc_pct")
+        unified_passport["quant_uniform_lowbit_acc_pct"] = q_sum.get("uniform_lowbit_acc_pct")
+        unified_passport["quant_omri_top25_mixed_acc_pct"] = q_sum.get("omri_top25_pillar_mixed_acc_pct")
+        unified_passport["quant_pillar_recovery_ratio"] = q_sum.get("pillar_repair_accuracy_recovery_ratio")
+        unified_passport["quant_omri_top25_target_fracture_kl_nats"] = q_sum.get("omri_top25_target_fracture_kl_nats")
+        unified_passport["quant_nf4_silent_fracture_ratio"] = q_sum.get("uniform_nf4_silent_fracture_ratio")
 
     slim_and_transplant_blueprint = {
         "kv_cache_schedule": {
@@ -442,6 +454,11 @@ def synthesize_unified_omri_report(
         "weights_and_moe_schedule": {
             "high_precision_protected_layers": protected_weight_layers,
             "aggressive_lowbit_or_moe_upcycle_candidate_layers": aggressive_quant_or_moe_layers,
+            "omri_quant_fragile_pillar_layers": (
+                ((quant_mri_report.get("pillar_selection") or {}).get("omri_top_fracture_pillar_layers"))
+                if isinstance(quant_mri_report, dict) and quant_mri_report.get("enabled")
+                else None
+            ),
         },
         "arkon_recurrent_transplant_plan": {
             "direct_wkv7_o1_state_replacement_layers": local64_kv_layers,
@@ -476,6 +493,10 @@ def synthesize_unified_omri_report(
     if isinstance(agent_mri_report, dict) and agent_mri_report.get("enabled"):
         ag_err = float(((agent_mri_report.get("agent_yates_and_telescoping_mri") or {}).get("subspace_kl_chain_rule_max_abs_err")) or 0.0)
         gates["agent_subspace_chain_rule_pass"] = bool(ag_err <= 1e-9)
+    if isinstance(quant_mri_report, dict) and quant_mri_report.get("enabled"):
+        q_err = float(quant_mri_report.get("subspace_kl_chain_rule_max_abs_err") or 0.0)
+        gates["quant_subspace_chain_rule_pass"] = bool(q_err <= 1e-9)
+        gates["quant_zero_restore_drift_pass"] = bool(quant_mri_report.get("zero_weight_restore_drift_verified", False))
     gates["all_gates_passed"] = all(bool(v) for v in gates.values())
 
     return {
@@ -495,6 +516,7 @@ def synthesize_unified_omri_report(
         "rag_and_kag_mri": rag_kag_mri_report,
         "cot_faithfulness_mri": cot_mri_report,
         "agent_tool_and_ipi_mri": agent_mri_report,
+        "quant_fracture_mri": quant_mri_report,
         "standalone_omri_layer_report": layer_report,
         "standalone_omri_kv_cache_report": kv_report,
     }

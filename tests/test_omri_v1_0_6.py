@@ -27,8 +27,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         import omri
         from omri import kv_scanner, scanner, unified_scanner  # noqa: F401
 
-        self.assertEqual(omri.__version__, "1.1.0")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.1.0")
+        self.assertEqual(omri.__version__, "1.1.1")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.1.1")
         self.assertEqual(sys.dont_write_bytecode, orig_bytecode_flag)
 
         omri_dir = REPO_ROOT / "omri"
@@ -156,6 +156,11 @@ class TestOMRIv106Suite(unittest.TestCase):
         self.assertTrue(cert["verified_zero_prompt_leakage"])
         self.assertEqual(cert["layer_probe_intersection_count"], 0)
         self.assertEqual(cert["kv_calib_vs_conformal_intersection_count"], 0)
+
+        sr_small = SplitRegistry.create(seed=20261221, n_layer_probes=24, n_kv_probes=6)
+        cert_small = sr_small.audit_certificate()
+        self.assertTrue(cert_small["verified_zero_prompt_leakage"])
+        self.assertEqual(cert_small["kv_calib_vs_conformal_intersection_count"], 0)
 
     @unittest.skipUnless(_HAS_TORCH, "torch optional dependency not installed in minimal wheel-build env")
     def test_05_all_seven_cache_layouts_and_verified_snapshot(self) -> None:
@@ -698,7 +703,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Legacy v1.0.6 -> v1.1.0 upcaster & unit-neutral factorial_anova schema
         up = upcast_report_to_v110({"suite_module": "omri_unified_scanner", "schema_version": "1.0.6"})
-        self.assertEqual(up["schema_version"], "1.1.0")
+        self.assertEqual(up["schema_version"], "1.1.1")
         self.assertEqual(up["upcasted_from_version"], "1.0.6")
 
         acc_cube = {
@@ -783,7 +788,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
             layer_stub = {"model_id": "synth/test-v110", "revision": "abc1234", "n_layers": 2, "total_parameters": 1000}
             u_bef = synthesize_unified_omri_report(layer_stub, rag_kag_mri_report=rk_suite)
-            self.assertEqual(u_bef["schema_version"], "1.1.0")
+            self.assertEqual(u_bef["schema_version"], "1.1.1")
             self.assertTrue(u_bef["binary_ci_gates"]["rag_kag_subspace_chain_rule_pass"])
             html_out = render_html_atlas(u_bef)
             self.assertIn("4. OMRI-RK: Counterfactual RAG Positional", html_out)
@@ -1407,6 +1412,262 @@ class TestOMRIv106Suite(unittest.TestCase):
         z1 = z0[::-1].copy()
         d_ag = decompose_agent_subspace_kl(z0, z1, list(range(10, 26)), list(range(30, 46)))
         self.assertLess(d_ag["chain_rule_abs_err"], 1e-13)
+
+    def test_13_paper8_quant_fracture_mri_0bit_repair_and_ci_check_gate(self) -> None:
+        import json
+        import re
+
+        from omri.cli import main_unified
+        from omri.instruments.quant_mri import (
+            YATES_8_CODES,
+            analyze_quant_yates_2x2x2_cohort,
+            build_quant_mri_benchmark_prompts,
+            decompose_quant_fracture_subspace_kl,
+            evaluate_omri_ci_policy_gate,
+            evaluate_quant_condition_from_logits,
+            evaluate_quant_lomo_lofo_cv,
+            quantize_dequantize_numpy,
+            select_quant_fragile_pillar_layers,
+        )
+        from omri.report.atlas import render_html_atlas
+        from omri.report.diff import compare_unified_omri_reports
+        from omri.report.fuse import synthesize_unified_omri_report
+
+        # 1. Theorem 1 exact FP64 log-sum-exp conservation even when p_other < 1e-25 (no subtractive cancellation!)
+        z_ref = np.full(128, -65.0, dtype=np.float64)
+        z_ref[20:36] = np.linspace(4.0, 8.0, 16)
+        z_ref[10:18] = -2.0
+        z_qnt = z_ref.copy()
+        z_qnt[20:36] = z_ref[20:36][::-1]
+        dq = decompose_quant_fracture_subspace_kl(z_ref, z_qnt, list(range(10, 20)), list(range(20, 36)))
+        self.assertLess(dq["p_mass_other"], 1e-25)
+        self.assertLess(dq["chain_rule_abs_err"], 1e-13)
+        self.assertGreater(dq["kl_cond_target_Y"], 1.5)
+
+        # 2. All 4 weight quantizers (`w8_per_channel`, `nf4_g64`, `w4_g128`, `w3_g64`)
+        rng = np.random.default_rng(20261221)
+        w = rng.normal(size=(32, 128)).astype(np.float32)
+        snrs = {}
+        for sch in ("w8_per_channel", "nf4_g64", "w4_g128", "w3_g64"):
+            wq, st = quantize_dequantize_numpy(w, scheme=sch)
+            self.assertEqual(wq.shape, w.shape)
+            snrs[sch] = st["snr_db"]
+        self.assertGreater(snrs["w8_per_channel"], snrs["nf4_g64"])
+        self.assertGreater(snrs["w4_g128"], snrs["w3_g64"])
+
+        # 3. Pillar selection + 2-constraint prompt builder + synthetic 6-family Yates & LOFO-CV
+        pil = select_quant_fragile_pillar_layers([0.04, 1.85, 0.03, 0.06, 1.45, 0.02, 0.05, 0.03], [0.1] * 8, 0.25)
+        self.assertEqual(pil["omri_top_fracture_pillar_layers"], [1, 4])
+        self.assertGreater(pil["top_pillars_share_of_total_fracture_kl_pct"], 85.0)
+
+        vocab_map: dict[str, int] = {}
+
+        def _enc(txt: str) -> list[int]:
+            toks = []
+            for m in re.finditer(r"[A-Za-z0-9_]+|[^\sA-Za-z0-9_]", txt):
+                tk = m.group(0)
+                if tk not in vocab_map:
+                    vocab_map[tk] = len(vocab_map) + 10
+                toks.append(vocab_map[tk])
+            return toks
+
+        from omri.instruments.task_kernel import _T1_STRICT_WORD_POOL, _T2_STRICT_WORD_POOL
+
+        for w_p in list(_T1_STRICT_WORD_POOL)[:64] + list(_T2_STRICT_WORD_POOL)[:64]:
+            _enc(w_p)
+
+        bench = build_quant_mri_benchmark_prompts(_enc, m_candidates=16, n_cal=4, n_eval=12, target_context_tokens=360)
+        self.assertEqual(len(set(bench["bridge_tids_B"]) & set(bench["target_tids_Y"])), 0)
+
+        def _make_q_sim(strength: float, seed_s: int):
+            v_sz = max(512, len(vocab_map) + 64)
+            rs = np.random.default_rng(seed_s)
+
+            def _fwd(prompts: list[str]) -> list[np.ndarray]:
+                out = []
+                for idx_p, pr in enumerate(prompts):
+                    # Deterministic per-prompt hash noise so `Split A` counterfactual patches share background noise!
+                    h_seed = (seed_s * 1000003 + hash(pr[:120])) & 0x7FFFFFFF
+                    z = np.random.default_rng(h_seed).normal(0.0, 1.15, size=v_sz)
+                    body = pr.split("Transition Specification Tables:\n", 1)[-1]
+                    mq1 = re.search(r"Active Lookup: direct_bridge = ([A-Za-z]+);", body)
+                    mq2 = re.search(r"Active Lookup: query_key = ([A-Za-z]+);", body)
+                    if mq1:
+                        mb = re.search(rf"bridge {mq1.group(1)} => target: ([A-Za-z]+)\.", body)
+                        if mb and mb.group(1) in vocab_map:
+                            z[vocab_map[mb.group(1)]] += strength * 1.25
+                    elif mq2:
+                        mh = re.search(
+                            rf"key {mq2.group(1)} -> bridge: ([A-Za-z]+) \| bridge \1 => target: ([A-Za-z]+)\.", body
+                        )
+                        if mh and mh.group(2) in vocab_map:
+                            z[vocab_map[mh.group(2)]] += strength
+                    out.append(z)
+                return out
+
+            return _fwd
+
+        tids_b, tids_y = bench["bridge_tids_B"], bench["target_tids_Y"]
+        cohort_models = []
+        cv_cells = []
+        for mi, (fid, base_s) in enumerate([("fa", 4.6), ("fb", 4.0), ("fc", 3.4), ("fd", 2.8), ("fe", 2.2), ("ff", 1.7)]):
+            fn_ref = _make_q_sim(base_s, 100 + mi)
+            fn_omri = _make_q_sim(base_s * 0.90, 200 + mi)
+            fn_unif = _make_q_sim(base_s * 0.35, 300 + mi)
+            fn_bot = _make_q_sim(base_s * 0.38, 400 + mi)
+            y_cells = {}
+            rep_2h12 = {}
+            for cid, cb in bench["conditions"].items():
+                ps_c = [p["p_clean"] for p in cb["calib_probes"]]
+                ps_p = [p["p_patch_path"] for p in cb["calib_probes"]]
+                ps_n = [p["p_patch_null"] for p in cb["calib_probes"]]
+                ps_e = [t["prompt"] for t in cb["eval_trials"]]
+                rc = fn_ref(ps_c)
+                ref_m = evaluate_quant_condition_from_logits(
+                    rc, rc, fn_ref(ps_p), fn_ref(ps_n), fn_ref(ps_e), cb, tids_b, tids_y, neutral_prose_kl_nats=0.0
+                )
+                for p_key, fn_q, np_kl, snr_d in [
+                    ("uniform_w3_g64", fn_unif, 0.06, 11.2),
+                    ("omri_top25_fp16_w3", fn_omri, 0.05, 13.8),
+                ]:
+                    cm_r = evaluate_quant_condition_from_logits(
+                        rc, fn_q(ps_c), fn_q(ps_p), fn_q(ps_n), fn_q(ps_e), cb, tids_b, tids_y, neutral_prose_kl_nats=np_kl
+                    )
+                    cm_r.update(
+                        {
+                            "model_id": f"m_{mi}",
+                            "family_id": fid,
+                            "ref_fp16_delta_k_path_kl_nats": ref_m["delta_k_path_quant_kl_nats"],
+                            "weight_snr_db": snr_d,
+                            "eff_bits": 6.44 if p_key == "omri_top25_fp16_w3" else 3.25,
+                        }
+                    )
+                    code = ("1" if p_key == "omri_top25_fp16_w3" else "0") + ("1" if cb["is_1hop"] else "0") + ("1" if cb["is_low_4rule"] else "0")
+                    y_cells[code] = cm_r
+                    cv_cells.append(cm_r)
+                    if cid == "2hop_12rule":
+                        rep_2h12[p_key] = cm_r
+                if cid == "2hop_12rule":
+                    rep_2h12["fp16_reference"] = ref_m
+                    bot_r = evaluate_quant_condition_from_logits(
+                        rc, fn_bot(ps_c), fn_bot(ps_p), fn_bot(ps_n), fn_bot(ps_e), cb, tids_b, tids_y, neutral_prose_kl_nats=0.06
+                    )
+                    rep_2h12["control_bottom25_fp16_w3"] = bot_r
+                    rep_2h12["control_rms_top25_fp16_w3"] = bot_r
+                    rep_2h12["uniform_nf4_g64"] = bot_r
+            cohort_models.append(
+                {"model_id": f"m_{mi}", "family_id": fid, "is_post_trained": 0, "yates_cells": y_cells, "repair_policies_2hop_12rule": rep_2h12}
+            )
+
+        y_rep = analyze_quant_yates_2x2x2_cohort(cohort_models)
+        self.assertLess(y_rep["token_length_invariance_audit"]["relative_token_spread_pct"], 1.5)
+        self.assertGreater(y_rep["closed_loop_2hop_12rule_repair_contrasts"]["omri_top25_vs_bottom25_0bit_diff_acc_gain_pp"], 15.0)
+        cv_q = evaluate_quant_lomo_lofo_cv(cv_cells)
+        self.assertGreater(
+            cv_q["leave_one_family_out_cv"]["predictors"]["omri_quant_effective_path_2param_hill"]["oof_predictive_q2"],
+            cv_q["leave_one_family_out_cv"]["predictors"]["B4_neutral_prose_kl_fidelity_hill"]["oof_predictive_q2"] + 0.25,
+        )
+
+        # 4. PyTorch end-to-end `run_hf_quant_mri_suite` zero-drift restore + Unified Report + Atlas + Diff v2 + CLI `--mode check`
+        if _HAS_TORCH:
+            import torch
+            import torch.nn as nn
+            from omri.instruments.quant_mri import quantize_dequantize_torch, run_hf_quant_mri_suite
+
+            wt = torch.tensor(w)
+            qt, _ = quantize_dequantize_torch(wt, "nf4_g64")
+            qn, _ = quantize_dequantize_numpy(w, "nf4_g64")
+            self.assertLess(float(np.max(np.abs(qt.numpy() - qn))), 1e-5)
+
+            class _TinyDecModel(nn.Module):
+                def __init__(self) -> None:
+                    super().__init__()
+                    self.layers = nn.ModuleList([nn.Linear(32, 32, bias=False) for _ in range(4)])
+
+            tm_mod = _TinyDecModel()
+            orig_w = [blk.weight.detach().clone() for blk in tm_mod.layers]
+
+            def _fwd_torch_sim(ps: list[str]) -> list[np.ndarray]:
+                # Layer 1 weight perturbation controls 2-hop accuracy -> Layer 1 is the fragile pillar!
+                l1_err = float((tm_mod.layers[1].weight.detach() - orig_w[1]).abs().mean().item())
+                s_eff = max(0.35, 4.5 - 320.0 * l1_err)
+                return _make_q_sim(s_eff, 777)(ps)
+
+            q_suite = run_hf_quant_mri_suite(tm_mod, _fwd_torch_sim, _enc, lowbit_scheme="w3_g64", n_cal=4, n_eval=12)
+            self.assertTrue(q_suite["zero_weight_restore_drift_verified"])
+            self.assertEqual(q_suite["max_weight_restore_abs_drift"], 0.0)
+            for li_c, blk in enumerate(tm_mod.layers):
+                self.assertEqual(float((blk.weight.detach() - orig_w[li_c]).abs().max().item()), 0.0)
+            self.assertIn(1, q_suite["pillar_selection"]["omri_top_fracture_pillar_layers"])
+        else:
+            q_suite = {
+                "enabled": True,
+                "zero_weight_restore_drift_verified": True,
+                "subspace_kl_chain_rule_max_abs_err": 1e-15,
+                "pillar_selection": {
+                    "omri_top_fracture_pillar_layers": [1],
+                    "top_pillars_share_of_total_fracture_kl_pct": 88.0,
+                    "layer_fracture_gini_concentration": 0.62,
+                },
+                "per_layer_fracture": [
+                    {"layer_idx": 0, "target_fracture_kl_nats": 0.02, "is_quant_fragile_pillar": False},
+                    {"layer_idx": 1, "target_fracture_kl_nats": 1.40, "is_quant_fragile_pillar": True},
+                ],
+                "summary_2hop_12rule": {
+                    "fp16_acc_pct": 87.5,
+                    "uniform_nf4_acc_pct": 62.5,
+                    "uniform_lowbit_acc_pct": 25.0,
+                    "omri_top25_pillar_mixed_acc_pct": 81.25,
+                    "control_bottom25_mixed_acc_pct": 25.0,
+                    "control_rms_top25_mixed_acc_pct": 31.25,
+                    "pillar_repair_accuracy_recovery_ratio": 0.90,
+                    "uniform_lowbit_target_fracture_kl_nats": 1.65,
+                    "omri_top25_target_fracture_kl_nats": 0.12,
+                    "uniform_nf4_silent_fracture_ratio": 11.4,
+                },
+            }
+
+        layer_stub = {"model_id": "synth/quant-test", "revision": "abc1234", "n_layers": 4, "total_parameters": 4096}
+        u_good = synthesize_unified_omri_report(layer_stub, quant_mri_report=q_suite)
+        self.assertTrue(u_good["binary_ci_gates"]["quant_subspace_chain_rule_pass"])
+        self.assertTrue(u_good["binary_ci_gates"]["quant_zero_restore_drift_pass"])
+        self.assertTrue(u_good["binary_ci_gates"]["all_gates_passed"])
+
+        atlas_q = render_html_atlas(u_good)
+        self.assertIn("7. OMRI-QUANT: Differential Quantization Fracture", atlas_q)
+
+        q_bad = json.loads(json.dumps(q_suite))
+        q_bad["summary_2hop_12rule"]["omri_top25_pillar_mixed_acc_pct"] = 12.5
+        q_bad["summary_2hop_12rule"]["omri_top25_target_fracture_kl_nats"] = 1.95
+        if "policies" in q_bad and "omri_top25_pillar_mixed" in q_bad["policies"]:
+            q_bad["policies"]["omri_top25_pillar_mixed"]["quant_fracture_target_kl_nats"] = 1.95
+        u_bad = synthesize_unified_omri_report(layer_stub, quant_mri_report=q_bad)
+        d_q = compare_unified_omri_reports(u_good, u_bad)
+        self.assertIn("QUANTIZATION_CIRCUIT_FRACTURE", {f["code"] for f in d_q["structured_findings"]})
+
+        ci_ok = evaluate_omri_ci_policy_gate(u_good)
+        self.assertEqual(ci_ok["evaluated_quant_candidate"], "omri_top25_pillar_mixed")
+        self.assertEqual(ci_ok["exit_code"], 0)
+        self.assertEqual(ci_ok["verdict"], "PASS_DEPLOY")
+
+        ci_unif = evaluate_omri_ci_policy_gate(u_good, policy={"target_quant_candidate": "uniform_lowbit"})
+        self.assertEqual(ci_unif["evaluated_quant_candidate"], "uniform_lowbit")
+        self.assertEqual(ci_unif["exit_code"], 2)
+        self.assertEqual(ci_unif["verdict"], "BLOCK_POLICY_VIOLATION")
+
+        with tempfile.TemporaryDirectory() as td:
+            gp = pathlib.Path(td) / "good.json"
+            bp = pathlib.Path(td) / "bad.json"
+            pol_p = pathlib.Path(td) / "pol.json"
+            out_ci = pathlib.Path(td) / "ci_out.json"
+            gp.write_text(json.dumps(u_good), encoding="utf-8")
+            bp.write_text(json.dumps(u_bad), encoding="utf-8")
+            pol_p.write_text(json.dumps({"max_quant_target_fracture_kl_nats": 0.75}), encoding="utf-8")
+
+            rc0 = main_unified(["--mode", "check", "--after-json", str(gp), "--policy", str(pol_p), "--out", str(out_ci)])
+            self.assertEqual(rc0, 0)
+            rc2 = main_unified(["--mode", "check", "--before-json", str(gp), "--after-json", str(bp), "--policy", str(pol_p), "--out", str(out_ci)])
+            self.assertEqual(rc2, 2)
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 {
-  "title": "OMRI (Open LLM MRI) v1.1.0: Unified Layer, Live KV-Cache, Task-Conditioned Memory Kernel, Orthogonal 2^3 Yates Factorial & Counterfactual RAG/KAG Subspace Chain-Rule MRI Suite (Preprints #1-#5)",
+  "title": "OMRI (Open LLM MRI) v1.1.1: Complete 8-Instrument Mechanistic Layer, Live KV-Cache, Task-Kernel, Yates Factorial, RAG/KAG, CoT Faithfulness, Agent Tool-Use/IPI & Differential Quantization Fracture / CI MRI Suite (Preprints #1-#8)",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "publication_date": "2026-12-18",
   "creators": [
     {
@@ -10,5 +10,5 @@
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "Standalone v1.1.0 release of OMRI (Open LLM MRI, pip install omri==1.1.0 / cargo install omri --version '=1.1.0'): 24-module Python & Rust mechanistic neural MRI scanner integrating Preprints #1-#5: (1) Layer & Recurrent State MRI (Levels 1-5), (2) Live past_key_values KV-Cache MRI (Levels KV-0..KV-3) with zero-cost RoPE/KIVI repairs & Split-Conformal Pareto allocator, (3) OMRI-TK Non-Ceiling Task-Conditioned Memory Kernel (LOFO-CV Q^2=0.809-0.894), (4) OMRI-FA Orthogonal 2^3 Yates Factorial ANOVA & 0-Param-Diff Capacity Audit (up to 0.84B T=1024), and (5) OMRI-RK Open RAG & KAG Causal MRI Scanner (Theorem 1 Shannon-Kullback Subspace Chain-Rule KL, Stale-Consensus Override MRI, Bring-Your-Own-Chunks --rag-jsonl production trace auditor, and zero-padding L_min batched forward accelerator)."
+  "description": "Standalone v1.1.1 release of OMRI (Open LLM MRI, pip install omri==1.1.1 / cargo install omri --version '=1.1.1'): 27-module Python & Rust mechanistic neural MRI scanner and deterministic CI/CD policy gate integrating Preprints #1-#8: (1) Layer & Recurrent State MRI, (2) Live KV-Cache MRI & Pareto allocator, (3) OMRI-TK Task-Conditioned Memory Kernel, (4) OMRI-FA Scaled 2^3 Yates Factorial ANOVA, (5) OMRI-RK RAG & KAG Causal MRI, (6) OMRI-COT Chain-of-Thought Causal Faithfulness & Sycophancy MRI, (7) OMRI-AGENT Tool-Use Argument Binding & Indirect Prompt-Injection Hierarchy MRI, and (8) OMRI-QUANT & OMRI-CI Differential Quantization Fracture MRI, Bitrate-Matched Closed-Loop Mixed-Precision Pillar Protection, and Deterministic CI Gate (`omri --mode check`)."
 }

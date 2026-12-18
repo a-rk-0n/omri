@@ -78,6 +78,9 @@ class ScanConfig:
     cot_jsonl: Optional[str] = None
     run_agent_mri: bool = False
     agent_jsonl: Optional[str] = None
+    run_quant_mri: bool = False
+    quant_lowbit_scheme: str = "w3_g64"
+    ci_policy_json: Optional[str] = None
     batch_size_lmin: int = 8
 
     # Determinism & Outputs
@@ -111,6 +114,7 @@ class ScanConfig:
             "rag_kag_jsonl",
             "cot_jsonl",
             "agent_jsonl",
+            "ci_policy_json",
         ):
             if d.get(path_key):
                 d[path_key] = pathlib.Path(str(d[path_key])).name

@@ -366,6 +366,7 @@ class SplitRegistry:
     kv_conformal_eval_offset: int
     passkey_seed: int
     task_kernel_seed: int
+    n_kv_probes: int = 24
 
     @classmethod
     def create(cls, seed: int = 20261216, n_layer_probes: int = 128, n_kv_probes: int = 24) -> "SplitRegistry":
@@ -383,8 +384,9 @@ class SplitRegistry:
         calib = bank[:cal_raw]
         eval_p = bank[cal_raw:n_eff]
 
+        eff_kv = max(1, int(n_kv_probes))
         kv_cal_off = 0
-        kv_eval_off = min(len(bank) // 2, max(n_kv_probes + 16, ((n_kv_probes + 15) // 16) * 16))
+        kv_eval_off = min(len(bank) // 2, max(32, eff_kv + 16, ((eff_kv + 15) // 16) * 16))
         return cls(
             master_seed=seed,
             layer_calib_probes=calib,
@@ -393,12 +395,14 @@ class SplitRegistry:
             kv_conformal_eval_offset=kv_eval_off,
             passkey_seed=pk_seed,
             task_kernel_seed=tk_seed,
+            n_kv_probes=eff_kv,
         )
 
     def all_layer_probes(self) -> List[Dict[str, str]]:
         return self.layer_calib_probes + self.layer_eval_probes
 
-    def audit_certificate(self, n_kv_probes: int = 24) -> Dict[str, Any]:
+    def audit_certificate(self, n_kv_probes: Optional[int] = None) -> Dict[str, Any]:
+        eff_kv = max(1, int(self.n_kv_probes if n_kv_probes is None else n_kv_probes))
         c_ids = {p["id"] for p in self.layer_calib_probes}
         e_ids = {p["id"] for p in self.layer_eval_probes}
         c_tpl = {p["template_id"] for p in self.layer_calib_probes}
@@ -406,9 +410,9 @@ class SplitRegistry:
         inter_layer = sorted(c_ids & e_ids)
 
         bank = build_standardized_320_probe_bank(seed=self.master_seed, stratify_interleaved=True)
-        kv_cal_ids = {bank[(self.kv_calib_offset + i) % len(bank)]["id"] for i in range(n_kv_probes)}
-        kv_eval_ids = {bank[(self.kv_conformal_eval_offset + i) % len(bank)]["id"] for i in range(n_kv_probes)}
-        inter_kv = sorted(kv_cal_ids & kv_eval_ids) if (2 * n_kv_probes <= len(bank)) else []
+        kv_cal_ids = {bank[(self.kv_calib_offset + i) % len(bank)]["id"] for i in range(eff_kv)}
+        kv_eval_ids = {bank[(self.kv_conformal_eval_offset + i) % len(bank)]["id"] for i in range(eff_kv)}
+        inter_kv = sorted(kv_cal_ids & kv_eval_ids) if (2 * eff_kv <= len(bank)) else []
 
         if inter_layer or inter_kv:
             raise RuntimeError(f"SplitRegistry leakage detected: layer={inter_layer}, kv={inter_kv}")

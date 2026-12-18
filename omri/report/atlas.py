@@ -16,7 +16,7 @@ import pathlib
 from typing import Any, Dict, List, Optional
 
 from .._version import __version__
-from ..schema.upcast import upcast_report_to_v110
+from ..schema.upcast import upcast_report_to_v111
 
 
 def _esc(val: Any) -> str:
@@ -351,12 +351,78 @@ def _svg_agent_section(ag_rep: Optional[Dict[str, Any]]) -> str:
     )
 
 
+def _svg_quant_section(q_rep: Optional[Dict[str, Any]]) -> str:
+    if not isinstance(q_rep, dict) or not q_rep.get("enabled"):
+        return ""
+    per_l = q_rep.get("per_layer_fracture") or []
+    pil = q_rep.get("pillar_selection") or {}
+    q_sum = q_rep.get("summary_2hop_12rule") or {}
+
+    svg_q = ""
+    if per_l:
+        n = len(per_l)
+        w = max(680, min(1120, 100 + n * 24))
+        h = 200
+        pl, pr, pt, pb = 56, 24, 28, 38
+        pw, ph = w - pl - pr, h - pt - pb
+        kls = [float(r.get("target_fracture_kl_nats") or 0.0) for r in per_l]
+        ymax = max(max(kls, default=0.01), 1e-4)
+        bw = max(4.0, (pw / max(n, 1)) * 0.68)
+        step_x = pw / max(n, 1)
+        rects, lbls = [], []
+        for idx_l, r in enumerate(per_l):
+            cx = pl + (idx_l + 0.5) * step_x
+            bh = (kls[idx_l] / ymax) * ph
+            by = pt + ph - bh
+            is_p = bool(r.get("is_quant_fragile_pillar"))
+            fill = "var(--accent-strong)" if is_p else "var(--bar-muted)"
+            rects.append(
+                f'<rect x="{cx - 0.5 * bw:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{max(1.0, bh):.1f}" fill="{fill}" rx="1.5">'
+                f"<title>L{idx_l}: Fracture KL={kls[idx_l]:.5f} nats (Pillar={is_p})</title></rect>"
+            )
+            if n <= 32 or idx_l % max(1, n // 16) == 0 or idx_l == n - 1:
+                lbls.append(
+                    f'<text x="{cx:.1f}" y="{pt + ph + 15}" text-anchor="middle" font-size="10" fill="var(--fg-muted)">{idx_l}</text>'
+                )
+        share_s = _esc(pil.get("top_pillars_share_of_total_fracture_kl_pct"))
+        gini_s = _esc(pil.get("layer_fracture_gini_concentration"))
+        svg_q = (
+            f'<svg viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="Per-Layer Quantization Fracture">'
+            f'<line x1="{pl}" y1="{pt + ph}" x2="{w - pr}" y2="{pt + ph}" stroke="var(--border)" />'
+            f'<text x="{pl}" y="15" font-size="11" font-weight="600" fill="var(--fg)">Per-Layer Target-Subspace Fracture KL (dark = Top-25% Protected FP16 Pillar; Share={share_s}%, Gini={gini_s})</text>'
+            + "".join(rects)
+            + "".join(lbls)
+            + "</svg>"
+        )
+
+    q_summary = ""
+    if q_sum:
+        q_summary = (
+            "<p><code>Bitrate-Matched Closed-Loop Repair (12-Rule 2-Hop Acc):</code> "
+            f"FP16 = <b>{_esc(q_sum.get('fp16_acc_pct'))}%</b> &middot; "
+            f"NF4 = <b>{_esc(q_sum.get('uniform_nf4_acc_pct'))}%</b> &middot; "
+            f"Uniform Low-Bit = <b>{_esc(q_sum.get('uniform_lowbit_acc_pct'))}%</b> &rarr; "
+            f"<b>OMRI Top-25% FP16 Pillars = {_esc(q_sum.get('omri_top25_pillar_mixed_acc_pct'))}%</b> "
+            f"(vs Bottom-25%: <code>{_esc(q_sum.get('control_bottom25_mixed_acc_pct'))}%</code>, "
+            f"Static-RMS Top-25%: <code>{_esc(q_sum.get('control_rms_top25_mixed_acc_pct'))}%</code>; "
+            f"Recovery Ratio = <b>{_esc(q_sum.get('pillar_repair_accuracy_recovery_ratio'))}</b>)</p>"
+        )
+
+    return (
+        "  <section>\n"
+        "    <h2>7. OMRI-QUANT: Differential Quantization Fracture &amp; Closed-Loop Mixed-Precision Pillar Protection MRI</h2>\n"
+        f"    {svg_q}\n"
+        f"    {q_summary}\n"
+        "  </section>\n"
+    )
+
+
 def render_html_atlas(
     report: Dict[str, Any],
     out_html_path: Optional[str | pathlib.Path] = None,
 ) -> str:
     """Renders a self-contained offline HTML5 + inline SVG MRI Atlas and optionally writes it atomically."""
-    rep = upcast_report_to_v110(report)
+    rep = upcast_report_to_v111(report)
     # Support both unified reports and standalone Layer or KV reports
     if "unified_physical_passport" in rep:
         passport = rep["unified_physical_passport"] or {}
@@ -368,6 +434,7 @@ def render_html_atlas(
         rk_mri = rep.get("rag_and_kag_mri")
         cot_mri = rep.get("cot_faithfulness_mri")
         ag_mri = rep.get("agent_tool_and_ipi_mri")
+        q_mri = rep.get("quant_fracture_mri")
     else:
         passport = {
             "model_id": rep.get("model_id"),
@@ -384,6 +451,7 @@ def render_html_atlas(
         rk_mri = rep.get("rag_and_kag_mri")
         cot_mri = rep.get("cot_faithfulness_mri")
         ag_mri = rep.get("agent_tool_and_ipi_mri")
+        q_mri = rep.get("quant_fracture_mri")
 
     model_title = _esc(passport.get("model_id") or "Model")
     rev_short = _esc(str(passport.get("revision") or "main")[:12])
@@ -499,7 +567,7 @@ th {{ font-weight: 700; background: var(--bg); position: sticky; top: 0; }}
       <tbody>{"".join(rows_html)}</tbody>
     </table>
   </section>
-{_svg_rag_kag_section(rk_mri)}{_svg_cot_section(cot_mri)}{_svg_agent_section(ag_mri)}</div>
+{_svg_rag_kag_section(rk_mri)}{_svg_cot_section(cot_mri)}{_svg_agent_section(ag_mri)}{_svg_quant_section(q_mri)}</div>
 </body>
 </html>
 """
