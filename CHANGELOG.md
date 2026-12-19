@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.1.2`] — 2026-12-19
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25387173`](https://doi.org/10.5281/zenodo.25387173) (previous `v1.1.1`; updated upon `v1.1.2` minting)
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25427152`](https://doi.org/10.5281/zenodo.25427152) (`v1.1.2` minted & HTTP-200 verified; previous `v1.1.1`: [`10.5281/zenodo.25387173`](https://doi.org/10.5281/zenodo.25387173))
 
 ### Fixed & Polished
 - **Single-source version stamping:** Replaced hardcoded `"instrument_version": "1.1.0"` / `"1.1.1"` literals inside `omri/instruments/{agent_mri,cot_mri,rag_kag_mri,quant_mri}.py` with `omri._version.__version__` (`"1.1.2"`).
