@@ -1487,7 +1487,8 @@ class TestOMRIv106Suite(unittest.TestCase):
                 out = []
                 for idx_p, pr in enumerate(prompts):
                     # Deterministic per-prompt hash noise so `Split A` counterfactual patches share background noise!
-                    h_seed = (seed_s * 1000003 + hash(pr[:120])) & 0x7FFFFFFF
+                    import zlib as _zlib
+                    h_seed = (seed_s * 1000003 + _zlib.crc32(pr[:120].encode("utf-8"))) & 0x7FFFFFFF
                     z = np.random.default_rng(h_seed).normal(0.0, 1.15, size=v_sz)
                     body = pr.split("Transition Specification Tables:\n", 1)[-1]
                     mq1 = re.search(r"Active Lookup: direct_bridge = ([A-Za-z]+);", body)
