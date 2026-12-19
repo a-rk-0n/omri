@@ -46,7 +46,7 @@ class TestOMRIv106Suite(unittest.TestCase):
                 if isinstance(node, ast.JoinedStr):
                     for v in node.values:
                         if isinstance(v, ast.FormattedValue):
-                            vseg = ast.get_source_segment(src, v) or ""
+                            vseg = ast.get_source_segment(src, v.value) or ""
                             self.assertNotIn("\\", vseg, f"PEP-701 f-string backslash in {pf}:{node.lineno}")
 
     def test_02_exact_frequentist_and_conformal_statistics(self) -> None:

@@ -36,7 +36,7 @@ jobs:
                   if isinstance(node, ast.JoinedStr):
                       for v in node.values:
                           if isinstance(v, ast.FormattedValue):
-                              seg = ast.get_source_segment(src, v) or ""
+                              seg = ast.get_source_segment(src, v.value) or ""
                               assert "\\" not in seg, f"PEP-701 backslash in {pf}:{node.lineno}"
           print("AST hygiene OK")
           PY
