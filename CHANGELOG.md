@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.1.3`] — 2026-12-19
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25427152`](https://doi.org/10.5281/zenodo.25427152) (previous `v1.1.2`; updated upon `v1.1.3` minting)
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25428441`](https://doi.org/10.5281/zenodo.25428441) (`v1.1.3` minted & HTTP-200 verified; previous `v1.1.2`: [`10.5281/zenodo.25427152`](https://doi.org/10.5281/zenodo.25427152))
 
 ### Added (Full Suite Consolidation — Zero External Runtime Dependencies)
 - **`omri/instruments/forensics.py` (`--mode forensics`):** Blind checkpoint customs X-ray (`F1–F6`: Shannon white-noise causality & future-token leak probe, cloned/hollow layer detector, Franken-merge seam detector, rank-1 edit/trojan spike detector, `NaN/Inf/zero` tensor sanity, claimed-context vs `8-Key Passkey` audit).
