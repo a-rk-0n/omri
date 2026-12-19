@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-OMRI Levels KV-0..KV-3 Live `past_key_values` Tomography & Causal Surgery (`v1.0.6`).
+OMRI Levels KV-0..KV-3 Live `past_key_values` Tomography & Causal Surgery (`v1.1.2`).
 
 Upgrades over v1.0.5 (`B09–B27, B31, B33, B36, B37`):
   - Single-load `ModelSession` reuse + dynamic `sdpa -> eager` readout window switching;

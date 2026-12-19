@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.0.6 (`B01–B43`).
+Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.1.2 (`B01–B43`; Preprints `#1–#8`).
 """
 
 from __future__ import annotations
@@ -27,8 +27,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         import omri
         from omri import kv_scanner, scanner, unified_scanner  # noqa: F401
 
-        self.assertEqual(omri.__version__, "1.1.1")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.1.1")
+        self.assertEqual(omri.__version__, "1.1.2")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.1.2")
         self.assertEqual(sys.dont_write_bytecode, orig_bytecode_flag)
 
         omri_dir = REPO_ROOT / "omri"
@@ -701,9 +701,9 @@ class TestOMRIv106Suite(unittest.TestCase):
             upcast_report_to_v110,
         )
 
-        # 1. Legacy v1.0.6 -> v1.1.0 upcaster & unit-neutral factorial_anova schema
+        # 1. Legacy v1.0.6 -> v1.1.2 upcaster & unit-neutral factorial_anova schema
         up = upcast_report_to_v110({"suite_module": "omri_unified_scanner", "schema_version": "1.0.6"})
-        self.assertEqual(up["schema_version"], "1.1.1")
+        self.assertEqual(up["schema_version"], "1.1.2")
         self.assertEqual(up["upcasted_from_version"], "1.0.6")
 
         acc_cube = {
@@ -788,7 +788,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
             layer_stub = {"model_id": "synth/test-v110", "revision": "abc1234", "n_layers": 2, "total_parameters": 1000}
             u_bef = synthesize_unified_omri_report(layer_stub, rag_kag_mri_report=rk_suite)
-            self.assertEqual(u_bef["schema_version"], "1.1.1")
+            self.assertEqual(u_bef["schema_version"], "1.1.2")
             self.assertTrue(u_bef["binary_ci_gates"]["rag_kag_subspace_chain_rule_pass"])
             html_out = render_html_atlas(u_bef)
             self.assertIn("4. OMRI-RK: Counterfactual RAG Positional", html_out)

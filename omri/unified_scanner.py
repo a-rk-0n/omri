@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Backward-compatible `omri.unified_scanner` submodule delegating cleanly to modular OMRI v1.0.6."""
+"""Backward-compatible `omri.unified_scanner` submodule delegating cleanly to modular OMRI v1.1.2."""
 
 from __future__ import annotations
 

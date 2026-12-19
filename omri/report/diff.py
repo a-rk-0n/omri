@@ -20,7 +20,7 @@ import numpy as np
 
 from .._version import SCHEMA_VERSION, __version__
 from ..config import IncompatibleReportsError
-from ..schema.upcast import upcast_report_to_v111
+from ..schema.upcast import upcast_report_to_v112
 
 
 def compare_unified_omri_reports(
@@ -29,8 +29,8 @@ def compare_unified_omri_reports(
     allow_layer_mismatch: bool = False,
 ) -> Dict[str, Any]:
     """Executes Forensic Diff v2 between two Unified OMRI reports."""
-    bef = upcast_report_to_v111(before_rep)
-    aft = upcast_report_to_v111(after_rep)
+    bef = upcast_report_to_v112(before_rep)
+    aft = upcast_report_to_v112(after_rep)
 
     p_bef = bef.get("unified_physical_passport") or {}
     p_aft = aft.get("unified_physical_passport") or {}

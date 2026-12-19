@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """
 Unified Orchestrator & CLI Entrypoints (`omri`, `open-llm-mri`, `omri-unified`, `omri-layer`, `omri-kv`)
-for OMRI v1.0.6 (`B01–B11, B39–B43`).
+for OMRI v1.1.2 (`B01–B11, B39–B43`; Preprints `#1–#8`).
 """
 
 from __future__ import annotations
@@ -75,7 +75,7 @@ def run_unified_omri_scan(
     loaded_tokenizer: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """
-    Executes the end-to-end 2-in-1 OMRI v1.0.6 Tomography Pipeline using a SINGLE `ModelSession`
+    Executes the end-to-end 8-Instrument OMRI v1.1.2 Tomography Pipeline using a SINGLE `ModelSession`
     load in VRAM (`single_model_load_reused = True`), zero silent dtype downgrades, and zero
     fake Zero-KV fallbacks.
     """

@@ -55,6 +55,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
+from .._version import __version__
 from ..core.numerics import kl_divergence_from_logits, log_softmax_fp64
 from ..core.stats import (
     binomial_proportion_summary,
@@ -1402,7 +1403,7 @@ def run_hf_quant_mri_suite(
 
     return {
         "enabled": True,
-        "instrument_version": "1.1.1",
+        "instrument_version": __version__,
         "lowbit_scheme": lowbit_scheme,
         "zero_weight_restore_drift_verified": max_restore_drift == 0.0,
         "max_weight_restore_abs_drift": max_restore_drift,

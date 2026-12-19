@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Backward-compatible `omri.kv_scanner` submodule delegating cleanly to modular OMRI v1.0.6 (zero `sys.path` hacks)."""
+"""Backward-compatible `omri.kv_scanner` submodule delegating cleanly to modular OMRI v1.1.2 (zero `sys.path` hacks)."""
 
 from __future__ import annotations
 

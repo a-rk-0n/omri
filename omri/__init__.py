@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-OMRI (`Open LLM MRI`) v1.0.6 — Unified Mechanistic Layer & Live KV-Cache Tomography Suite.
+OMRI (`Open LLM MRI`) v1.1.2 — Unified 8-Instrument Mechanistic Layer, Live KV-Cache, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI & Quantization/CI Tomography Suite.
 
 Public API:
   - `run_unified_omri_scan`: Single-load 2-in-1 Layer + KV-Cache + Repair + Pareto + Task-Kernel + MLA/MoE scan
@@ -105,6 +105,7 @@ from .schema.upcast import (
     upcast_report_to_v106,
     upcast_report_to_v110,
     upcast_report_to_v111,
+    upcast_report_to_v112,
     upcast_report_to_v120,
 )
 
@@ -196,6 +197,7 @@ __all__ = [
     "upcast_report_to_v106",
     "upcast_report_to_v110",
     "upcast_report_to_v111",
+    "upcast_report_to_v112",
     "upcast_report_to_v120",
     "write_npz_sidecar",
 ]

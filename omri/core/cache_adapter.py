@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-Universal HuggingFace `past_key_values` Cache Adapter for OMRI v1.0.6 (`B13–B20`).
+Universal HuggingFace `past_key_values` Cache Adapter for OMRI v1.1.2 (`B13–B20`).
 
 Supports all 7 modern cache topologies across `transformers 4.45 .. 5.x+`:
   1. `cache.layers` as `list`, `tuple`, OR `torch.nn.ModuleList` (`CacheLayerMixin`),

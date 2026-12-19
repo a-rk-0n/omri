@@ -48,6 +48,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
+from .._version import __version__
 from ..core.numerics import kl_divergence_from_logits, log_softmax_fp64
 from ..core.stats import (
     binomial_proportion_summary,
@@ -1964,7 +1965,7 @@ def evaluate_rag_kag_multihop_lomo_lofo_cv(
 
 
 # ==============================================================================
-# Instrument 4 (`OMRI v1.1.0`): Bring-Your-Own-Chunks Production `RAG / KAG`
+# Instrument 4 (`OMRI-RK`): Bring-Your-Own-Chunks Production `RAG / KAG`
 # Trace Auditor (`--rag-jsonl`) & Unified Single-Model `run_rag_kag_mri_suite`
 # ==============================================================================
 
@@ -2258,7 +2259,7 @@ def run_rag_kag_mri_suite(
     seed: int = 20261218,
 ) -> Dict[str, Any]:
     """
-    High-level single-model `OMRI-RK` (`v1.1.0`) runner invoked by `run_unified_omri_scan`
+    High-level single-model `OMRI-RK` runner invoked by `run_unified_omri_scan`
     (`omri --rag-kag-mri` and/or `omri --rag-jsonl traces.jsonl`):
       1. Runs `Instrument 1` (`9`-chunk `RAG` Positional `Lost-in-the-Middle`, World-Prior
          Conflict, and `6`-chunk `Stale-Consensus Override`);
@@ -2323,7 +2324,7 @@ def run_rag_kag_mri_suite(
 
     return {
         "enabled": True,
-        "instrument_version": "1.1.0",
+        "instrument_version": __version__,
         "zero_llm_as_a_judge_calls": True,
         "zero_external_db_dependencies": True,
         "rag_positional_and_conflict_mri": rag_rep,

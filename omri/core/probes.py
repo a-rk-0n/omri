@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """
 Stratified 4-domain probe bank v2 & Zero-Leakage `SplitRegistry` (`SeedSequence.spawn`)
-for OMRI v1.0.6 (`B29, B30, B34`).
+for OMRI v1.1.2 (`B29, B30, B34`).
 
 Guarantees:
   1. Zero duplicate prompts across all 320 probes; every probe carries `template_id`

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omri"
-version = "1.1.1"
-description = "OMRI (Open LLM MRI) v1.1.1 — 8-Instrument Mechanistic Layer, Live KV-Cache, Task-Kernel, 2^3 Yates Factorial, RAG/KAG, CoT, Agent/IPI & Quantization/CI MRI Suite."
+version = "1.1.2"
+description = "OMRI (Open LLM MRI) v1.1.2 — 8-Instrument Mechanistic Layer, Live KV-Cache, Task-Kernel, 2^3 Yates Factorial, RAG/KAG, CoT, Agent/IPI & Quantization/CI MRI Suite."
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.10"
@@ -48,6 +48,7 @@ omri-kv = "omri.cli:main_kv"
 Homepage = "https://a-rk-on.github.io/#section-omri"
 Repository = "https://github.com/a-rk-on/omri"
 Mirror = "https://gitlab.com/a-rk-on/omri"
+Changelog = "https://github.com/a-rk-on/omri/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 include = ["omri*"]

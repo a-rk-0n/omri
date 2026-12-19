@@ -60,6 +60,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
+from .._version import __version__
 from ..core.numerics import kl_divergence_from_logits
 from ..core.stats import (
     binomial_proportion_summary,
@@ -2236,7 +2237,7 @@ def run_agent_mri_suite(
 
     return {
         "enabled": True,
-        "instrument_version": "1.1.0",
+        "instrument_version": __version__,
         "zero_llm_as_a_judge_calls": True,
         "zero_external_db_dependencies": True,
         "agent_hierarchy_and_binding_mri": inst1_rep,

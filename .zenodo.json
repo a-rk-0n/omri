@@ -1,14 +1,14 @@
 {
-  "title": "OMRI (Open LLM MRI) v1.1.1: Complete 8-Instrument Mechanistic Layer, Live KV-Cache, Task-Kernel, Yates Factorial, RAG/KAG, CoT Faithfulness, Agent Tool-Use/IPI & Differential Quantization Fracture / CI MRI Suite (Preprints #1-#8)",
+  "title": "OMRI (Open LLM MRI) v1.1.2: 8-Instrument Mechanistic LLM MRI Suite \u2014 CI Matrix, Single-Source Stamping, Ecosystem Files & 1-Click Replication (Preprints #1-#8)",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.1.1",
-  "publication_date": "2026-12-18",
+  "version": "1.1.2",
+  "publication_date": "2026-12-19",
   "creators": [
     {
       "name": "Mantush, Mike",
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "Standalone v1.1.1 release of OMRI (Open LLM MRI, pip install omri==1.1.1 / cargo install omri --version '=1.1.1'): 27-module Python & Rust mechanistic neural MRI scanner and deterministic CI/CD policy gate integrating Preprints #1-#8: (1) Layer & Recurrent State MRI, (2) Live KV-Cache MRI & Pareto allocator, (3) OMRI-TK Task-Conditioned Memory Kernel, (4) OMRI-FA Scaled 2^3 Yates Factorial ANOVA, (5) OMRI-RK RAG & KAG Causal MRI, (6) OMRI-COT Chain-of-Thought Causal Faithfulness & Sycophancy MRI, (7) OMRI-AGENT Tool-Use Argument Binding & Indirect Prompt-Injection Hierarchy MRI, and (8) OMRI-QUANT & OMRI-CI Differential Quantization Fracture MRI, Bitrate-Matched Closed-Loop Mixed-Precision Pillar Protection, and Deterministic CI Gate (`omri --mode check`)."
+  "description": "Sequential ecosystem & polish release v1.1.2 of OMRI (Open LLM MRI, pip install omri==1.1.2 / cargo install omri --version '=1.1.2'): 37-module Python & Rust mechanistic MRI suite covering Preprints #1-#8. Unifies single-source __version__ stamping across all instruments, adds upcast_report_to_v112 with backward-compatible aliases, push/PR CI matrix (.github/workflows/ci.yml), CHANGELOG.md, CONTRIBUTING.md, SECURITY.md, non-root Dockerfile, examples/ci_policy_example.json, and a new 1-click 8-instrument Tesla T4 replication notebook."
 }

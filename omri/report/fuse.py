@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-Unified 2-in-1 Layer + KV-Cache Report Synthesis (`omri/report/fuse.py`, v1.0.6).
+Unified 8-Instrument Layer, KV-Cache, Task-Kernel, RAG/KAG, CoT, Agent & Quant Report Synthesis (`omri/report/fuse.py`, v1.1.2).
 
 Upgrades over v1.0.5 (`B21, B22, B25, B32`):
   - Never fabricates `"16.50 MiB"` when `state_memory_hierarchy` is absent;
@@ -155,7 +155,7 @@ def synthesize_unified_omri_report(
     quant_mri_report: Optional[Dict[str, Any]] = None,
     allow_mismatch: bool = False,
 ) -> Dict[str, Any]:
-    """Fuses Layer MRI, Live KV-Cache MRI, Task Kernel, MLA/MoE, RAG/KAG, CoT, Agent & Quant MRI into one v1.1.1 Unified Report."""
+    """Fuses Layer MRI, Live KV-Cache MRI, Task Kernel, MLA/MoE, RAG/KAG, CoT, Agent & Quant MRI into one v1.1.2 Unified Report."""
     if kv_report is None:
         kv_report = build_zero_kv_recurrent_report(layer_report)
     else:
