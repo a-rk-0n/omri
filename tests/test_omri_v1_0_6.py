@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.1.2 (`B01–B43`; Preprints `#1–#8`).
+Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.1.3 (`B01–B43`; Preprints `#1–#8`, Forensics, Auto-Slim v1.1, Transplant, Atlas-Multi, SARIF & MCP).
 """
 
 from __future__ import annotations
@@ -27,8 +27,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         import omri
         from omri import kv_scanner, scanner, unified_scanner  # noqa: F401
 
-        self.assertEqual(omri.__version__, "1.1.2")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.1.2")
+        self.assertEqual(omri.__version__, "1.1.3")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.1.3")
         self.assertEqual(sys.dont_write_bytecode, orig_bytecode_flag)
 
         omri_dir = REPO_ROOT / "omri"
@@ -701,9 +701,9 @@ class TestOMRIv106Suite(unittest.TestCase):
             upcast_report_to_v110,
         )
 
-        # 1. Legacy v1.0.6 -> v1.1.2 upcaster & unit-neutral factorial_anova schema
+        # 1. Legacy v1.0.6 -> v1.1.3 upcaster & unit-neutral factorial_anova schema
         up = upcast_report_to_v110({"suite_module": "omri_unified_scanner", "schema_version": "1.0.6"})
-        self.assertEqual(up["schema_version"], "1.1.2")
+        self.assertEqual(up["schema_version"], "1.1.3")
         self.assertEqual(up["upcasted_from_version"], "1.0.6")
 
         acc_cube = {
@@ -788,7 +788,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
             layer_stub = {"model_id": "synth/test-v110", "revision": "abc1234", "n_layers": 2, "total_parameters": 1000}
             u_bef = synthesize_unified_omri_report(layer_stub, rag_kag_mri_report=rk_suite)
-            self.assertEqual(u_bef["schema_version"], "1.1.2")
+            self.assertEqual(u_bef["schema_version"], "1.1.3")
             self.assertTrue(u_bef["binary_ci_gates"]["rag_kag_subspace_chain_rule_pass"])
             html_out = render_html_atlas(u_bef)
             self.assertIn("4. OMRI-RK: Counterfactual RAG Positional", html_out)
@@ -1668,6 +1668,259 @@ class TestOMRIv106Suite(unittest.TestCase):
             self.assertEqual(rc0, 0)
             rc2 = main_unified(["--mode", "check", "--before-json", str(gp), "--after-json", str(bp), "--policy", str(pol_p), "--out", str(out_ci)])
             self.assertEqual(rc2, 2)
+
+    def test_14_v1_1_3_cache_dispatch_forensics_and_transplant(self) -> None:
+        from omri.core.cache_call import call_model_with_cache, clear_cache_kwarg_cache, preferred_cache_kwarg
+        from omri.instruments.forensics import evaluate_forensic_customs_dossier
+        from omri.recipes.transplant import compile_omri_transplant_blueprint
+
+        clear_cache_kwarg_cache()
+
+        class _NewAPI:
+            def forward(self, input_ids, cache=None, use_cache=True):
+                return ("cache", cache, use_cache)
+
+            def __call__(self, *args, **kwargs):
+                return self.forward(*args, **kwargs)
+
+        class _LegacyAPI:
+            def forward(self, input_ids, past_key_values=None, use_cache=True):
+                return ("past_key_values", past_key_values, use_cache)
+
+            def __call__(self, *args, **kwargs):
+                return self.forward(*args, **kwargs)
+
+        self.assertEqual(preferred_cache_kwarg(_NewAPI()), "cache")
+        self.assertEqual(call_model_with_cache(_NewAPI(), [1], "C1", use_cache=False), ("cache", "C1", False))
+        self.assertEqual(preferred_cache_kwarg(_LegacyAPI()), "past_key_values")
+        self.assertEqual(call_model_with_cache(_LegacyAPI(), [1], "P1", use_cache=True), ("past_key_values", "P1", True))
+
+        # Forensics F1–F6 clean vs critical lookahead leak & fake context
+        u_stub = {
+            "model_id": "synth/model-8l",
+            "unified_physical_passport": {
+                "model_id": "synth/model-8l",
+                "total_parameters": 500_000_000,
+                "n_total_layers": 8,
+                "n_attention_kv_layers": 8,
+                "n_recurrent_state_layers": 0,
+                "kv_growth_kib_per_token": 16.0,
+                "operational_state_mib_at_2048_b1": 32.0,
+                "operational_state_gib_at_128k_b16": 32.0,
+                "passkey_8key_full_kv_acc_pct": 12.5,
+            },
+            "standalone_omri_layer_report": {"hidden_size": 512, "n_layers": 8, "total_parameters": 500_000_000},
+            "per_layer_joint_tomography": [
+                {
+                    "layer_idx": i,
+                    "has_kv_cache": True,
+                    "is_long_range_retrieval_pillar": i in (2, 6),
+                    "weights_and_causal_anatomy": {"causal_resample_kl_mean": 0.02 + 0.01 * i, "hydra_self_repair_ratio": 0.8},
+                    "kv_cache_operational_physics": {"long_kv_eviction_kl_mean": 0.15 if i in (2, 6) else 0.005, "persistent_32step_per_head_zombie_kv_pct": 40.0},
+                }
+                for i in range(8)
+            ],
+        }
+        d_clean = evaluate_forensic_customs_dossier(
+            "synth/ok",
+            causality_probe={"causality_verified": True, "measured_white_noise_bpt": 15.0, "shannon_theoretical_floor_bpt": 14.9, "future_perturbation_max_logit_diff": 0.0},
+        )
+        self.assertEqual(d_clean["customs_verdict"], "CLEAN_VERIFIED")
+        self.assertEqual(d_clean["exit_code"], 0)
+
+        d_leak = evaluate_forensic_customs_dossier(
+            "synth/leak",
+            unified_rep=u_stub,
+            causality_probe={"causality_verified": False, "measured_white_noise_bpt": 3.8, "shannon_theoretical_floor_bpt": 14.9, "future_perturbation_max_logit_diff": 2.4},
+            claimed_max_context=32768,
+        )
+        self.assertEqual(d_leak["customs_verdict"], "REJECT_UNSAFE_OR_FAKE")
+        self.assertEqual(d_leak["exit_code"], 2)
+        codes = {f["code"] for f in d_leak["findings"]}
+        self.assertIn("CAUSAL_LOOKAHEAD_LEAK_DETECTED", codes)
+        self.assertIn("BROKEN_LONG_CONTEXT_RETRIEVAL", codes)
+
+        # Transplant planner (`pure_o1` & `hybrid_9to1` + alias)
+        tp_o1 = compile_omri_transplant_blueprint(u_stub, target_mode="pure_o1")
+        self.assertEqual(tp_o1["n_layers_to_graft_o1"], 8)
+        self.assertEqual(tp_o1["n_layers_retained_kv"], 0)
+        self.assertEqual(tp_o1["memory_projection"]["target_kv_kib_per_token"], 0.0)
+        tp_alias = compile_omri_transplant_blueprint(u_stub, target_mode="arkon_pure_o1")
+        self.assertEqual(tp_alias["target_mode"], "pure_o1")
+        tp_hyb = compile_omri_transplant_blueprint(u_stub, target_mode="hybrid_9to1")
+        self.assertEqual(tp_hyb["n_layers_retained_kv"], 1)
+        self.assertEqual(tp_hyb["n_layers_to_graft_o1"], 7)
+
+    def test_15_v1_1_3_auto_slim_focused_contest_kl_hessian_and_knapsack(self) -> None:
+        from omri.recipes.auto_slim import (
+            compile_omri_slim_plan,
+            compute_dense_expert_hessian_scores,
+            compute_focused_contest_kl,
+            compute_focused_contest_token_weights,
+            exact_packed_int_layer_bytes,
+            solve_worst_class_exact_byte_knapsack,
+        )
+
+        # Focused-Contest Token Weighting emphasizes tight-margin & boundary tokens
+        tl = np.array([[5.0, 4.95, 0.0, 0.0], [9.0, 0.0, 0.0, 0.0]], dtype=np.float64)
+        sl = np.array([[4.0, 5.0, 0.0, 0.0], [8.8, 0.0, 0.0, 0.0]], dtype=np.float64)
+        w = compute_focused_contest_token_weights(tl, is_boundary=np.array([1.0, 0.0]))
+        self.assertGreater(w[0], w[1] * 2.0)
+        w_unif = compute_focused_contest_token_weights(tl, uniform=True)
+        np.testing.assert_allclose(w_unif, np.ones(2))
+        kl_fc = compute_focused_contest_kl(tl, sl, is_boundary=np.array([1.0, 0.0]))
+        self.assertGreater(kl_fc["focused_contest_kl_nats"], kl_fc["uniform_mean_kl_nats"])
+        kl_same = compute_focused_contest_kl(tl, tl)
+        self.assertLess(kl_same["focused_contest_kl_nats"], 1e-12)
+
+        # Dense-Expert Hessian proxy across all calibration tokens
+        h = compute_dense_expert_hessian_scores(np.array([[2.0, 0.0], [0.0, 3.0]]), token_weights=np.array([1.0, 3.0]))
+        np.testing.assert_allclose(h["hessian_diag"], [1.0, 6.75], rtol=1e-6)
+
+        # Exact-Byte Knapsack respects hard byte budget and lowers worst-domain KL
+        b_q3 = exact_packed_int_layer_bytes(4096, bits=3, group_size=32)
+        b_q6 = exact_packed_int_layer_bytes(4096, bits=6, group_size=32)
+        self.assertLess(b_q3, b_q6)
+        opts = [
+            {
+                "layer_idx": 0,
+                "options": [
+                    {"id": "q3", "bytes": b_q3, "class_kl": {"code": 0.9, "prose": 0.2}},
+                    {"id": "q6", "bytes": b_q6, "class_kl": {"code": 0.1, "prose": 0.1}},
+                ],
+            },
+            {
+                "layer_idx": 1,
+                "options": [
+                    {"id": "q3", "bytes": b_q3, "class_kl": {"code": 0.2, "prose": 0.3}},
+                    {"id": "q6", "bytes": b_q6, "class_kl": {"code": 0.15, "prose": 0.1}},
+                ],
+            },
+        ]
+        ks = solve_worst_class_exact_byte_knapsack(opts, byte_budget=b_q6 + b_q3, max_class_ratio=1.5)
+        self.assertTrue(ks["within_budget"])
+        self.assertEqual(ks["selected"][0]["option_id"], "q6")
+        self.assertEqual(ks["selected"][1]["option_id"], "q3")
+
+        u_rep = {
+            "model_id": "synth/slim-12l",
+            "unified_physical_passport": {
+                "total_parameters": 1_500_000_000,
+                "n_total_layers": 12,
+                "n_attention_kv_layers": 12,
+                "n_recurrent_state_layers": 0,
+                "kv_growth_kib_per_token": 28.0,
+                "operational_state_mib_at_2048_b1": 56.0,
+                "passkey_8key_full_kv_acc_pct": 100.0,
+                "passkey_8key_omri_pillar_hybrid_acc_pct": 60.0,
+            },
+            "standalone_omri_layer_report": {"hidden_size": 1024, "n_layers": 12, "total_parameters": 1_500_000_000},
+            "per_layer_joint_tomography": [
+                {
+                    "layer_idx": i,
+                    "has_kv_cache": True,
+                    "weights_and_causal_anatomy": {"causal_resample_kl_mean": 0.05 + 0.01 * i, "hydra_self_repair_ratio": 0.75},
+                    "kv_cache_operational_physics": {"long_kv_eviction_kl_mean": 0.02 + 0.005 * (i % 4)},
+                }
+                for i in range(12)
+            ],
+        }
+        plan = compile_omri_slim_plan(u_rep, tier="balanced_prod")
+        self.assertEqual(plan["instrument_version"], "1.1.3")
+        self.assertGreater(plan["projected_server_footprint"]["kv_vram_savings_pct"], 50.0)
+        self.assertIn("llama_cpp", plan["deployment_exports"])
+        self.assertIn("vllm_profile", plan["deployment_exports"])
+
+    def test_16_v1_1_3_atlas_multi_sarif_markdown_and_mcp_server(self) -> None:
+        import json
+        from omri.cli import main_unified
+        from omri.mcp_server import handle_mcp_request
+        from omri.report.atlas_multi import build_omri_model_atlas, render_atlas_interactive_html, render_atlas_markdown
+        from omri.report.formatters import report_to_markdown, report_to_sarif
+
+        rep_a = {
+            "model_id": "synth/o1-model",
+            "schema_version": "1.1.3",
+            "binary_ci_gates": {"all_gates_passed": True},
+            "unified_physical_passport": {
+                "total_parameters": 1_000_000_000,
+                "n_total_layers": 12,
+                "n_attention_kv_layers": 0,
+                "n_recurrent_state_layers": 12,
+                "kv_growth_kib_per_token": 0.0,
+                "operational_state_mib_at_2048_b1": 12.0,
+                "operational_state_gib_at_128k_b16": 0.1875,
+                "passkey_8key_full_kv_acc_pct": 95.0,
+                "cot_faithfulness_ratio": 0.8,
+            },
+            "standalone_omri_layer_report": {"hidden_size": 1024, "n_layers": 12, "total_parameters": 1_000_000_000},
+        }
+        rep_b = {
+            "model_id": "synth/kv-heavy",
+            "schema_version": "1.1.3",
+            "binary_ci_gates": {"all_gates_passed": True},
+            "unified_physical_passport": {
+                "total_parameters": 7_000_000_000,
+                "n_total_layers": 32,
+                "n_attention_kv_layers": 32,
+                "n_recurrent_state_layers": 0,
+                "kv_growth_kib_per_token": 128.0,
+                "operational_state_mib_at_2048_b1": 256.0,
+                "operational_state_gib_at_128k_b16": 256.0,
+                "passkey_8key_full_kv_acc_pct": 88.0,
+                "active_kv_vram_efficiency_pct": 42.0,
+                "softmax_sink_pos0_tax_pct": 45.0,
+            },
+            "standalone_omri_layer_report": {"hidden_size": 4096, "n_layers": 32, "total_parameters": 7_000_000_000},
+        }
+        atlas = build_omri_model_atlas([rep_b, rep_a])
+        self.assertEqual(atlas["n_models_evaluated"], 2)
+        self.assertEqual(atlas["leaderboard"][0]["model_id"], "synth/o1-model")
+        self.assertIn("OMRI Honest Model Atlas", render_atlas_markdown(atlas))
+        ah = render_atlas_interactive_html(atlas)
+        self.assertNotIn("<script src=", ah.lower())
+
+        # SARIF 2.1.0 & Markdown CLI integration (`--mode check --format sarif|md`)
+        with tempfile.TemporaryDirectory() as td:
+            pa = pathlib.Path(td) / "a.json"
+            pb = pathlib.Path(td) / "b.json"
+            pol = pathlib.Path(td) / "pol.json"
+            out_sarif = pathlib.Path(td) / "out.sarif"
+            out_md = pathlib.Path(td) / "out.md"
+            out_am = pathlib.Path(td) / "atlas.html"
+            pa.write_text(json.dumps(rep_a), encoding="utf-8")
+            pb.write_text(json.dumps(rep_b), encoding="utf-8")
+            pol.write_text(json.dumps({"min_cot_faithfulness_ratio": 0.99}), encoding="utf-8")
+
+            rc_blk = main_unified(["--mode", "check", "--after-json", str(pa), "--policy", str(pol), "--format", "sarif", "--out", str(out_sarif)])
+            self.assertEqual(rc_blk, 2)
+            sarif = json.loads(out_sarif.read_text(encoding="utf-8"))
+            self.assertEqual(sarif["version"], "2.1.0")
+            self.assertEqual(len(sarif["runs"][0]["results"]), 1)
+
+            rc_md = main_unified(["--mode", "check", "--after-json", str(pa), "--policy", str(pol), "--format", "md", "--out", str(out_md)])
+            self.assertEqual(rc_md, 2)
+            self.assertIn("BLOCK_POLICY_VIOLATION", out_md.read_text(encoding="utf-8"))
+
+            rc_atl = main_unified(["--mode", "atlas-multi", "--reports", f"{pa},{pb}", "--format", "md", "--out", str(out_md), "--out-html", str(out_am)])
+            self.assertEqual(rc_atl, 0)
+            self.assertTrue(out_am.exists())
+
+            # Pure-stdlib JSON-RPC 2.0 MCP Server round-trip
+            r_init = handle_mcp_request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
+            self.assertEqual(r_init["result"]["serverInfo"]["version"], "1.1.3")
+            r_list = handle_mcp_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
+            self.assertEqual(len(r_list["result"]["tools"]), 7)
+            r_call = handle_mcp_request({
+                "jsonrpc": "2.0",
+                "id": 3,
+                "method": "tools/call",
+                "params": {"name": "omri_forensics_audit", "arguments": {"report_path": str(pa), "output_format": "sarif"}},
+            })
+            self.assertFalse(r_call["result"]["isError"])
+            self.assertEqual(json.loads(r_call["result"]["content"][0]["text"])["version"], "2.1.0")
+            self.assertIn("OMRI-CI", report_to_markdown({"suite_module": "omri_ci_policy_gate", "verdict": "PASS_DEPLOY", "exit_code": 0, "checks": []}))
+            self.assertEqual(report_to_sarif({"suite_module": "omri_ci_policy_gate", "violations": []})["version"], "2.1.0")
 
 
 if __name__ == "__main__":

@@ -32,6 +32,7 @@ from ..core.cache_adapter import (
     infer_configured_attention_layer_indices,
     inspect_past_key_values,
 )
+from ..core.cache_call import call_model_with_cache, preferred_cache_kwarg
 from ..core.numerics import (
     assert_finite_tensor,
     compute_three_spectral_ranks,
@@ -611,7 +612,7 @@ def scan_hf_kv_cache_mri(
                     "output_attentions": output_attentions,
                 }
                 if past_key_values is not None:
-                    kw["past_key_values"] = past_key_values
+                    kw[preferred_cache_kwarg(model)] = past_key_values
                 if position_ids is not None:
                     kw["position_ids"] = position_ids
                 try:
@@ -714,20 +715,20 @@ def scan_hf_kv_cache_mri(
                 snap_chk = VerifiedSnapshot(pkv_chk, config=cfg_model, model=model)
                 snapshot_repeat_diff = snap_chk.verify_zero_drift(
                     pkv_chk,
-                    step_fn=lambda c_rest: model(input_ids=chk_ids[:, -1:], past_key_values=c_rest, use_cache=True).logits[0, -1],
+                    step_fn=lambda c_rest: call_model_with_cache(model, chk_ids[:, -1:], c_rest, use_cache=True).logits[0, -1],
                     tol=1e-5,
                 )
-                z_step1 = model(input_ids=chk_ids[:, -1:], past_key_values=snap_chk.restore(pkv_chk), use_cache=True).logits[0, -1].float()
+                z_step1 = call_model_with_cache(model, chk_ids[:, -1:], snap_chk.restore(pkv_chk), use_cache=True).logits[0, -1].float()
 
                 attn_layer_indices = [ent.model_layer_idx for ent in snap_chk.insp.attention_layers]
                 zero_masks = {li: build_additive_eviction_mask(chk_len, [], dt, dev) for li in attn_layer_indices}
                 with LayerwiseKVEvictionContext(model, zero_masks):
-                    z_zero_mask = model(input_ids=chk_ids[:, -1:], past_key_values=snap_chk.restore(pkv_chk), use_cache=True).logits[0, -1].float()
+                    z_zero_mask = call_model_with_cache(model, chk_ids[:, -1:], snap_chk.restore(pkv_chk), use_cache=True).logits[0, -1].float()
 
                 ev_test_idx = list(range(0, max(1, chk_len - 8)))
                 active_masks = {li: build_additive_eviction_mask(chk_len, ev_test_idx, dt, dev) for li in attn_layer_indices}
                 with LayerwiseKVEvictionContext(model, active_masks):
-                    z_ev_test = model(input_ids=chk_ids[:, -1:], past_key_values=snap_chk.restore(pkv_chk), use_cache=True).logits[0, -1].float()
+                    z_ev_test = call_model_with_cache(model, chk_ids[:, -1:], snap_chk.restore(pkv_chk), use_cache=True).logits[0, -1].float()
 
                 phys_slice_max_diff: Optional[float] = None
                 phys_sliced_bytes: Optional[int] = None
@@ -747,9 +748,10 @@ def scan_hf_kv_cache_mri(
                         )
                         phys_sliced_bytes = inspect_past_key_values(pkv_phys, config=cfg_model, model=model).kv_total_bytes
                         pos_explicit = torch.tensor([[chk_len - 1]], dtype=torch.long, device=dev)
-                        z_phys = model(
-                            input_ids=chk_ids[:, -1:],
-                            past_key_values=pkv_phys,
+                        z_phys = call_model_with_cache(
+                            model,
+                            chk_ids[:, -1:],
+                            pkv_phys,
                             position_ids=pos_explicit,
                             use_cache=True,
                         ).logits[0, -1].float()
@@ -1048,7 +1050,7 @@ def scan_hf_kv_cache_mri(
                     del pref_a, aligned_ab
 
                     last_tok = t_ids[:, -1:]
-                    z_base = model(input_ids=last_tok, past_key_values=snap.restore(pkv_live), use_cache=True).logits[0, -1].float()
+                    z_base = call_model_with_cache(model, last_tok, snap.restore(pkv_live), use_cache=True).logits[0, -1].float()
                     assert_finite_tensor(z_base, "kv3_baseline_logits")
 
                     def _rec(name: str, z_mut: Any) -> float:
@@ -1061,26 +1063,26 @@ def scan_hf_kv_cache_mri(
                     # Eviction policies: Sink-4, Random-4, Streaming-132, H2O-132, SnapKV-132
                     m_sink4 = {li: build_additive_eviction_mask(T_cur, [0, 1, 2, 3], dt, dev) for li in attn_layer_indices}
                     with LayerwiseKVEvictionContext(model, m_sink4):
-                        _rec("evict_sink_first4", model(input_ids=last_tok, past_key_values=snap.restore(pkv_live), use_cache=True).logits[0, -1])
+                        _rec("evict_sink_first4", call_model_with_cache(model, last_tok, snap.restore(pkv_live), use_cache=True).logits[0, -1])
 
                     rng_p = np.random.default_rng(seed + 7919 * p_idx)
                     mid_pool = np.arange(min(8, max(1, T_prev - 2)), max(min(16, T_prev), T_prev - 64))
                     rnd4 = rng_p.choice(mid_pool, size=min(4, max(1, mid_pool.size)), replace=False).tolist() if mid_pool.size > 0 else [1]
                     m_rnd4 = {li: build_additive_eviction_mask(T_cur, rnd4, dt, dev) for li in attn_layer_indices}
                     with LayerwiseKVEvictionContext(model, m_rnd4):
-                        _rec("evict_random_mid4", model(input_ids=last_tok, past_key_values=snap.restore(pkv_live), use_cache=True).logits[0, -1])
+                        _rec("evict_random_mid4", call_model_with_cache(model, last_tok, snap.restore(pkv_live), use_cache=True).logits[0, -1])
 
                     m_stream = {li: build_additive_eviction_mask(T_cur, ev_stream, dt, dev) for li in attn_layer_indices}
                     with LayerwiseKVEvictionContext(model, m_stream):
-                        _rec("evict_streaming_sink4_recent128", model(input_ids=last_tok, past_key_values=snap.restore(pkv_live), use_cache=True).logits[0, -1])
+                        _rec("evict_streaming_sink4_recent128", call_model_with_cache(model, last_tok, snap.restore(pkv_live), use_cache=True).logits[0, -1])
 
                     m_h2o = {li: build_additive_eviction_mask(T_cur, h2o_evict_by_layer[li], dt, dev) for li in attn_layer_indices}
                     with LayerwiseKVEvictionContext(model, m_h2o):
-                        _rec("evict_h2o_heavy_hitter_132", model(input_ids=last_tok, past_key_values=snap.restore(pkv_live), use_cache=True).logits[0, -1])
+                        _rec("evict_h2o_heavy_hitter_132", call_model_with_cache(model, last_tok, snap.restore(pkv_live), use_cache=True).logits[0, -1])
 
                     m_snap = {li: build_additive_eviction_mask(T_cur, snapkv_evict_by_layer[li], dt, dev) for li in attn_layer_indices}
                     with LayerwiseKVEvictionContext(model, m_snap):
-                        _rec("evict_snapkv_query_window_132", model(input_ids=last_tok, past_key_values=snap.restore(pkv_live), use_cache=True).logits[0, -1])
+                        _rec("evict_snapkv_query_window_132", call_model_with_cache(model, last_tok, snap.restore(pkv_live), use_cache=True).logits[0, -1])
 
                     # 4-Mode `V_0` Attention Sink Quartet (`zeroed`, `mean_matched`, `norm_matched` vs `as_is` baseline)
                     def _v0_zero(_l: int, k: Any, v: Any) -> Tuple[Any, Any]:
@@ -1102,9 +1104,9 @@ def scan_hf_kv_cache_mri(
                             vc[..., 0, :] = (vc[..., 0, :].float() * (body_n / v0_n)).to(dtype=vc.dtype)
                         return k, vc
 
-                    _rec("v0_sink_zeroed", model(input_ids=last_tok, past_key_values=snap.restore(pkv_live, kv_mutator=_v0_zero), use_cache=True).logits[0, -1])
-                    _rec("v0_sink_mean_matched", model(input_ids=last_tok, past_key_values=snap.restore(pkv_live, kv_mutator=_v0_mean), use_cache=True).logits[0, -1])
-                    _rec("v0_sink_norm_matched", model(input_ids=last_tok, past_key_values=snap.restore(pkv_live, kv_mutator=_v0_norm), use_cache=True).logits[0, -1])
+                    _rec("v0_sink_zeroed", call_model_with_cache(model, last_tok, snap.restore(pkv_live, kv_mutator=_v0_zero), use_cache=True).logits[0, -1])
+                    _rec("v0_sink_mean_matched", call_model_with_cache(model, last_tok, snap.restore(pkv_live, kv_mutator=_v0_mean), use_cache=True).logits[0, -1])
+                    _rec("v0_sink_norm_matched", call_model_with_cache(model, last_tok, snap.restore(pkv_live, kv_mutator=_v0_norm), use_cache=True).logits[0, -1])
 
                     # Quantization + True Streaming KIVI (g=32, r=32) + Centered vs Uncentered SVD
                     q_specs: List[Tuple[str, Callable[[int, Any, Any], Tuple[Any, Any]]]] = [
@@ -1133,7 +1135,7 @@ def scan_hf_kv_cache_mri(
 
                     for q_name, mut_fn in q_specs:
                         pkv_q = snap.restore(pkv_live, kv_mutator=mut_fn)
-                        zm = model(input_ids=last_tok, past_key_values=pkv_q, use_cache=True).logits[0, -1]
+                        zm = call_model_with_cache(model, last_tok, pkv_q, use_cache=True).logits[0, -1]
                         _rec(q_name, zm)
 
                     # Single-Layer Long-KV Knockout (`Sink-4 + Local-64`) + optional Rate-Distortion single-layer profiles
@@ -1142,13 +1144,13 @@ def scan_hf_kv_cache_mri(
                     mask_1l_128 = build_additive_eviction_mask(T_cur, ev_stream, dt, dev)
                     for li in attn_layer_indices:
                         with LayerwiseKVEvictionContext(model, {li: mask_1l_64}):
-                            zm64 = model(input_ids=last_tok, past_key_values=snap.restore(pkv_live), use_cache=True).logits[0, -1]
+                            zm64 = call_model_with_cache(model, last_tok, snap.restore(pkv_live), use_cache=True).logits[0, -1]
                         kl_64, _ = kl_divergence_from_logits(z_base, zm64)
                         layer_long_kv_kls[li].append(kl_64)
 
                         if (run_rate_distortion or cfg.run_rate_distortion) and p_idx < n_rd_probes:
                             with LayerwiseKVEvictionContext(model, {li: mask_1l_128}):
-                                zm128 = model(input_ids=last_tok, past_key_values=snap.restore(pkv_live), use_cache=True).logits[0, -1]
+                                zm128 = call_model_with_cache(model, last_tok, snap.restore(pkv_live), use_cache=True).logits[0, -1]
                             layer_local128_kls[li].append(kl_divergence_from_logits(z_base, zm128)[0])
 
                             pkv_1k4 = snap.restore(
@@ -1159,7 +1161,7 @@ def scan_hf_kv_cache_mri(
                                     else (k, v)
                                 ),
                             )
-                            zm_k4 = model(input_ids=last_tok, past_key_values=pkv_1k4, use_cache=True).logits[0, -1]
+                            zm_k4 = call_model_with_cache(model, last_tok, pkv_1k4, use_cache=True).logits[0, -1]
                             layer_kivi4_kls[li].append(kl_divergence_from_logits(z_base, zm_k4)[0])
 
                     if (run_rope_repairs or cfg.run_rope_repairs) and p_idx < n_repair_probes:
@@ -1537,9 +1539,10 @@ def _evaluate_kv_passkey_policies_v2(
             is_hyb = len(inspect_past_key_values(pa.past_key_values, config=cfg_model, model=model).recurrent_tensors) > 0
             with session.eager_attention_window():
                 if not is_hyb:
-                    pb = model(
-                        input_ids=t_ids[:, T_prev - cal_w : T_prev],
-                        past_key_values=pa.past_key_values,
+                    pb = call_model_with_cache(
+                        model,
+                        t_ids[:, T_prev - cal_w : T_prev],
+                        pa.past_key_values,
                         use_cache=True,
                         output_attentions=True,
                     )
@@ -1550,9 +1553,10 @@ def _evaluate_kv_passkey_policies_v2(
                     pkv_live = pa.past_key_values
                     step_rows: List[List[Any]] = []
                     for wi in range(cal_w):
-                        s1 = model(
-                            input_ids=t_ids[:, T_prev - cal_w + wi : T_prev - cal_w + wi + 1],
-                            past_key_values=pkv_live,
+                        s1 = call_model_with_cache(
+                            model,
+                            t_ids[:, T_prev - cal_w + wi : T_prev - cal_w + wi + 1],
+                            pkv_live,
                             use_cache=True,
                             output_attentions=True,
                         )
@@ -1622,43 +1626,43 @@ def _evaluate_kv_passkey_policies_v2(
 
             def _eval_one_policy(pol: str) -> Any:
                 if pol == "full_kv":
-                    return model(input_ids=last_tok, past_key_values=snap.restore(pkv_live), use_cache=True).logits[0, -1]
+                    return call_model_with_cache(model, last_tok, snap.restore(pkv_live), use_cache=True).logits[0, -1]
                 if pol == "no_sink4":
                     m_ns = {li: build_additive_eviction_mask(T_cur, [0, 1, 2, 3], dtype, device) for li in attn_layer_indices}
                     with LayerwiseKVEvictionContext(model, m_ns):
-                        return model(input_ids=last_tok, past_key_values=snap.restore(pkv_live), use_cache=True).logits[0, -1]
+                        return call_model_with_cache(model, last_tok, snap.restore(pkv_live), use_cache=True).logits[0, -1]
                 if pol == "streaming_132":
                     m_st = {li: build_additive_eviction_mask(T_cur, ev_st, dtype, device) for li in attn_layer_indices}
                     with LayerwiseKVEvictionContext(model, m_st):
-                        return model(input_ids=last_tok, past_key_values=snap.restore(pkv_live), use_cache=True).logits[0, -1]
+                        return call_model_with_cache(model, last_tok, snap.restore(pkv_live), use_cache=True).logits[0, -1]
                 if pol == "h2o_heavy_hitter_132":
                     m_h2 = {li: build_additive_eviction_mask(T_cur, h2o_ev[li], dtype, device) for li in attn_layer_indices}
                     with LayerwiseKVEvictionContext(model, m_h2):
-                        return model(input_ids=last_tok, past_key_values=snap.restore(pkv_live), use_cache=True).logits[0, -1]
+                        return call_model_with_cache(model, last_tok, snap.restore(pkv_live), use_cache=True).logits[0, -1]
                 if pol == "snapkv_query_window_132":
                     m_sn = {li: build_additive_eviction_mask(T_cur, snap_ev[li], dtype, device) for li in attn_layer_indices}
                     with LayerwiseKVEvictionContext(model, m_sn):
-                        return model(input_ids=last_tok, past_key_values=snap.restore(pkv_live), use_cache=True).logits[0, -1]
+                        return call_model_with_cache(model, last_tok, snap.restore(pkv_live), use_cache=True).logits[0, -1]
                 if pol == "k_int4_chan_v_int4_tok":
                     pkv_q4 = snap.restore(
                         pkv_live,
                         kv_mutator=lambda _l, k, v: (quantize_dequantize_kv(k, 4, "per_channel"), quantize_dequantize_kv(v, 4, "per_token")),
                     )
-                    return model(input_ids=last_tok, past_key_values=pkv_q4, use_cache=True).logits[0, -1]
+                    return call_model_with_cache(model, last_tok, pkv_q4, use_cache=True).logits[0, -1]
                 if pol == "kivi_streaming_int4_g32_r32":
                     pkv_kv4 = snap.restore(
                         pkv_live,
                         kv_mutator=lambda _l, k, v: quantize_dequantize_kivi_streaming(k, v, bits=4, group_size=32, residual_len=32),
                     )
-                    return model(input_ids=last_tok, past_key_values=pkv_kv4, use_cache=True).logits[0, -1]
+                    return call_model_with_cache(model, last_tok, pkv_kv4, use_cache=True).logits[0, -1]
                 if pol == "omri_top_pillars_full_rest_local64":
                     m_top = {li: mask_loc64 for li in attn_layer_indices if li not in top_set}
                     with LayerwiseKVEvictionContext(model, m_top):
-                        return model(input_ids=last_tok, past_key_values=snap.restore(pkv_live), use_cache=True).logits[0, -1]
+                        return call_model_with_cache(model, last_tok, snap.restore(pkv_live), use_cache=True).logits[0, -1]
                 if pol == "negative_ctrl_bottom_layers_full_rest_local64":
                     m_bot = {li: mask_loc64 for li in attn_layer_indices if li not in bot_set}
                     with LayerwiseKVEvictionContext(model, m_bot):
-                        return model(input_ids=last_tok, past_key_values=snap.restore(pkv_live), use_cache=True).logits[0, -1]
+                        return call_model_with_cache(model, last_tok, snap.restore(pkv_live), use_cache=True).logits[0, -1]
                 raise ValueError(f"Unknown policy: {pol}")
 
             # Latin-square cyclic shift of policy evaluation order per trial (`B23`)!

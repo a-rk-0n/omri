@@ -16,7 +16,7 @@ import pathlib
 from typing import Any, Dict, List, Optional
 
 from .._version import __version__
-from ..schema.upcast import upcast_report_to_v112
+from ..schema.upcast import upcast_report_to_v113
 
 
 def _esc(val: Any) -> str:
@@ -422,7 +422,7 @@ def render_html_atlas(
     out_html_path: Optional[str | pathlib.Path] = None,
 ) -> str:
     """Renders a self-contained offline HTML5 + inline SVG MRI Atlas and optionally writes it atomically."""
-    rep = upcast_report_to_v112(report)
+    rep = upcast_report_to_v113(report)
     # Support both unified reports and standalone Layer or KV reports
     if "unified_physical_passport" in rep:
         passport = rep["unified_physical_passport"] or {}

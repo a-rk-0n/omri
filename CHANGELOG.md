@@ -1,7 +1,27 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3`).
+
+---
+
+## [`1.1.3`] — 2026-12-19
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25427152`](https://doi.org/10.5281/zenodo.25427152) (previous `v1.1.2`; updated upon `v1.1.3` minting)
+
+### Added (Full Suite Consolidation — Zero External Runtime Dependencies)
+- **`omri/instruments/forensics.py` (`--mode forensics`):** Blind checkpoint customs X-ray (`F1–F6`: Shannon white-noise causality & future-token leak probe, cloned/hollow layer detector, Franken-merge seam detector, rank-1 edit/trojan spike detector, `NaN/Inf/zero` tensor sanity, claimed-context vs `8-Key Passkey` audit).
+- **`omri/recipes/auto_slim.py` (`--mode slim`):** Stratified per-layer KV & weight compression planner with `Focused-Contest Token-Difficulty KL`, `Dense-Expert Hessian`, and `Worst-Class Exact-Byte Knapsack` (`MIT`-attributed `LookAtMyQuant` formulation), plus `llama.cpp` and `vLLM` exports.
+- **`omri/recipes/transplant.py` (`--mode transplant`):** Vendor-neutral 3-Wave `Attention -> O(1) Matrix-Recurrent` graft blueprint planner with Harmonic Octave timescale banding (`tau_1 << tau_2 << tau_3`, infra-slow `w_upper_clamp = -ln(1024)`).
+- **`omri/report/atlas_multi.py` (`--mode atlas-multi`):** 6-axis multi-model `OMRI Honest Model Atlas` (`Universal Balanced`, `Edge 8 GiB @ 32K`, `Server 80 GiB B=16 @ 128K`) with JSON, Markdown, and zero-CDN offline HTML output.
+- **`omri/report/formatters.py` (`--format json|sarif|md`) & `action.yml`:** Valid **`SARIF 2.1.0`** output for GitHub Code Scanning, GFM Markdown PR summaries, and reusable GitHub Composite Action (`uses: a-rk-on/omri@v1.1.3`).
+- **`omri/mcp_server.py` (`omri --mode mcp`):** Zero-dependency JSON-RPC 2.0 `stdio` MCP server exposing 7 OMRI tools (`omri_version_info`, `omri_check_policy`, `omri_diff_reports`, `omri_forensics_audit`, `omri_compile_slim_plan`, `omri_compile_transplant_plan`, `omri_build_multi_atlas`).
+- **Forward-compatible cache dispatcher (`omri/core/cache_call.py`):** Auto-dispatches `cache=` (`transformers >= 5.40`) vs `past_key_values=` (older releases / mocks), silencing deprecation warnings across `session.py`, `kv_mri.py`, `rope_repair.py`, and `verify_slim.py`.
+- **Clean Zenodo snapshot:** Captures the `4/4` green Python `3.10/3.12/3.13` + Rust CI workflow (`v.value` PEP-701 AST fix) and verified replication notebooks in one immutable archive.
+
+### Changed & Tested
+- Added `upcast_report_to_v113` (retaining aliases `v112`, `v111`, `v110`, `v106`, `v120`).
+- Expanded deterministic verification suite `tests/test_omri_v1_0_6.py` from `13/13` to **`16/16`** (`test_14`, `test_15`, `test_16`).
 
 ---
 

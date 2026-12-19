@@ -25,6 +25,7 @@ import sys
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
 from ..config import ScanConfig
+from .cache_call import call_model_with_cache
 from .numerics import compute_three_spectral_ranks, set_deterministic_environment
 
 
@@ -562,7 +563,7 @@ class ModelSession:
                             if item_cache is None:
                                 raise TypeError("Unsupported cache slice container")
                             t_tail = torch.tensor([tail_ids], dtype=torch.long, device=self.device)
-                            out_tail = self.model(t_tail, past_key_values=item_cache, use_cache=False)
+                            out_tail = call_model_with_cache(self.model, t_tail, item_cache, use_cache=False)
                             results[orig_j] = out_tail.logits[0, -1, :].detach().float().cpu()
                 except Exception:
                     for j0 in sub_idx:

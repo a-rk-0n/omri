@@ -28,6 +28,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from ..config import atomic_write_json
+from ..core.cache_call import call_model_with_cache
 from ..core.numerics import kl_divergence_from_logits
 
 
@@ -445,11 +446,11 @@ def run_closed_loop_rope_and_repair_audit(
 
     with torch.no_grad():
         for snap, pkv_live, last_tok in snapshots_and_tokens:
-            z_base = model(input_ids=last_tok, past_key_values=snap.restore(pkv_live), use_cache=True).logits[0, -1].float()
+            z_base = call_model_with_cache(model, last_tok, snap.restore(pkv_live), use_cache=True).logits[0, -1].float()
 
             # 1. Naive Post-RoPE K-INT4 per-channel
             p1 = snap.restore(pkv_live, kv_mutator=lambda _l, k, v: (quant_fn(k, 4, "per_channel"), v))
-            z1 = model(input_ids=last_tok, past_key_values=p1, use_cache=True).logits[0, -1].float()
+            z1 = call_model_with_cache(model, last_tok, p1, use_cache=True).logits[0, -1].float()
             kl1, _ = kl_divergence_from_logits(z_base, z1)
             kl_post_chan.append(kl1)
 
@@ -466,7 +467,7 @@ def run_closed_loop_rope_and_repair_audit(
                     return apply_rope_rotation(kq_pre, inv_f, sc, inverse=False).to(dtype=k.dtype), v
 
                 p2 = snap.restore(pkv_live, kv_mutator=_mut_prerope)
-                z2 = model(input_ids=last_tok, past_key_values=p2, use_cache=True).logits[0, -1].float()
+                z2 = call_model_with_cache(model, last_tok, p2, use_cache=True).logits[0, -1].float()
                 kl2, _ = kl_divergence_from_logits(z_base, z2)
                 kl_pre_chan.append(kl2)
 
@@ -492,7 +493,7 @@ def run_closed_loop_rope_and_repair_audit(
                     return (kq_core.float() + b_rot.float()).to(dtype=k.dtype), v
 
                 p3 = snap.restore(pkv_live, kv_mutator=_mut_bk)
-                z3 = model(input_ids=last_tok, past_key_values=p3, use_cache=True).logits[0, -1].float()
+                z3 = call_model_with_cache(model, last_tok, p3, use_cache=True).logits[0, -1].float()
                 kl3, _ = kl_divergence_from_logits(z_base, z3)
                 kl_bk_patch.append(kl3)
 
@@ -511,7 +512,7 @@ def run_closed_loop_rope_and_repair_audit(
                     return (kq_eq.float() * gp).to(dtype=k.dtype), v
 
                 p4 = snap.restore(pkv_live, kv_mutator=_mut_gamma_pair_tok)
-                z4 = model(input_ids=last_tok, past_key_values=p4, use_cache=True).logits[0, -1].float()
+                z4 = call_model_with_cache(model, last_tok, p4, use_cache=True).logits[0, -1].float()
                 kl4, _ = kl_divergence_from_logits(z_base, z4)
                 kl_gamma_tok_fold.append(kl4)
 
@@ -532,7 +533,7 @@ def run_closed_loop_rope_and_repair_audit(
                         return k_restored.to(dtype=k.dtype), v
 
                     p5 = snap.restore(pkv_live, kv_mutator=_mut_knorm_iso_chan)
-                    z5 = model(input_ids=last_tok, past_key_values=p5, use_cache=True).logits[0, -1].float()
+                    z5 = call_model_with_cache(model, last_tok, p5, use_cache=True).logits[0, -1].float()
                     kl5, _ = kl_divergence_from_logits(z_base, z5)
                     kl_knorm_iso_chan.append(kl5)
 

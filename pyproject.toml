@@ -4,15 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omri"
-version = "1.1.2"
-description = "OMRI (Open LLM MRI) v1.1.2 — 8-Instrument Mechanistic Layer, Live KV-Cache, Task-Kernel, 2^3 Yates Factorial, RAG/KAG, CoT, Agent/IPI & Quantization/CI MRI Suite."
+version = "1.1.3"
+description = "OMRI (Open LLM MRI) v1.1.3 — 8-Instrument Mechanistic MRI, Forensics, Auto-Slim v1.1, Transplant, Honest Atlas, SARIF 2.1.0 CI Gate & MCP Server."
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.10"
 authors = [
   {name = "Mike Mantush (Arkon Research)"}
 ]
-keywords = ["llm", "interpretability", "mechanistic-interpretability", "mri", "kv-cache", "rag", "kag", "chain-of-thought", "prompt-injection", "quantization", "ci-cd", "omri"]
+keywords = ["llm", "interpretability", "mechanistic-interpretability", "mri", "kv-cache", "forensics", "quantization", "sarif", "mcp", "ci-cd", "omri"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Science/Research",
@@ -25,17 +25,10 @@ classifiers = [
   "Programming Language :: Python :: 3.13",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
-dependencies = [
-  "numpy>=1.24.0",
-]
+dependencies = ["numpy>=1.24.0"]
 
 [project.optional-dependencies]
-scan = [
-  "torch>=2.2.0",
-  "transformers>=4.48.0",
-  "accelerate>=1.0.0",
-  "safetensors>=0.4.0",
-]
+scan = ["torch>=2.2.0", "transformers>=4.48.0", "accelerate>=1.0.0", "safetensors>=0.4.0"]
 
 [project.scripts]
 omri = "omri.cli:main_unified"

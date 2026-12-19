@@ -21,6 +21,7 @@ from .core.probes import SplitRegistry
 from .core.session import ModelSession
 from .instruments.agent_mri import audit_custom_agent_jsonl, run_agent_mri_suite
 from .instruments.cot_mri import audit_custom_cot_jsonl, run_cot_mri_suite
+from .instruments.forensics import evaluate_forensic_customs_dossier, run_live_forensics_scan
 from .instruments.kv_mri import scan_hf_kv_cache_mri
 from .instruments.layer_mri import scan_huggingface_model, scan_rwkv7_pth_model
 from .instruments.mla_moe import detect_mla_and_moe_anatomy, run_mla_and_moe_mri
@@ -31,8 +32,17 @@ from .instruments.quant_mri import (
 )
 from .instruments.rag_kag_mri import audit_custom_rag_kag_jsonl, run_rag_kag_mri_suite
 from .instruments.task_kernel import measure_task_conditioned_memory_kernel
+from .mcp_server import run_mcp_stdio_server
+from .recipes.auto_slim import compile_omri_slim_plan
+from .recipes.transplant import compile_omri_transplant_blueprint
 from .report.atlas import render_html_atlas
+from .report.atlas_multi import (
+    build_omri_model_atlas,
+    render_atlas_interactive_html,
+    render_atlas_markdown,
+)
 from .report.diff import compare_unified_omri_reports
+from .report.formatters import report_to_markdown, report_to_sarif
 from .report.fuse import build_zero_kv_recurrent_report, synthesize_unified_omri_report
 
 
@@ -350,7 +360,20 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
         description=f"OMRI (Open LLM MRI) v{__version__} — Unified 2-in-1 Layer & Live KV-Cache Mechanistic MRI Suite",
     )
     _add_common_output_args(ap)
-    ap.add_argument("--mode", default="full", choices=["full", "merge", "diff", "atlas", "check"], help="Execution mode")
+    ap.add_argument(
+        "--mode",
+        default="full",
+        choices=["full", "merge", "diff", "atlas", "atlas-multi", "check", "forensics", "slim", "transplant", "mcp"],
+        help="Execution mode",
+    )
+    ap.add_argument("--format", default="json", choices=["json", "sarif", "md"], help="Output format for check/diff/forensics/slim/transplant/atlas-multi")
+    ap.add_argument("--tier", default="balanced_prod", choices=["lossless_safe", "balanced_prod", "ultra_slim"], help="Auto-Slim compression tier")
+    ap.add_argument("--max-class-ratio", type=float, default=1.25, help="Worst-domain distortion ceiling for Auto-Slim knapsack")
+    ap.add_argument("--target-context-len", type=int, default=131072, help="Projected context length for `--mode slim`")
+    ap.add_argument("--target-batch-size", type=int, default=16, help="Projected batch size for `--mode slim`")
+    ap.add_argument("--target-mode", default="pure_o1", choices=["pure_o1", "hybrid_9to1", "arkon_pure_o1"], help="Transplant target mode")
+    ap.add_argument("--claimed-max-context", type=int, default=None, help="Optional claimed context length for Forensics F6")
+    ap.add_argument("--reports", default=None, help="Comma-separated JSON report paths for `--mode atlas-multi`")
     ap.add_argument("--arch", default="hf", choices=["hf", "rwkv7_pth"], help="Backend family for `--mode full`")
     ap.add_argument("--model", default=None, help="HuggingFace model ID or `.pth` path for `--mode full`")
     ap.add_argument("--vocab", default=None, help="Vocab file for `--arch rwkv7_pth`")
@@ -389,12 +412,98 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--seed", type=int, default=20261216)
     args = ap.parse_args(list(argv) if argv is not None else None)
 
+    def _emit_formatted(obj: Dict[str, Any], out_p: Optional[str], fmt: str, artifact_uri: str = "model-report.json") -> None:
+        if fmt == "sarif":
+            sarif_obj = report_to_sarif(obj, artifact_uri=artifact_uri)
+            if out_p:
+                atomic_write_json(out_p, sarif_obj)
+            else:
+                print(json.dumps(sarif_obj, indent=2))
+        elif fmt == "md":
+            md_txt = report_to_markdown(obj)
+            if out_p:
+                p_md = pathlib.Path(out_p)
+                p_md.parent.mkdir(parents=True, exist_ok=True)
+                p_md.write_text(md_txt, encoding="utf-8")
+            else:
+                print(md_txt, end="")
+        else:
+            if out_p:
+                atomic_write_json(out_p, obj)
+            else:
+                print(json.dumps(obj, indent=2))
+
+    if args.mode == "mcp":
+        return int(run_mcp_stdio_server())
+
     if args.mode == "atlas":
         src_p = args.layer_json or args.out_json
         if not src_p or not args.out_html:
             raise SystemExit("--layer-json (or --out) and --out-html are required for --mode atlas")
         rep = json.loads(pathlib.Path(src_p).read_text(encoding="utf-8"))
         render_html_atlas(rep, out_html_path=args.out_html)
+        return 0
+
+    if args.mode == "atlas-multi":
+        paths = [p.strip() for p in str(args.reports or "").split(",") if p.strip()]
+        if not paths:
+            raise SystemExit("--reports path1.json,path2.json is required for --mode atlas-multi")
+        reps = [json.loads(pathlib.Path(p).read_text(encoding="utf-8")) for p in paths]
+        atlas_obj = build_omri_model_atlas(reps)
+        _emit_formatted(atlas_obj, args.out_json, args.format)
+        if args.out_html:
+            p_h = pathlib.Path(args.out_html)
+            p_h.parent.mkdir(parents=True, exist_ok=True)
+            p_h.write_text(render_atlas_interactive_html(atlas_obj), encoding="utf-8")
+        return 0
+
+    if args.mode == "forensics":
+        src_p = args.after_json or args.layer_json
+        u_rep = json.loads(pathlib.Path(src_p).read_text(encoding="utf-8")) if src_p else None
+        if args.model:
+            cfg_f = ScanConfig(
+                model_id=args.model,
+                revision=args.revision,
+                dtype_str=args.dtype,
+                strict_dtype=args.strict_dtype,
+                trust_remote_code=args.trust_remote_code,
+                seed=args.seed,
+            )
+            with ModelSession(cfg_f) as sess_f:
+                f_rep = run_live_forensics_scan(sess_f.model, model_id=args.model, unified_rep=u_rep, seed=args.seed)
+        elif u_rep is not None:
+            f_rep = evaluate_forensic_customs_dossier(
+                model_id=str(u_rep.get("model_id") or "unknown"),
+                unified_rep=u_rep,
+                claimed_max_context=args.claimed_max_context,
+            )
+        else:
+            raise SystemExit("--model and/or --layer-json/--after-json is required for --mode forensics")
+        _emit_formatted(f_rep, args.out_json, args.format, artifact_uri=src_p or args.model or "model")
+        return int(f_rep["exit_code"])
+
+    if args.mode == "slim":
+        src_p = args.after_json or args.layer_json
+        if not src_p:
+            raise SystemExit("--layer-json (or --after-json) is required for --mode slim")
+        u_rep = json.loads(pathlib.Path(src_p).read_text(encoding="utf-8"))
+        s_rep = compile_omri_slim_plan(
+            u_rep,
+            tier=args.tier,
+            target_context_len=args.target_context_len,
+            target_batch_size=args.target_batch_size,
+            max_class_ratio=args.max_class_ratio,
+        )
+        _emit_formatted(s_rep, args.out_json, args.format, artifact_uri=src_p)
+        return 0
+
+    if args.mode == "transplant":
+        src_p = args.after_json or args.layer_json
+        if not src_p:
+            raise SystemExit("--layer-json (or --after-json) is required for --mode transplant")
+        u_rep = json.loads(pathlib.Path(src_p).read_text(encoding="utf-8"))
+        t_rep = compile_omri_transplant_blueprint(u_rep, target_mode=args.target_mode)
+        _emit_formatted(t_rep, args.out_json, args.format, artifact_uri=src_p)
         return 0
 
     if args.mode == "check":
@@ -408,9 +517,17 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             diff_rep = compare_unified_omri_reports(b_rep, target_rep, allow_layer_mismatch=args.allow_mismatch)
         pol = load_ci_policy_json(args.policy)
         ci_rep = evaluate_omri_ci_policy_gate(target_rep, policy=pol, diff_report=diff_rep)
-        if args.out_json:
-            atomic_write_json(args.out_json, ci_rep)
+        _emit_formatted(ci_rep, args.out_json, args.format, artifact_uri=target_p)
         return int(ci_rep["exit_code"])
+
+    if args.mode == "diff":
+        if not args.before_json or not args.after_json:
+            raise SystemExit("--before-json and --after-json are required for --mode diff")
+        b_rep = json.loads(pathlib.Path(args.before_json).read_text(encoding="utf-8"))
+        a_rep = json.loads(pathlib.Path(args.after_json).read_text(encoding="utf-8"))
+        out_obj = compare_unified_omri_reports(b_rep, a_rep, allow_layer_mismatch=args.allow_mismatch)
+        _emit_formatted(out_obj, args.out_json, args.format, artifact_uri=args.after_json)
+        return 0
 
     if not args.out_json:
         raise SystemExit("--out (or --out-json) is required")
@@ -421,12 +538,6 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
         l_rep = json.loads(pathlib.Path(args.layer_json).read_text(encoding="utf-8"))
         k_rep = json.loads(pathlib.Path(args.kv_json).read_text(encoding="utf-8")) if args.kv_json else None
         out_obj = synthesize_unified_omri_report(l_rep, k_rep, allow_mismatch=args.allow_mismatch)
-    elif args.mode == "diff":
-        if not args.before_json or not args.after_json:
-            raise SystemExit("--before-json and --after-json are required for --mode diff")
-        b_rep = json.loads(pathlib.Path(args.before_json).read_text(encoding="utf-8"))
-        a_rep = json.loads(pathlib.Path(args.after_json).read_text(encoding="utf-8"))
-        out_obj = compare_unified_omri_reports(b_rep, a_rep, allow_layer_mismatch=args.allow_mismatch)
     else:
         if not args.model:
             raise SystemExit("--model is required for --mode full")

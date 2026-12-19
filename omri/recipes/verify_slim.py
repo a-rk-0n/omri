@@ -19,6 +19,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from ..core.cache_call import call_model_with_cache
 from ..core.numerics import kl_divergence_from_logits
 from ..core.stats import (
     clopper_pearson_upper_95,
@@ -118,7 +119,7 @@ def evaluate_joint_per_layer_schedule_on_snapshots(
         for snap, pkv_live, last_tok in snapshots_and_tokens:
             T_prev = int(snap.insp.seq_len_cached)
             T_cur = T_prev + 1
-            z_base = model(input_ids=last_tok, past_key_values=snap.restore(pkv_live), use_cache=True).logits[0, -1].float()
+            z_base = call_model_with_cache(model, last_tok, snap.restore(pkv_live), use_cache=True).logits[0, -1].float()
 
             ev_masks: Dict[int, Any] = {}
             for li_str, mode in per_layer_schedule.items():
@@ -141,9 +142,9 @@ def evaluate_joint_per_layer_schedule_on_snapshots(
             pkv_j = snap.restore(pkv_live, kv_mutator=_joint_mut)
             if ev_masks:
                 with eviction_context_cls(model, ev_masks):
-                    z_j = model(input_ids=last_tok, past_key_values=pkv_j, use_cache=True).logits[0, -1].float()
+                    z_j = call_model_with_cache(model, last_tok, pkv_j, use_cache=True).logits[0, -1].float()
             else:
-                z_j = model(input_ids=last_tok, past_key_values=pkv_j, use_cache=True).logits[0, -1].float()
+                z_j = call_model_with_cache(model, last_tok, pkv_j, use_cache=True).logits[0, -1].float()
 
             kl_v, _ = kl_divergence_from_logits(z_base, z_j)
             kls.append(kl_v)

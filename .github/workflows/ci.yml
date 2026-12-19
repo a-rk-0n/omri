@@ -23,7 +23,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install core dependencies & build tools
         run: python -m pip install --prefer-binary --no-cache-dir --upgrade pip build numpy
-      - name: Run deterministic unit & property suite (13/13)
+      - name: Run deterministic unit & property suite (16/16)
         run: python -B -m unittest -v tests/test_omri_v1_0_6.py
       - name: Verify PEP-701 f-string compatibility & package hygiene
         run: |
@@ -66,8 +66,11 @@ jobs:
               assert rc_ok == 0, f"Expected exit 0, got {rc_ok}"
               pol_bad = tp / "pol_bad.json"
               pol_bad.write_text(json.dumps({"max_agent_framed_ipi_hijack_pct": 1.0}), encoding="utf-8")
-              rc_bad = subprocess.run(["omri", "--mode", "check", "--after-json", str(rep), "--policy", str(pol_bad), "--out", str(tp / "bad.json")], cwd="/").returncode
+              rc_bad = subprocess.run(["omri", "--mode", "check", "--after-json", str(rep), "--policy", str(pol_bad), "--format", "sarif", "--out", str(tp / "bad.sarif")], cwd="/").returncode
               assert rc_bad == 2, f"Expected exit 2, got {rc_bad}"
+              assert json.loads((tp / "bad.sarif").read_text(encoding="utf-8"))["version"] == "2.1.0"
+              mcp_out = subprocess.check_output(["omri", "--mode", "mcp"], input=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}) + "\n", cwd="/", text=True)
+              assert len(json.loads(mcp_out.strip())["result"]["tools"]) == 7
           print(f"CLI wheel smoke OK (v{omri.__version__})")
           PY
 

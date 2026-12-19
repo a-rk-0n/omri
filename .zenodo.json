@@ -1,8 +1,8 @@
 {
-  "title": "OMRI (Open LLM MRI) v1.1.2: 8-Instrument Mechanistic LLM MRI Suite \u2014 CI Matrix, Single-Source Stamping, Ecosystem Files & 1-Click Replication (Preprints #1-#8)",
+  "title": "OMRI (Open LLM MRI) v1.1.3: 8-Instrument Mechanistic MRI, Forensics F1-F6, Auto-Slim v1.1, Transplant, Honest Atlas, SARIF 2.1.0 Action & MCP Server",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "publication_date": "2026-12-19",
   "creators": [
     {
@@ -10,5 +10,5 @@
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "Sequential ecosystem & polish release v1.1.2 of OMRI (Open LLM MRI, pip install omri==1.1.2 / cargo install omri --version '=1.1.2'): 37-module Python & Rust mechanistic MRI suite covering Preprints #1-#8. Unifies single-source __version__ stamping across all instruments, adds upcast_report_to_v112 with backward-compatible aliases, push/PR CI matrix (.github/workflows/ci.yml), CHANGELOG.md, CONTRIBUTING.md, SECURITY.md, non-root Dockerfile, examples/ci_policy_example.json, and a new 1-click 8-instrument Tesla T4 replication notebook."
+  "description": "v1.1.3 full-suite consolidation release of OMRI (Open LLM MRI, 44 Python modules + Rust CLI): adds blind checkpoint Forensics F1-F6 (`--mode forensics`), Auto-Slim v1.1 with Focused-Contest KL / Dense-Expert Hessian / Worst-Class Exact-Byte Knapsack (`--mode slim`), 3-Wave O(1) Transplant Planner (`--mode transplant`), 6-axis multi-model Honest Atlas (`--mode atlas-multi`), SARIF 2.1.0 & GFM Markdown formatters + reusable GitHub Composite Action (`action.yml`), zero-dependency stdio MCP server (`--mode mcp`, 7 tools), and transformers>=5.40 cache kwarg forward compatibility. Verified 16/16 unit tests & 4/4 CI matrix."
 }
