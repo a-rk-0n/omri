@@ -155,7 +155,7 @@ def synthesize_unified_omri_report(
     quant_mri_report: Optional[Dict[str, Any]] = None,
     allow_mismatch: bool = False,
 ) -> Dict[str, Any]:
-    """Fuses Layer MRI, Live KV-Cache MRI, Task Kernel, MLA/MoE, RAG/KAG, CoT, Agent & Quant MRI into one v1.1.3 Unified Report."""
+    """Fuses Layer MRI, Live KV-Cache MRI, Task Kernel, MLA/MoE, RAG/KAG, CoT, Agent & Quant MRI into one v1.1.4 Unified Report."""
     if kv_report is None:
         kv_report = build_zero_kv_recurrent_report(layer_report)
     else:

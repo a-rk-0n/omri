@@ -1,0 +1,105 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.60in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,hyperref,array}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+
+\title{\textbf{OMRI-QUANT v2 (\texttt{v1.1.4} Preprint \#9): Breaking the $G=8$ Sign-Flip Floor with Exact 2-Player Shapley Operator Selection, Real CUDA \texttt{bitsandbytes} Kernels, and Margin-Collapse Calibration Across 15 Lineage Clusters}}
+\author{Mike Mantush (\texttt{ORCID: 0009-0004-8539-6661}) \\ Arkon Research \\ \small\textit{Science $\approx$ Result(Criticism) $\vert$ Honesty, Reproducibility, Openness}}
+\date{December 2026 \quad (\textit{Self-Deposited Scientific Preprint; Concept DOI: \texttt{10.5281/zenodo.25320884}})}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Preprint~\#8 (\texttt{OMRI-QUANT}~v1, $G=8$ families, 0.34B--1.71B, $n=1$ hybrid) hit four explicit ceilings: an exact $2^8$ sign-flip floor of $0.0078125$ that made \texttt{Joint Holm(12)} \texttt{LOFO-CV} mathematically unrejectable ($12\cdot 2^{-7}=0.09375>0.05$) and left pooled Yates \texttt{Main A} ($p_{\mathrm{Holm11}}=0.0669$) and Top-1 accuracy ($p_{\mathrm{Holm7}}=0.2797$) non-significant; an anecdotal $n=1$ hybrid reversal; whole-layer-only mixed precision; and simulated-only quantization without margin calibration. We resolve all four in \textbf{OMRI-QUANT~v2} across \textbf{19 pinned open-weight models (0.34B--3.84B; 5 models in 2.78B--3.84B; 4 hybrids across 3 distinct hybrid lineages) spanning $G=15$ architecture lineage clusters} (\textbf{34,784} deterministic \texttt{Tesla T4} evaluations, \texttt{drift = 0.0}, \texttt{chain\_err $\le 8.882\times 10^{-15}$}\,nats, exact two-sided flip floor lowered $128\times$ to $6.104\times 10^{-5}$; outer JSON \texttt{SHA-256: 90ae901a8911485f6741e4957c169139b5a49d0eddb5c9843335d13e46560299}; raw pre-enrichment 19-model records \texttt{c779ec10bf5aa0da228a22daaf46c2db8d22e2cba6eb86ddd42f84be1a7894b9}). All \textbf{8/8 overlapping Hugging Face models match Preprint~\#8 to $0.0000$\,nats} across \texttt{FP16}/\texttt{uW3}/\texttt{L25}, while the custom \texttt{torch.jit} \texttt{rwkv7-world-1.5B} kernel matches \texttt{FP16} to \textbf{$0.0004$\,nats} ($2.0332$ vs $2.0336$, \texttt{ACC} $41.7\%=41.7\%$; \texttt{uW3} diff $0.0278$, \texttt{L25} diff $0.0105$). (1) Six of eleven CE contrasts reject under both unrounded \textbf{\texttt{Joint Holm(11)}} tests ($p_t\le 0.005134$, $p_{\mathrm{flip}}\le 0.006958$; \texttt{Main A}+\texttt{C} $=96.42\%$ SS, all three mains $=97.93\%$ SS; 2-way interactions and \texttt{Main B} are not rejected in \texttt{CE}, while \texttt{B$\times$C} rejects in \texttt{S4} Acc at $0.037622$), pooled \texttt{S4} accuracy \texttt{Main A} passes \texttt{Holm(7)} ($+12.43$\,pp, $p_{\mathrm{Holm7}}=0.010593$), and \texttt{LOFO-CV} passes \textbf{12/12 \texttt{Joint Holm(12)}} comparisons vs \texttt{B0--B5} (\texttt{Yates-152}: $Q^2_{\mathrm{OOF}}=0.6595$, CI $[0.4528,0.7894]$, \texttt{cov90} $90.13\%$, $p_{\mathrm{Holm12}}\le 0.012512$; \texttt{All-342}: $Q^2_{\mathrm{OOF}}=0.7333$, CI $[0.5996,0.8128]$, $\rho=0.8450$, \texttt{cov90} $89.47\%$, $p_{\mathrm{Holm12}}\le 0.007692$; stored 6-dp raw inputs differ from exact $2^{15}$ grid by $\le 2\times 10^{-6}$). (2) Exact 2-player Shapley operator attribution ($\max\text{ err}=5.551\times 10^{-17}$ across 502 non-degenerate 2-player layers; 48 pure-SSM \texttt{mamba2-1.3b-hf} layers have $F_{\mathrm{ffn}}\equiv 0$) separates pure Transformers ($n=13$, \texttt{attn} mean $46.20\%$, median $45.49\%$) from all 4 hybrids ($69.08\%$--$107.20\%$, mean $81.44\%$) and \texttt{RWKV-7} (\texttt{TimeMix} $95.54\%$). Using greedy operator selection within one model-wide \texttt{top25} FP16 parameter ceiling using per-layer reference accounting (19/19, max excess $0$, mean ratio $0.9813$), \texttt{OpShap} beats whole-layer \texttt{L25} on 13/15 families in \texttt{CE} (1 worse, 1 tie; $-0.4329$\,nats, $p_{\mathrm{Holm6}}=0.001465$) and \textbf{11/15 better / 4/15 tied / 0/15 worse in accuracy ($+11.02\pm 11.74$\,pp: $39.58\%\to 50.60\%$, unadj.\ flip $p=0.000977$)}, holding under $G=14$ exclusion of weight-tied \texttt{Zamba2-1.2B} ($-0.3881$\,nats, $+9.43$\,pp, 10/4/0, $p=0.001953$; $6.38$ vs $6.44$\,bpw). (3) Three Class~III negative/boundary results: \textbf{no statistically detectable incremental advantage of \texttt{OpShap} over \texttt{OpSolo}} ($-0.0604\pm 0.2885$\,nats, 95\% CI $[-0.2202,+0.0994]$, $p_{\mathrm{Holm6}}=0.456299$; 5/19 models lower in Acc); real CUDA \texttt{bitsandbytes} \texttt{NF4} tracks simulation ($n=18$ HF, acc $\rho=0.9216$, \texttt{KL} $\rho=0.7007$), whereas \textbf{\texttt{LLM.int8()} diverges from naive \texttt{w8\_per\_channel} \texttt{KL}} ($\rho=0.2157$, $0.13787$ vs $0.00527$\,nats, $26.18\times$ pre-rounding); and fragile FP16 margins $(0,1.5]$ account for pooled flips $3/3$ ($100.00\%$, \texttt{W8}), $35/46$ ($76.09\%$, mean per-model $76.96\%$, \texttt{NF4}), and $50/104$ ($48.08\%$, mean per-model $53.86\%$, \texttt{OpShap}) while cutting flips $214\to 157\to 113\to 104$ (\texttt{uW3}$\to$\texttt{L25}$\to$\texttt{OpSolo}$\to$\texttt{OpShap}). \textit{Self-deposited preprint; automated LLM reviews do not constitute external peer review.}
+\end{abstract}
+
+\section{Epistemological Taxonomy, Exact 2-Player Shapley Attribution \& Cohort Design}
+
+We partition claims into \textbf{Class~I} (exact algebraic/reference-count invariants: \texttt{FP64} chain rule $\le 8.882\times 10^{-15}$\,nats, weight-restore drift $0.0$, 2-player Shapley conservation $\phi_{\ell,\mathrm{attn}}+\phi_{\ell,\mathrm{ffn}}=F_\ell^{\mathrm{full}}$ to $5.551\times 10^{-17}$\,nats across 502 non-degenerate layers [48 \texttt{mamba2-1.3b-hf} pure-SSM layers documented as degenerate 1-player $F_{\mathrm{ffn}}\equiv 0$], and model-wide FP16 parameter ceiling using per-layer reference accounting $b_{\mathrm{opsh}}\le b_{\mathrm{L25}}$ on 19/19 models), \textbf{Class~II} (deterministic single-run lineage-clustered benchmarks across $G=15$ architecture lineages; lineage IDs do not guarantee zero undisclosed pretraining-data overlap, and overlapping \texttt{LOFO} training folds render fold sign-flip $p$-values approximate permutation checks), and \textbf{Class~III} (upfront negative results). Greedy density selection (\texttt{select\_operator\_exact\_byte\_budget\_fp16}) ranks submodules by $\phi_{\ell,op}/|\theta_{\ell,op}|$ (\texttt{OpShap}) or $F_\ell^{op}/|\theta_{\ell,op}|$ (\texttt{OpSolo}) under a hard per-layer reference-count ceiling (not an optimal 0/1 DP knapsack; ranks supplied floats, while upstream Shapley rows are stored at 7 decimals). Throughout, \texttt{bpw} denotes average bits per decoder parameter (\texttt{FP16}=16.0, \texttt{W8}=8.05, \texttt{NF4}=4.25, \texttt{W4g128}=4.125 nominal [4.12 rounded 2-dp], \texttt{W3g64}=3.25), and \texttt{LOFO-CV} evaluates $Q^2_{\mathrm{OOF}}=1-\sum_i(y_i-\hat{y}_i^{\mathrm{OOF}})^2/\sum_i(y_i-\bar{y}_{\mathrm{train},i})^2$ across 15 held-out lineage folds (0 target labels leaked). Prompt geometry matches $T_{\mathrm{tot}}\in[579.4,580.1]$\,tok ($0.121\%$ spread) and midpoint lag $\in[256.2,257.0]$\,tok ($0.311\%$ spread). Because \texttt{Zyphra/Zamba2-1.2B} ties 172.11M-param attention blocks across layers ($1{,}215{,}064{,}704$ unique vs $1{,}859{,}524{,}608$ summed per-layer references; $b_{\mathrm{L25}}=1{,}136{,}044{,}032=93.5\%$ of unique $P$; $-7.2\%$ negative FFN Shapley / $-27.8\%$ anti-synergy; \texttt{L25}=11.04, \texttt{OpSh}=10.87, \texttt{Bot25}=5.02\,bpw), we archive canonical \texttt{g14\_sensitivity\_excluding\_zamba2} (\texttt{OpSh} $[6.09,6.63]$\,bpw, mean $6.38$ vs \texttt{L25} $6.44$).
+
+\section{Empirical Results}
+
+\begin{table}[h!]
+\centering\scriptsize
+\caption{19-Model Cohort (\texttt{Tesla T4}, \texttt{drift=0.0}, \texttt{chain\_err}$\le 8.882\times 10^{-15}$\,nats; \texttt{Acc\%(CE,bpw)} on \texttt{2hop\_12rule}, 16-way chance $=6.25\%$). $\dagger$\texttt{mamba2-1.3b-hf}: degenerate 1-player SSM ($F_{\mathrm{ffn}}\equiv 0$). $^*$\texttt{Zamba2-1.2B}: tied global attention blocks ($G=14$ check). Model-weighted \texttt{bpw} ($n=19$): \texttt{OpShap} $6.61$ vs \texttt{L25} $6.68$ (family-weighted $G=15$: $6.68$ vs $6.75$).}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Model ($L$, Params, Rev10) & \texttt{Attn/FFN/I} & \texttt{FP16} & \texttt{NF4} & \texttt{uW3} & \texttt{L25(bpw)} & \texttt{OpSolo(bpw)} & \textbf{\texttt{OpShap(bpw)}} & \texttt{RMS/Bot} \\
+\midrule
+\texttt{Falcon3-3B-Base} (22, 3.23B, \texttt{092c29e311}) & 50.1/49.9/+11.7 & 100.0(.17) & 95.8(.25) & 50.0(1.71) & 83.3(.70,6.73) & 83.3(.74,6.71) & \textbf{91.7(.45,6.63)} & 1.60/1.52 \\
+\texttt{gemma-3-1b-pt} (26, 1.00B, \texttt{34a98bf3ea}) & 58.4/41.6/+10.5 & 25.0(2.30) & 25.0(2.79) & 12.5(4.65) & 20.8(3.50,6.19) & 41.7(2.97,6.18) & \textbf{41.7(3.04,6.18)} & 3.84/4.60 \\
+\texttt{granite-4.0-h-1b} (40, 1.46B, \texttt{d18cca4c12}) & \textbf{76.0}/24.1/+14.7 & 95.8(.24) & 79.2(.66) & 8.3(4.55) & 58.3(1.76,6.36) & 70.8(.93,6.33) & 54.2(1.88,6.31) & 3.95/4.09 \\
+\texttt{granite-4.0-h-350m} (32, .34B, \texttt{3b17b717b8}) & \textbf{69.1}/30.9/+1.4 & 41.7(1.87) & 25.0(2.77) & 8.3(6.25) & 4.2(5.70,6.44) & 4.2(3.67,6.39) & \textbf{8.3(4.32,6.26)} & 4.47/5.10 \\
+\texttt{LFM2-1.2B} (16, 1.17B, \texttt{40f3da0d01}) & \textbf{73.6}/26.5/-14.4 & 62.5(1.58) & 58.3(1.58) & 25.0(2.62) & 33.3(2.47,6.48) & 29.2(2.48,6.30) & \textbf{37.5(2.04,6.09)} & 2.17/1.96 \\
+\texttt{Llama-3.2-3B} (28, 3.21B, \texttt{d4446454d8}) & 45.1/54.9/+0.1 & 91.7(.34) & 91.7(.34) & 37.5(2.21) & 91.7(.34,6.44) & 95.8(.55,6.44) & 91.7(.52,6.44) & 1.86/1.93 \\
+\texttt{mamba2-1.3b-hf}$^\dagger$ (48, 1.34B, \texttt{703e19a43f}) & 100.0/0.0/0.0$^\dagger$ & 37.5(2.31) & 29.2(2.55) & 16.7(3.12) & 25.0(2.83,6.44) & 25.0(2.83,6.44) & 25.0(2.83,6.44) & 2.82/3.17 \\
+\texttt{OLMo-2-0425-1B} (16, 1.48B, \texttt{a1847dff35}) & 45.5/54.5/+2.4 & 58.3(1.15) & 58.3(1.36) & 25.0(3.58) & 37.5(2.32,6.44) & 29.2(2.55,6.44) & \textbf{37.5(2.20,6.44)} & 3.97/2.45 \\
+\texttt{Phi-4-mini-inst} (32, 3.84B, \texttt{cfbefacb99}) & 39.0/61.0/+23.5 & 100.0(.09) & 100.0(.07) & 37.5(1.77) & 91.7(.37,6.44) & 91.7(.28,6.44) & \textbf{95.8(.21,6.44)} & 1.29/1.69 \\
+\texttt{pythia-2.8b} (32, 2.78B, \texttt{2a259cdd96}) & 58.1/41.9/-4.7 & 66.7(1.34) & 50.0(1.53) & 45.8(1.88) & 37.5(1.74,6.44) & 50.0(1.67,6.44) & \textbf{54.2(1.64,6.44)} & 1.82/1.84 \\
+\texttt{Qwen2.5-1.5B} (28, 1.54B, \texttt{8faed761d4}) & 43.7/56.3/-3.3 & 83.3(.67) & 83.3(.72) & 45.8(2.07) & 37.5(2.02,6.44) & 58.3(1.90,6.36) & \textbf{58.3(1.90,6.36)} & 2.57/2.46 \\
+\texttt{Qwen2.5-1.5B-Inst} (28, 1.54B, \texttt{989aa7980e}) & 38.3/61.7/-1.4 & 95.8(.16) & 95.8(.17) & 41.7(2.14) & 33.3(1.92,6.44) & 54.2(1.48,6.44) & \textbf{75.0(.98,6.44)} & 2.36/1.77 \\
+\texttt{Qwen2.5-3B} (36, 3.09B, \texttt{3aab1f1954}) & 16.4/83.6/-0.5 & 87.5(.53) & 79.2(.60) & 12.5(4.44) & 16.7(2.45,6.44) & 70.8(1.07,6.42) & 62.5(1.10,6.42) & 4.33/4.62 \\
+\texttt{Qwen3-0.6B} (28, .60B, \texttt{c1899de289}) & 50.8/49.3/+6.3 & 70.8(.79) & 70.8(1.34) & 12.5(4.48) & 29.2(2.69,6.44) & 54.2(1.94,6.35) & 50.0(2.03,6.35) & 3.70/4.47 \\
+\texttt{Qwen3-0.6B-Base} (28, .60B, \texttt{da87bfb608}) & 52.3/47.7/+14.2 & 91.7(.45) & 79.2(.74) & 8.3(3.24) & 29.2(2.65,6.44) & 33.3(2.23,6.35) & \textbf{41.7(1.95,6.44)} & 2.90/2.97 \\
+\texttt{rwkv7-world-1.5B} (24, 1.53B, \texttt{2c0ebae3b3}) & \textbf{95.5}/4.5/-1.5 & 41.7(2.03) & 20.8(2.44) & 8.3(4.05) & 12.5(3.88,6.44) & 8.3(2.89,6.31) & \textbf{20.8(2.73,6.31)} & 5.35/4.66 \\
+\texttt{SmolLM2-1.7B} (24, 1.71B, \texttt{effd688a12}) & 58.6/41.4/+16.4 & 45.8(1.22) & 50.0(1.34) & 12.5(3.32) & 33.3(2.33,6.44) & 29.2(1.91,6.44) & \textbf{45.8(1.60,6.44)} & 2.57/3.21 \\
+\texttt{stablelm-2-1\_6b} (24, 1.64B, \texttt{f499ead74c}) & 44.3/55.8/+1.3 & 50.0(1.49) & 33.3(2.16) & 37.5(2.62) & 25.0(2.52,6.44) & 41.7(2.27,6.41) & 29.2(2.42,6.41) & 2.64/2.38 \\
+\texttt{Zamba2-1.2B}$^*$ (38, 1.22B$^*$, \texttt{6b05bf29d1}) & \textbf{107.2}/-7.2/-27.8 & 45.8(1.70) & 33.3(2.13) & 12.5(5.01) & 12.5(3.17,11.04$^*$) & 45.8(2.11,10.87$^*$) & \textbf{45.8(2.11,10.87$^*$)} & 4.59/4.30 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering\scriptsize
+\caption{Canonical $G=15$ \texttt{joint\_yates7\_plus\_repair4\_holm11} (unrounded \texttt{float64} deltas, $df=14$, Parseval \& $R_{\mathrm{int}}$ err $\le 1.332\times 10^{-15}$, main effects $97.93\%$ SS) and Module~A \texttt{module\_a\_holm6\_manifest} (6 members: 5 \texttt{OpShap} CE contrasts + \texttt{NF4$-$FP16}). Accuracy flip $p$ values in Module~A are unadjusted; Yates \texttt{S4} accuracy uses \texttt{Holm(7)}. Module~A CE \texttt{Dir.} triples are \texttt{neg/pos/tie}.}
+\begin{tabular}{lrrrrrr}
+\toprule
+Contrast ($G=15$ Lineages) & $\Delta$CE (nats) & Dir. & Raw $p_t$ & \texttt{Holm} $p_t$ & Exact Flip $p$ (\texttt{Holm}) & $\Delta$Acc (\texttt{pos/tie/neg}, $p$) \\
+\midrule
+\textbf{Yates \texttt{Main A} (\texttt{L25 vs uW3})} & \textbf{-0.7833} & \textbf{15/15 $<$0} & 1.27e-4 & \textbf{0.001140} & 6.10e-5 (\textbf{0.000671}) & \textbf{+12.43\,pp (\texttt{H7}: 0.010593)} \\
+Yates \texttt{Main B} (\texttt{1Hop vs 2Hop}) & +0.1293 & 10/15 $>$0 & 0.2525 & 0.757380 & 0.2505 (0.751648) & -4.00\,pp (\texttt{H7}: 0.181841) \\
+\textbf{Yates \texttt{Main C} (\texttt{4 vs 12 Rules})} & \textbf{-0.6749} & \textbf{15/15 $<$0} & 2.98e-7 & \textbf{0.000003} & 6.10e-5 (\textbf{0.000671}) & \textbf{+9.51\,pp (\texttt{H7}: 0.000216)} \\
+Yates \texttt{A$\times$B / A$\times$C / B$\times$C / ABC} & +.143/-.019/+.038/-.025 & --- & $\ge$.0183 & $\ge$.091560 & $\ge$.0185 ($\ge$.092468) & \texttt{B$\times$C}: -2.29\,pp (\texttt{H7}: .037622) \\
+\textbf{Repair: \texttt{L25$-$uW3} (2Hop12)} & \textbf{-0.9323} & \textbf{15/15 $<$0} & 5.50e-5 & \textbf{0.000550} & 6.10e-5 (\textbf{0.000671}) & +14.72\,pp (desc.) \\
+\textbf{Repair: \texttt{L25$-$Bot25} (2Hop12)} & \textbf{-0.6850} & \textbf{13/15 $<$0} & 4.32e-4 & \textbf{0.003454} & 1.16e-3 (\textbf{0.006958}) & +12.87\,pp (desc.) \\
+\textbf{Repair: \texttt{L25$-$RMS25} (2Hop12)} & \textbf{-0.6944} & \textbf{13/15 $<$0} & 7.34e-4 & \textbf{0.005134} & 7.32e-4 (\textbf{0.005127}) & +13.01\,pp (desc.) \\
+\textbf{\texttt{NF4} Fracture (\texttt{NF4$-$FP16})} & \textbf{+0.2632} & \textbf{14/15 $>$0} & 7.33e-4 & \textbf{0.005134} & 3.05e-4 (\textbf{0.002441}) & -6.99\,pp (\texttt{SQFR}=2.21$\times$) \\
+\midrule
+\textbf{Mod A: \texttt{OpShap$-$uW3}} (\texttt{H6}) & \textbf{-1.3652} & \textbf{15/0/0} & 7.41e-6 & --- & 6.10e-5 (\textbf{0.000366}) & \textbf{+25.74$\pm$18.29\,pp} (14/0/1, .000183) \\
+\textbf{Mod A: \texttt{OpShap$-$L25}} (\texttt{H6}) & \textbf{-0.4329} & \textbf{13/1/1} & 8.75e-4 & --- & 7.32e-4 (\textbf{0.001465}) & \textbf{+11.02$\pm$11.74\,pp} (11/4/0, .000977) \\
+\textbf{Mod A: \texttt{OpShap$-$RMS25}} (\texttt{H6}) & \textbf{-1.1273} & \textbf{14/1/0} & 9.08e-5 & --- & 1.22e-4 (\textbf{0.000610}) & \textbf{+24.03$\pm$16.19\,pp} (13/1/1, .000244) \\
+\textbf{Mod A: \texttt{OpShap$-$Bot25}} (\texttt{H6}) & \textbf{-1.1179} & \textbf{13/2/0} & 5.93e-5 & --- & 2.44e-4 (\textbf{0.000977}) & \textbf{+23.89$\pm$19.04\,pp} (13/0/2, .000366) \\
+\textbf{Mod A: \texttt{NF4$-$FP16}} (6th \texttt{H6}) & \textbf{+0.2632} & \textbf{1/14/0} & 7.33e-4 & --- & 3.05e-4 (\textbf{0.000977}) & -6.99\,pp (desc.) \\
+\textit{Mod A: \texttt{OpShap$-$OpSolo} (\texttt{H6} NS)} & $-0.0604\pm 0.2885$ & 10/3/2 & 0.4311 & --- & 0.4563 (0.456299 NS) & $+3.06\pm 7.42$\,pp (9/3/3, .1289) \\
+\textit{Ref: \texttt{OpSolo$-$L25} (non-\texttt{H6})} & $-0.3725$ & 10/4/1 & 0.0116 & --- & 0.009277 (unadj.) & $+7.96\pm 13.20$\,pp (8/3/4, .0322) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering\scriptsize
+\caption{Canonical \texttt{joint\_lofo\_y152\_plus\_a342\_holm12} ($G=15$, $n_{\mathrm{Holm}}=12$; \textbf{all 12/12 comparisons reject $<0.05$}). \texttt{Y152}: CI95 $[0.4528,0.7894]$, \texttt{cov90}=$90.13\%$; \texttt{A342}: CI95 $[0.5996,0.8128]$, \texttt{cov90}=$89.47\%$.}
+\begin{tabular}{lrrrr}
+\toprule
+Predictor & \texttt{Y152} $Q^2_{\mathrm{OOF}}$ (\texttt{MAE}/$\rho$) & \texttt{Y152} \texttt{Holm(12)} & \texttt{A342} $Q^2_{\mathrm{OOF}}$ (\texttt{MAE}/$\rho$) & \texttt{A342} \texttt{Holm(12)} \\
+\midrule
+\textbf{\texttt{omri\_quant\_effective\_path\_2param\_hill}} & \textbf{0.6595} (10.59\,pp / 0.7788) & ref & \textbf{0.7333} (11.86\,pp / 0.8450) & ref \\
+\texttt{omri\_quant\_fracture\_damped\_3param} & 0.6228 (11.59\,pp / 0.7743) & --- & 0.7112 (12.80\,pp / 0.8214) & --- \\
+\texttt{B5} Full-Vocab Task \texttt{KL} & 0.2030 (17.14\,pp / 0.4366) & \textbf{0.007692} & 0.3403 (20.03\,pp / 0.5516) & \textbf{0.003660} \\
+\texttt{B4} Neutral-Prose \texttt{KL} & 0.0288 (19.71\,pp / 0.1837) & \textbf{0.003904} & 0.2338 (21.85\,pp / 0.4640) & \textbf{0.002196} \\
+\texttt{B2} Static Weight-\texttt{SNR} & -0.0116 (19.93\,pp / -0.6831) & \textbf{0.007692} & 0.1940 (22.34\,pp / 0.1829) & \textbf{0.003660} \\
+\texttt{B1} Metadata Bitrate GLM & 0.1109 (18.29\,pp / 0.2010) & \textbf{0.012512} & 0.1097 (22.95\,pp / 0.1672) & \textbf{0.007692} \\
+\texttt{B3} Distractor Null & 0.0638 (18.76\,pp / 0.1609) & \textbf{0.007692} & 0.0289 (24.25\,pp / 0.0098) & \textbf{0.003355} \\
+\texttt{B0} Constant Train Mean & 0.0000 (19.78\,pp / -0.7047) & \textbf{0.007692} & 0.0000 (24.77\,pp / -0.5526) & \textbf{0.003904} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Real CUDA \texttt{bitsandbytes}, Margin Calibration \& Sensitivity Boundaries}
+
+\noindent\fbox{\parbox{0.97\linewidth}{\textbf{Empirical Kernel-Parity Warning (\texttt{LLM.int8()} vs Naive \texttt{W8} Simulation):} Across 18 HF checkpoints (\texttt{rwkv7-world-1.5B} excluded as non-HF), simulated \texttt{w8\_per\_channel} gives mean target-subspace fracture \texttt{KL}$=0.00527$\,nats, whereas real fused CUDA \texttt{bitsandbytes LLM.int8()} gives \textbf{$0.13787$\,nats ($26.18\times$ pre-rounding \texttt{float64} ratio [displayed 5-dp means give $26.16\times$], Spearman $\rho=0.2157$)} --- consistent with mixed FP16/INT8 outlier-threshold matmul casting, though kernel disagreement alone does not isolate the mechanism (accuracy $69.44\%$ vs $68.52\%$). CI audits of \texttt{LLM.int8()} should run the packed kernel directly.}}
+
+Simulated \texttt{nf4\_g64} tracks real fused CUDA \texttt{NF4} double-quantization ($n=18$ HF, accuracy $\rho=0.9216$, $63.19\%$ vs $65.05\%$; fracture \texttt{KL} $\rho=0.7007$, $0.26217$ vs $0.26447$\,nats, $\mathrm{MAE}=0.1418$). For fragile FP16 margins $(0,1.5]$, we report both pooled event fractions ($k/N$) and mean per-model shares (zero-flip models excluded from per-model means): \texttt{W8} $3/3$ ($100.00\%$ pooled; $100.00\%$ mean, $3/19$), \texttt{NF4} $35/46$ ($76.09\%$ pooled; $76.96\%$ mean, $17/19$), \texttt{W4g128} $44/83$ ($53.01\%$ pooled; $65.33\%$ mean, $18/19$), \texttt{OpShap} $50/104$ ($48.08\%$ pooled; $53.86\%$ mean, $19/19$), \texttt{OpSolo} $52/113$ ($46.02\%$ pooled; $53.57\%$ mean, $18/19$), \texttt{L25} $64/157$ ($40.76\%$ pooled; $46.92\%$ mean, $19/19$), and \texttt{uW3} $71/214$ ($33.18\%$ pooled; $40.15\%$ mean, $19/19$). Moving \texttt{uW3}$\to$\texttt{L25}$\to$\texttt{OpSolo}$\to$\texttt{OpShap} cuts flips $214\to 157\to 113\to 104$, lifts rescues $14\to 18\to 23\to 26$, and yields non-monotone 10-bin \texttt{ECE} $0.2623\to 0.2096\to 0.2117\to 0.2079$. Pillars concentrate $60.27\%$ of fracture ($\mathrm{Gini}=0.4887$), overlapping static \texttt{RMS} no better than hypergeometric chance ($\mathrm{Jaccard}=0.1267$ vs $0.1520$, $p=0.4225$), while both 0-param-diff \texttt{Base/Instruct} pairs retain $5/7$ pillars ($\mathrm{Jaccard}=0.5556$; \texttt{Qwen2.5-1.5B}: $43.67\%$ vs $38.27\%$; \texttt{Qwen3-0.6B}: $52.33\%$ vs $50.75\%$). Sensitivity $G=14$ excluding \texttt{Zamba2-1.2B} preserves \texttt{Main A} ($-0.7100$, $p_{\mathrm{Holm7}}=0.001299$), \texttt{L25$-$RMS25} ($-0.6422$, $p_{\mathrm{Holm4}}=0.003572$), \texttt{L25$-$Bot25} ($-0.6533$, $p_{\mathrm{Holm4}}=0.003378$), \texttt{OpShap$-$L25} ($-0.3881$\,nats, $+9.43$\,pp, $10/4/0$, $p=0.001953$), and \texttt{NF4 SQFR} ($2.05\times$).
+
+\end{document}

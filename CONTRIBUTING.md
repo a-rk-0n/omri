@@ -2,7 +2,7 @@
 
 Thank you for helping audit, reproduce, and improve **`OMRI` (`Open LLM MRI`)**!
 
-> **Core Motto:** `Science(Honesty) = Result` — we welcome criticism, negative results, falsification attempts, and minimal reproducible bug reports.
+> **Core Motto:** `Science ≈ Result(Criticism) | Honesty, Reproducibility, Openness` — negative results, falsification attempts, and minimal reproducible bug reports are first-class scientific contributions.
 
 ## Local Setup
 
@@ -37,7 +37,7 @@ python -m pip install -e ".[scan]"   # or `-e .` for the NumPy-only core
 
 ## Scientific & Engineering Standards
 
-- **Strict sequential versioning:** Patch and minor releases increment strictly sequentially (`1.1.1 -> 1.1.2 -> 1.1.3`).
+- **Strict sequential versioning:** Patch and minor releases increment strictly sequentially (`1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4`).
 - **Zero silent fallbacks:** Report unsupported caches, dtype mismatches, and restore drifts explicitly (`OMRIError`, `CacheInspectionUnsupported`, `SnapshotRestoreError`, `IncompatibleReportsError`).
 - **Exact conservation laws:** Any new subspace `KL` instrument must prove `FP64` log-sum-exp conservation (`|KL_full - KL_reconstructed| <= 1e-9` nats) and exact `Delta_T == 0` token-count invariance on counterfactual patches.
 - **Zero external LLM-as-a-Judge:** Measurements remain deterministic and reproducible without calling third-party closed APIs.

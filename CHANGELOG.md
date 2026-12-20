@@ -1,7 +1,24 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4`).
+
+---
+
+## [`1.1.4`] — 2026-12-19
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI `pending mint` (previous `v1.1.3`: [`10.5281/zenodo.25428441`](https://doi.org/10.5281/zenodo.25428441))
+
+### Added (Preprint #9: `OMRI-QUANT v2` — `45` Python Modules)
+- **`omri/instruments/quant_v2.py`:** Pure-NumPy extensions accompanying self-deposited **Preprint #9 (`OMRI-QUANT v2`)** across `19` open-weight models / `G = 15` disjoint families (`34,784` deterministic `Tesla T4` evaluations):
+  - `compute_two_player_shapley_operator_decomposition` (exact `phi_attn + phi_ffn == F_full` conservation `<= 5.551e-17` across `550` decoder layers);
+  - `select_operator_exact_byte_budget_fp16` (deterministic greedy density selector within one model-wide FP16 parameter ceiling using per-layer reference accounting; beats whole-layer `Top-25%` on `13/15` lineages in `CE` and `11/15` better / `4/15` ties / `0/15` worse in Top-1 accuracy, `+11.02 pp`);
+  - `compute_margin_calibration_diagnostics` (`gold - rival` logit-margin collapse, fragile `(0, 1.5]` flip-hazard buckets, `Brier`, `10-bin ECE`).
+- **Preprint #9 Manuscript & Empirical Dataset:** Added `docs/OMRI_QUANT_v2_Paper9_Operator_Shapley_Real_Kernels_and_Margin_Tomography.md`, `paper/omri_quant_v2_operator_shapley_real_kernels_and_margins.tex`, typeset A4 PDF, executable harness scripts (`benchmarks/scripts/183*.py`), and `benchmarks/results/omri_paper9_quant_mri_v2_empirical.json` (including upfront Class III negative findings: `OpShap vs OpSolo` null `p_Holm6 = 0.456299`, real CUDA `LLM.int8()` vs naive `w8_per_channel` `KL` `rho = 0.2157` / `26.18x` pre-rounding, and `G = 14` sensitivity excluding weight-tied `Zamba2-1.2B`).
+
+### Changed & Tested
+- Added `upcast_report_to_v114` (retaining aliases `v113`, `v112`, `v111`, `v110`, `v106`, `v120`).
+- Expanded deterministic verification suite `tests/test_omri_v1_0_6.py` from `16/16` to **`17/17`** (`test_17_paper9_quant_v2_shapley_knapsack_and_margins`).
 
 ---
 

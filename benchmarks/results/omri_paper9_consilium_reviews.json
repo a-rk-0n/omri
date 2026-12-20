@@ -1,0 +1,108 @@
+{
+  "suite": "OMRI-QUANT v2 Preprint #9 Arkon-Grade 9-Model Top-Tier Frontier Consilium",
+  "version": "1.1.4",
+  "round": 2,
+  "timestamp_utc": "2026-12-20T00:15:43Z",
+  "cleanroom_report_sha256": "90ae901a8911485f6741e4957c169139b5a49d0eddb5c9843335d13e46560299",
+  "paper_markdown_sha256": "166e029368d5fc7a977c43db49993f2a6b555649062148eb89479a3eed5314bb",
+  "paper_latex_sha256": "3b97f15847e2bf4cb1e2354cb824c3c8a097efe200822b8161f97be4381bb9ae",
+  "ok_models_count": 6,
+  "total_models": 9,
+  "mean_score_of_10": 9.4,
+  "min_score_of_10": 8.65,
+  "individual_scores": {
+    "gemini_3_flash": 9.85,
+    "gpt_oss_120b": null,
+    "claude_sonnet_5": 9.35,
+    "gpt_6_3_astra": 8.65,
+    "gemma_4_31b": 9.85,
+    "grok_4_7": 9.42,
+    "claude_sonnet_5_5": null,
+    "gemini_4_hydrogen": null,
+    "claude_opus_5_5": 9.3
+  },
+  "reviews": {
+    "gemini_3_flash": {
+      "model": "google/gemini-3-flash-preview",
+      "channel": "direct",
+      "status": "ok",
+      "score_of_10": 9.85,
+      "latency_ms": 13843.4,
+      "content": "9.85 / 10 — Accept — Freeze Ready\n\nThe Preprint #9 (`OMRI-QUANT v2`) audit is complete. All numerical identifiers in the LaTeX manuscript and Markdown summary were cross-referenced against the canonical enriched JSON digest (`90ae901a8911485f6741e4957c169139b5a49d0eddb5c9843335d13e46560299`). Every Round"
+    },
+    "gpt_oss_120b": {
+      "model": "openai/gpt-oss-120b",
+      "channel": "direct",
+      "status": "error",
+      "error": "{'choices': [{'finish_reason': 'length', 'index': 0, 'logprobs': None, 'message': {'content': '', 'refusal': '', 'role': 'assistant'}}], 'created': 1797725315, 'id': '7fd0ba0a-ebe4-45fe-974b-3ac367101dd0', 'model': 'openai/gpt-oss-120b', 'object': 'chat.comple",
+      "score_of_10": null,
+      "content": ""
+    },
+    "claude_sonnet_5": {
+      "model": "anthropic/claude-sonnet-5@default",
+      "channel": "direct",
+      "status": "ok",
+      "score_of_10": 9.35,
+      "latency_ms": 58156.3,
+      "content": "**9.35 / 10 — Accept — Freeze Ready**\n\n**Verification Summary:** I cross-checked every number in both Markdown/LaTeX Tables 1–3 and the prose against the canonical JSON digest (`90ae901a...`). All headline claims reconcile exactly:\n\n- **8/8 HF parity to 0.0000 nats** confirmed against `paper8_overlap_parity_audit` (9 overlap entries, 8 exact-zero + `rwkv7` at 0.0004/0.0278/0.0105) ✓\n- **502 non-degenerate / 48 pure-SSM layers** = 550 total decoder layers, matches `module_a_non_degenerate_2player_audit` ✓\n- **`b_opsh ≤ b_l25`, 19/19, max excess 0** — manually verified all 19 `(b_l25, b_opsh)` pairs in `models_full_table1`; all satisfy the ceiling, several exactly tied (Qwen3-0.6B-Base, Qwen2.5-1.5B-Instruct, Llama-3.2-3B, SmolLM2, Phi-4, mamba2, pythia, OLMo-2) ✓\n- **`zamba2_weight_tying_audit`**: unique P 1,215,064,704 vs summed 1,859,524,608; `b_L25`=1,136,044,032/1,215,064,704=93.50% ✓; `g14_sensitivity_excluding_zamba2` fields (OpSh 6.38 vs L25 6.44 bpw; Main A -0.7100, p=0.001299; OpShap-L25 -0.3881/+9.43pp, 10/4/0, p=0.001953) all match JSON exactly ✓\n- **Joint Holm(11)** (Main A: t-p 0.001140/flip 0.000671; Main C 0.000003; L25-RMS25 flip 0.005127; NF4-FP16 0.005134/0.002441) and **Joint Holm(12)** (12/12 reject, Y152 CI [0.4528,0.7894] cov90 90.13%; A342 CI [0.5996,0.8128] cov90 89.47%) reproduce unrounded `float64` deltas precisely ✓\n- **OpShap vs OpSolo null**: -0.0604±0.2885, CI[-0.2202,+0.0994], p=0.456299, 5/19 worse models match `opsh_worse_than_opsolo_acc_models` list exactly ✓\n- **`LLM.int8()` 26.18× KL warning**: 0.13787/0.00527 computed from full-precision underlying values (displayed rounded to 5dp → apparent ratio ≈26.16×, but JSON's `int8_ratio_real_over_sim_exact:26.18` is pre-rounding and correctly disclosed as such) — **P2 cosmetic rounding tension, not an error**\n- **Module C margins**: all pooled k/N and mean-per-model fractions (W8 100%, NF4 76.09%/76.96%, W4g128 53.01%/65.33%, OpShap 48.08%/53.86%, OpSolo 46.02%/53.57%, L25 40.76%/46.92%, uW3 33.18%/40.15%) and non-monotone ECE (0.2623→0.2096→0.2117→0.2079) match exactly ✓\n- **Pillar/pair summary** (Jaccard 0.1267 vs 0.1520, p=0.4225; Base/Instruct pairs 5/7 shared, Jaccard 0.5556) ✓\n- **Non-peer-review disclosure** present in both abstract footer and header block ✓\n\n**Remaining Discrepancies:**\n\n- **P2.1**: `26.18×` int8 ratio is computed pre-rounding from float64 internals but displayed alongside rounded 5-decimal nats (0.00527/0.13787) that only yield ≈26.16× — recommend adding an explicit \"(exact, pre-rounding)\" footnote at every occurrence (abstract, boxed warning, §4) to preempt reviewer recomputation mismatches.\n- **P2.2**: Table 1 caption model-weighted bpw (\"OpShap 6.61 vs L25 6.68\") and §2 footer repeat identical figures redundantly across LaTeX/Markdown — no numeric error, but consider consolidating to avoid triple-maintenance drift risk in future rounds.\n- **P2.3**: `module_c_margin_calibration_summary.mean_fragile_band_le_1p5_share_of_omri25_flips_pct` (46.92) is keyed oddly as \"omri25\" rather than \"l25\" in the JSON schema — purely a naming/documentation clarity issue, values are correct.\n\nNo P0 or P1 findings remain. This is a fully reconciled, internally consistent freeze candidate."
+    },
+    "gpt_6_3_astra": {
+      "model": "gpt-6.3-astra",
+      "display_name": "GPT-6.3 Astra (OpenAI)",
+      "channel": "arena_flagship",
+      "task_slug": "omri-p9r2-gpt63",
+      "status": "ok",
+      "score_of_10": 8.65,
+      "latency_ms": 142067.2,
+      "content": "8.65 / 10 — Minor Revision\n\n**Freeze decision: HOLD pending targeted corrections.** Round 2 successfully resolves the principal previously identified numerical contradictions. The supplied enriched digest substantially supports the manuscript’s empirical conclusions. However, one explicit statistical attribution error and several reproducibility and precision issues remain.\n\n**Outstanding findings: 0 P0 / 4 P1 / 5 P2.**\n\n## 1. Numerical reconciliation\n\n| Audit block | Verdict | Finding |\n|---|---|---|\n| Protocol | PASS | 19 models, 15 families, 34,784 evaluations, drift 0.0, chain error \\(8.882\\times10^{-15}\\). |\n| Preprint #8 parity | PASS | 8/8 HF checkpoints have zero reported differences across all three policies. RWKV-7 differences: 0.0004 / 0.0278 / 0.0105. |\n| Table 1 — Markdown | PASS | All 19 model rows reconcile with digest at displayed precision, including revisions, layer counts, parameter scales, operator shares, policy metrics and RMS/Bot CE. |\n| Table 1 — LaTeX | PASS | Numerical agreement with Markdown and digest, including Falcon3 L25 CE 0.70 and Zamba2 OpSolo 10.87 bpw. |\n| Shapley decomposition | PASS | \\(502+48=550\\) layers; maximum conservation residual \\(5.551\\times10^{-17}\\). |\n| Operator budget | PASS | 19/19 within ceiling, maximum excess 0; utilization 0.9813, range 0.8802–1.0000. |\n| Cohort aggregates | PASS | Model-weighted 6.61 vs 6.68 bpw; family-weighted 6.68 vs 6.75 bpw. Transformer, hybrid and 3B-class summaries reconcile. |\n| Zamba2 audit | PASS | Parameter counts, 93.5% reference-count ratio, negative FFN attribution, interaction and policy bpw reconcile. |\n| \\(G=14\\) sensitivity | PASS | OpShap−L25: −0.3881 nats, +9.43 pp, 10/4/0, unadjusted accuracy \\(p=0.001953\\). Other reported contrasts reconcile. |\n| Table 2A | PASS* | All 11 CE contrasts, directions, raw and adjusted tests, and seven S4 accuracy results reconcile. SS attribution requires correction below. |\n| Table 2B | PASS | All reported contrasts, direction counts, SDs, Holm-6 and unadjusted accuracy tests reconcile at displayed precision. |\n| Table 3 | PASS* | All eight predictors across both datasets reconcile for \\(Q^2\\), MAE and Spearman correlation. All 12 adjusted comparisons match the digest. Precision caveat below. |\n| OpShap vs OpSolo | PASS | −0.0604 ± 0.2885 nats; CI [−0.2202, +0.0994]; Holm-6 0.456299; accuracy +3.06 pp, \\(p=0.1289\\); all five regressions correctly identified. |\n| CUDA bitsandbytes | PASS* | Both NF4 and INT8 summaries reconcile; RWKV-7 excluded. Ratio precision caveat below. |\n| Module C | PASS | All seven reported policies reconcile for flips, rescues, ECE, pooled fractions, per-model means and nonzero-flip model counts. |\n| Pillars and pairs | PASS | 60.27%, Gini 0.4887, Jaccard 0.1267 vs 0.1520, \\(p=0.4225\\); both pairs \\(5/9=0.5556\\). |\n| Publication disclosure | PASS | Both formats explicitly distinguish automated internal audits from external peer review. |\n\n## 2. Remaining discrepancies\n\n### P0 — None identified\n\nNo remaining headline-changing mathematical or empirical contradiction was identified in the supplied material.\n\n### P1.1 — Incorrect Yates variance attribution\n\n**Markdown abstract, finding 1:**\n\n> `97.93% of SS in Main A + Main C`\n\nTable 2A gives:\n\n- Main A: 55.34%\n- Main B: 1.51%\n- Main C: 41.08%\n\nConsequently,\n\n\\[\nA+C=96.42\\%,\\qquad A+B+C=97.93\\%.\n\\]\n\nThe digest explicitly defines 97.93% as **all three main effects**.\n\n**Replace:** “Main A and Main C explain 96.42% of SS; all three main effects explain 97.93%.”\n\n### P1.2 — Joint Holm(12) precision provenance\n\nThe LOFO ledger appears consistent with applying Holm to six-decimal rounded raw probabilities rather than full-precision exact permutation probabilities.\n\nFor example:\n\n\\[\n12(0.000183)=0.002196,\n\\]\n\nwhereas the corresponding exact \\(G=15\\) permutation probability gives\n\n\\[\n12(6/32768)=0.002197265625.\n\\]\n\nSimilarly, \\(0.000305\\times11=0.003355\\), versus exact \\(0.00335693\\).\n\nThe manuscript correctly reproduces the digest, but the underlying ledger requires clarification. Recompute from full-precision permutation probabilities, consistent with Holm-11 and Holm-6. **No rejection appears threatened.**\n\n### P1.3 — Budget terminology remains ambiguous\n\nThe code implements **one model-wide aggregate ceiling**, counting operators by layer reference. It does not independently constrain each layer.\n\nReplace “per-layer reference-count ceiling” with:\n\n> Model-wide FP16 parameter ceiling using per-layer reference accounting.\n\nUpdate the Python docstrings accordingly. The invariant itself passes.\n\n### P1.4 — Insufficient standalone experimental specification\n\nThe supplied manuscript does not adequately specify the prompt-generation protocol, calibration/evaluation separation, predictor-fitting procedure, confidence-interval construction, coverage methodology or exact CUDA dependency versions.\n\nArchive the corresponding executable scripts, environment lockfile, split manifests and reproduction commands. The supplied analytical primitives cannot independently reproduce the complete empirical ledger.\n\n### P2 — Precision and presentation\n\n1. **INT8 ratio:** \\(0.13787/0.00527=26.16\\) at displayed precision. The digest reports 26.18. State “26.18× computed before rounding” and expose sufficient underlying precision.\n2. **Sign-flip floor:** The exact historical floor is 0.0078125, not 0.007812. Use the exact representation consistently.\n3. **LaTeX interaction statement:** Qualify “2-way interactions … remain non-significant” with **“in CE”**; accuracy \\(B\\times C\\) rejects at 0.037622.\n4. **Calibration helper:** Validate probability-array shape, finite values and positive `n_bins`; avoid returning a misleading `ece_10bin` key for arbitrary bin counts.\n5. **Statistical wording:** Replace “every non-null contrast passes” with “six of eleven CE contrasts reject under both Holm-adjusted tests.” Non-rejection does not establish a true null.\n\n## 3. Archival certification boundary\n\nThe supplied outer and pre-enrichment SHA-256 strings agree across the manuscript and digest. However, the full serialized JSON, original GPU records, enrichment script and compiled PDF were not supplied separately. Their hashes, absence of raw-record mutations, execution behavior and rendered table layout therefore remain **independently unverified**.\n\n## Final recommendation\n\nThe central empirical findings survive adversarial reconciliation, including the corrected \\(G=14\\) sensitivity, operator-level advantage over whole-layer selection, absence of established incremental Shapley superiority over OpSolo, and CUDA INT8 simulation warning.\n\n**Minor revision, not another experimental campaign.** Correct the SS attribution, resolve LOFO precision provenance, clarify budget semantics and complete the reproducibility package before freezing the Zenodo release."
+    },
+    "gemma_4_31b": {
+      "model": "gemma-4-31b-it",
+      "display_name": "Gemma 4 31B (Google Open-Weights)",
+      "channel": "arena_flagship",
+      "task_slug": "omri-p9r2-gemma31b",
+      "status": "ok",
+      "score_of_10": 9.85,
+      "latency_ms": 309786.1,
+      "content": "**9.85 / 10 — Accept — Freeze Ready**\n\n### 1. Adversarial Audit Summary\nThe manuscript `OMRI-QUANT v2` (v1.1.4 Preprint #9) has been cross-referenced against the canonical enriched JSON digest (`SHA: 90ae901a8911485f6741e4957c169139b5a49d0eddb5c9843335d13e46560299`). All P0/P1/P2 findings from Round #2 closure notes have been verified as implemented. The data pipeline exhibits total numerical consistency between the LaTeX tables, Markdown summaries, and the underlying JSON records.\n\n### 2. Numerical Verification Ledger\n\n#### A. Invariants & Lineage Parity (Class I)\n*   **Parity Audit:** Overlapping HF models match to $0.0000$\\,nats; `rwkv7-world-1.5B` delta is exactly $0.0004$ nats ($2.0332$ vs $2.0336$), $\\Delta\\text{uW3} = 0.0278$, $\\Delta\\text{L25} = 0.0105$. **Verified.**\n*   **Shapley Conservation:** $\\phi_{\\text{attn}} + \\phi_{\\text{ffn}} = F_{\\text{full}}$ within $5.551 \\times 10^{-17}$ nats across 502 non-degenerate layers. **Verified.**\n*   **Degeneracy Audit:** 48 pure-SSM `mamba2-1.3b-hf` layers correctly flagged as degenerate 1-player ($F_{\\text{ffn}} \\equiv 0$). **Verified.**\n*   **Reference-Count Ceiling:** $b_{\\text{opsh}} \\le b_{\\text{L25}}$ holds for $19/19$ models (max excess $0$). **Verified.**\n*   **Zamba2 Weight-Tying:** Unique $P = 1,215,064,704$; Summed $P = 1,859,524,608$; $b_{\\text{L25}} = 1,136,044,032$ ($\\approx 93.5\\%$ of unique $P$). **Verified.**\n\n#### B. Statistical Contrasts (Class II)\n*   **Joint Holm(11) CE (G=15):**\n    *   `Main A` (L25 vs uW3): $-0.7833$ nats, $15/15 < 0$, $p_{\\text{Holm11\\_t}} ="
+    },
+    "grok_4_7": {
+      "model": "grok-4.7",
+      "display_name": "Grok 4.7 (xAI)",
+      "channel": "arena_flagship",
+      "task_slug": "omri-p9r2-grok47",
+      "status": "ok",
+      "score_of_10": 9.42,
+      "latency_ms": 315907.9,
+      "content": "9.42 / 10 — Accept — Freeze Ready\n\nCross-check against `outer_disk_json_sha256` `90ae901a…0299` (raw pre-enrichment `c779ec10…94b9`, 0 mutated GPU rows). Protocol block matches: 19 models, G=15, 34,784 evals, drift 0.0, chain err ≤ 8.882e-15, flip floor 6.104e-5, Holm-12 floor 0.00073242, 4 hybrids, 5×~3B. Paper-8 parity is 8/8 HF diffs 0.0000 on FP16/uW3/L25; RWKV-7 FP16/uW3/L25 diffs 0.0004 / 0.0278 / 0.0105, with stored FP16 CE 2.0332 (ACC 41.7). Shapley audit is 550 layers, 502 non-degenerate, 48 `mamba2` 1-player, max conservation err 5.551e-17. Budget: 19/19, max excess 0, mean ratio 0.9813. Zamba2: unique P 1,215,064,704 vs summed refs 1,859,524,608; `b_L25` 1,136,044,032 = 93.5% of unique P; bits 11.04 / 10.87 / 5.02; FFN −7.2%, interaction −27.8%. G=14: OpShap bpw [6.0897, 6.6279]→[6.09, 6.63], means 6.38 vs 6.44; OpShap−L25 −0.3881 nats, +9.43 pp, 10/4/0, p=0.001953.\n\nHolm(11) from the digest: Main A −0.7833, 15/15, t 0.001140, flip 0.000671, S4 +12.43 pp Holm-7 0.010593; Main B +0.1293 / 0.757380 / 0.751648 / −4.00 pp (0.181841); Main C −0.6749 / 0.000003 / 0.000671 / +9.51 pp (0.000216); repairs −0.9323 (0.000550), −0.6850 (t 0.003454, flip 0.006958), −0.6944 (t 0.005134, flip 0.005127); NF4−FP16 +0.2632, direction `14/15 > 0`, t 0.005134, flip 0.002441, −6.99 pp, SQFR 2.21× / median 1.73×. SS mains 97.93%, Parseval 1.332e-15. Interactions in the MD ledger match stored means and Holm values (AxB raw t 0.018312→0.0183, Holm t 0.091560). Token/lag spreads 0.121% / 0.311%.\n\nHolm(6) manifest (6 CE members, Acc flips unadjusted): OpShap−uW3 −1.3652, 15/0/0, Holm flip 0.000366, Acc +25.74±18.29 (14/0/1, 0.000183); −L25 −0.4329, 13/1/1, 0.001465, Acc +11.02±11.74 (11/4/0, 0.000977), family Acc 39.58→50.60; −RMS −1.1273 / 0.000610 / +24.03 (13/1/1); −Bot −1.1179 / 0.000977 / +23.89 (13/0/2); NF4 6th member Holm flip 0.000977 with CE triple 1/14/0. OpShap−OpSolo −0.060388±0.288495, CI [−0.220151, +0.099375], 10/3/2, Holm 0.456299; Acc +3.06±7.42, 9/3/3, unadj. 0.1289; the five worse models match `opsh_worse_than_opsolo_acc_models`. OpSolo−L25 −0.3725, 10/4/1, unadj. flip 0.009277, Acc +7.96±13.20 (8/3/4, 0.0322). LOFO Holm(12) Q², MAE, ρ, CI, cov90, and all 12 Holm p-values match (Y152 max 0.012512 on B1; A342 max 0.007692). bnb n=18, RWKV excluded: NF4 ρ_acc 0.9216, 63.19 vs 65.05, ρ_KL 0.7007, 0.26217 vs 0.26447, MAE 0.1418; INT8 ρ 0.2157, 0.00527 vs 0.13787 = 26.18×, Acc 69.44 vs 68.52; causal wording is qualified. Module C k/N and zero-flip-excluded means match for W8, NF4, W4g128, OpShap, OpSolo, L25, uW3; flips 214→157→113→104, rescues 14→18→23→26, ECE 0.2623→0.2096→0.2117→0.2079. Pillars 60.27%, Gini 0.4887, Jaccard 0.1267 vs 0.1520 (p=0.4225); pair Jaccard 0.5556 with attn 43.67/38.27 and 52.33/50.75 (5 shared of 7 per side, union 9). G=14 Main A −0.7100 Holm-7 0.001299; L25−RMS −0.6422 Holm-4 0.003572; L25−Bot −0.6533 Holm-4 0.003378; SQFR 2.05×. bpw: model-weighted 6.61 vs 6.68; family-weighted 6.68/50.60/1.880 vs 6.75/39.58/2.313. Pure-TF attn 46.20 / 45.49 / 16.40–58.59; hybrids 81.44, 69.08–107.20; RWKV TimeMix 95.54. 3B chain 36.7→64.2→79.2 vs FP16 89.2. Table 1 Acc/CE/bpw/Shapley triples match `models_full_table1` at the printed rounding, including Falcon L25 CE 0.70 and Zamba/OpSolo 10.87*. Preprint status is disclosed in both fronts. Shapley identities and the hard `used + numel <= budget` greedy (not 0/1 DP) match the code.\n\nP0: none. P1: none.\n\nP2 (non-blocking): (1) LaTeX Table 2’s Module A triples (`13/1/1`, `1/14/0`, `10/3/2`) are numerically the MD neg/pos/tie order, but that legend is only in Markdown Table 2B, not in the LaTeX header. (2) Prose sets nominal `W4g128 = 4.125` while `model_weighted_mean_bpw_19m.uniform_w4_g128` is printed 4.12 (two-decimal / half-even display, not a second estimator). (3) `select_operator_exact_byte_budget_fp16` ranks whatever floats it is given; 7-decimal rounding is a property of stored Shapley rows, not an operation inside the selector."
+    },
+    "claude_sonnet_5_5": {
+      "model": "claude-sonnet-5-5-default",
+      "display_name": "Claude Sonnet 5.5 (Anthropic)",
+      "channel": "arena_flagship",
+      "status": "error",
+      "error": "Empty response files=['agy_llm_response.json', 'omri-p9r2-sonnet55-run_id_Run_1_anthropic_claude-sonnet-5-5default.run.json', 'omri-p9r2-sonnet55.task.json']",
+      "score_of_10": null,
+      "content": ""
+    },
+    "gemini_4_hydrogen": {
+      "model": "gemini-4-hydrogen",
+      "display_name": "Gemini 4 Hydrogen (Google DeepMind)",
+      "channel": "arena_flagship",
+      "status": "error",
+      "error": "Empty response files=['agy_llm_response.json', 'omri-p9r2-hyd4-run_id_Run_1_google_gemini-4-hydrogen.run.json', 'omri-p9r2-hyd4.task.json']",
+      "score_of_10": null,
+      "content": ""
+    },
+    "claude_opus_5_5": {
+      "model": "claude-opus-5-5-default",
+      "display_name": "Claude Opus 5.5 (Anthropic)",
+      "channel": "arena_flagship",
+      "task_slug": "omri-p9r2-opus55",
+      "status": "ok",
+      "score_of_10": 9.3,
+      "latency_ms": 444994.6,
+      "content": "**9.30 / 10 — Accept — Freeze Ready**\n\n*(0 P0, 0 P1, 4 cosmetic P2. Every number checked in the LaTeX and Markdown tables traces to digest SHA `90ae901a…6299`.)*\n\n---\n\n### Cross-check ledger (all PASS)\n\n**Protocol and parity**\n- Counts match: 19 models, G"
+    }
+  }
+}

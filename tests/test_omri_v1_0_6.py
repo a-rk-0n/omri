@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.1.3 (`B01–B43`; Preprints `#1–#8`, Forensics, Auto-Slim v1.1, Transplant, Atlas-Multi, SARIF & MCP).
+Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.1.4 (`B01–B44`; Preprints `#1–#9`, QUANT v2 Shapley/Knapsack/Margins, Forensics, Auto-Slim v1.1, Transplant, Atlas-Multi, SARIF & MCP).
 """
 
 from __future__ import annotations
@@ -27,8 +27,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         import omri
         from omri import kv_scanner, scanner, unified_scanner  # noqa: F401
 
-        self.assertEqual(omri.__version__, "1.1.3")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.1.3")
+        self.assertEqual(omri.__version__, "1.1.4")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.1.4")
         self.assertEqual(sys.dont_write_bytecode, orig_bytecode_flag)
 
         omri_dir = REPO_ROOT / "omri"
@@ -701,9 +701,9 @@ class TestOMRIv106Suite(unittest.TestCase):
             upcast_report_to_v110,
         )
 
-        # 1. Legacy v1.0.6 -> v1.1.3 upcaster & unit-neutral factorial_anova schema
+        # 1. Legacy v1.0.6 -> v1.1.4 upcaster & unit-neutral factorial_anova schema
         up = upcast_report_to_v110({"suite_module": "omri_unified_scanner", "schema_version": "1.0.6"})
-        self.assertEqual(up["schema_version"], "1.1.3")
+        self.assertEqual(up["schema_version"], "1.1.4")
         self.assertEqual(up["upcasted_from_version"], "1.0.6")
 
         acc_cube = {
@@ -788,7 +788,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
             layer_stub = {"model_id": "synth/test-v110", "revision": "abc1234", "n_layers": 2, "total_parameters": 1000}
             u_bef = synthesize_unified_omri_report(layer_stub, rag_kag_mri_report=rk_suite)
-            self.assertEqual(u_bef["schema_version"], "1.1.3")
+            self.assertEqual(u_bef["schema_version"], "1.1.4")
             self.assertTrue(u_bef["binary_ci_gates"]["rag_kag_subspace_chain_rule_pass"])
             html_out = render_html_atlas(u_bef)
             self.assertIn("4. OMRI-RK: Counterfactual RAG Positional", html_out)
@@ -1827,7 +1827,7 @@ class TestOMRIv106Suite(unittest.TestCase):
             ],
         }
         plan = compile_omri_slim_plan(u_rep, tier="balanced_prod")
-        self.assertEqual(plan["instrument_version"], "1.1.3")
+        self.assertEqual(plan["instrument_version"], "1.1.4")
         self.assertGreater(plan["projected_server_footprint"]["kv_vram_savings_pct"], 50.0)
         self.assertIn("llama_cpp", plan["deployment_exports"])
         self.assertIn("vllm_profile", plan["deployment_exports"])
@@ -1909,7 +1909,8 @@ class TestOMRIv106Suite(unittest.TestCase):
 
             # Pure-stdlib JSON-RPC 2.0 MCP Server round-trip
             r_init = handle_mcp_request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
-            self.assertEqual(r_init["result"]["serverInfo"]["version"], "1.1.3")
+            from omri import __version__ as _omri_ver
+            self.assertEqual(r_init["result"]["serverInfo"]["version"], _omri_ver)
             r_list = handle_mcp_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
             self.assertEqual(len(r_list["result"]["tools"]), 7)
             r_call = handle_mcp_request({
@@ -1922,6 +1923,50 @@ class TestOMRIv106Suite(unittest.TestCase):
             self.assertEqual(json.loads(r_call["result"]["content"][0]["text"])["version"], "2.1.0")
             self.assertIn("OMRI-CI", report_to_markdown({"suite_module": "omri_ci_policy_gate", "verdict": "PASS_DEPLOY", "exit_code": 0, "checks": []}))
             self.assertEqual(report_to_sarif({"suite_module": "omri_ci_policy_gate", "violations": []})["version"], "2.1.0")
+
+    def test_17_paper9_quant_v2_shapley_knapsack_and_margins(self) -> None:
+        from omri import (
+            compute_margin_calibration_diagnostics,
+            compute_two_player_shapley_operator_decomposition,
+            select_operator_exact_byte_budget_fp16,
+        )
+
+        # 1. Exact 2-player Shapley conservation & hybrid reversal
+        rep = compute_two_player_shapley_operator_decomposition(
+            f_full=[1.0, 2.0, 0.5],
+            f_attn=[0.8, 1.2, 0.1],
+            f_ffn=[0.1, 0.4, 0.3],
+            numel_attn=[1000, 1000, 1000],
+            numel_ffn=[2000, 2000, 2000],
+        )
+        self.assertLessEqual(rep["shapley_conservation_max_abs_err"], 1e-12)
+        self.assertEqual(rep["n_super_additive_layers"], 3)
+        self.assertGreater(rep["attn_shapley_share_pct"], 60.0)
+
+        # 2. Exact byte-budget knapsack (strict <= ceiling, both ranking modes)
+        sel_sh = select_operator_exact_byte_budget_fp16(rep["per_layer"], max_fp16_numel=2500, ranking_mode="shapley_density")
+        sel_so = select_operator_exact_byte_budget_fp16(rep["per_layer"], max_fp16_numel=2500, ranking_mode="solo_density")
+        self.assertTrue(sel_sh["within_budget"])
+        self.assertLessEqual(sel_sh["selected_fp16_numel"], 2500)
+        self.assertTrue(sel_so["within_budget"])
+        self.assertLessEqual(sel_so["selected_fp16_numel"], 2500)
+        self.assertEqual(sel_sh["n_attn_ops_protected"], 2)  # two attn ops (2000 <= 2500; third 1000 exceeds)
+
+        # 3. Margin calibration, flips/rescues, fragile band, Brier & 10-bin ECE
+        mc = compute_margin_calibration_diagnostics(
+            fp16_margins=[0.4, 1.2, 4.0, -0.8, 0.9],
+            q_margins=[-0.2, -0.5, 3.2, 0.3, 1.1],
+            fp16_hits=[1, 1, 1, 0, 1],
+            q_hits=[0, 0, 1, 1, 1],
+            q_top1_probs=[0.55, 0.62, 0.95, 0.45, 0.78],
+        )
+        self.assertEqual(mc["n_flipped_correct_to_wrong"], 2)
+        self.assertEqual(mc["n_rescued_wrong_to_correct"], 1)
+        self.assertAlmostEqual(mc["fragile_margin_band_lt_1p5_share_of_flips_pct"], 100.0, places=2)
+        self.assertIsNotNone(mc["brier_top1_score"])
+        self.assertIsNotNone(mc["ece_10bin"])
+        self.assertGreaterEqual(mc["ece_10bin"], 0.0)
+        self.assertLessEqual(mc["ece_10bin"], 1.0)
 
 
 if __name__ == "__main__":

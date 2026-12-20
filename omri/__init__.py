@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-OMRI (`Open LLM MRI`) v1.1.3 — Unified 8-Instrument Mechanistic Layer, Live KV-Cache, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization/CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite.
+OMRI (`Open LLM MRI`) v1.1.4 — Unified 8-Instrument Mechanistic Layer, Live KV-Cache, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2 (Operator Shapley/Knapsack/Margins), CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite.
 
 Public API:
   - `run_unified_omri_scan`: Single-load 2-in-1 Layer + KV-Cache + Repair + Pareto + Task-Kernel + MLA/MoE scan
@@ -85,6 +85,11 @@ from .instruments.quant_mri import (
     run_hf_quant_mri_suite,
     select_quant_fragile_pillar_layers,
 )
+from .instruments.quant_v2 import (
+    compute_margin_calibration_diagnostics,
+    compute_two_player_shapley_operator_decomposition,
+    select_operator_exact_byte_budget_fp16,
+)
 from .instruments.rag_kag_mri import (
     YATES_8_CODES,
     YATES_RAG_KAG_FACTOR_NAMES,
@@ -130,6 +135,7 @@ from .schema.upcast import (
     upcast_report_to_v111,
     upcast_report_to_v112,
     upcast_report_to_v113,
+    upcast_report_to_v114,
     upcast_report_to_v120,
 )
 
@@ -185,6 +191,8 @@ __all__ = [
     "compute_dense_expert_hessian_scores",
     "compute_focused_contest_kl",
     "compute_focused_contest_token_weights",
+    "compute_margin_calibration_diagnostics",
+    "compute_two_player_shapley_operator_decomposition",
     "compute_yates_2x2x2_factorial_anova",
     "decompose_agent_subspace_kl",
     "decompose_cot_subspace_kl",
@@ -234,6 +242,7 @@ __all__ = [
     "scan_live_weight_forensics",
     "scan_rwkv7_pth_model",
     "scanner",
+    "select_operator_exact_byte_budget_fp16",
     "select_quant_fragile_pillar_layers",
     "solve_worst_class_exact_byte_knapsack",
     "synthesize_unified_omri_report",
@@ -243,6 +252,7 @@ __all__ = [
     "upcast_report_to_v111",
     "upcast_report_to_v112",
     "upcast_report_to_v113",
+    "upcast_report_to_v114",
     "upcast_report_to_v120",
     "write_npz_sidecar",
 ]
