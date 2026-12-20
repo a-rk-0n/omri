@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.1.4`] — 2026-12-19
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI `pending mint` (previous `v1.1.3`: [`10.5281/zenodo.25428441`](https://doi.org/10.5281/zenodo.25428441))
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25433861`](https://doi.org/10.5281/zenodo.25433861) (`v1.1.4` minted & HTTP-200 verified; previous `v1.1.3`: [`10.5281/zenodo.25428441`](https://doi.org/10.5281/zenodo.25428441))
 
 ### Added (Preprint #9: `OMRI-QUANT v2` — `45` Python Modules)
 - **`omri/instruments/quant_v2.py`:** Pure-NumPy extensions accompanying self-deposited **Preprint #9 (`OMRI-QUANT v2`)** across `19` open-weight models / `G = 15` disjoint families (`34,784` deterministic `Tesla T4` evaluations):
