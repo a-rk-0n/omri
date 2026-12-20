@@ -3,7 +3,7 @@ message: "If you use OMRI (Open LLM MRI) in research or production, please cite 
 title: "OMRI (Open LLM MRI) v1.1.5 & Preprint #10 (OMRI-MULTITURN)"
 version: "1.1.5"
 date-released: "2026-12-20"
-doi: "10.5281/zenodo.25433861"
+doi: "10.5281/zenodo.25438902"
 license: Apache-2.0
 url: "https://a-rk-on.github.io/#section-omri"
 repository-code: "https://github.com/a-rk-on/omri"

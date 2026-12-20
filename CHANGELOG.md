@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.1.5`] — 2026-12-20
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI `pending mint` (`v1.1.5` pending mint; previous `v1.1.4`: [`10.5281/zenodo.25433861`](https://doi.org/10.5281/zenodo.25433861))
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25438902`](https://doi.org/10.5281/zenodo.25438902) (`v1.1.5` minted & HTTP-200 verified; previous `v1.1.4`: [`10.5281/zenodo.25433861`](https://doi.org/10.5281/zenodo.25433861))
 
 ### Added (Preprint #10: `OMRI-MULTITURN` — `46` Python Modules)
 - **`omri/instruments/multiturn_mri.py` (`--multiturn-mri`, `--multiturn-jsonl`):** Pure-NumPy multi-turn dialogue-state revision & stale-echo tomography suite accompanying self-deposited **Preprint #10 (`OMRI-MULTITURN`)** across `19` open-weight models / `G = 15` disjoint families (`19,608` deterministic `Tesla T4` evaluations):
