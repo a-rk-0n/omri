@@ -4,15 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omri"
-version = "1.1.4"
-description = "OMRI (Open LLM MRI) v1.1.4 — 8-Instrument Mechanistic MRI, QUANT v2 Shapley/Margins, Forensics, Auto-Slim v1.1, Transplant, Honest Atlas, SARIF 2.1.0 CI Gate & MCP Server."
+version = "1.1.5"
+description = "OMRI (Open LLM MRI) v1.1.5 — 8-Instrument Mechanistic MRI, OMRI-MULTITURN Stale-Echo Tomography, QUANT v2, Forensics, Auto-Slim v1.1, Transplant, Honest Atlas, SARIF 2.1.0 CI Gate & MCP Server."
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.10"
 authors = [
   {name = "Mike Mantush (Arkon Research)"}
 ]
-keywords = ["llm", "interpretability", "mechanistic-interpretability", "mri", "kv-cache", "shapley", "quantization", "forensics", "sarif", "mcp", "omri"]
+keywords = ["llm", "interpretability", "mechanistic-interpretability", "mri", "multi-turn", "kv-cache", "shapley", "quantization", "forensics", "sarif", "mcp", "omri"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Science/Research",

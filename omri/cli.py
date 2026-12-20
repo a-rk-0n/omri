@@ -25,6 +25,7 @@ from .instruments.forensics import evaluate_forensic_customs_dossier, run_live_f
 from .instruments.kv_mri import scan_hf_kv_cache_mri
 from .instruments.layer_mri import scan_huggingface_model, scan_rwkv7_pth_model
 from .instruments.mla_moe import detect_mla_and_moe_anatomy, run_mla_and_moe_mri
+from .instruments.multiturn_mri import audit_custom_multiturn_jsonl, run_multiturn_mri_suite
 from .instruments.quant_mri import (
     evaluate_omri_ci_policy_gate,
     load_ci_policy_json,
@@ -78,6 +79,8 @@ def run_unified_omri_scan(
     agent_jsonl: Optional[str] = None,
     run_quant_mri: bool = False,
     quant_lowbit_scheme: str = "w3_g64",
+    run_multiturn_mri: bool = False,
+    multiturn_jsonl: Optional[str] = None,
     batch_size_lmin: int = 8,
     seed: int = 20261216,
     out_npz: Optional[str] = None,
@@ -138,6 +141,7 @@ def run_unified_omri_scan(
     cot_rep: Optional[Dict[str, Any]] = None
     agent_rep: Optional[Dict[str, Any]] = None
     quant_rep: Optional[Dict[str, Any]] = None
+    multiturn_rep: Optional[Dict[str, Any]] = None
 
     if arch == "rwkv7_pth":
         if not vocab_path:
@@ -315,6 +319,33 @@ def run_unified_omri_scan(
                     seed=seed,
                 )
 
+            multiturn_rep: Optional[Dict[str, Any]] = None
+            if run_multiturn_mri:
+                multiturn_rep = run_multiturn_mri_suite(
+                    forward_prompts_fn=lambda ps: session.forward_prompts_last_logits_lmin(
+                        ps, batch_size=batch_size_lmin, verify_invariance_once=True
+                    ),
+                    encode_fn=lambda s: list(session.tokenizer.encode(s, add_special_tokens=False)),
+                    n_cal_per_cell=6,
+                    n_eval_per_cell=6,
+                    seed=seed,
+                    custom_jsonl_path=multiturn_jsonl,
+                )
+            elif multiturn_jsonl:
+                multiturn_rep = {
+                    "enabled": True,
+                    "instrument_version": __version__,
+                    "zero_llm_as_a_judge_calls": True,
+                    "zero_external_db_dependencies": True,
+                    "custom_jsonl_trace_audit": audit_custom_multiturn_jsonl(
+                        forward_prompts_fn=lambda ps: session.forward_prompts_last_logits_lmin(
+                            ps, batch_size=batch_size_lmin, verify_invariance_once=True
+                        ),
+                        encode_fn=lambda s: list(session.tokenizer.encode(s, add_special_tokens=False)),
+                        jsonl_path=multiturn_jsonl,
+                    ),
+                }
+
             det_mm = detect_mla_and_moe_anatomy(session.model)
             if run_mla_moe or det_mm["has_mla"] or det_mm["has_moe"]:
                 with session.mamba_chunk_override(max_chunk=64):
@@ -338,6 +369,8 @@ def run_unified_omri_scan(
     )
     unified["single_model_session_reused"] = single_load_flag
     unified["total_unified_elapsed_sec"] = round(time.time() - t0, 2)
+    if multiturn_rep is not None:
+        unified["multiturn_mri"] = multiturn_rep
 
     if out_npz and raw_arrays:
         unified["npz_raw_probes_sidecar"] = write_npz_sidecar(out_npz, raw_arrays)
@@ -402,6 +435,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--agent-jsonl", default=None, help="Audit custom production MCP/agent tool-use JSONL traces (zero LLM-as-a-Judge)")
     ap.add_argument("--quant-mri", "--run-quant-mri", dest="quant_mri", action="store_true", help="Run OMRI-QUANT differential quantization fracture scan & bitrate-matched closed-loop pillar repair")
     ap.add_argument("--quant-scheme", default="w3_g64", choices=["w8_per_channel", "nf4_g64", "w4_g128", "w3_g64"], help="Target low-bit quantization scheme for --quant-mri")
+    ap.add_argument("--multiturn-mri", "--run-multiturn-mri", dest="multiturn_mri", action="store_true", help="Run OMRI-MULTITURN counterfactual Dialogue-State Revision & Stale-Turn Echo MRI")
+    ap.add_argument("--multiturn-jsonl", default=None, help="Audit custom multi-turn JSONL transcripts for stale-turn echo (zero LLM-as-a-Judge)")
     ap.add_argument("--policy", default=None, help="Optional JSON policy file for `--mode check` CI deployment gate")
     ap.add_argument("--batch-size-lmin", type=int, default=8, help="Batch size for zero-padding L_min forward accelerator")
     ap.add_argument("--layer-json", default=None, help="Existing Layer MRI JSON (`--mode merge` or `--mode atlas`)")
@@ -572,6 +607,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             agent_jsonl=args.agent_jsonl,
             run_quant_mri=args.quant_mri,
             quant_lowbit_scheme=args.quant_scheme,
+            run_multiturn_mri=args.multiturn_mri,
+            multiturn_jsonl=args.multiturn_jsonl,
             batch_size_lmin=args.batch_size_lmin,
             seed=args.seed,
             out_npz=args.out_npz,

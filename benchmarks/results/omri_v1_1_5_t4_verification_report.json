@@ -1,0 +1,71 @@
+{
+  "suite": "OMRI v1.1.5 Clean-Room Tesla T4 Full-Suite Verification (18/18 Tests + MULTITURN + QUANT v2 + 8 Instruments + Live F1-F6 Forensics + Auto-Slim + Transplant + Atlas-Multi + SARIF + MCP)",
+  "omri_version": "1.1.5",
+  "schema_version": "1.1.5",
+  "gpu_environment": {
+    "gpu_name": "Tesla T4",
+    "sm_capability": "sm_75",
+    "total_vram_mib": 14913,
+    "torch_version": "2.14.1+cu130",
+    "orphan_vms_remaining": 0
+  },
+  "unit_test_suite_18_of_18_passed": true,
+  "quant_v2_live_checks": {
+    "shapley_conservation_max_abs_err": 0.0,
+    "selected_fp16_numel": 200,
+    "within_budget": true,
+    "ece_5bin": 0.3
+  },
+  "multiturn_live_checks": {
+    "max_subspace_kl_chain_rule_err": 1.776e-15,
+    "total_tokens_spread_pct": 0.0,
+    "competence_pct": 100.0
+  },
+  "binary_ci_gates": {
+    "zero_snapshot_drift_pass": true,
+    "zero_split_leakage_pass": true,
+    "non_degenerate_eviction_masks_pass": true,
+    "b32_vs_b1_causal_invariance_pass": true,
+    "strict_rfc8259_finite_json_pass": true,
+    "rag_kag_subspace_chain_rule_pass": true,
+    "cot_subspace_chain_rule_pass": true,
+    "agent_subspace_chain_rule_pass": true,
+    "quant_subspace_chain_rule_pass": true,
+    "quant_zero_restore_drift_pass": true,
+    "all_gates_passed": true
+  },
+  "total_unified_elapsed_sec": 179.36,
+  "live_forensics": {
+    "customs_verdict": "SUSPICIOUS_ANOMALIES",
+    "trust_score": 70.0,
+    "causality_probe": {
+      "effective_vocab_size": 151936,
+      "measured_white_noise_bpt": 20.43132,
+      "shannon_theoretical_floor_bpt": 17.2131,
+      "entropy_margin_bpt": 3.21822,
+      "future_perturbation_max_logit_diff": 0.0,
+      "shannon_bound_pass": true,
+      "future_invariance_pass": true,
+      "causality_verified": true
+    },
+    "n_findings": 1
+  },
+  "auto_slim_summary": {
+    "tier": "balanced_prod",
+    "retrieval_topology": "DISTRIBUTED_COALITION_KV",
+    "kv_vram_savings_pct": 85.66,
+    "avg_bpw": 5.167
+  },
+  "transplant_summary": {
+    "n_layers_to_graft_o1": 24,
+    "state_savings_128k_b16_pct": 99.83
+  },
+  "atlas_multi_score": 66.79,
+  "omri_ci_cli_sarif_exit_codes": {
+    "pass_deploy": 0,
+    "block_violation": 2
+  },
+  "mcp_tools_count": 7,
+  "timestamp_utc": "2026-12-20T04:20:49Z",
+  "omri_source_bundle_sha256": "717677c6c60d67462095e8d461d7d2257a613cffd1406e3007c18ca5ead42882"
+}

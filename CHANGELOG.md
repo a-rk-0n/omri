@@ -1,7 +1,26 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5`).
+
+---
+
+## [`1.1.5`] — 2026-12-20
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI `pending mint` (`v1.1.5` pending mint; previous `v1.1.4`: [`10.5281/zenodo.25433861`](https://doi.org/10.5281/zenodo.25433861))
+
+### Added (Preprint #10: `OMRI-MULTITURN` — `46` Python Modules)
+- **`omri/instruments/multiturn_mri.py` (`--multiturn-mri`, `--multiturn-jsonl`):** Pure-NumPy multi-turn dialogue-state revision & stale-echo tomography suite accompanying self-deposited **Preprint #10 (`OMRI-MULTITURN`)** across `19` open-weight models / `G = 15` disjoint families (`19,608` deterministic `Tesla T4` evaluations):
+  - `decompose_multiturn_subspace_kl` (exact `FP64` `V_stale u V_updated u V_other` Kullback-Cover-Thomas chain-rule partition, max error `<= 5.329e-15` nats);
+  - Dual token-exact `Hamming == 1` counterfactual patches (`Y -> Z` update revision & `X -> X'` stale echo), left-padded `2^3` Yates factorial cube (`0.0%` within-tokenizer spread), `uncontested_1slot_binding` competence control (`100.0%` on `19/19`), fixed-length `short_lag`/`long_lag` sweep (`15/15 > 0` lag-induced stale echo);
+  - `evaluate_multiturn_lomo_lofo_cv` (`LOFO-CV` Ridge vs `B0..B5` under `Joint Holm(12)`) & `audit_custom_multiturn_jsonl`.
+- **Preprint #10 Manuscript & Empirical Dataset:** Added `docs/OMRI_MULTITURN_Paper10_Dialogue_State_Revision_and_Stale_Echo_Tomography.md`, `paper/omri_multiturn_state_revision_and_stale_echo.tex`, typeset A4 PDF, executable harness scripts (`benchmarks/scripts/188_run_paper10_multiturn_mri_t4.py`, `188b_enrich_paper10_audit_blocks.py`), and `benchmarks/results/omri_paper10_multiturn_mri_empirical.json` (including upfront Class III negative findings: `Module B` `NF4 - FP16` null `p_Holm4 = 1.0` with `+29.17 pp` to `-27.08 pp` individual paradox, `LOFO-CV` `4/12` on `stale_S` / `0/12` on `Acc%` / `B4` stale-echo dominance, `B3` degeneracy, and `n = 2` pure-`O(1)` caveat).
+
+### Fixed, Changed & Tested
+- `omri/instruments/kv_mri.py`: switched `pa_kw["past_key_values"]` to `pa_kw[preferred_cache_kwarg(model)]`, silencing the remaining `v1.1.4` `transformers` deprecation warning.
+- `omri/instruments/quant_v2.py`: Round-2 `P2` input validation (`1D`/finite/`n_bins >= 1`/shape guards), dynamic `ece_{n_bins}bin` key, and updated greedy selector docstring.
+- Added `upcast_report_to_v115` (retaining aliases `v114`, `v113`, `v112`, `v111`, `v110`, `v106`, `v120`).
+- Expanded deterministic verification suite `tests/test_omri_v1_0_6.py` from `17/17` to **`18/18`** (`test_18_paper10_multiturn_state_revision_and_v115_fixes`).
 
 ---
 

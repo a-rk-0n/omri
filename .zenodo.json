@@ -1,8 +1,8 @@
 {
-  "title": "OMRI (Open LLM MRI) v1.1.4 & Preprint #9 (OMRI-QUANT v2): Exact 2-Player Shapley Operator Selection, Real CUDA bitsandbytes Kernels & Margin Tomography",
+  "title": "OMRI (Open LLM MRI) v1.1.5 & Preprint #10 (OMRI-MULTITURN): Dialogue-State Revision, Stale-Turn Echo & Lag-Induced Retention Tomography",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "publication_date": "2026-12-20",
   "creators": [
     {
@@ -10,5 +10,5 @@
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "v1.1.4 archival release of OMRI (Open LLM MRI, 45 Python modules + Rust CLI) with self-deposited Preprint #9 (OMRI-QUANT v2: 19 open-weight models / G=15 distinct architecture lineages, 34,784 Tesla T4 evals, exact 2-player Shapley operator attribution, greedy operator selection under exact FP16 per-layer reference-count ceiling, real CUDA bitsandbytes NF4 vs LLM.int8() audit, and logit-margin collapse / ECE calibration). Verified 17/17 unit tests & 4/4 CI matrix."
+  "description": "v1.1.5 archival release of OMRI (Open LLM MRI, 46 Python modules + Rust CLI) with self-deposited Preprint #10 (OMRI-MULTITURN: 19 open-weight models / G=15 distinct architecture lineages, 19,608 deterministic Tesla T4 evaluations, exact FP64 V_stale u V_updated u V_other chain-rule KL <= 5.329e-15 nats, dual Hamming==1 patches, left-padded 2^3 Yates cube with 0.0% geometry spread, 15/15 unanimous lag-induced stale echo, and upfront Class III negative findings). Verified 18/18 unit tests & 4/4 CI matrix."
 }

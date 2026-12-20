@@ -1530,7 +1530,7 @@ def _evaluate_kv_passkey_policies_v2(
             init_pkv = _make_initial_hybrid_cache_if_needed(model, 1, dtype, device)
             pa_kw: Dict[str, Any] = {"input_ids": t_ids[:, : T_prev - cal_w], "use_cache": True}
             if init_pkv is not None:
-                pa_kw["past_key_values"] = init_pkv
+                pa_kw[preferred_cache_kwarg(model)] = init_pkv
             try:
                 pa = model(**pa_kw, logits_to_keep=1)
             except TypeError:

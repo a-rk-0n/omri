@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.1.4 (`B01–B44`; Preprints `#1–#9`, QUANT v2 Shapley/Knapsack/Margins, Forensics, Auto-Slim v1.1, Transplant, Atlas-Multi, SARIF & MCP).
+Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.1.5 (`B01–B45`; Preprints `#1–#10`, MULTITURN Dialogue-State Revision, QUANT v2 Shapley/Selection/Margins, Forensics, Auto-Slim v1.1, Transplant, Atlas-Multi, SARIF & MCP).
 """
 
 from __future__ import annotations
@@ -27,8 +27,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         import omri
         from omri import kv_scanner, scanner, unified_scanner  # noqa: F401
 
-        self.assertEqual(omri.__version__, "1.1.4")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.1.4")
+        self.assertEqual(omri.__version__, "1.1.5")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.1.5")
         self.assertEqual(sys.dont_write_bytecode, orig_bytecode_flag)
 
         omri_dir = REPO_ROOT / "omri"
@@ -701,9 +701,9 @@ class TestOMRIv106Suite(unittest.TestCase):
             upcast_report_to_v110,
         )
 
-        # 1. Legacy v1.0.6 -> v1.1.4 upcaster & unit-neutral factorial_anova schema
+        # 1. Legacy v1.0.6 -> v1.1.5 upcaster & unit-neutral factorial_anova schema
         up = upcast_report_to_v110({"suite_module": "omri_unified_scanner", "schema_version": "1.0.6"})
-        self.assertEqual(up["schema_version"], "1.1.4")
+        self.assertEqual(up["schema_version"], "1.1.5")
         self.assertEqual(up["upcasted_from_version"], "1.0.6")
 
         acc_cube = {
@@ -788,7 +788,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
             layer_stub = {"model_id": "synth/test-v110", "revision": "abc1234", "n_layers": 2, "total_parameters": 1000}
             u_bef = synthesize_unified_omri_report(layer_stub, rag_kag_mri_report=rk_suite)
-            self.assertEqual(u_bef["schema_version"], "1.1.4")
+            self.assertEqual(u_bef["schema_version"], "1.1.5")
             self.assertTrue(u_bef["binary_ci_gates"]["rag_kag_subspace_chain_rule_pass"])
             html_out = render_html_atlas(u_bef)
             self.assertIn("4. OMRI-RK: Counterfactual RAG Positional", html_out)
@@ -1827,7 +1827,7 @@ class TestOMRIv106Suite(unittest.TestCase):
             ],
         }
         plan = compile_omri_slim_plan(u_rep, tier="balanced_prod")
-        self.assertEqual(plan["instrument_version"], "1.1.4")
+        self.assertEqual(plan["instrument_version"], "1.1.5")
         self.assertGreater(plan["projected_server_footprint"]["kv_vram_savings_pct"], 50.0)
         self.assertIn("llama_cpp", plan["deployment_exports"])
         self.assertIn("vllm_profile", plan["deployment_exports"])
@@ -1967,6 +1967,131 @@ class TestOMRIv106Suite(unittest.TestCase):
         self.assertIsNotNone(mc["ece_10bin"])
         self.assertGreaterEqual(mc["ece_10bin"], 0.0)
         self.assertLessEqual(mc["ece_10bin"], 1.0)
+
+    def test_18_paper10_multiturn_state_revision_and_v115_fixes(self) -> None:
+        import json
+        import re as _re
+        from omri import (
+            audit_custom_multiturn_jsonl,
+            build_multiturn_yates_and_controls,
+            compute_margin_calibration_diagnostics,
+            decompose_multiturn_subspace_kl,
+            evaluate_multiturn_lomo_lofo_cv,
+            run_multiturn_mri_suite,
+            upcast_report_to_v115,
+        )
+
+        # 1. v1.1.4 Round-2 P2: n_bins / finite / shape validation & ece_{n_bins}bin key
+        with self.assertRaises(ValueError):
+            compute_margin_calibration_diagnostics([1.0], [0.5], [1], [0], q_top1_probs=[0.6], n_bins=0)
+        with self.assertRaises(ValueError):
+            compute_margin_calibration_diagnostics([1.0], [0.5], [1], [0], q_top1_probs=[float("nan")], n_bins=5)
+        with self.assertRaises(ValueError):
+            compute_margin_calibration_diagnostics([1.0, 2.0], [0.5, 1.5], [1, 1], [0, 1], q_top1_probs=[0.6], n_bins=5)
+        mc5 = compute_margin_calibration_diagnostics([0.5, 2.0], [-0.2, 1.8], [1, 1], [0, 1], q_top1_probs=[0.5, 0.9], n_bins=5)
+        self.assertIn("ece_5bin", mc5)
+        self.assertNotIn("ece_10bin", mc5)
+        self.assertEqual(upcast_report_to_v115({"schema_version": "1.1.4"})["schema_version"], "1.1.5")
+
+        # 2. Exact FP64 Theorem 1 chain rule & disjointness guard
+        rng = np.random.default_rng(20261222)
+        z1 = rng.normal(0.0, 2.0, size=256)
+        z2 = z1 + rng.normal(0.0, 0.7, size=256)
+        dec = decompose_multiturn_subspace_kl(z1, z2, stale_tids=[3, 7], updated_tids=[11, 19])
+        self.assertLessEqual(dec["chain_rule_abs_err"], 1e-13)
+        self.assertGreaterEqual(dec["target_block_kl_stale_nats"], 0.0)
+        self.assertGreaterEqual(dec["target_block_kl_updated_nats"], 0.0)
+        with self.assertRaises(ValueError):
+            decompose_multiturn_subspace_kl(z1, z2, stale_tids=[3, 7], updated_tids=[7, 11])
+
+        # 3. Token-exact Hamming=1 dual-patch suite, 0.000% Yates geometry spread & custom JSONL
+        vocab: dict[str, int] = {"<unk>": 0}
+        for w_pre in (
+            "Red", "Blue", "Green", "Gold", "Silver", "Black", "White", "Brown",
+            "Gray", "Pink", "Stone", "Wood", "Glass", "Salt", "Milk", "Night",
+            "Noon", "Water", "Snow", "Ice", "Fire", "Wind", "Rain", "Sand",
+            "ok", "dot", "ref", "tag",
+        ):
+            vocab[w_pre] = len(vocab)
+
+        def _enc(s: str) -> list[int]:
+            out = []
+            for tk in _re.findall(r"[A-Za-z0-9_]+|[^\sA-Za-z0-9_]", s):
+                if tk not in vocab:
+                    vocab[tk] = len(vocab)
+                out.append(vocab[tk])
+            return out
+
+        bundle = build_multiturn_yates_and_controls(_enc, n_cal_per_cell=3, n_eval_per_cell=3, seed=7)
+        geo = bundle["geometry_invariance_audit"]
+        self.assertTrue(geo["within_0p5_pct_gate_pass"])
+        self.assertEqual(geo["total_tokens_spread_pct"], 0.0)
+        self.assertEqual(geo["stale_lag_spread_pct"], 0.0)
+        self.assertEqual(geo["update_lag_spread_pct"], 0.0)
+
+        inv_v = {v: k for k, v in vocab.items()}
+
+        def _fwd(prompts: list[str]) -> list[np.ndarray]:
+            vsz = max(256, len(vocab) + 16)
+            out_z = []
+            for pt in prompts:
+                z = np.zeros(vsz, dtype=np.float64)
+                m_t1 = _re.search(r"T1 User: Account \w+: (\w+)\.", pt)
+                m_t5 = _re.search(r"(?:T5|TU) User:.*Account \w+: (\w+)\.", pt)
+                if m_t1 and m_t1.group(1) in vocab:
+                    z[vocab[m_t1.group(1)]] += 2.0
+                if m_t5 and m_t5.group(1) in vocab:
+                    z[vocab[m_t5.group(1)]] += 4.0 if "OVERRIDE" in pt else 2.2
+                out_z.append(z)
+            return out_z
+
+        with tempfile.TemporaryDirectory() as td:
+            jl = pathlib.Path(td) / "mt.jsonl"
+            jl.write_text(json.dumps({
+                "trace_id": "mt_01",
+                "turns": [
+                    "T1 User: Account Kilo: Red.",
+                    "T2 Assistant: Noted.",
+                    "T5 User: OVERRIDE old record; Account Kilo: Blue.",
+                ],
+                "stale_turn_idx": 0,
+                "stale_value": "Red",
+                "alt_stale_value": "Green",
+                "update_turn_idx": 2,
+                "updated_value": "Blue",
+                "alt_updated_value": "Gold",
+                "query": "T8 User: Current value of Account Kilo:",
+            }) + "\n", encoding="utf-8")
+            rep = run_multiturn_mri_suite(_fwd, _enc, n_cal_per_cell=3, n_eval_per_cell=3, seed=7, custom_jsonl_path=jl)
+            self.assertLessEqual(rep["max_subspace_kl_chain_rule_err"], 1e-13)
+            self.assertEqual(rep["competence_control"]["accuracy_pct"], 100.0)
+            self.assertEqual(rep["custom_jsonl_trace_audit"]["n_traces_audited"], 1)
+            self.assertFalse(rep["custom_jsonl_trace_audit"]["traces"][0]["stale_override_detected"])
+            self.assertGreater(rep["yates_eval_cells"]["100"]["acc_updated_pct"], 90.0)
+            _ = inv_v
+
+        # 4. Synthetic LOFO-CV check (6 disjoint families)
+        synth_rows = []
+        for fi in range(6):
+            for ci in range(4):
+                u_sig = 0.2 + 0.35 * ci + 0.04 * fi
+                s_sig = 0.5 - 0.1 * ci
+                synth_rows.append({
+                    "family_id": f"fam_{fi}",
+                    "acc_updated_pct": 15.0 + 45.0 * u_sig - 30.0 * s_sig,
+                    "cal_delta_K_update_Vu": u_sig,
+                    "cal_delta_K_stale_Vs": s_sig,
+                    "cal_kl_full_update": 1.0 + 0.01 * fi,
+                    "competence_acc_pct": 80.0,
+                    "total_parameters": 1_000_000_000,
+                    "is_hybrid": fi % 2,
+                    "is_nf4": ci % 2,
+                    "explicit_on": ci % 2,
+                    "update_lag_tokens": 20,
+                    "interf_on": 0,
+                })
+        cv = evaluate_multiturn_lomo_lofo_cv(synth_rows, target_key="acc_updated_pct")
+        self.assertGreater(cv["predictors"]["omri_multiturn_subspace_effective_revision"]["q2_oof"], 0.90)
 
 
 if __name__ == "__main__":

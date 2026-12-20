@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-OMRI (`Open LLM MRI`) v1.1.4 — Unified 8-Instrument Mechanistic Layer, Live KV-Cache, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2 (Operator Shapley/Knapsack/Margins), CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite.
+OMRI (`Open LLM MRI`) v1.1.5 — Unified Mechanistic Layer, Live KV-Cache, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2 (Operator Shapley/Selection/Margins), Multi-Turn Dialogue-State Revision, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite.
 
 Public API:
   - `run_unified_omri_scan`: Single-load 2-in-1 Layer + KV-Cache + Repair + Pareto + Task-Kernel + MLA/MoE scan
@@ -68,6 +68,17 @@ from .instruments.forensics import (
 from .instruments.kv_mri import scan_hf_kv_cache_mri
 from .instruments.layer_mri import scan_huggingface_model, scan_rwkv7_pth_model
 from .instruments.mla_moe import run_mla_and_moe_mri
+from .instruments.multiturn_mri import (
+    YATES_MULTITURN_FACTOR_NAMES,
+    analyze_multiturn_yates_2x2x2_cohort,
+    audit_custom_multiturn_jsonl,
+    build_multiturn_yates_and_controls,
+    decompose_multiturn_subspace_kl,
+    evaluate_multiturn_cell,
+    evaluate_multiturn_competence,
+    evaluate_multiturn_lomo_lofo_cv,
+    run_multiturn_mri_suite,
+)
 from .instruments.quant_mri import (
     DEFAULT_NF4_CODEBOOK,
     DEFAULT_OMRI_CI_POLICY,
@@ -136,6 +147,7 @@ from .schema.upcast import (
     upcast_report_to_v112,
     upcast_report_to_v113,
     upcast_report_to_v114,
+    upcast_report_to_v115,
     upcast_report_to_v120,
 )
 
@@ -159,10 +171,12 @@ __all__ = [
     "YATES_8_CODES",
     "YATES_AGENT_FACTOR_NAMES",
     "YATES_COT_FACTOR_NAMES",
+    "YATES_MULTITURN_FACTOR_NAMES",
     "YATES_QUANT_FACTOR_NAMES",
     "YATES_RAG_KAG_FACTOR_NAMES",
     "analyze_agent_yates_2x2x2_cohort",
     "analyze_cot_yates_2x2x2_cohort",
+    "analyze_multiturn_yates_2x2x2_cohort",
     "analyze_quant_yates_2x2x2_cohort",
     "analyze_rag_kag_yates_2x2x2_cohort",
     "atomic_write_json",
@@ -170,6 +184,7 @@ __all__ = [
     "audit_custom_agent_traces",
     "audit_custom_cot_jsonl",
     "audit_custom_cot_traces",
+    "audit_custom_multiturn_jsonl",
     "audit_custom_rag_kag_jsonl",
     "audit_custom_rag_kag_traces",
     "build_agent_hierarchy_and_binding_prompts",
@@ -179,6 +194,7 @@ __all__ = [
     "build_cot_yates_2x2x2_cube_prompts",
     "build_harmonic_octave_w0",
     "build_kag_multihop_yates_cube_prompts",
+    "build_multiturn_yates_and_controls",
     "build_omri_model_atlas",
     "build_quant_mri_benchmark_prompts",
     "build_rag_positional_and_override_prompts",
@@ -197,6 +213,7 @@ __all__ = [
     "decompose_agent_subspace_kl",
     "decompose_cot_subspace_kl",
     "decompose_multihop_subspace_kl",
+    "decompose_multiturn_subspace_kl",
     "decompose_quant_fracture_subspace_kl",
     "evaluate_agent_hierarchy_and_binding_mri",
     "evaluate_agent_lomo_lofo_cv",
@@ -207,6 +224,9 @@ __all__ = [
     "evaluate_cot_yates_cell",
     "evaluate_forensic_customs_dossier",
     "evaluate_kag_multihop_cell",
+    "evaluate_multiturn_cell",
+    "evaluate_multiturn_competence",
+    "evaluate_multiturn_lomo_lofo_cv",
     "evaluate_omri_ci_policy_gate",
     "evaluate_quant_condition_from_logits",
     "evaluate_quant_lomo_lofo_cv",
@@ -234,6 +254,7 @@ __all__ = [
     "run_hf_quant_mri_suite",
     "run_live_forensics_scan",
     "run_mla_and_moe_mri",
+    "run_multiturn_mri_suite",
     "run_rag_kag_mri_suite",
     "run_shannon_causality_and_lookahead_probe",
     "run_unified_omri_scan",
@@ -253,6 +274,7 @@ __all__ = [
     "upcast_report_to_v112",
     "upcast_report_to_v113",
     "upcast_report_to_v114",
+    "upcast_report_to_v115",
     "upcast_report_to_v120",
     "write_npz_sidecar",
 ]

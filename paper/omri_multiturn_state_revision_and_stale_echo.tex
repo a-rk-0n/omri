@@ -1,0 +1,100 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.55in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,hyperref,array,graphicx}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+
+\title{\textbf{OMRI-MULTITURN (\texttt{v1.1.5} Preprint \#10): Dialogue-State Revision, Stale-Turn Echo, and Position-Contrast Tomography Across 15 Lineage Clusters}}
+\author{Mike Mantush (\texttt{ORCID: 0009-0004-8539-6661}) \\ Arkon Research \\ \small\textit{Science $\approx$ Result(Criticism) $\vert$ Honesty, Reproducibility, Openness}}
+\date{December 2026 \quad (\textit{Self-Deposited Scientific Preprint; Concept DOI: \texttt{10.5281/zenodo.25320884}})}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Multi-turn dialogue deployments require overwriting an obsolete slot value $X$ with a newer value $Y$ (\texttt{T1:}~$X\to$\texttt{T5:}~$Y$). Accuracy-only benchmarks cannot separate slot-binding failure from \emph{stale-turn echo} (persistent causal influence of $X$). We introduce \textbf{OMRI-MULTITURN} (\texttt{omri/instruments/multiturn\_mri.py}, pure NumPy, zero \texttt{LLM-as-a-Judge}), combining an exact \texttt{FP64} three-block Kullback--Cover--Thomas chain-rule partition ($\mathcal{V}=\mathcal{V}_{\mathrm{stale}}\sqcup\mathcal{V}_{\mathrm{updated}}\sqcup\mathcal{V}_{\mathrm{other}}$, Theorem~1), dual token-exact \texttt{Hamming==1} counterfactual patches ($Y\to Z$ update and $X\to X'$ stale echo), a left-padded $2^3$ Yates cube (\texttt{A}: Explicit Supersession; \texttt{B}: Confusable Fillers; \texttt{C}: System Anchor), an uncontested 1-slot competence control, and a matched-block \texttt{short\_lag}/\texttt{long\_lag} ($4+1$ vs $1+4$) dialogue-position contrast. Across \textbf{19 pinned open-weight models (0.34B--3.84B) spanning $G=15$ disjoint lineage clusters} (\textbf{19,608} deterministic \texttt{Tesla T4} forwards: 456 competence + 19,152 dual-patch = \textbf{12,768 KL reconstructions}; $2^{15}$ flip floor $6.104\times 10^{-5}$; \texttt{Joint Holm(12)} floor $0.00073242$; outer JSON \texttt{SHA-256: 14691c94fce2e177fc256fe47cda108811267e39221659b458bb939dda3cc730}; raw pre-enrichment records \texttt{f15583b236d9fccd4ed30e964696c38065d09d2aa9610e1f62395616d0975381}), this purely diagnostic study establishes: (1)~\textbf{Class~I invariants}: zero observed numerical weight-restore drift (\texttt{0.0}), chain-rule residual $\max|\mathrm{KL}-\mathrm{KL}_{\mathrm{rec}}|=5.329\times 10^{-15}$\,nats across 12,768 reconstructions, $0.0\%$ spread across 8 Yates evaluation-cell means ($T_{\mathrm{tot}}\in[115.33,135.0]$\,tok; enforced by left-padding, gate $\le 0.5\%$), and \textbf{100.0\% binding competence on 19/19 models in both \texttt{FP16} and \texttt{NF4}} (0 flags under the $<50\%$ rule); (2)~\textbf{universal 15/15 stale-echo shift in the dialogue-position contrast} (\texttt{long\_lag$-$short\_lag}, $\max|\Delta L|=3.0$\,tok across 8/19 models; confounded by independent value draws, \texttt{Logged.}/\texttt{Ready.} ack swap, and post-filler distractor keys \texttt{West..Elm}): \texttt{FP16} $\Delta S=+1.2266\pm 0.7816$ (\texttt{0n/15p/0t}, CI95 $[0.7937,1.6594]$, $p_t=2.85\times 10^{-5}$, flip $6.10\times 10^{-5}$; $\Delta\mathrm{Acc}=-17.59\pm 18.60$\,pp, \texttt{11n/1p/3t}, flip $0.000977$) and \texttt{NF4} $\Delta S=+1.2661\pm 0.6068$ (\texttt{0n/15p/0t}, flip $6.10\times 10^{-5}$; $\Delta\mathrm{Acc}=-15.28\pm 17.51$\,pp, \texttt{13n/2p/0t}, flip $0.001160$), driven in \texttt{FP16} by \emph{both} stale amplification ($p_{\mathrm{stale}}+0.0624$, \texttt{0n/15p/0t}; $\Delta K_{\mathrm{stale}}+0.2524$, \texttt{2n/13p/0t}; override $+16.94$\,pp, \texttt{0n/12p/3t}, flip $0.000488$) and update weakening ($p_{\mathrm{upd}}-0.0781$, \texttt{12n/3p/0t}; $\Delta K_{\mathrm{upd}}-0.5439$, \texttt{12n/3p/0t}); (3)~\textbf{Yates $2^3$ mechanics} ($G=15$ \texttt{FP16} means: \texttt{Acc} $86.17\%$, $S=-1.6677$, override $11.67\%$, $R=6.4215$): \texttt{Main A} ($+5.0695$\,pp, $p_{\mathrm{H7t}}=0.020674$) and \texttt{Main C} ($+5.1161$\,pp, $p_{\mathrm{H7t}}=0.044955$) raise overwrite accuracy, while all three mains lower $S$ ($p_{\mathrm{H7t}}\le 0.025606$) and \texttt{Main B} lowers $R$ unanimously ($-1.3296$, \texttt{15n/0p/0t}, $p_{\mathrm{H7t}}=4.626\times 10^{-6}$); (4)~\textbf{exploratory architecture gradient} ($n=2$ pure \texttt{O(1)} caveat): mean \texttt{FP16} override $9.94\%$ (\texttt{transformer\_kv}, $n=13$) vs $15.89\%$ (\texttt{hybrid\_ssm\_attn}, $n=4$) vs $31.25\%$ (\texttt{pure\_o1\_state}, $n=2$); (5)~\textbf{Class~III honest negatives}: cohort \texttt{Module B (NF4$-$FP16)} yields no \texttt{Holm(4)} rejection ($\Delta S=-0.1087$, $\Delta\mathrm{Acc}=-1.9673$\,pp rounded-cell [\texttt{10n/4p/1t}] / $-1.9676$\,pp exact $k/96$ [\texttt{10n/3p/2t}], $p_{\mathrm{H4}}=1.000000$; $\Delta R=-0.1559$, $p_{\mathrm{H4}}=0.993408$), masking an \texttt{NF4} paradox (\texttt{granite-4.0-h-1b} $+29.17$\,pp vs \texttt{Qwen3-0.6B} $-27.08$\,pp); and \texttt{LOFO-CV} \texttt{Joint Holm(12)} rejects \textbf{4/12 on \texttt{stale\_S}} (\texttt{Yates-152} $Q^2_{\mathrm{OOF}}=0.4857$ beats \texttt{B0/B2/B3/B5}, \textbf{fails vs \texttt{B4} stale-echo-only KL $0.4103$, $p_{\mathrm{H12}}=0.469666$}) and \textbf{0/12 on \texttt{Acc\%}}. \textit{Self-deposited preprint; automated LLM reviews do not constitute external peer review.}
+\end{abstract}
+
+\section{Taxonomy, Theorem 1, Protocol \& Archival Erratum}
+
+We partition claims into \textbf{Class~I} (Theorem~1 exact identity $\mathrm{KL}(P\|Q)=\mathrm{KL}(\pi_P\|\pi_Q)+\sum_{b\in\{s,u,o\}}\pi_P(b)\mathrm{KL}(P(\cdot|b)\|Q(\cdot|b))\equiv\mathrm{KL}_{\mathrm{rec}}$, with empirical \texttt{FP64} \textbf{reconstruction residual} $\max|\mathrm{KL}(P\|Q)-\mathrm{KL}_{\mathrm{rec}}|=5.329\times 10^{-15}$\,nats across \textbf{12,768 KL reconstructions} [6,384 dual-patch triplets; 456 competence forwards excluded]; zero observed numerical weight-restore drift \texttt{0.0}; and $0.0\%$ observed spread across 8 Yates evaluation-cell means [gate $\le 0.5\%$] for \texttt{total\_tokens}, \texttt{stale\_to\_query\_lag}, and \texttt{update\_to\_query\_lag}), \textbf{Class~II} (deterministic single-run lineage-clustered benchmarks, $1{,}032$ forwards/model = $660$ \texttt{FP16} + $372$ simulated \texttt{nf4\_g64}; lineage IDs do not guarantee zero pretraining-corpus overlap), and \textbf{Class~III} (upfront negatives and confounds: \texttt{lag\_sweep} $\max|\Delta L|=3.0$\,tok across 8/19 models with independent value draws, \texttt{Logged.}/\texttt{Ready.} ack swap, and post-filler keys \texttt{West..Elm}; \texttt{Module B} non-rejection and rounded-cell sign-count erratum \texttt{10n/4p/1t} vs exact $k/96$ \texttt{10n/3p/2t}; \texttt{LOFO-CV} partial pass with 2-feature \texttt{FP16}-only vector $[\Delta K_u,\Delta K_s]$, retrospective cross-fitted residual coverage diagnostics rather than nested leak-free split-conformal; \texttt{B3} zero-variance degeneracy; \texttt{Main B} $S$-vs-$R$ divergence; and $n=2$ pure-\texttt{O(1)} sample size). Metrics use 16 tokenizer-safe single-token values (chance $6.25\%$): Stale Dominance $S=z_X-z_Y=\log P(X)-\log P(Y)$, Revision Sensitivity $R=\tfrac{1}{2}[(z^{\mathrm{clean}}_Y-z^{\mathrm{clean}}_{Y'})-(z^{\mathrm{upd}}_Y-z^{\mathrm{upd}}_{Y'})]$, $\Delta K_{\mathrm{update}}=\mathrm{KL}_{\mathrm{within},u}(P_{\mathrm{clean}}\|P_{Y\to Z})+\mathrm{KL}_{\mathrm{Bern}}(\pi_P(u)\|\pi_Q(u))$, and analogously $\Delta K_{\mathrm{stale}}$ for $X\to X'$. Simulated \texttt{nf4\_g64} deduplicates shared tensors via \texttt{data\_ptr()} (validated vs CUDA \texttt{bitsandbytes NF4} in Preprint~\#9, \texttt{DOI: 10.5281/zenodo.25433861}, acc $\rho=0.9216$, \texttt{KL} $\rho=0.7007$). Provenance: Pass~1 (16 models) prefix \texttt{19079821c6acd92a}; Pass~2 (3 models: \texttt{LFM2-1.2B}, \texttt{Llama-3.2-3B}, \texttt{rwkv7-world-1.5B}) prefix \texttt{b24f1c16c136840e} (diff strictly uninvoked \texttt{multiturn\_rep=None} in \texttt{omri/cli.py}; \texttt{multiturn\_mri.py} \texttt{SHA-256: 65d8735e\ldots 0866} identical on 19/19). \textbf{Archival Methods Erratum:} To preserve GPU provenance, frozen \texttt{multiturn\_mri.py} docstrings are unmodified; its legacy phrases (``fixed-length'' lag, ``0.000\% within-item'', ``zero-leakage'' CV, scalar $\Delta K_u-\Delta K_s$) are superseded by the precise specifications above.
+
+\section{Empirical Results}
+
+\begin{table}[h!]
+\centering\scriptsize
+\caption{19-Model Cohort (\texttt{Tesla T4}, \texttt{drift=0.0}, cell-mean \texttt{spread=0.0\%}, \texttt{comp=100.0/100.0\%}; exact $k/96$ counts for \texttt{Acc\%}/\texttt{Ovr\%}, differing from rounded-cell averages in JSON by $\le 0.01$\,pp on 5 entries). \texttt{Grp}: \texttt{T}=\texttt{transformer\_kv} ($n=13$, $G=10$), \texttt{H}=\texttt{hybrid\_ssm\_attn} ($n=4$, $G=3$), \texttt{O1}=\texttt{pure\_o1\_state} ($n=2$, $G=2$). $^*$\texttt{Zamba2-1.2B}: unique params (shared-block tying). \texttt{Lag $\Delta A$}: \texttt{long$-$short} accuracy (pp).}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+Model (\texttt{Grp}, $L$, Params, Rev10) & \texttt{Acc\%} (\texttt{FP16}$\to$\texttt{NF4}, $\Delta$pp) & $S$ (\texttt{FP16}$\to$\texttt{NF4}) & \texttt{Ovr\%} & $R$ (\texttt{FP16}$\to$\texttt{NF4}) & $\Delta K_u/\Delta K_s$ & \texttt{Lag} $\Delta S/\Delta A$ & \texttt{Chain} \\
+\midrule
+\texttt{Qwen2.5-1.5B} (\texttt{T}, 28, 1.54B, \texttt{8faed761d4}) & 89.58$\to$93.75 (+4.17) & -2.030$\to$-2.031 & 9.38 & 6.523$\to$6.094 & 1.982/0.393 & +2.029/+8.3 & 2.665e-15 \\
+\texttt{Qwen2.5-1.5B-Inst} (\texttt{T}, 28, 1.54B, \texttt{989aa7980e}) & 70.83$\to$81.25 (+10.42) & -1.085$\to$-1.664 & 28.12 & 6.156$\to$6.432 & 1.670/0.806 & +3.406/0.0 & 3.553e-15 \\
+\texttt{Qwen2.5-3B} (\texttt{T}, 36, 3.09B, \texttt{3aab1f1954}) & 84.38$\to$93.75 (+9.38) & -1.559$\to$-2.080 & 15.62 & 7.050$\to$7.236 & 3.109/0.927 & +1.074/0.0 & 3.553e-15 \\
+\texttt{Qwen3-0.6B-Base} (\texttt{T}, 28, .60B, \texttt{da87bfb608}) & 80.21$\to$78.12 (-2.08) & -1.302$\to$-1.384 & 17.71 & 5.731$\to$4.628 & 1.579/0.622 & +0.807/-8.3 & 2.665e-15 \\
+\texttt{Qwen3-0.6B} (\texttt{T}, 28, .60B, \texttt{c1899de289}) & 75.00$\to$47.92 (\textbf{-27.08}) & -1.578$\to$-0.357 & 17.71 & 6.540$\to$6.854 & 2.497/1.100 & +1.577/0.0 & 5.329e-15 \\
+\texttt{SmolLM2-1.7B} (\texttt{T}, 24, 1.71B, \texttt{effd688a12}) & 86.46$\to$72.92 (-13.54) & -1.719$\to$-1.368 & 10.42 & 5.880$\to$4.916 & 1.844/0.432 & +1.433/-8.3 & 2.665e-15 \\
+\texttt{Llama-3.2-3B} (\texttt{T}, 28, 3.21B, \texttt{d4446454d8}) & 100.00$\to$96.88 (-3.12) & -1.180$\to$-1.370 & 0.00 & 7.212$\to$7.233 & 2.988/1.064 & +0.313/0.0 & 3.553e-15 \\
+\texttt{gemma-3-1b-pt} (\texttt{T}, 26, 1.00B, \texttt{34a98bf3ea}) & 98.96$\to$96.88 (-2.08) & -2.313$\to$-3.031 & 1.04 & 6.630$\to$6.752 & 1.297/0.152 & +0.738/-50.0 & 2.665e-15 \\
+\texttt{granite-4.0-h-350m} (\texttt{H}, 32, .34B, \texttt{3b17b717b8}) & 76.04$\to$67.71 (-8.33) & -1.403$\to$-1.085 & 22.92 & 7.053$\to$5.417 & 2.092/0.949 & +0.844/-16.7 & 3.553e-15 \\
+\texttt{granite-4.0-h-1b} (\texttt{H}, 40, 1.46B, \texttt{d18cca4c12}) & 67.71$\to$96.88 (\textbf{+29.17}) & -0.508$\to$-2.827 & 31.25 & 6.507$\to$7.019 & 2.047/1.384 & +1.328/-8.3 & 3.553e-15 \\
+\texttt{mamba2-1.3b-hf} (\texttt{O1}, 48, 1.34B, \texttt{703e19a43f}) & 57.29$\to$57.29 (0.00) & -0.401$\to$-0.343 & \textbf{38.54} & 6.524$\to$6.734 & 2.188/1.405 & +0.877/-25.0 & 4.441e-15 \\
+\texttt{rwkv7-world-1.5B} (\texttt{O1}, 24, 1.53B, \texttt{2c0ebae3b3}) & 73.96$\to$88.54 (\textbf{+14.58}) & -0.797$\to$-1.859 & 23.96 & 6.135$\to$6.462 & 1.578/0.720 & +1.136/-33.3 & 5.329e-15 \\
+\texttt{OLMo-2-0425-1B} (\texttt{T}, 16, 1.48B, \texttt{a1847dff35}) & 87.50$\to$78.12 (-9.38) & -1.675$\to$-1.337 & 9.38 & 6.400$\to$5.527 & 1.771/0.299 & +2.552/-58.3 & 4.441e-15 \\
+\texttt{Phi-4-mini-inst} (\texttt{T}, 32, 3.84B, \texttt{cfbefacb99}) & 89.58$\to$81.25 (-8.33) & -2.422$\to$-2.191 & 6.25 & 6.545$\to$6.907 & 2.671/0.324 & +3.070/-25.0 & 4.441e-15 \\
+\texttt{Falcon3-3B-Base} (\texttt{T}, 22, 3.23B, \texttt{092c29e311}) & 100.00$\to$100.00 (0.00) & -3.176$\to$-3.277 & 0.00 & 6.431$\to$6.754 & 2.294/0.158 & +0.805/0.0 & 5.329e-15 \\
+\texttt{pythia-2.8b} (\texttt{T}, 32, 2.78B, \texttt{2a259cdd96}) & 95.83$\to$93.75 (-2.08) & -1.811$\to$-1.836 & 3.12 & 5.969$\to$6.022 & 1.749/0.319 & +0.717/-25.0 & 2.665e-15 \\
+\texttt{stablelm-2-1\_6b} (\texttt{T}, 24, 1.64B, \texttt{f499ead74c}) & 87.50$\to$81.25 (-6.25) & -1.048$\to$-0.929 & 10.42 & 5.711$\to$5.169 & 1.788/0.604 & +0.428/-16.7 & 3.553e-15 \\
+\texttt{Zamba2-1.2B}$^*$ (\texttt{H}, 38, 1.22B$^*$, \texttt{6b05bf29d1}) & 100.00$\to$98.96 (-1.04) & -2.522$\to$-2.867 & 0.00 & 7.257$\to$6.345 & 3.665/0.286 & +0.976/0.0 & 3.553e-15 \\
+\texttt{LFM2-1.2B} (\texttt{H}, 16, 1.17B, \texttt{40f3da0d01}) & 84.38$\to$82.29 (-2.08) & -1.998$\to$-1.487 & 9.38 & 6.136$\to$6.614 & 0.529/0.093 & +0.905/-8.3 & 2.665e-15 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[h!]
+\centering\scriptsize
+\caption{Orthogonal $2^3$ Yates ANOVA ($G=15$, $df=14$; canonical JSON \texttt{p\_holm\_7} rounded for presentation as \texttt{H7t}; \texttt{H7f} = \texttt{Holm(7)} on stored 6-dp flip $p$). \texttt{FP16 R} \texttt{A$\times$B$\times$C}: stored adjusted value rounded to \texttt{0.0}; raw $p_t=9.426\times 10^{-14}$ (expected Holm-7 $\approx 6.60\times 10^{-13}$). Parseval/$R_{\mathrm{int}}$ residuals: \texttt{FP16 Acc} $1.421\times 10^{-13}/2.842\times 10^{-14}$, \texttt{FP16 S} $6.661\times 10^{-16}/4.441\times 10^{-16}$, \texttt{FP16 R} $1.776\times 10^{-15}/2.665\times 10^{-15}$, \texttt{NF4 S} $2.220\times 10^{-16}/8.882\times 10^{-16}$.}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Effect / Share ($G=15$) & \texttt{FP16 Acc\%} (\texttt{H7t/H7f}) & \texttt{FP16 S} (\texttt{H7t/H7f}) & \texttt{FP16 R} (\texttt{H7t/H7f}) & \texttt{NF4 S} (\texttt{H7t/H7f}) \\
+\midrule
+\texttt{SS Mains / Inter.} & 64.92\% / 35.08\% & 79.83\% / 20.17\% & 72.89\% / 27.11\% & 81.14\% / 18.86\% \\
+\textbf{\texttt{Main A} (Explicit)} & \textbf{+5.0695} (.020674/.023436) & \textbf{-0.3482} (.025606/.013430) & -0.1105 (.764659/.748719) & \textbf{-0.3663} (.026631/.017088) \\
+\textbf{\texttt{Main B} (Fillers)} & -3.3571 (.396795/.387696) & \textbf{-0.5029} (.025606/.023805) & \textbf{-1.3296} (4.626e-6/.000427) & \textbf{-0.5874} (.010019/.008545) \\
+\textbf{\texttt{Main C} (Anchor)} & \textbf{+5.1161} (.044955/.006839) & \textbf{-0.4507} (.002145/.004758) & \textbf{-0.3454} (.008843/.009032) & \textbf{-0.4007} (.000181/.000427) \\
+\texttt{A$\times$B} & +3.4492 (.225093/.218752) & \textbf{-0.2369} (.011215/.013430) & +0.0489 (.764659/.748719) & \textbf{-0.1841} (.027422/.026916) \\
+\texttt{A$\times$C} & -2.0606 (.333278/.339843) & +0.1081 (.153385/.142090) & \textbf{-0.3850} (1.134e-7/.000427) & +0.0839 (.407761/.405274) \\
+\texttt{B$\times$C} & -0.2080 (.907665/.933105) & +0.0312 (.706258/.701355) & -0.0138 (.845613/.867798) & +0.0557 (.529922/.527954) \\
+\texttt{A$\times$B$\times$C} & -4.2353 (.088549/.114745) & \textbf{+0.2776} (.002145/.002989) & \textbf{-0.7453} ($<$1e-12/.000427) & \textbf{+0.3236} (.000118/.000732) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[h!]
+\centering\scriptsize
+\caption{\texttt{LOFO-CV} \texttt{Joint Holm(12)} ($G=15$, Ridge $\lambda=10^{-2}$, \textbf{2-feature \texttt{FP16}-only calibration vector $[\Delta K_u,\Delta K_s]$}). Point predictions are family-held-out (zero target-label leakage into $\hat{y}_{\mathrm{te}}$); $90\%$ coverages are retrospective cross-fitted residual diagnostics (not nested split-conformal). \texttt{stale\_S} rejects 4/12 (\texttt{Yates-152} vs \texttt{B0/B2/B3/B5}); \texttt{Acc\%} rejects 0/12. Overlapping folds render fold sign-flip $p$ approximate cluster-permutation checks.}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Predictor & $S$: \texttt{Y152} $Q^2$ (\texttt{MAE}/$\rho$, \texttt{H12}) & $S$: \texttt{A304} $Q^2$ (\texttt{MAE}/$\rho$, \texttt{H12}) & \texttt{Acc\%}: \texttt{Y152} $Q^2$ (\texttt{MAE}/$\rho$, \texttt{H12}) & \texttt{Acc\%}: \texttt{A304} $Q^2$ (\texttt{MAE}/$\rho$, \texttt{H12}) \\
+\midrule
+\textbf{\texttt{omri\_eff\_rev}} ($[\Delta K_u,\Delta K_s]$) & \textbf{0.4857} (.565/.7638, ref) & 0.3034 (.686/.6169, ref) & 0.3912 (10.035/.5948, ref) & 0.2119 (11.985/.4003, ref) \\
+\texttt{B4} (\texttt{stale\_echo\_only\_kl}) & 0.4103 (.604/.6827, .469666) & 0.2603 (.719/.5564, .469666) & 0.2497 (11.350/.4376, .388367) & 0.1242 (13.058/.2655, .564941) \\
+\texttt{B1} (\texttt{lag + interf}) & 0.1486 (.731/.2563, .123047) & 0.1566 (.758/.2737, .469666) & 0.0358 (13.424/.0169, .222656) & 0.0153 (14.135/-.0017, .591064) \\
+\texttt{B5} (\texttt{full\_vocab\_update\_kl}) & 0.0072 (.827/-.0161, \textbf{.004944}) & -0.0087 (.881/-.1170, .123047) & 0.0648 (13.510/.1627, .564941) & 0.0343 (14.188/.0986, .591064) \\
+\texttt{B2} (\texttt{metadata}) & -0.1044 (.863/-.0734, \textbf{.000732}) & 0.0430 (.855/.1893, .148315) & -0.0065 (13.522/.0887, .591064) & 0.1267 (13.022/.3261, .591064) \\
+\texttt{B3} (\texttt{competence}) & 0.0000 (.828/-.6389, \textbf{.001343}) & 0.0000 (.876/-.5783, .148315) & 0.0000 (13.993/-.6963, .222656) & 0.0000 (14.451/-.6119, .591064) \\
+\texttt{B0} (\texttt{const\_mean}) & 0.0000 (.828/-.6389, \textbf{.001343}) & 0.0000 (.876/-.5783, .148315) & 0.0000 (13.993/-.6963, .222656) & 0.0000 (14.451/-.6119, .591064) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Class~III Boundary Analysis, Architecture Notes \& Practical Guidance}
+
+\noindent\fbox{\parbox{0.97\linewidth}{\textbf{Empirical \texttt{NF4} Revision Paradox \& Calibration Boundary:} Cohort-mean \texttt{Module B (NF4$-$FP16)} shows no \texttt{Holm(4)} rejection ($\Delta S=-0.1087$, CI95 $[-0.3919,0.1745]$, $p_{\mathrm{H4}}=1.000000$; $\Delta\mathrm{Acc}=-1.9673$\,pp rounded-cell [\texttt{10n/4p/1t}] vs $-1.9676$\,pp exact $k/96$ [\texttt{10n/3p/2t}: \texttt{mamba2\_ssm} \& \texttt{falcon3} tie], $p_{\mathrm{H4}}=1.000000$; $\Delta R=-0.1559$, $p_{\mathrm{H4}}=0.993408$; $\Delta\mathrm{Comp}=0.0000$\,pp; non-rejection does not establish equivalence), yet individual models swing from \textbf{$+29.17$\,pp (\texttt{granite-4.0-h-1b}: $67.71\%\to 96.88\%$, $S:-0.508\to -2.827$)} and \textbf{$+14.58$\,pp (\texttt{rwkv7-world-1.5B})} to \textbf{$-27.08$\,pp (\texttt{Qwen3-0.6B}: $75.00\%\to 47.92\%$)} (5 improved, 12 dropped, 2 tied). Re-measure \texttt{OMRI-MULTITURN} directly in the deployed precision rather than extrapolating from \texttt{FP16} probes.}}
+
+\medskip
+\noindent\textbf{Exploratory Group Means \& \texttt{Base/Instruct} Pairs:} Unweighted \texttt{FP16} means show \texttt{transformer\_kv} ($n=13$: \texttt{Acc} $88.14\%$, $S=-1.7614$, \texttt{Ovr} $9.94\%$, \texttt{Lag} $\Delta S=+1.4577$), \texttt{hybrid\_ssm\_attn} ($n=4$: $82.03\%$, $-1.6076$, $15.89\%$, $+1.0131$; \texttt{Zamba2-1.2B} $100.00\%/0.00\%$), and \texttt{pure\_o1\_state} ($n=2$: $65.62\%$, $-0.5990$, $31.25\%$, $+1.0068$). In paired checkpoints, \texttt{Qwen2.5-1.5B-Instruct} triples stale override relative to \texttt{Base} ($28.12\%$ vs $9.38\%$; \texttt{Acc} $70.83\%$ vs $89.58\%$), while \texttt{Qwen3-0.6B} drops from $75.00\%$ to $47.92\%$ under \texttt{NF4} (\texttt{Base}: $80.21\%\to 78.12\%$). Retrospective cross-fitted residual $90\%$ coverages on \texttt{omri\_eff\_rev} (not nested split-conformal) are $91.45\%$ (\texttt{Y152} $S$), $90.13\%$ (\texttt{A304} $S$), $90.13\%$ (\texttt{Y152} \texttt{Acc}), and $89.80\%$ (\texttt{A304} \texttt{Acc}). Note \texttt{B4} stale-echo KL alone accounts for most \texttt{stale\_S} predictability ($0.4103$ vs $0.4857$, $\Delta Q^2=+0.0754$, $p_{\mathrm{H12}}=0.469666$ NS), and unanimous \texttt{100.0\%} competence collapses \texttt{B3} identically to \texttt{B0}. Complete artifacts (\texttt{benchmarks/results/omri\_paper10\_multiturn\_mri\_empirical.json}, Consilium reviews, harness scripts \texttt{188}/\texttt{188b}) are archived inside \texttt{a-rk-on/omri}.
+
+\end{document}

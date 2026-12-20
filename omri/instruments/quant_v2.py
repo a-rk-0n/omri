@@ -8,8 +8,9 @@ Pure-NumPy, zero-external-database extensions over `OMRI-QUANT v1` (`quant_mri.p
      Conv / RWKV-7 TimeMix`) vs channel-mixer (`MLP / FFN / MoE / ChannelMix`) quantization
      fracture and quantifying cross-operator super-additivity `I_l = F_full - (F_attn + F_ffn)`.
   2. `select_operator_exact_byte_budget_fp16`:
-     Exact-byte greedy knapsack selecting `(layer_idx, op_kind)` submodules to keep in `FP16`
-     under a hard protected-parameter byte ceiling (`<= omri_top25_layer_fp16` bytes).
+     Deterministic greedy density selector protecting `(layer_idx, op_kind)` submodules in `FP16`
+     within one model-wide parameter ceiling using per-layer reference accounting (`<= max_fp16_numel`,
+     not an optimal 0/1 DP knapsack; ranks whatever float attributions are supplied).
   3. `compute_margin_calibration_diagnostics`:
      Per-trial `gold - rival` logit-margin collapse, fragile-margin flip-hazard curves,
      `CE-vs-argmax` divergence diagnostics, `Brier` score, and `ECE` (`10`-bin).
@@ -111,8 +112,9 @@ def select_operator_exact_byte_budget_fp16(
     ranking_mode: str = "shapley_density",
 ) -> Dict[str, Any]:
     """
-    Greedy exact-parameter-budget selector protecting `(layer_idx, op_kind)` submodules
-    in FP16 strictly within `<= max_fp16_numel` parameters (`0` extra bitrate advantage).
+    Deterministic greedy density selector protecting `(layer_idx, op_kind)` submodules in FP16
+    within one model-wide parameter ceiling using per-layer reference accounting (`<= max_fp16_numel`;
+    not an optimal 0/1 DP knapsack, and does not deduplicate tied parameters across layers).
 
     `ranking_mode`:
       - `"shapley_density"`: exact 2-player Shapley value per parameter (`phi_op / numel_op`);
@@ -169,13 +171,20 @@ def compute_margin_calibration_diagnostics(
     Computes `gold - rival` logit-margin collapse, flip/rescue dynamics, fragile-margin hazard
     buckets, Brier score, and 10-bin ECE explaining `CE` vs `argmax` divergence.
     """
+    if int(n_bins) < 1:
+        raise ValueError(f"n_bins must be >= 1, got {n_bins!r}")
+    n_bins_i = int(n_bins)
     m_ref = np.asarray(fp16_margins, dtype=np.float64)
     m_q = np.asarray(q_margins, dtype=np.float64)
     h_ref = np.asarray(fp16_hits, dtype=np.int64)
     h_q = np.asarray(q_hits, dtype=np.int64)
+    if m_ref.ndim != 1 or m_q.ndim != 1 or h_ref.ndim != 1 or h_q.ndim != 1:
+        raise ValueError("All margin and hit inputs must be 1-D arrays")
     n = int(m_ref.shape[0])
     if n == 0 or not (m_q.shape[0] == n and h_ref.shape[0] == n and h_q.shape[0] == n):
         raise ValueError("Mismatched or empty margin/hit arrays")
+    if not (np.all(np.isfinite(m_ref)) and np.all(np.isfinite(m_q))):
+        raise ValueError("Margin arrays must contain only finite values")
 
     dm = m_q - m_ref
     flips = int(np.sum((h_ref == 1) & (h_q == 0)))
@@ -205,20 +214,26 @@ def compute_margin_calibration_diagnostics(
     ece_val: Optional[float] = None
     brier_val: Optional[float] = None
     if q_top1_probs is not None:
-        p_arr = np.clip(np.asarray(q_top1_probs, dtype=np.float64), 0.0, 1.0)
+        p_arr = np.asarray(q_top1_probs, dtype=np.float64)
+        if p_arr.ndim != 1 or p_arr.shape[0] != n:
+            raise ValueError(f"q_top1_probs must be 1-D of length {n}, got shape {p_arr.shape}")
+        if not np.all(np.isfinite(p_arr)):
+            raise ValueError("q_top1_probs must contain only finite values")
+        p_arr = np.clip(p_arr, 0.0, 1.0)
         brier_val = round(float(np.mean((p_arr - h_q.astype(np.float64)) ** 2)), 5)
         ece_acc = 0.0
-        for b in range(n_bins):
-            lo_b = b / float(n_bins)
-            hi_b = (b + 1) / float(n_bins)
-            mb = (p_arr >= lo_b) & (p_arr < hi_b if b < n_bins - 1 else p_arr <= hi_b)
+        for b in range(n_bins_i):
+            lo_b = b / float(n_bins_i)
+            hi_b = (b + 1) / float(n_bins_i)
+            mb = (p_arr >= lo_b) & (p_arr < hi_b if b < n_bins_i - 1 else p_arr <= hi_b)
             cb = int(np.sum(mb))
             if cb > 0:
                 ece_acc += (cb / float(n)) * abs(float(np.mean(h_q[mb])) - float(np.mean(p_arr[mb])))
         ece_val = round(ece_acc, 5)
 
-    return {
+    out_diag: Dict[str, Any] = {
         "n_trials": n,
+        "n_bins": n_bins_i,
         "mean_fp16_margin": round(float(np.mean(m_ref)), 4),
         "mean_quant_margin": round(float(np.mean(m_q)), 4),
         "mean_margin_shift": round(float(np.mean(dm)), 4),
@@ -233,6 +248,10 @@ def compute_margin_calibration_diagnostics(
         if flips > 0
         else 0.0,
         "brier_top1_score": brier_val,
-        "ece_10bin": ece_val,
+        "ece_value": ece_val,
+        f"ece_{n_bins_i}bin": ece_val,
         "hazard_buckets": buckets,
     }
+    if n_bins_i == 10:
+        out_diag["ece_10bin"] = ece_val
+    return out_diag
