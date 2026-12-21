@@ -1,0 +1,68 @@
+{
+  "prespec_id": "OMRI_PAPER13_KVCACHE_COMPETENT_2K_V118",
+  "status": "INTERNALLY_PRE_SPECIFIED_BEFORE_GPU_SWEEP",
+  "disclosure": "Logged via 9-model multi-vendor Design Consilium and SHA-256 pinned locally prior to GPU execution; NOT an OSF/AsPredicted third-party timestamped registration.",
+  "design_consilium_source": "results/sprint3_live/omri_paper13_design_consilium.json",
+  "design_consilium_vote": "9-0 unanimous VOTE: A — OMRI-KVCACHE-COMPETENT-2K",
+  "cohort": {
+    "n_models": 19,
+    "n_lineages_G": 15,
+    "strata": {"G_kv": 10, "G_hyb": 3, "G_0kv": 2}
+  },
+  "prompt_protocol": {
+    "template": "Balanced 4-shot two-record active-selector revision (2 A, 2 B exemplars) + neutral filler (Log: ok. / Notes: ok.)",
+    "pair_invariant": "Hamming==1, dL==0, exact Counter multiset outside patched selector token",
+    "semantic_scope": "Measures selector-conditioned active-record selection/revision, NOT chronological overwrite",
+    "splits": {"n_gate_pairs_per_T": 32, "n_eval_pairs_per_T": 32, "disjoint": true},
+    "competence_gate": {"native_fp_min_k_u_of_64": 45, "threshold_pct": 70.3125, "primary_stratum": "G_comp", "min_lineages_for_confirmatory": 7}
+  },
+  "context_tiers": {
+    "T_short": 512,
+    "T_long": 1536,
+    "late_buffer_tokens": 128,
+    "early_fact_offset_tokens": 160,
+    "swa_probe_model": "unsloth/gemma-3-1b-pt (sliding_window=512, 22 sliding + 4 full attention, native FP32)"
+  },
+  "interventions": {
+    "kivi_params": {"bits_confirmatory": 4, "bits_exploratory": 2, "group_size": 32, "residual_len": 32},
+    "factorial_2x2_axes": {
+      "Q00_kivi": ["per_channel", "per_token"],
+      "Q10_both_tok": ["per_token", "per_token"],
+      "Q01_both_ch": ["per_channel", "per_channel"],
+      "Q11_reversed": ["per_token", "per_channel"]
+    },
+    "bitwise_single_axis_controls": ["k_only_int4_v_untouched", "v_only_int4_k_untouched"],
+    "matched_byte_eviction": ["streaming", "h2o", "snapkv"],
+    "byte_matching_rule": "evict_bytes <= compute_kivi_exact_byte_budget(Q00)['kivi_bytes'] (payload + FP16 scale/ZP + r_keep)"
+  },
+  "confirmatory_statistics": {
+    "endpoint": "delta_S = S_arm - S_native (S = log P(V_stale) - log P(V_updated)) at T_long=1536 LATE, INT4, lineage-averaged on G_comp",
+    "test": "Exact 2-sided 2^G magnitude-weighted sign-flip permutation, Holm(3), alpha=0.05",
+    "hypotheses": [
+      "H1_K_axis: Q10 (K_tok+V_tok) - Q00 (KIVI K_ch+V_tok)",
+      "H2_V_axis: Q01 (K_ch+V_ch) - Q00 (KIVI K_ch+V_tok)",
+      "H3_Evict_vs_Quant: SnapKV (matched bytes) - Q00 (KIVI-INT4)"
+    ],
+    "tost_equivalence_Q00_vs_native": {
+      "type": "Intersection-union TOST (both S and Acc% must fall strictly inside 90% paired CI AND p_tost_max < 0.05)",
+      "delta_eq_S_nats": 0.10,
+      "delta_eq_Acc_pp": 3.0
+    }
+  },
+  "prediction": {
+    "nested_conformal": "DROPPED (n_cal=5 vacuous rank in #12)",
+    "method": "Ordinary lineage LOFO-CV Ridge, fixed pre-specified lambda=1.0 vs B0..B3"
+  },
+  "hard_preflight_assertions": [
+    "eager attention_implementation only for H2O/SnapKV with output_attentions is not None and finite sum~1",
+    "audit_eviction_policy_non_degeneracy DEGENERATE_BASELINE == False",
+    "peak allocated VRAM < 13.5 GiB at T=1536 eager batch=1 on largest 3B model",
+    "bitwise torch.equal on untouched axis in k_only/v_only and tail [t_quant:]",
+    "max_noop_diff == 0.0 on G_0kv (mamba2-1.3b-hf, rwkv7-world-1.5B)"
+  ],
+  "pilot_amendments_pre_compression": [
+    "1. dtype: switched attention-bearing models from float16 to bfloat16 under attn_implementation='eager' after Qwen2.5-1.5B-Instruct T4 pilot caught transformers 5.24 eager+fp16 NaN overflow at T>=495 (whereas eager+bfloat16 matched sdpa+fp16 logits 26.75 vs 26.72 with zero overflow and identical 2 B/param VRAM). gemma-3-1b-pt stays native float32; mamba2/rwkv7 stay float16.",
+    "2. LATE filler placement: moved neutral 'Notes:' padding BEFORE the 4-shot instruction block on LATE splits (keeping facts strictly flushed into [0, t_quant) and inside gemma-3 sliding_window=512) after native-only pilot gate showed short=48/64 vs long=35/64 (0 compressed arm logits observed prior to amendment).",
+    "3. Diverse neutral log filler: replaced monotonous ' ok'*N repetition padding (which poisoned Qwen2.5-1.5B-Instruct induction heads at T=1536, collapsing native long gate to 5/64!) with diverse neutral archival log lines ('[e000] telemetry->broker nominal.', zero overlap with _VALUE_POOL) + minimal 1-token final parity pad, and documented upfront before running the 19-model cohort."
+  ]
+}

@@ -22,13 +22,13 @@ jobs:
         run: |
           rm -rf dist
           python -m pip install --upgrade build numpy
-          python -m unittest -v tests/test_omri_v1_0_6.py
+          python -B -m unittest -v tests/test_omri_suite.py
           python - << 'PY'
           import pathlib, re
           p = pathlib.Path("pyproject.toml")
           t = p.read_text("utf-8")
           t = re.sub(r'^name\s*=.*', 'name = "open-llm-mri"', t, count=1, flags=re.M)
-          t = re.sub(r'^description\s*=.*', 'description = "OMRI (Open LLM MRI) v1.1.7 — Compatibility package for omri (OMRI-KVCACHE-FRACTURE, OMRI-ABSTENTION, OMRI-MULTITURN, QUANT v2, 8 instruments, Forensics, Auto-Slim, Transplant, Atlas-Multi, SARIF & MCP). Prefer: pip install omri."', t, count=1, flags=re.M)
+          t = re.sub(r'^description\s*=.*', 'description = "OMRI (Open LLM MRI) v1.1.8 — Compatibility package for omri (OMRI-KVCACHE-COMPETENT-2K, OMRI-KVCACHE-FRACTURE, OMRI-ABSTENTION, OMRI-MULTITURN, QUANT v2, 8 instruments, Forensics, Auto-Slim, Transplant, Atlas-Multi, SARIF & MCP). Prefer: pip install omri."', t, count=1, flags=re.M)
           p.write_text(t, "utf-8")
           PY
           python -m build

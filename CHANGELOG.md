@@ -1,7 +1,23 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8`).
+
+---
+
+## [`1.1.8`] — 2026-12-21
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending mint (previous `v1.1.7`: [`10.5281/zenodo.25478027`](https://doi.org/10.5281/zenodo.25478027))
+
+### Added (Preprint #13: `OMRI-KVCACHE-COMPETENT-2K` — `49` Python Modules)
+- **`omri/instruments/kv_competent_mri.py` (`--kv-competent-mri`, `--kv-competent-jsonl`):** Pure-NumPy single-axis KV-axis factorial & matched-byte eviction tomography suite accompanying self-deposited **Preprint #13 (`OMRI-KVCACHE-COMPETENT-2K`)**:
+  - Balanced 4-shot two-record active-selector revision generator (`build_kv_competent_items`, `Hamming == 1`, `dL == 0`, diverse neutral archival log filler, disjoint `gate` / `eval` splits, `T_short=512 LATE`, `T_long=1536 LATE`, `T_long=1536 EARLY` SWA-boundary probe);
+  - Complete `2x2` single-axis KV-quantization factorial (`apply_single_axis_kv_qdq`: `Q00 KIVI`, `Q10 K_tok+V_tok`, `Q01 K_ch+V_ch`, `Q11 K_tok+V_ch`) plus bitwise-untouched `k_only` / `v_only` native-partner controls;
+  - Exact matched-byte eviction parity (`compute_matched_byte_eviction_keep_len` vs `compute_kivi_exact_byte_budget`: payload + FP16 scale/ZP metadata + residual tail `r_keep`) for `StreamingLLM`, `H2O`, and `SnapKV` (`compute_eviction_keep_indices`, prohibiting silent SDPA `attentions=None` fallbacks);
+  - Confirmatory `Holm(3)` (exact 2-sided `2^G` magnitude-weighted sign-flip with automatic `<7`-lineage downgrade), intersection-union `TOST` equivalence (`±0.10 nats`, `±3.0 pp`, `90%` paired CIs), clean ordinary lineage `LOFO-CV` (`lambda = 1.0`, dropping vacuous `n_cal=5` conformal claims), `run_kv_competent_mri_suite`, and `audit_custom_kv_competent_jsonl`.
+- **Upcaster, Test Alias & Suite (`21/21`):**
+  - Added `upcast_report_to_v118` (retaining `v117..v106/v120` backward-compatible aliases) and wired `--kv-competent-mri` / `--kv-competent-jsonl` into `omri/cli.py`.
+  - Added canonical test-suite alias `tests/test_omri_suite.py` (pointing to `tests/test_omri_v1_0_6.py`, expanded to **`21/21 OK`** via `test_21_paper13_kv_competent_single_axis_and_eviction`) and updated CI workflow to invoke `tests/test_omri_suite.py`.
 
 ---
 

@@ -1,0 +1,83 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=12mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,hyperref,longtable}
+\title{OMRI-KVCACHE-COMPETENT-2K: Exploratory Isolation of Key-Axis Sensitivity in KIVI via a $2\times 2$ Single-Axis KV-Cache Quantization Factorial and Nominal Matched-Byte Token Eviction}
+\author{Mike Mantush (ORCID 0009-0004-8539-6661), Arkon Research}
+\date{December 21, 2026 (Self-Deposited Scientific Preprint, OMRI v1.1.8)}
+\begin{document}
+\maketitle
+\begin{abstract}
+Companion archival LaTeX manuscript to Preprint \#13 (\texttt{OMRI v1.1.8}, Concept DOI \texttt{10.5281/zenodo.25320884}). Across 19 open-weight models ($G=15$ convenience-cohort lineages; 16 bfloat16, 1 float32 SWA, 2 float16 zero-KV; 31,505 deterministic Tesla T4 forward calls; max chain-rule error $8.882e-15$ nats; max VRAM $11.835$ GiB; $0.0$ drift on $G_{0\mathrm{kv}}=2$), only 1/19 models (\texttt{microsoft/Phi-4-mini-instruct}, gates 50/64 and 46/64) cleared the dual-length $\ge 45/64$ competence gate, triggering automatic downgrade ($|G_{\mathrm{comp}}|=1<7$); no confirmatory family exists. Descriptive post-downgrade Holm(3) on $G_{\mathrm{kv}}=10$ $\Delta S$ rejects 0/3; TOST on $G_{\mathrm{kv}}=10$ is INCONCLUSIVE (while $G_{\mathrm{kv}+\mathrm{hyb}}=13$ is a non-robust knife-edge pass, $p=0.0493$). In exploratory $T=1536$ LATE exact $2^G$ full-vocabulary KL analyses, $Q_{10}-Q_{00}$ increases KL on 10/10 $G_{\mathrm{kv}}$ lineages (mean $+0.6025$, median $+0.0358$ nats, $k_{2s}=2/1024$, $p=0.001953$; log-ratio $2/1024$) vs. mean $+0.0069$ / median $+0.0054$ nats for $Q_{01}-Q_{00}$; $\Delta\mathrm{Acc}$ is non-significant ($p=0.4219$). Bitwise $k\_only4-v\_only4$ is positive at $T=1536$ LATE (10/10 $G_{\mathrm{kv}}$, 13/13 $G_{\mathrm{kv}+\mathrm{hyb}}$) but non-significant at $T=512$ LATE ($p=0.2480$ / $p=0.0530$). Nominal full-history byte parity (metadata in native dtype; pythia $D=80$ uses per-head $g_v=80$) yields 0/0 B/layer slack on 16/17 models (15 BF16: 182/502; FP32 gemma-3: 122/314, $1.82\times$ physically generous on 22 sliding layers at $T=1536$) and 0/8,192 B/layer (0.17\%) on pythia-2.8b (173/473). Self-deposited scientific preprint; not externally peer reviewed.
+\end{abstract}
+\section{Table 1A: Single-Axis $2\times 2$ Factorial (17 Attention Models, $T_{\mathrm{long}}=1536$ LATE)}
+{\scriptsize\begin{longtable}{lcccccccccc}
+\toprule
+Model & Str & Gate & Nat & Q00 & Q10 (ratio) & Q01 & Q11 & k\_only & v\_only & K-sh \\
+\midrule
+\texttt{gemma-3-1b-pt}\textsuperscript{\dag} & KV & 0/4 & 1.6\% & 0.0109 & 0.0398 (3.67$\times$) & 0.0101 & 0.0382 & 0.0079 & 0.0021 & 79.2\% \\
+\texttt{Llama-3.2-3B} & KV & 39/32 & 56.2\% & 0.0132 & 0.0297 (2.25$\times$) & 0.0207 & 0.0386 & 0.0137 & 0.0051 & 72.6\% \\
+\texttt{Qwen2.5-3B} & KV & 5/13 & 23.4\% & 0.0368 & 0.5846 (15.87$\times$) & 0.0377 & 1.0079 & 0.0301 & 0.0063 & 82.8\% \\
+\texttt{Falcon3-3B-Base} & KV & 36/29 & 48.4\% & 0.0059 & 0.0200 (3.38$\times$) & 0.0092 & 0.0193 & 0.0045 & 0.0018 & 71.1\% \\
+\texttt{pythia-2.8b}\textsuperscript{\ddag} & KV & 20/9 & 25.0\% & 0.1297 & 0.8025 (6.19$\times$) & 0.1246 & 0.8662 & 0.1215 & 0.1023 & 54.3\% \\
+\texttt{Phi-4-mini-instruct}* & KV & 50/46 & 73.4\% & 0.0188 & 0.0613 (3.27$\times$) & 0.0388 & 0.0669 & 0.0139 & 0.0065 & 68.3\% \\
+\texttt{Qwen2.5-1.5B} & KV & 19/26 & 35.9\% & 0.0223 & 6.1787 (277.26$\times$) & 0.0289 & 6.3545 & 0.0215 & 0.0066 & 76.6\% \\
+\texttt{Qwen2.5-1.5B-Instruct} & KV & 35/39 & 65.6\% & 0.0433 & 7.7636 (179.38$\times$) & 0.0415 & 8.6343 & 0.0368 & 0.0099 & 78.8\% \\
+\texttt{SmolLM2-1.7B} & KV & 24/8 & 12.5\% & 0.0109 & 0.0356 (3.28$\times$) & 0.0220 & 0.0431 & 0.0092 & 0.0029 & 76.3\% \\
+\texttt{stablelm-2-1\_6b} & KV & 30/30 & 40.6\% & 0.0207 & 0.1101 (5.33$\times$) & 0.0355 & 0.1127 & 0.0201 & 0.0048 & 80.7\% \\
+\texttt{OLMo-2-0425-1B} & KV & 11/10 & 20.3\% & 0.0138 & 0.0163 (1.19$\times$) & 0.0299 & 0.0243 & 0.0105 & 0.0027 & 79.8\% \\
+\texttt{Qwen3-0.6B-Base} & KV & 16/7 & 10.9\% & 0.0263 & 0.5212 (19.80$\times$) & 0.0332 & 0.5930 & 0.0212 & 0.0070 & 75.3\% \\
+\texttt{Qwen3-0.6B} & KV & 4/2 & 6.2\% & 0.0308 & 0.1859 (6.03$\times$) & 0.0241 & 0.1807 & 0.0107 & 0.0154 & 40.9\% \\
+\texttt{granite-4.0-h-350m} & HYB & 33/29 & 42.2\% & 0.1322 & 0.3372 (2.55$\times$) & 0.2235 & 0.4979 & 0.1335 & 0.0052 & 96.2\% \\
+\texttt{granite-4.0-h-1b} & HYB & 30/27 & 40.6\% & 0.0671 & 0.3269 (4.87$\times$) & 0.0566 & 0.3905 & 0.0590 & 0.0083 & 87.7\% \\
+\texttt{Zamba2-1.2B} & HYB & 2/21 & 32.8\% & 0.0165 & 0.0332 (2.01$\times$) & 0.0140 & 0.0329 & 0.0125 & 0.0034 & 78.6\% \\
+\texttt{LFM2-1.2B} & HYB & 5/0 & 0.0\% & 0.1223 & 0.1190 (0.97$\times$) & 0.0922 & 0.1085 & 0.0459 & 0.0316 & 59.2\% \\
+\bottomrule
+\end{longtable}}
+\section{Table 2A: Exact $2^{10}=1024$ Sign-Flip Contrasts ($G_{\mathrm{kv}}=10$, $T_{\mathrm{long}}=1536$ LATE)}
+{\scriptsize\begin{longtable}{lcccccc}
+\toprule
+Contrast & $\Delta S$ mean & +/- & $k/2^G$ ($p$) & KL mean & +/- & $k/2^G$ ($p$) \\
+\midrule
+Q10 - Q00 (K-axis | V\_tok) & +0.0912 & 7+/3- & 366/1024 (0.357422) & +0.6025 & 10+/0- & 2/1024 (0.001953) \\
+Q11 - Q01 (K-axis | V\_ch) & +0.1070 & 7+/3- & 320/1024 (0.312500) & +0.6573 & 9+/1- & 4/1024 (0.003906) \\
+Q01 - Q00 (V-axis | K\_ch) & +0.0329 & 7+/3- & 98/1024 (0.095703) & +0.0069 & 8+/2- & 34/1024 (0.033203) \\
+Q11 - Q10 (V-axis | K\_tok) & +0.0487 & 8+/2- & 122/1024 (0.119141) & +0.0617 & 8+/2- & 8/1024 (0.007812) \\
+k\_only4 - v\_only4 (bitwise ctrl) & +0.0086 & 6+/4- & 760/1024 (0.742188) & +0.0100 & 10+/0- & 2/1024 (0.001953) \\
+Q00\_kivi2 - Q00\_kivi4 (INT2 step) & +0.2269 & 6+/4- & 76/1024 (0.074219) & +0.5535 & 10+/0- & 2/1024 (0.001953) \\
+K main effect (0.5× sum) & +0.0991 & 7+/3- & 336/1024 (0.328125) & +0.6299 & 9+/1- & 4/1024 (0.003906) \\
+V main effect (0.5× sum) & +0.0408 & 8+/2- & 108/1024 (0.105469) & +0.0343 & 9+/1- & 4/1024 (0.003906) \\
+K×V interaction (0.5×DiD) & +0.0079 & 5+/5- & 312/1024 (0.304688) & +0.0274 & 4+/6- & 290/1024 (0.283203) \\
+SnapKV - Q00 (nominal B) & -0.0493 & 5+/5- & 402/1024 (0.392578) & +0.4690 & 3+/7- & 1018/1024 (0.994141) \\
+H2O - Q00 (nominal B) & -0.0274 & 3+/6-/1t & 132/1024 (0.128906) & +0.0457 & 2+/8- & 1022/1024 (0.998047) \\
+StreamingLLM - Q00 (nominal B) & -0.0302 & 4+/6- & 546/1024 (0.533203) & +0.0508 & 8+/2- & 16/1024 (0.015625) \\
+\bottomrule
+\end{longtable}}
+\section{Appendix A (Table 6): 19-Model Lineage Crosswalk, Per-Layer Byte Budgets and Invariant Ledger}
+{\scriptsize\begin{longtable}{lllccrrrrr}
+\toprule
+Model & Family & Rev10 & Dtype & Fwd & VRAM & Keep(S/L) & Slack(S/L) & ChainErr & NoOp \\
+\midrule
+\texttt{unsloth/gemma-3-1b-pt} & gemma3\_swa & 34a98bf3ea & float32 & 1808 & 6.696 & 122/314 & 0/0 & 8.88e-15 & -- \\
+\texttt{ibm-granite/granite-4.0-h-350m} & granite4\_hybrid & 3b17b717b8 & bfloat16 & 1808 & 1.741 & 182/502 & 0/0 & 2.66e-15 & -- \\
+\texttt{ibm-granite/granite-4.0-h-1b} & granite4\_hybrid & d18cca4c12 & bfloat16 & 1808 & 4.072 & 182/502 & 0/0 & 5.33e-15 & -- \\
+\texttt{Zyphra/Zamba2-1.2B} & zamba2\_hybrid & 6b05bf29d1 & bfloat16 & 1808 & 5.561 & 182/502 & 0/0 & 1.78e-15 & -- \\
+\texttt{LiquidAI/LFM2-1.2B} & lfm2\_hybrid & 40f3da0d01 & bfloat16 & 1808 & 4.074 & 182/502 & 0/0 & 3.55e-15 & -- \\
+\texttt{unsloth/Llama-3.2-3B} & llama32 & d4446454d8 & bfloat16 & 1808 & 10.984 & 182/502 & 0/0 & 3.55e-15 & -- \\
+\texttt{BlinkDL/rwkv7-world-1.5B} & rwkv7\_dplr & 2c0ebae3b3 & float16 & 384 & 10.398 & N/A & N/A & 0.00e+00 & 0.0 \\
+\texttt{Qwen/Qwen2.5-3B} & qwen25 & 3aab1f1954 & bfloat16 & 1808 & 9.453 & 182/502 & 0/0 & 2.66e-15 & -- \\
+\texttt{tiiuae/Falcon3-3B-Base} & falcon3 & 092c29e311 & bfloat16 & 1808 & 8.818 & 182/502 & 0/0 & 2.66e-15 & -- \\
+\texttt{EleutherAI/pythia-2.8b} & pythia & 2a259cdd96 & bfloat16 & 1808 & 11.514 & 173/473 & 0/8192 & 4.44e-15 & -- \\
+\texttt{microsoft/Phi-4-mini-instruct} & phi4\_longrope & cfbefacb99 & bfloat16 & 1808 & 11.835 & 182/502 & 0/0 & 7.11e-15 & -- \\
+\texttt{Qwen/Qwen2.5-1.5B} & qwen25 & 8faed761d4 & bfloat16 & 1808 & 5.284 & 182/502 & 0/0 & 3.55e-15 & -- \\
+\texttt{Qwen/Qwen2.5-1.5B-Instruct} & qwen25 & 989aa7980e & bfloat16 & 1808 & 5.284 & 182/502 & 0/0 & 7.11e-15 & -- \\
+\texttt{HuggingFaceTB/SmolLM2-1.7B} & smollm2 & effd688a12 & bfloat16 & 1808 & 9.482 & 182/502 & 0/0 & 7.11e-15 & -- \\
+\texttt{stabilityai/stablelm-2-1\_6b} & stablelm2 & f499ead74c & bfloat16 & 1808 & 9.504 & 182/502 & 0/0 & 2.66e-15 & -- \\
+\texttt{allenai/OLMo-2-0425-1B} & olmo2 & a1847dff35 & bfloat16 & 1808 & 6.001 & 182/502 & 0/0 & 2.66e-15 & -- \\
+\texttt{Qwen/Qwen3-0.6B-Base} & qwen3 & da87bfb608 & bfloat16 & 1808 & 5.138 & 182/502 & 0/0 & 5.33e-15 & -- \\
+\texttt{Qwen/Qwen3-0.6B} & qwen3 & c1899de289 & bfloat16 & 1808 & 5.138 & 182/502 & 0/0 & 2.66e-15 & -- \\
+\texttt{AntonV/mamba2-1.3b-hf} & mamba2\_ssm & 703e19a43f & float16 & 385 & 4.000 & N/A & N/A & 0.00e+00 & 0.0 \\
+\bottomrule
+\end{longtable}}
+\section{Provenance}
+Empirical SHA-256: \texttt{01b9567c1944230ea6ff07abaa4b195020b9ad43811740a5798e0c5c0925808f}; Sensitivity SHA-256: \texttt{1cf31f84384b64d284819f184bc75cac173de11952bae05979a5639648c28d09}; Prespec SHA-256: \texttt{5c8446c67b383adac10c067e9127df9b4e9ca387c1b7573f88844bcab8080820}; Source Bundle SHA-256: \texttt{29a032c9386727341759cae43c285436109b8b4a65f9c2badded112cf43c60f9}.
+\end{document}

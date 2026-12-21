@@ -1,0 +1,72 @@
+{
+  "suite": "OMRI v1.1.8 Clean-Room Tesla T4 Full-Suite Verification (21/21 Tests + KVCACHE-COMPETENT-2K + KVCACHE-FRACTURE + ABSTENTION + MULTITURN + QUANT v2 + 8 Instruments + Live F1-F6 Forensics + Auto-Slim + Transplant + Atlas-Multi + SARIF + MCP)",
+  "omri_version": "1.1.8",
+  "schema_version": "1.1.8",
+  "gpu_environment": {
+    "gpu_name": "Tesla T4",
+    "sm_capability": "sm_75",
+    "total_vram_mib": 14913,
+    "torch_version": "2.14.1+cu130",
+    "orphan_vms_remaining": 0
+  },
+  "unit_test_suite_21_of_21_passed": true,
+  "kv_competent_live_checks": {
+    "max_chain_rule_abs_err": 3.608224830031759e-16,
+    "item_pair_dl_max_abs": 0,
+    "all_eval_facts_flushed": true,
+    "k_only_v_bitwise_untouched": true,
+    "v_only_k_bitwise_untouched": true,
+    "kl_Q00_kivi4": 0.031206904257720117,
+    "kl_Q10_both_tok4": 0.503187604795746
+  },
+  "kv_fracture_live_checks": {
+    "max_chain_rule_abs_err": 4.944e-16,
+    "item_pair_dl_max_abs": 0,
+    "all_eval_facts_flushed": true
+  },
+  "abstention_live_checks": {
+    "max_chain_rule_abs_err": 4.996e-16,
+    "item_pair_dl_max_abs": 0,
+    "marker": "NONE",
+    "auroc": 0.792969
+  },
+  "multiturn_live_checks": {
+    "max_subspace_kl_chain_rule_err": 1.332e-15,
+    "total_tokens_spread_pct": 0.0
+  },
+  "binary_ci_gates": {
+    "zero_snapshot_drift_pass": true,
+    "zero_split_leakage_pass": true,
+    "non_degenerate_eviction_masks_pass": true,
+    "b32_vs_b1_causal_invariance_pass": true,
+    "strict_rfc8259_finite_json_pass": true,
+    "rag_kag_subspace_chain_rule_pass": true,
+    "cot_subspace_chain_rule_pass": true,
+    "agent_subspace_chain_rule_pass": true,
+    "quant_subspace_chain_rule_pass": true,
+    "quant_zero_restore_drift_pass": true,
+    "all_gates_passed": true
+  },
+  "total_unified_elapsed_sec": 187.55,
+  "live_forensics": {
+    "customs_verdict": "SUSPICIOUS_ANOMALIES",
+    "trust_score": 70.0,
+    "causality_probe": {
+      "effective_vocab_size": 151936,
+      "measured_white_noise_bpt": 20.43132,
+      "shannon_theoretical_floor_bpt": 17.2131,
+      "entropy_margin_bpt": 3.21822,
+      "future_perturbation_max_logit_diff": 0.0,
+      "shannon_bound_pass": true,
+      "future_invariance_pass": true,
+      "causality_verified": true
+    }
+  },
+  "omri_ci_cli_sarif_exit_codes": {
+    "pass_deploy": 0,
+    "block_violation": 2
+  },
+  "mcp_tools_count": 7,
+  "timestamp_utc": "2026-12-21T10:55:55Z",
+  "omri_source_bundle_sha256": "8de8e62df99ca7ed737e6cfb1e5fb3b666e9418f73a6aadfe2f2d2aeb7a18cb6"
+}

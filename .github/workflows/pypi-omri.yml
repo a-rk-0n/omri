@@ -22,7 +22,7 @@ jobs:
         run: |
           rm -rf dist
           python -m pip install --upgrade build numpy
-          python -m unittest -v tests/test_omri_v1_0_6.py
+          python -B -m unittest -v tests/test_omri_suite.py
           python - << 'PY'
           import pathlib, re
           p = pathlib.Path("pyproject.toml")

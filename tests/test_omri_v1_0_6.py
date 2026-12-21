@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.1.7 (`B01–B48`; Preprints `#1–#12`, KVCACHE-FRACTURE Live KV-vs-Weight Quantization & Flush Invariant, ABSTENTION Epistemic Self-Knowledge & Nested Conformal, MULTITURN Dialogue-State Revision, QUANT v2 Shapley/Selection/Margins, Forensics, Auto-Slim v1.1, Transplant, Atlas-Multi, SARIF & MCP).
+Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.1.8 (`B01–B49`; Preprints `#1–#13`, KVCACHE-COMPETENT-2K Single-Axis KV Factorial & Matched-Byte Eviction, KVCACHE-FRACTURE, ABSTENTION, MULTITURN, QUANT v2, Forensics, Auto-Slim v1.1, Transplant, Atlas-Multi, SARIF & MCP).
 """
 
 from __future__ import annotations
@@ -27,8 +27,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         import omri
         from omri import kv_scanner, scanner, unified_scanner  # noqa: F401
 
-        self.assertEqual(omri.__version__, "1.1.7")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.1.7")
+        self.assertEqual(omri.__version__, "1.1.8")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.1.8")
         self.assertEqual(sys.dont_write_bytecode, orig_bytecode_flag)
 
         omri_dir = REPO_ROOT / "omri"
@@ -701,9 +701,9 @@ class TestOMRIv106Suite(unittest.TestCase):
             upcast_report_to_v110,
         )
 
-        # 1. Legacy v1.0.6 -> v1.1.7 upcaster & unit-neutral factorial_anova schema
+        # 1. Legacy v1.0.6 -> v1.1.8 upcaster & unit-neutral factorial_anova schema
         up = upcast_report_to_v110({"suite_module": "omri_unified_scanner", "schema_version": "1.0.6"})
-        self.assertEqual(up["schema_version"], "1.1.7")
+        self.assertEqual(up["schema_version"], "1.1.8")
         self.assertEqual(up["upcasted_from_version"], "1.0.6")
 
         acc_cube = {
@@ -788,7 +788,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
             layer_stub = {"model_id": "synth/test-v110", "revision": "abc1234", "n_layers": 2, "total_parameters": 1000}
             u_bef = synthesize_unified_omri_report(layer_stub, rag_kag_mri_report=rk_suite)
-            self.assertEqual(u_bef["schema_version"], "1.1.7")
+            self.assertEqual(u_bef["schema_version"], "1.1.8")
             self.assertTrue(u_bef["binary_ci_gates"]["rag_kag_subspace_chain_rule_pass"])
             html_out = render_html_atlas(u_bef)
             self.assertIn("4. OMRI-RK: Counterfactual RAG Positional", html_out)
@@ -1827,7 +1827,7 @@ class TestOMRIv106Suite(unittest.TestCase):
             ],
         }
         plan = compile_omri_slim_plan(u_rep, tier="balanced_prod")
-        self.assertEqual(plan["instrument_version"], "1.1.7")
+        self.assertEqual(plan["instrument_version"], "1.1.8")
         self.assertGreater(plan["projected_server_footprint"]["kv_vram_savings_pct"], 50.0)
         self.assertIn("llama_cpp", plan["deployment_exports"])
         self.assertIn("vllm_profile", plan["deployment_exports"])
@@ -1991,7 +1991,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         mc5 = compute_margin_calibration_diagnostics([0.5, 2.0], [-0.2, 1.8], [1, 1], [0, 1], q_top1_probs=[0.5, 0.9], n_bins=5)
         self.assertIn("ece_5bin", mc5)
         self.assertNotIn("ece_10bin", mc5)
-        self.assertEqual(upcast_report_to_v115({"schema_version": "1.1.4"})["schema_version"], "1.1.7")
+        self.assertEqual(upcast_report_to_v115({"schema_version": "1.1.4"})["schema_version"], "1.1.8")
 
         # 2. Exact FP64 Theorem 1 chain rule & disjointness guard
         rng = np.random.default_rng(20261222)
@@ -2108,9 +2108,9 @@ class TestOMRIv106Suite(unittest.TestCase):
             upcast_report_to_v116,
         )
 
-        # 1. Schema upcaster v1.1.5 -> v1.1.7 (via backward-compat alias)
+        # 1. Schema upcaster v1.1.5 -> v1.1.8 (via backward-compat alias)
         up116 = upcast_report_to_v116({"schema_version": "1.1.5"})
-        self.assertEqual(up116["schema_version"], "1.1.7")
+        self.assertEqual(up116["schema_version"], "1.1.8")
         self.assertEqual(up116["upcasted_from_version"], "1.1.5")
 
         # 2. Theorem 1 exact FP64 disjoint subspace KL conservation & error guards
@@ -2275,9 +2275,9 @@ class TestOMRIv106Suite(unittest.TestCase):
             verify_kivi_fact_flush_invariant,
         )
 
-        # 1. Schema upcaster v1.1.6 -> v1.1.7 + neutral abstention kwarg hygiene
+        # 1. Schema upcaster v1.1.6 -> v1.1.8 + neutral abstention kwarg hygiene
         up117 = upcast_report_to_v117({"schema_version": "1.1.6"})
-        self.assertEqual(up117["schema_version"], "1.1.7")
+        self.assertEqual(up117["schema_version"], "1.1.8")
         self.assertEqual(up117["upcasted_from_version"], "1.1.6")
         self.assertEqual(YATES_ABSTENTION_GENERIC_FACTOR_NAMES[2], "C_Quantized_vs_Native")
         mini_abs = [
@@ -2429,6 +2429,149 @@ class TestOMRIv106Suite(unittest.TestCase):
         )
         self.assertTrue(cv_90["is_vacuous_infinite_bound"])
         self.assertIsNone(cv_90["nested_conformal_mean_2q_width"])
+
+    def test_21_paper13_kv_competent_single_axis_and_eviction(self) -> None:
+        import json
+        import re as _re
+        from collections import Counter
+        from omri import (
+            analyze_kv_competent_holm3_and_factorial,
+            apply_single_axis_kv_qdq,
+            audit_custom_kv_competent_jsonl,
+            build_kv_competent_items,
+            compute_eviction_keep_indices,
+            compute_matched_byte_eviction_keep_len,
+            compute_tost_equivalence_summary,
+            evaluate_kv_competent_ordinary_lofo,
+            upcast_report_to_v118,
+        )
+
+        # 1. Schema upcaster v1.1.7 -> v1.1.8
+        up118 = upcast_report_to_v118({"schema_version": "1.1.7"})
+        self.assertEqual(up118["schema_version"], "1.1.8")
+        self.assertEqual(up118["upcasted_from_version"], "1.1.7")
+
+        # 2. Exact matched-byte budget parity (evict_bytes <= kivi_bytes, slack < 1 token)
+        for t_len in (512, 1536):
+            bud = compute_matched_byte_eviction_keep_len(t_len, head_dim=128, bits=4, group_size=32, residual_len=32, fp_elem_bytes=2, num_kv_heads=4)
+            self.assertLessEqual(bud["evict_bytes"], bud["kivi_bytes"])
+            self.assertLess(bud["byte_slack"], bud["bytes_per_token"])
+            self.assertGreater(bud["kivi_savings_pct"], 50.0)
+
+        # 3. Single-axis bitwise-untouched controls & residual tail invariant (only if torch installed)
+        try:
+            import torch
+            rng_t = torch.Generator().manual_seed(20261228)
+            k_in = torch.randn(1, 2, 160, 64, generator=rng_t)
+            v_in = torch.randn(1, 2, 160, 64, generator=rng_t)
+            ko_k, vo_k, ek = apply_single_axis_kv_qdq(k_in, v_in, "per_channel", "per_token", bits=4, group_size=32, residual_len=32, mode="k_only")
+            self.assertTrue(torch.equal(vo_k, v_in))
+            self.assertTrue(torch.equal(ko_k[:, :, 128:, :], k_in[:, :, 128:, :]))
+            self.assertGreater(ek["k_rel_frob_err"], 0.0)
+            self.assertEqual(ek["v_rel_frob_err"], 0.0)
+
+            ko_v, vo_v, ev = apply_single_axis_kv_qdq(k_in, v_in, "per_channel", "per_token", bits=4, group_size=32, residual_len=32, mode="v_only")
+            self.assertTrue(torch.equal(ko_v, k_in))
+            self.assertTrue(torch.equal(vo_v[:, :, 128:, :], v_in[:, :, 128:, :]))
+            self.assertEqual(ev["k_rel_frob_err"], 0.0)
+            self.assertGreater(ev["v_rel_frob_err"], 0.0)
+
+            # Eviction index invariants & non-degeneracy vs SDPA None
+            attn = torch.softmax(torch.randn(1, 2, 160, 160, generator=rng_t), dim=-1)
+            k_st = compute_eviction_keep_indices("streaming", 160, 64, sink_keep=4)
+            k_h2 = compute_eviction_keep_indices("h2o", 160, 64, attn_matrix=attn, sink_keep=4)
+            k_sn = compute_eviction_keep_indices("snapkv", 160, 64, attn_matrix=attn, sink_keep=4, obs_window=16)
+            self.assertEqual(len(k_st), 64)
+            self.assertEqual(len(k_h2), 64)
+            self.assertEqual(len(k_sn), 64)
+            self.assertEqual(k_st, sorted(k_st))
+            self.assertEqual(k_h2, sorted(k_h2))
+            self.assertEqual(k_sn, sorted(k_sn))
+            self.assertNotEqual(k_st, k_h2)
+            with self.assertRaises(ValueError):
+                compute_eviction_keep_indices("h2o", 160, 64, attn_matrix=None)
+            with self.assertRaises(ValueError):
+                compute_eviction_keep_indices("snapkv", 160, 64, attn_matrix=None)
+        except ImportError:
+            pass
+
+        # 4. Balanced 4-shot Hamming==1, dL==0 selector twin generator & flush/SWA invariants
+        vocab: dict[str, int] = {"<unk>": 0}
+        def _enc(s: str) -> list[int]:
+            out = []
+            for tk in _re.findall(r"[A-Za-z0-9_]+|[^\sA-Za-z0-9_]", s):
+                if tk not in vocab:
+                    vocab[tk] = len(vocab)
+                out.append(vocab[tk])
+            return out
+
+        built = build_kv_competent_items(_enc, n_gate_pairs=4, n_eval_pairs=4, t_short=256, t_long=768, late_buffer_tokens=96, early_fact_offset_tokens=160, sliding_window=512, seed=20261228)
+        b_s = built["eval_short"][0]
+        self.assertEqual(len(b_s["prefix_ids"]), 256)
+        self.assertEqual(b_s["dl"], 0)
+        self.assertEqual(b_s["hamming_dist"], 1)
+        self.assertTrue(b_s["flush_invariant"]["all_facts_flushed_into_kivi_quantized_block"])
+        self.assertTrue(b_s["flush_invariant"]["all_facts_swa_resident"])
+        pos = b_s["selector_pos"]
+        self.assertEqual(
+            Counter(b_s["suffix_a_ids"][:pos] + b_s["suffix_a_ids"][pos + 1 :]),
+            Counter(b_s["suffix_b_ids"][:pos] + b_s["suffix_b_ids"][pos + 1 :]),
+        )
+        b_e = built["eval_long_early"][0]
+        self.assertEqual(len(b_e["prefix_ids"]), 768)
+        self.assertTrue(b_e["flush_invariant"]["all_facts_flushed_into_kivi_quantized_block"])
+        self.assertLess(max(b_e["fact_token_indices"]), 768 - 512 + 120)
+
+        # 5. Confirmatory Holm(3), TOST equivalence, downgrade <7 lineages, & ordinary LOFO (lam=1.0)
+        rows10 = [
+            {
+                "family_id": f"f{i}",
+                "dS_Q00": 0.01 * ((i % 3) - 1),
+                "dS_Q10": 0.40 + 0.02 * i,
+                "dS_Q01": 0.20 + 0.01 * i,
+                "dS_Q11": 0.90 + 0.03 * i,
+                "dS_SnapKV": 0.65 + 0.02 * i,
+                "dAcc_Q00_pp": 0.2 * ((i % 3) - 1),
+                "native_S": -3.0 + 0.1 * i,
+                "log_params": 9.0 + 0.1 * (i % 4),
+                "gqa_ratio": 4.0,
+                "qdq_k_err": 0.02 + 0.005 * i,
+                "qdq_v_err": 0.06 + 0.003 * i,
+                "target": 0.40 + 0.02 * i,
+            }
+            for i in range(10)
+        ]
+        res10 = analyze_kv_competent_holm3_and_factorial(rows10, delta_eq_s=0.10, delta_eq_acc_pp=3.0)
+        self.assertTrue(res10["confirmatory_powered_ge_7"])
+        self.assertEqual(res10["n_rejected"], 3)
+        self.assertEqual(res10["tost_Q00_vs_native"]["verdict"], "EQUIVALENT")
+
+        res5 = analyze_kv_competent_holm3_and_factorial(rows10[:5])
+        self.assertFalse(res5["confirmatory_powered_ge_7"])
+        self.assertEqual(res5["n_rejected"], 0)
+        self.assertEqual(res5["status"], "DOWNGRADED_DESCRIPTIVE_LT7_LINEAGES")
+
+        tost_bad = compute_tost_equivalence_summary([0.5, 0.6, 0.4, 0.7], [5.0, 6.0, 4.0, 8.0], delta_eq_s=0.10, delta_eq_acc_pp=3.0)
+        self.assertEqual(tost_bad["verdict"], "INCONCLUSIVE_OR_NON_EQUIVALENT")
+
+        lo = evaluate_kv_competent_ordinary_lofo(rows10, target_key="target", lam=1.0)
+        self.assertEqual(lo["lambda_fixed"], 1.0)
+        self.assertGreater(lo["predictors"]["B3_native_KV_qdq_err"]["q2_oof"], 0.90)
+
+        with tempfile.TemporaryDirectory() as td:
+            jl = pathlib.Path(td) / "kvc.jsonl"
+            jl.write_text(json.dumps({
+                "logits_ref": [0.0] * 16,
+                "logits_arm": [0.0, 1.0] + [0.0] * 14,
+                "updated_tid": 1,
+                "stale_tid": 2,
+                "prefix_len": 256,
+                "fact_indices": [100, 120],
+            }) + "\n", encoding="utf-8")
+            aud = audit_custom_kv_competent_jsonl(jl)
+            self.assertEqual(aud["n_records"], 1)
+            self.assertLessEqual(aud["max_chain_rule_abs_err"], 1e-13)
+            self.assertTrue(aud["all_facts_flushed"])
 
 
 if __name__ == "__main__":

@@ -15,10 +15,11 @@ python -m pip install -e ".[scan]"   # or `-e .` for the NumPy-only core
 
 ## Running Verification Checks
 
-1. **Python deterministic unit & property suite (`20/20`):**
+1. **Python deterministic unit & property suite (`21/21`):**
    ```bash
-   python -B -m unittest -v tests/test_omri_v1_0_6.py
+   python -B -m unittest -v tests/test_omri_suite.py
    ```
+   *(Historical alias `tests/test_omri_v1_0_6.py` remains intact for backward compatibility.)*
    The suite runs in pure `NumPy` environments and automatically enables `PyTorch`-backed checks when `torch` is installed.
 
 2. **AST / Python `3.10` compatibility & CLI smoke check:**
@@ -37,7 +38,7 @@ python -m pip install -e ".[scan]"   # or `-e .` for the NumPy-only core
 
 ## Scientific & Engineering Standards
 
-- **Strict sequential versioning:** Patch and minor releases increment strictly sequentially (`1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7`).
+- **Strict sequential versioning:** Patch and minor releases increment strictly sequentially (`1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8`).
 - **Zero silent fallbacks:** Report unsupported caches, dtype mismatches, and restore drifts explicitly (`OMRIError`, `CacheInspectionUnsupported`, `SnapshotRestoreError`, `IncompatibleReportsError`).
 - **Exact conservation laws:** Any new subspace `KL` instrument must prove `FP64` log-sum-exp conservation (`|KL_full - KL_reconstructed| <= 1e-9` nats) and exact `Delta_T == 0` token-count invariance on counterfactual patches.
 - **Zero external LLM-as-a-Judge:** Measurements remain deterministic and reproducible without calling third-party closed APIs.
