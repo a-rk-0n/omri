@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-OMRI (`Open LLM MRI`) v1.1.6 — Unified Mechanistic Layer, Live KV-Cache, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite.
+OMRI (`Open LLM MRI`) v1.1.7 — Unified Mechanistic Layer, Live KV-Cache, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite.
 
 Public API:
   - `run_unified_omri_scan`: Single-load 2-in-1 Layer + KV-Cache + Repair + Pareto + Task-Kernel + MLA/MoE scan
@@ -30,6 +30,7 @@ from .core.session import ModelSession
 from .core.snapshot import LiveCacheSnapshot, VerifiedSnapshot
 from .instruments.abstention_mri import (
     YATES_ABSTENTION_FACTOR_NAMES,
+    YATES_ABSTENTION_GENERIC_FACTOR_NAMES,
     analyze_abstention_yates_2x2x2_cohort,
     audit_custom_abstention_jsonl,
     build_abstention_yates_items,
@@ -39,6 +40,19 @@ from .instruments.abstention_mri import (
     evaluate_abstention_lofo_nested_conformal,
     run_abstention_mri_suite,
     score_abstention_logits_against_ref,
+)
+from .instruments.kv_fracture_mri import (
+    YATES_KV_FRACTURE_FACTOR_NAMES,
+    analyze_kv_fracture_yates_2x2x2_stratum,
+    apply_kivi_or_wrong_axis_to_tensors,
+    audit_custom_kv_fracture_jsonl,
+    build_kv_fracture_items,
+    compute_kivi_quantized_prefix_len,
+    decompose_kv_fracture_subspace_kl,
+    evaluate_kv_fracture_lofo_nested_conformal,
+    run_kv_fracture_mri_suite,
+    score_kv_fracture_logits_against_ref,
+    verify_kivi_fact_flush_invariant,
 )
 from .instruments.agent_mri import (
     YATES_AGENT_FACTOR_NAMES,
@@ -161,6 +175,7 @@ from .schema.upcast import (
     upcast_report_to_v114,
     upcast_report_to_v115,
     upcast_report_to_v116,
+    upcast_report_to_v117,
     upcast_report_to_v120,
 )
 
@@ -183,23 +198,28 @@ __all__ = [
     "VerifiedSnapshot",
     "YATES_8_CODES",
     "YATES_ABSTENTION_FACTOR_NAMES",
+    "YATES_ABSTENTION_GENERIC_FACTOR_NAMES",
     "YATES_AGENT_FACTOR_NAMES",
     "YATES_COT_FACTOR_NAMES",
+    "YATES_KV_FRACTURE_FACTOR_NAMES",
     "YATES_MULTITURN_FACTOR_NAMES",
     "YATES_QUANT_FACTOR_NAMES",
     "YATES_RAG_KAG_FACTOR_NAMES",
     "analyze_abstention_yates_2x2x2_cohort",
     "analyze_agent_yates_2x2x2_cohort",
     "analyze_cot_yates_2x2x2_cohort",
+    "analyze_kv_fracture_yates_2x2x2_stratum",
     "analyze_multiturn_yates_2x2x2_cohort",
     "analyze_quant_yates_2x2x2_cohort",
     "analyze_rag_kag_yates_2x2x2_cohort",
+    "apply_kivi_or_wrong_axis_to_tensors",
     "atomic_write_json",
     "audit_custom_abstention_jsonl",
     "audit_custom_agent_jsonl",
     "audit_custom_agent_traces",
     "audit_custom_cot_jsonl",
     "audit_custom_cot_traces",
+    "audit_custom_kv_fracture_jsonl",
     "audit_custom_multiturn_jsonl",
     "audit_custom_rag_kag_jsonl",
     "audit_custom_rag_kag_traces",
@@ -211,6 +231,7 @@ __all__ = [
     "build_cot_yates_2x2x2_cube_prompts",
     "build_harmonic_octave_w0",
     "build_kag_multihop_yates_cube_prompts",
+    "build_kv_fracture_items",
     "build_multiturn_yates_and_controls",
     "build_omri_model_atlas",
     "build_quant_mri_benchmark_prompts",
@@ -226,12 +247,14 @@ __all__ = [
     "compute_exact_auroc",
     "compute_focused_contest_kl",
     "compute_focused_contest_token_weights",
+    "compute_kivi_quantized_prefix_len",
     "compute_margin_calibration_diagnostics",
     "compute_two_player_shapley_operator_decomposition",
     "compute_yates_2x2x2_factorial_anova",
     "decompose_abstention_subspace_kl",
     "decompose_agent_subspace_kl",
     "decompose_cot_subspace_kl",
+    "decompose_kv_fracture_subspace_kl",
     "decompose_multihop_subspace_kl",
     "decompose_multiturn_subspace_kl",
     "decompose_quant_fracture_subspace_kl",
@@ -245,6 +268,7 @@ __all__ = [
     "evaluate_cot_yates_cell",
     "evaluate_forensic_customs_dossier",
     "evaluate_kag_multihop_cell",
+    "evaluate_kv_fracture_lofo_nested_conformal",
     "evaluate_multiturn_cell",
     "evaluate_multiturn_competence",
     "evaluate_multiturn_lomo_lofo_cv",
@@ -274,6 +298,7 @@ __all__ = [
     "run_agent_mri_suite",
     "run_cot_mri_suite",
     "run_hf_quant_mri_suite",
+    "run_kv_fracture_mri_suite",
     "run_live_forensics_scan",
     "run_mla_and_moe_mri",
     "run_multiturn_mri_suite",
@@ -286,6 +311,7 @@ __all__ = [
     "scan_rwkv7_pth_model",
     "scanner",
     "score_abstention_logits_against_ref",
+    "score_kv_fracture_logits_against_ref",
     "select_operator_exact_byte_budget_fp16",
     "select_quant_fragile_pillar_layers",
     "solve_worst_class_exact_byte_knapsack",
@@ -299,6 +325,8 @@ __all__ = [
     "upcast_report_to_v114",
     "upcast_report_to_v115",
     "upcast_report_to_v116",
+    "upcast_report_to_v117",
     "upcast_report_to_v120",
+    "verify_kivi_fact_flush_invariant",
     "write_npz_sidecar",
 ]

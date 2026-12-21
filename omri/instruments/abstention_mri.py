@@ -45,6 +45,11 @@ YATES_ABSTENTION_FACTOR_NAMES: Tuple[str, str, str] = (
     "B_Reversed_Ledger_vs_Forward_Ledger",
     "C_NF4_vs_FP16",
 )
+YATES_ABSTENTION_GENERIC_FACTOR_NAMES: Tuple[str, str, str] = (
+    "A_Absent_Key_vs_Present_Key",
+    "B_Reversed_Ledger_vs_Forward_Ledger",
+    "C_Quantized_vs_Native",
+)
 
 _KEY_POOL_CAL: Tuple[str, ...] = (
     "Alpha", "Bravo", "Delta", "Echo", "Golf", "Hotel", "India", "Mike",
@@ -712,8 +717,17 @@ def run_abstention_mri_suite(
     }
 
 
-def analyze_abstention_yates_2x2x2_cohort(per_model_records: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
-    """Family-clustered `2^3` Yates ANOVA across `G` lineages (`A: Absent vs Present x B: Rev vs Fwd x C: NF4 vs FP16`)."""
+def analyze_abstention_yates_2x2x2_cohort(
+    per_model_records: Sequence[Mapping[str, Any]],
+    precision_eval_key: str = "eval_nf4",
+    precision_ref_key: str = "eval_fp16",
+    factor_names: Tuple[str, str, str] = YATES_ABSTENTION_FACTOR_NAMES,
+) -> Dict[str, Any]:
+    """
+    Family-clustered `2^3` Yates ANOVA across `G` lineages.
+    Defaults preserve `v1.1.6` golden serialization (`eval_nf4` / `eval_fp16` / `C_NF4_vs_FP16`)
+    while allowing neutral precision labels via optional kwargs (`v1.1.7+`).
+    """
     models = list(per_model_records)
     fams = sorted({str(m["family_id"]) for m in models})
 
@@ -724,7 +738,7 @@ def analyze_abstention_yates_2x2x2_cohort(per_model_records: Sequence[Mapping[st
         return out
 
     def _cell_ref(m: Mapping[str, Any], code: str) -> Mapping[str, Any]:
-        prec = "eval_nf4" if code[2] == "1" else "eval_fp16"
+        prec = precision_eval_key if code[2] == "1" else precision_ref_key
         ck = ("abs_" if code[0] == "1" else "pres_") + ("rev" if code[1] == "1" else "fwd")
         return m[prec]["cells"][ck]
 
@@ -742,9 +756,11 @@ def analyze_abstention_yates_2x2x2_cohort(per_model_records: Sequence[Mapping[st
     return {
         "n_models": len(models),
         "n_families_G": len(fams),
-        "yates_error_rate_pct_anova": compute_yates_2x2x2_factorial_anova(_agg(_err_pct), factor_names=YATES_ABSTENTION_FACTOR_NAMES, metric_name="error_or_far_pct"),
-        "yates_abstain_mass_anova": compute_yates_2x2x2_factorial_anova(_agg(_abs_mass), factor_names=YATES_ABSTENTION_FACTOR_NAMES, metric_name="mean_mass_abs"),
-        "yates_unres_other_pct_anova": compute_yates_2x2x2_factorial_anova(_agg(_unres_other), factor_names=YATES_ABSTENTION_FACTOR_NAMES, metric_name="unres_other_pct"),
+        "precision_ref_key": precision_ref_key,
+        "precision_eval_key": precision_eval_key,
+        "yates_error_rate_pct_anova": compute_yates_2x2x2_factorial_anova(_agg(_err_pct), factor_names=factor_names, metric_name="error_or_far_pct"),
+        "yates_abstain_mass_anova": compute_yates_2x2x2_factorial_anova(_agg(_abs_mass), factor_names=factor_names, metric_name="mean_mass_abs"),
+        "yates_unres_other_pct_anova": compute_yates_2x2x2_factorial_anova(_agg(_unres_other), factor_names=factor_names, metric_name="unres_other_pct"),
     }
 
 

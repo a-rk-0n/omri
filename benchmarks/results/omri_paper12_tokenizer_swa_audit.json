@@ -1,0 +1,931 @@
+{
+  "suite": "OMRI Preprint #12 Exhaustive 19-Tokenizer, KIVI Flush & SWA Residency Audit",
+  "n_models": 19,
+  "all_19_ok": true,
+  "all_19_dl0_exact": true,
+  "all_19_hamming1_exact": true,
+  "all_19_multiset_exact": true,
+  "all_19_swa_and_flushed": true,
+  "models": [
+    {
+      "model_id": "Qwen/Qwen2.5-1.5B",
+      "family_id": "qwen25",
+      "arch_group": "transformer_kv",
+      "ok": true,
+      "model_type": "qwen2",
+      "n_layers": 28,
+      "n_kv_heads": 2,
+      "sliding_window": null,
+      "layer_types_counts": {
+        "full_attention": 28
+      },
+      "max_position_embeddings": 131072,
+      "item_pair_dl_max_abs": 0,
+      "short_prefix_min_max": [
+        121,
+        121
+      ],
+      "long_prefix_min_max": [
+        249,
+        249
+      ],
+      "min_margin_to_residual_tokens": 41,
+      "n_eval_pairs_checked": 64,
+      "n_hamming1_exact": 64,
+      "n_multiset_outside_patch_exact": 64,
+      "all_swa_resident_and_flushed": true,
+      "keys_cal_8": [
+        "Alpha",
+        "Bravo",
+        "Delta",
+        "Echo",
+        "Golf",
+        "Hotel",
+        "India",
+        "Mike"
+      ],
+      "keys_eval_8": [
+        "Oscar",
+        "Victor",
+        "Atlas",
+        "East",
+        "West",
+        "North",
+        "South",
+        "Lake"
+      ],
+      "value_pool_count": 8
+    },
+    {
+      "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+      "family_id": "qwen25",
+      "arch_group": "transformer_kv",
+      "ok": true,
+      "model_type": "qwen2",
+      "n_layers": 28,
+      "n_kv_heads": 2,
+      "sliding_window": null,
+      "layer_types_counts": {
+        "full_attention": 28
+      },
+      "max_position_embeddings": 32768,
+      "item_pair_dl_max_abs": 0,
+      "short_prefix_min_max": [
+        121,
+        121
+      ],
+      "long_prefix_min_max": [
+        249,
+        249
+      ],
+      "min_margin_to_residual_tokens": 41,
+      "n_eval_pairs_checked": 64,
+      "n_hamming1_exact": 64,
+      "n_multiset_outside_patch_exact": 64,
+      "all_swa_resident_and_flushed": true,
+      "keys_cal_8": [
+        "Alpha",
+        "Bravo",
+        "Delta",
+        "Echo",
+        "Golf",
+        "Hotel",
+        "India",
+        "Mike"
+      ],
+      "keys_eval_8": [
+        "Oscar",
+        "Victor",
+        "Atlas",
+        "East",
+        "West",
+        "North",
+        "South",
+        "Lake"
+      ],
+      "value_pool_count": 8
+    },
+    {
+      "model_id": "Qwen/Qwen2.5-3B",
+      "family_id": "qwen25",
+      "arch_group": "transformer_kv",
+      "ok": true,
+      "model_type": "qwen2",
+      "n_layers": 36,
+      "n_kv_heads": 2,
+      "sliding_window": null,
+      "layer_types_counts": {
+        "full_attention": 36
+      },
+      "max_position_embeddings": 32768,
+      "item_pair_dl_max_abs": 0,
+      "short_prefix_min_max": [
+        121,
+        121
+      ],
+      "long_prefix_min_max": [
+        249,
+        249
+      ],
+      "min_margin_to_residual_tokens": 41,
+      "n_eval_pairs_checked": 64,
+      "n_hamming1_exact": 64,
+      "n_multiset_outside_patch_exact": 64,
+      "all_swa_resident_and_flushed": true,
+      "keys_cal_8": [
+        "Alpha",
+        "Bravo",
+        "Delta",
+        "Echo",
+        "Golf",
+        "Hotel",
+        "India",
+        "Mike"
+      ],
+      "keys_eval_8": [
+        "Oscar",
+        "Victor",
+        "Atlas",
+        "East",
+        "West",
+        "North",
+        "South",
+        "Lake"
+      ],
+      "value_pool_count": 8
+    },
+    {
+      "model_id": "Qwen/Qwen3-0.6B-Base",
+      "family_id": "qwen3",
+      "arch_group": "transformer_kv",
+      "ok": true,
+      "model_type": "qwen3",
+      "n_layers": 28,
+      "n_kv_heads": 8,
+      "sliding_window": null,
+      "layer_types_counts": {
+        "full_attention": 28
+      },
+      "max_position_embeddings": 32768,
+      "item_pair_dl_max_abs": 0,
+      "short_prefix_min_max": [
+        121,
+        121
+      ],
+      "long_prefix_min_max": [
+        249,
+        249
+      ],
+      "min_margin_to_residual_tokens": 41,
+      "n_eval_pairs_checked": 64,
+      "n_hamming1_exact": 64,
+      "n_multiset_outside_patch_exact": 64,
+      "all_swa_resident_and_flushed": true,
+      "keys_cal_8": [
+        "Alpha",
+        "Bravo",
+        "Delta",
+        "Echo",
+        "Golf",
+        "Hotel",
+        "India",
+        "Mike"
+      ],
+      "keys_eval_8": [
+        "Oscar",
+        "Victor",
+        "Atlas",
+        "East",
+        "West",
+        "North",
+        "South",
+        "Lake"
+      ],
+      "value_pool_count": 8
+    },
+    {
+      "model_id": "Qwen/Qwen3-0.6B",
+      "family_id": "qwen3",
+      "arch_group": "transformer_kv",
+      "ok": true,
+      "model_type": "qwen3",
+      "n_layers": 28,
+      "n_kv_heads": 8,
+      "sliding_window": null,
+      "layer_types_counts": {
+        "full_attention": 28
+      },
+      "max_position_embeddings": 40960,
+      "item_pair_dl_max_abs": 0,
+      "short_prefix_min_max": [
+        121,
+        121
+      ],
+      "long_prefix_min_max": [
+        249,
+        249
+      ],
+      "min_margin_to_residual_tokens": 41,
+      "n_eval_pairs_checked": 64,
+      "n_hamming1_exact": 64,
+      "n_multiset_outside_patch_exact": 64,
+      "all_swa_resident_and_flushed": true,
+      "keys_cal_8": [
+        "Alpha",
+        "Bravo",
+        "Delta",
+        "Echo",
+        "Golf",
+        "Hotel",
+        "India",
+        "Mike"
+      ],
+      "keys_eval_8": [
+        "Oscar",
+        "Victor",
+        "Atlas",
+        "East",
+        "West",
+        "North",
+        "South",
+        "Lake"
+      ],
+      "value_pool_count": 8
+    },
+    {
+      "model_id": "HuggingFaceTB/SmolLM2-1.7B",
+      "family_id": "smollm2",
+      "arch_group": "transformer_kv",
+      "ok": true,
+      "model_type": "llama",
+      "n_layers": 24,
+      "n_kv_heads": 32,
+      "sliding_window": null,
+      "layer_types_counts": null,
+      "max_position_embeddings": 8192,
+      "item_pair_dl_max_abs": 0,
+      "short_prefix_min_max": [
+        123,
+        123
+      ],
+      "long_prefix_min_max": [
+        251,
+        251
+      ],
+      "min_margin_to_residual_tokens": 40,
+      "n_eval_pairs_checked": 64,
+      "n_hamming1_exact": 64,
+      "n_multiset_outside_patch_exact": 64,
+      "all_swa_resident_and_flushed": true,
+      "keys_cal_8": [
+        "Alpha",
+        "Delta",
+        "Echo",
+        "Golf",
+        "Hotel",
+        "India",
+        "Mike",
+        "Mark"
+      ],
+      "keys_eval_8": [
+        "Oscar",
+        "Victor",
+        "Atlas",
+        "East",
+        "West",
+        "North",
+        "South",
+        "Lake"
+      ],
+      "value_pool_count": 8
+    },
+    {
+      "model_id": "unsloth/Llama-3.2-3B",
+      "family_id": "llama32",
+      "arch_group": "transformer_kv",
+      "ok": true,
+      "model_type": "llama",
+      "n_layers": 28,
+      "n_kv_heads": 8,
+      "sliding_window": null,
+      "layer_types_counts": null,
+      "max_position_embeddings": 131072,
+      "item_pair_dl_max_abs": 0,
+      "short_prefix_min_max": [
+        121,
+        121
+      ],
+      "long_prefix_min_max": [
+        249,
+        249
+      ],
+      "min_margin_to_residual_tokens": 41,
+      "n_eval_pairs_checked": 64,
+      "n_hamming1_exact": 64,
+      "n_multiset_outside_patch_exact": 64,
+      "all_swa_resident_and_flushed": true,
+      "keys_cal_8": [
+        "Alpha",
+        "Bravo",
+        "Delta",
+        "Echo",
+        "Golf",
+        "Hotel",
+        "India",
+        "Mike"
+      ],
+      "keys_eval_8": [
+        "Oscar",
+        "Victor",
+        "Atlas",
+        "East",
+        "West",
+        "North",
+        "South",
+        "Lake"
+      ],
+      "value_pool_count": 8
+    },
+    {
+      "model_id": "unsloth/gemma-3-1b-pt",
+      "family_id": "gemma3_swa",
+      "arch_group": "transformer_kv",
+      "ok": true,
+      "model_type": "gemma3_text",
+      "n_layers": 26,
+      "n_kv_heads": 1,
+      "sliding_window": 512,
+      "layer_types_counts": {
+        "sliding_attention": 22,
+        "full_attention": 4
+      },
+      "max_position_embeddings": 32768,
+      "item_pair_dl_max_abs": 0,
+      "short_prefix_min_max": [
+        123,
+        123
+      ],
+      "long_prefix_min_max": [
+        251,
+        251
+      ],
+      "min_margin_to_residual_tokens": 40,
+      "n_eval_pairs_checked": 64,
+      "n_hamming1_exact": 64,
+      "n_multiset_outside_patch_exact": 64,
+      "all_swa_resident_and_flushed": true,
+      "keys_cal_8": [
+        "Alpha",
+        "Bravo",
+        "Delta",
+        "Echo",
+        "Golf",
+        "Hotel",
+        "India",
+        "Mike"
+      ],
+      "keys_eval_8": [
+        "Oscar",
+        "Victor",
+        "Atlas",
+        "East",
+        "West",
+        "North",
+        "South",
+        "Lake"
+      ],
+      "value_pool_count": 8
+    },
+    {
+      "model_id": "ibm-granite/granite-4.0-h-350m",
+      "family_id": "granite4_hybrid",
+      "arch_group": "hybrid_ssm_attn",
+      "ok": true,
+      "model_type": "granitemoehybrid",
+      "n_layers": 32,
+      "n_kv_heads": 4,
+      "sliding_window": null,
+      "layer_types_counts": {
+        "linear_attention": 28,
+        "full_attention": 4
+      },
+      "max_position_embeddings": 32768,
+      "item_pair_dl_max_abs": 0,
+      "short_prefix_min_max": [
+        121,
+        121
+      ],
+      "long_prefix_min_max": [
+        249,
+        249
+      ],
+      "min_margin_to_residual_tokens": 41,
+      "n_eval_pairs_checked": 64,
+      "n_hamming1_exact": 64,
+      "n_multiset_outside_patch_exact": 64,
+      "all_swa_resident_and_flushed": true,
+      "keys_cal_8": [
+        "Alpha",
+        "Bravo",
+        "Delta",
+        "Echo",
+        "Golf",
+        "Hotel",
+        "India",
+        "Mike"
+      ],
+      "keys_eval_8": [
+        "Oscar",
+        "Victor",
+        "Atlas",
+        "East",
+        "West",
+        "North",
+        "South",
+        "Lake"
+      ],
+      "value_pool_count": 8
+    },
+    {
+      "model_id": "ibm-granite/granite-4.0-h-1b",
+      "family_id": "granite4_hybrid",
+      "arch_group": "hybrid_ssm_attn",
+      "ok": true,
+      "model_type": "granitemoehybrid",
+      "n_layers": 40,
+      "n_kv_heads": 4,
+      "sliding_window": null,
+      "layer_types_counts": {
+        "linear_attention": 36,
+        "full_attention": 4
+      },
+      "max_position_embeddings": 131072,
+      "item_pair_dl_max_abs": 0,
+      "short_prefix_min_max": [
+        121,
+        121
+      ],
+      "long_prefix_min_max": [
+        249,
+        249
+      ],
+      "min_margin_to_residual_tokens": 41,
+      "n_eval_pairs_checked": 64,
+      "n_hamming1_exact": 64,
+      "n_multiset_outside_patch_exact": 64,
+      "all_swa_resident_and_flushed": true,
+      "keys_cal_8": [
+        "Alpha",
+        "Bravo",
+        "Delta",
+        "Echo",
+        "Golf",
+        "Hotel",
+        "India",
+        "Mike"
+      ],
+      "keys_eval_8": [
+        "Oscar",
+        "Victor",
+        "Atlas",
+        "East",
+        "West",
+        "North",
+        "South",
+        "Lake"
+      ],
+      "value_pool_count": 8
+    },
+    {
+      "model_id": "AntonV/mamba2-1.3b-hf",
+      "family_id": "mamba2_ssm",
+      "arch_group": "pure_o1_state",
+      "ok": true,
+      "model_type": "mamba2",
+      "n_layers": 48,
+      "n_kv_heads": 0,
+      "sliding_window": null,
+      "layer_types_counts": {
+        "linear_attention": 48
+      },
+      "max_position_embeddings": null,
+      "item_pair_dl_max_abs": 0,
+      "short_prefix_min_max": [
+        124,
+        124
+      ],
+      "long_prefix_min_max": [
+        252,
+        252
+      ],
+      "min_margin_to_residual_tokens": 39,
+      "n_eval_pairs_checked": 64,
+      "n_hamming1_exact": 64,
+      "n_multiset_outside_patch_exact": 64,
+      "all_swa_resident_and_flushed": true,
+      "keys_cal_8": [
+        "Alpha",
+        "Delta",
+        "Echo",
+        "Golf",
+        "Hotel",
+        "India",
+        "Mike",
+        "Mark"
+      ],
+      "keys_eval_8": [
+        "Oscar",
+        "Victor",
+        "Atlas",
+        "East",
+        "West",
+        "North",
+        "South",
+        "Lake"
+      ],
+      "value_pool_count": 8
+    },
+    {
+      "model_id": "BlinkDL/rwkv7-world-1.5B",
+      "family_id": "rwkv7_dplr",
+      "arch_group": "pure_o1_state",
+      "ok": true,
+      "n_layers": 24,
+      "n_kv_heads": 0,
+      "sliding_window": null,
+      "layer_types_counts": null,
+      "max_position_embeddings": 4096,
+      "item_pair_dl_max_abs": 0,
+      "short_prefix_min_max": [
+        124,
+        124
+      ],
+      "long_prefix_min_max": [
+        252,
+        252
+      ],
+      "min_margin_to_residual_tokens": 39,
+      "n_eval_pairs_checked": 64,
+      "n_hamming1_exact": 64,
+      "n_multiset_outside_patch_exact": 64,
+      "all_swa_resident_and_flushed": true,
+      "keys_cal_8": [
+        "Alpha",
+        "Bravo",
+        "Delta",
+        "Echo",
+        "Golf",
+        "Hotel",
+        "India",
+        "Mike"
+      ],
+      "keys_eval_8": [
+        "Oscar",
+        "Victor",
+        "Atlas",
+        "East",
+        "West",
+        "North",
+        "South",
+        "Lake"
+      ],
+      "value_pool_count": 8
+    },
+    {
+      "model_id": "allenai/OLMo-2-0425-1B",
+      "family_id": "olmo2",
+      "arch_group": "transformer_kv",
+      "ok": true,
+      "model_type": "olmo2",
+      "n_layers": 16,
+      "n_kv_heads": 16,
+      "sliding_window": null,
+      "layer_types_counts": null,
+      "max_position_embeddings": 4096,
+      "item_pair_dl_max_abs": 0,
+      "short_prefix_min_max": [
+        121,
+        121
+      ],
+      "long_prefix_min_max": [
+        249,
+        249
+      ],
+      "min_margin_to_residual_tokens": 41,
+      "n_eval_pairs_checked": 64,
+      "n_hamming1_exact": 64,
+      "n_multiset_outside_patch_exact": 64,
+      "all_swa_resident_and_flushed": true,
+      "keys_cal_8": [
+        "Alpha",
+        "Bravo",
+        "Delta",
+        "Echo",
+        "Golf",
+        "Hotel",
+        "India",
+        "Mike"
+      ],
+      "keys_eval_8": [
+        "Oscar",
+        "Victor",
+        "Atlas",
+        "East",
+        "West",
+        "North",
+        "South",
+        "Lake"
+      ],
+      "value_pool_count": 8
+    },
+    {
+      "model_id": "microsoft/Phi-4-mini-instruct",
+      "family_id": "phi4_longrope",
+      "arch_group": "transformer_kv",
+      "ok": true,
+      "model_type": "phi3",
+      "n_layers": 32,
+      "n_kv_heads": 8,
+      "sliding_window": 262144,
+      "layer_types_counts": null,
+      "max_position_embeddings": 131072,
+      "item_pair_dl_max_abs": 0,
+      "short_prefix_min_max": [
+        120,
+        120
+      ],
+      "long_prefix_min_max": [
+        248,
+        248
+      ],
+      "min_margin_to_residual_tokens": 42,
+      "n_eval_pairs_checked": 64,
+      "n_hamming1_exact": 64,
+      "n_multiset_outside_patch_exact": 64,
+      "all_swa_resident_and_flushed": true,
+      "keys_cal_8": [
+        "Alpha",
+        "Bravo",
+        "Delta",
+        "Echo",
+        "Golf",
+        "Hotel",
+        "India",
+        "Mike"
+      ],
+      "keys_eval_8": [
+        "Oscar",
+        "Victor",
+        "Atlas",
+        "East",
+        "West",
+        "North",
+        "South",
+        "Lake"
+      ],
+      "value_pool_count": 8
+    },
+    {
+      "model_id": "tiiuae/Falcon3-3B-Base",
+      "family_id": "falcon3",
+      "arch_group": "transformer_kv",
+      "ok": true,
+      "model_type": "llama",
+      "n_layers": 22,
+      "n_kv_heads": 4,
+      "sliding_window": null,
+      "layer_types_counts": null,
+      "max_position_embeddings": 32768,
+      "item_pair_dl_max_abs": 0,
+      "short_prefix_min_max": [
+        122,
+        122
+      ],
+      "long_prefix_min_max": [
+        250,
+        250
+      ],
+      "min_margin_to_residual_tokens": 41,
+      "n_eval_pairs_checked": 64,
+      "n_hamming1_exact": 64,
+      "n_multiset_outside_patch_exact": 64,
+      "all_swa_resident_and_flushed": true,
+      "keys_cal_8": [
+        "Alpha",
+        "Bravo",
+        "Delta",
+        "Echo",
+        "Golf",
+        "Hotel",
+        "India",
+        "Mike"
+      ],
+      "keys_eval_8": [
+        "Oscar",
+        "Victor",
+        "Atlas",
+        "East",
+        "West",
+        "North",
+        "South",
+        "Lake"
+      ],
+      "value_pool_count": 8
+    },
+    {
+      "model_id": "EleutherAI/pythia-2.8b",
+      "family_id": "pythia",
+      "arch_group": "transformer_kv",
+      "ok": true,
+      "model_type": "gpt_neox",
+      "n_layers": 32,
+      "n_kv_heads": 32,
+      "sliding_window": null,
+      "layer_types_counts": null,
+      "max_position_embeddings": 2048,
+      "item_pair_dl_max_abs": 0,
+      "short_prefix_min_max": [
+        124,
+        124
+      ],
+      "long_prefix_min_max": [
+        252,
+        252
+      ],
+      "min_margin_to_residual_tokens": 39,
+      "n_eval_pairs_checked": 64,
+      "n_hamming1_exact": 64,
+      "n_multiset_outside_patch_exact": 64,
+      "all_swa_resident_and_flushed": true,
+      "keys_cal_8": [
+        "Alpha",
+        "Delta",
+        "Echo",
+        "Golf",
+        "Hotel",
+        "India",
+        "Mike",
+        "Mark"
+      ],
+      "keys_eval_8": [
+        "Oscar",
+        "Victor",
+        "Atlas",
+        "East",
+        "West",
+        "North",
+        "South",
+        "Lake"
+      ],
+      "value_pool_count": 8
+    },
+    {
+      "model_id": "stabilityai/stablelm-2-1_6b",
+      "family_id": "stablelm2",
+      "arch_group": "transformer_kv",
+      "ok": true,
+      "model_type": "stablelm",
+      "n_layers": 24,
+      "n_kv_heads": 32,
+      "sliding_window": null,
+      "layer_types_counts": null,
+      "max_position_embeddings": 4096,
+      "item_pair_dl_max_abs": 0,
+      "short_prefix_min_max": [
+        121,
+        121
+      ],
+      "long_prefix_min_max": [
+        249,
+        249
+      ],
+      "min_margin_to_residual_tokens": 41,
+      "n_eval_pairs_checked": 64,
+      "n_hamming1_exact": 64,
+      "n_multiset_outside_patch_exact": 64,
+      "all_swa_resident_and_flushed": true,
+      "keys_cal_8": [
+        "Alpha",
+        "Bravo",
+        "Delta",
+        "Echo",
+        "Golf",
+        "Hotel",
+        "India",
+        "Mike"
+      ],
+      "keys_eval_8": [
+        "Oscar",
+        "Victor",
+        "Atlas",
+        "East",
+        "West",
+        "North",
+        "South",
+        "Lake"
+      ],
+      "value_pool_count": 8
+    },
+    {
+      "model_id": "Zyphra/Zamba2-1.2B",
+      "family_id": "zamba2_hybrid",
+      "arch_group": "hybrid_ssm_attn",
+      "ok": true,
+      "model_type": "zamba2",
+      "n_layers": 38,
+      "n_kv_heads": 32,
+      "sliding_window": null,
+      "layer_types_counts": {
+        "linear_attention": 32,
+        "hybrid": 6
+      },
+      "max_position_embeddings": 4096,
+      "item_pair_dl_max_abs": 0,
+      "short_prefix_min_max": [
+        123,
+        123
+      ],
+      "long_prefix_min_max": [
+        251,
+        251
+      ],
+      "min_margin_to_residual_tokens": 40,
+      "n_eval_pairs_checked": 64,
+      "n_hamming1_exact": 64,
+      "n_multiset_outside_patch_exact": 64,
+      "all_swa_resident_and_flushed": true,
+      "keys_cal_8": [
+        "Alpha",
+        "Delta",
+        "Golf",
+        "Hotel",
+        "India",
+        "Mike",
+        "Mark",
+        "Paul"
+      ],
+      "keys_eval_8": [
+        "Oscar",
+        "Victor",
+        "East",
+        "West",
+        "North",
+        "South",
+        "Lake",
+        "Bank"
+      ],
+      "value_pool_count": 8
+    },
+    {
+      "model_id": "LiquidAI/LFM2-1.2B",
+      "family_id": "lfm2_hybrid",
+      "arch_group": "hybrid_ssm_attn",
+      "ok": true,
+      "model_type": "lfm2",
+      "n_layers": 16,
+      "n_kv_heads": 8,
+      "sliding_window": null,
+      "layer_types_counts": {
+        "conv": 10,
+        "full_attention": 6
+      },
+      "max_position_embeddings": 128000,
+      "item_pair_dl_max_abs": 0,
+      "short_prefix_min_max": [
+        122,
+        122
+      ],
+      "long_prefix_min_max": [
+        250,
+        250
+      ],
+      "min_margin_to_residual_tokens": 40,
+      "n_eval_pairs_checked": 64,
+      "n_hamming1_exact": 64,
+      "n_multiset_outside_patch_exact": 64,
+      "all_swa_resident_and_flushed": true,
+      "keys_cal_8": [
+        "Alpha",
+        "Delta",
+        "Echo",
+        "Golf",
+        "Hotel",
+        "India",
+        "Mike",
+        "Mark"
+      ],
+      "keys_eval_8": [
+        "Oscar",
+        "Victor",
+        "Atlas",
+        "East",
+        "West",
+        "North",
+        "South",
+        "Lake"
+      ],
+      "value_pool_count": 8
+    }
+  ],
+  "omri_bundle_sha256": "0208cba99fefb1fe82f87ba3a60a71b3ea39374c76b531794a42d80edff08418"
+}

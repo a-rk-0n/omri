@@ -1,0 +1,212 @@
+\documentclass[9pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1.1cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,hyperref,longtable}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+
+\title{\textbf{OMRI-KVCACHE-FRACTURE: Live KV-Cache vs.\ Weight Quantization Under Exact Two-Stage State Revision}}
+\author{Mike Mantush (ORCID: 0009-0004-8539-6661) --- Arkon Research (isolated \texttt{OMRI} track, \texttt{OMRI v1.1.7})}
+\date{December 21, 2026 --- Self-Deposited Scientific Preprint \#12 (\texttt{CC-BY-4.0})}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Motto:} \textit{Science $\approx$ Result(Criticism) $|$ Honesty, Reproducibility, Openness}. \textbf{Disclosure:} Self-deposited CERN Zenodo preprint (\texttt{Concept DOI: 10.5281/zenodo.25320884}). Automated LLM Consilium reviews do \emph{not} constitute external academic peer review.
+
+\begin{abstract}
+We introduce \texttt{OMRI-KVCACHE-FRACTURE} (\texttt{omri.instruments.kv\_fracture\_mri}), isolating live KV-cache quantization (\texttt{KIVI g=32, r=32}, \texttt{INT4} confirmatory; \texttt{INT8}, \texttt{INT2}, wrong-axis, and exploratory \texttt{RWKV-7} \texttt{WKV}-state quantization) against weight quantization (\texttt{NF4 g=64}) across \textbf{19 models / 15 disjoint lineages} ($G_{\text{kv}}=10/13$, $G_{\text{hyb}}=3/4$ hybrid SSM/conv+attn, $G_{\text{0kv}}=2/2$; Table 5) totaling \textbf{24,332 deterministic Tesla T4 evaluations} ($17\times 1{,}382+324+514$; Table 6). All pairs satisfy exact $\text{Hamming}=1$, $\Delta L=0$ ($1{,}216/1{,}216$ pairs across 19 real tokenizers), complete KIVI flush ($\ge 39$-token margin, 100\% SWA residency incl.\ \texttt{gemma-3-1b-pt}$^\dagger$ FP32), zero cache aliasing, $0.0$ restore drift, $0.0$ KV no-op drift on $G_{\text{0kv}}=2$, and FP64 subspace KL chain error $\le 7.105\times 10^{-15}$ nats. \textbf{Confirmatory \texttt{Holm(6)} (1-sided positive, no equivalence margin):} \textbf{0/6} rejected ($p_{\text{Holm6}}=1.0$); short-lag $G_{\text{kv}}$ mean $-0.000474$ nats ($4n/6p/0t$) in a floor regime ($k_o>70\%$ in $8/13$ $G_{\text{kv}}$), with INT4 full-vocab KL $0.00190$--$0.01996$ (short) and $0.00203$--$0.02704$ (long) across 17 attention-bearing models (INT8 $\le 0.000129$). \textbf{Post-hoc exploratory (Table 2B, descriptive only; no post-selection FWER guarantee; $G_{\text{kv}}\subset G_{\text{kv+hyb}}$):} $A\times C$ DiD on $S$ is $-0.014851$ ($10/10$ neg., $p_{\text{flip}}=0.001953$, $p_{\text{H7(t)}}=0.037159$, $p_{\text{H7(flip)}}=0.013672$) on $G_{\text{kv}}$ and $-0.012628$ ($12/13$ neg., magnitude-weighted $p_{\text{flip}}=14/8192=0.001709$, desc.\ $p_{\text{H6}}=0.010254$) on $G_{\text{kv+hyb}}$, while $\Delta\text{KL}_{\text{K4}}$ (different scale; Yates $p_{\text{H7(flip)}}=0.246094$, n.s.) is $+0.001148$ ($8/10$ pos., $p_{\text{flip}}=0.041016$). Joint axis reversal lowers mean V err $1.88\times$ ($0.0854\to 0.0455$) and raises mean K err $3.58\times$ ($0.0273\to 0.0977$), inflating KL median $6.19\times$/$6.21\times$ (peak $598.65\times$ on \texttt{Qwen2.5-1.5B-Instruct}; median gap $+0.04067$ vs.\ mean $+0.40725$ nats). \texttt{KIVI-INT2} inflates KL median $27.53\times$ (native) / $28.67\times$ (NF4). Floor: $16/19$ have $k_o\ge 32/64$ ($0/19$ reach 70\% acc; $G_{\text{kv}}$ \texttt{mass\_other} $=0.7799\to 0.7629$). Merged-Qwen sensitivity ($G_{\text{kv}}=9$, $G_{\text{kv+hyb}}=12$) preserves null H1 and negative $A\times C$. Ordinary LOFO-CV ($n_{\text{fit}}=9/12$, $\lambda=0.01$) rejects $0/12$ per suite (descriptive); inner nested conformal ($n_{\text{fit}}=4/7$, $n_{\text{cal}}=5$, $\alpha=0.20$, $\text{rank}=5$) yields $8/10, 8/10, 8/10, 7/10, 11/13, 11/13$ (non-validating; $\alpha=0.10$ vacuous).
+\end{abstract}
+
+\section{Table 1A: Short-Lag Ledger (prefix $\in [120,124]$, 64 Queries/Model)}
+\scriptsize
+\begin{longtable}{rlllrrcccccc}
+\toprule
+\# & Model & Lineage & Str. & Att/L & GQA & $k_u/k_s/k_o$ & KL8 & KL4 & KL2 & WA & Split \\
+\midrule
+1 & \texttt{Qwen/Qwen2.5-1.5B} & \texttt{qwen25} & KV & 28/28 & 6.0 & 13/6/45 & 0.00005 & 0.00746 & 0.2054 & 2.8099 & 0.0195 \\
+2 & \texttt{Qwen/Qwen2.5-1.5B-Instruct} & \texttt{qwen25} & KV & 28/28 & 6.0 & 26/22/16 & 0.00008 & 0.01201 & 0.3120 & 3.5558 & 0.0391 \\
+3 & \texttt{Qwen/Qwen2.5-3B} & \texttt{qwen25} & KV & 36/36 & 8.0 & 13/14/37 & 0.00004 & 0.00728 & 0.2342 & 0.0973 & 0.0178 \\
+4 & \texttt{Qwen/Qwen3-0.6B-Base} & \texttt{qwen3} & KV & 28/28 & 2.0 & 6/2/56 & 0.00005 & 0.00994 & 0.3548 & 0.2395 & 0.0312 \\
+5 & \texttt{Qwen/Qwen3-0.6B} & \texttt{qwen3} & KV & 28/28 & 2.0 & 2/13/49 & 0.00007 & 0.01846 & 0.4643 & 0.4245 & 0.0391 \\
+6 & \texttt{HuggingFaceTB/SmolLM2-1.7B} & \texttt{smollm2} & KV & 24/24 & 1.0 & 2/2/60 & 0.00004 & 0.00821 & 0.2487 & 0.0508 & 0.0273 \\
+7 & \texttt{unsloth/Llama-3.2-3B} & \texttt{llama32} & KV & 28/28 & 3.0 & 10/7/47 & 0.00003 & 0.00487 & 0.1410 & 0.0412 & 0.0117 \\
+8 & \texttt{unsloth/gemma-3-1b-pt†} & \texttt{gemma3\_swa} & KV & 26/26 & 4.0 & 16/11/37 & 0.00006 & 0.00895 & 0.2818 & 0.0396 & 0.0000 \\
+9 & \texttt{ibm-granite/granite-4.0-h-350m} & \texttt{granite4\_hybrid} & Hyb & 4/32 & 3.0 & 11/4/49 & 0.00008 & 0.01192 & 0.2377 & 0.0534 & 0.0625 \\
+10 & \texttt{ibm-granite/granite-4.0-h-1b} & \texttt{granite4\_hybrid} & Hyb & 4/40 & 3.0 & 11/5/48 & 0.00013 & 0.01233 & 0.2915 & 0.0285 & 0.0469 \\
+11 & \texttt{AntonV/mamba2-1.3b-hf} & \texttt{mamba2\_ssm} & 0-KV & 0/48 & 0.0 & 8/11/45 & 0.00000 & 0.00000 & 0.0000 & 0.0000 & 0.0469 \\
+12 & \texttt{BlinkDL/rwkv7-world-1.5B} & \texttt{rwkv7\_dplr} & 0-KV & 0/24 & 0.0 & 1/2/61 & 0.00000 & 0.00000 & 0.0000 & 0.0000 & 0.0312 \\
+13 & \texttt{allenai/OLMo-2-0425-1B} & \texttt{olmo2} & KV & 16/16 & 1.0 & 1/0/63 & 0.00003 & 0.00675 & 0.1715 & 0.0460 & 0.0234 \\
+14 & \texttt{microsoft/Phi-4-mini-instruct} & \texttt{phi4\_longrope} & KV & 32/32 & 3.0 & 12/6/46 & 0.00008 & 0.00659 & 0.1609 & 0.0331 & 0.0312 \\
+15 & \texttt{tiiuae/Falcon3-3B-Base} & \texttt{falcon3} & KV & 22/22 & 3.0 & 10/5/49 & 0.00002 & 0.00324 & 0.0928 & 0.0091 & 0.0156 \\
+16 & \texttt{EleutherAI/pythia-2.8b} & \texttt{pythia} & KV & 32/32 & 1.0 & 19/16/29 & 0.00009 & 0.00351 & 0.1106 & 0.4819 & 0.0469 \\
+17 & \texttt{stabilityai/stablelm-2-1\_6b} & \texttt{stablelm2} & KV & 24/24 & 1.0 & 10/12/42 & 0.00003 & 0.00634 & 0.1613 & 0.0385 & 0.0234 \\
+18 & \texttt{Zyphra/Zamba2-1.2B} & \texttt{zamba2\_hybrid} & Hyb & 6/38 & 1.0 & 26/20/18 & 0.00002 & 0.00190 & 0.0444 & 0.0062 & 0.0195 \\
+19 & \texttt{LiquidAI/LFM2-1.2B} & \texttt{lfm2\_hybrid} & Hyb & 6/16 & 4.0 & 0/1/63 & 0.00011 & 0.01996 & 0.6255 & 0.0253 & 0.0352 \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Table 1B: Long-Lag, DiD$_S$, $\Delta$KL4, Floor Diagnostics \& K/V Frobenius Errors}
+\scriptsize
+\begin{longtable}{rlccccccccc}
+\toprule
+\# & Model & KL4(L) & KL2(L) & WA(L) & DiD$_S$ & $\Delta$KL4 & $k_o\%$ & $m_o$ & K(4/W) & V(4/W) \\
+\midrule
+1 & \texttt{Qwen/Qwen2.5-1.5B} & 0.00835 & 0.2140 & 4.8794 & -0.02649 & +0.00147 & 70.3\% & 0.7369 & 0.0279/0.0960 & 0.0862/0.0438 \\
+2 & \texttt{Qwen/Qwen2.5-1.5B-Instruct} & 0.01105 & 0.2975 & 6.6169 & -0.00140 & +0.00127 & 25.0\% & 0.5775 & 0.0281/0.0960 & 0.0859/0.0440 \\
+3 & \texttt{Qwen/Qwen2.5-3B} & 0.00716 & 0.2652 & 0.2582 & +0.01257 & +0.00120 & 57.8\% & 0.7550 & 0.0302/0.0956 & 0.0858/0.0450 \\
+4 & \texttt{Qwen/Qwen3-0.6B-Base} & 0.00984 & 0.2117 & 0.2227 & -0.03039 & +0.00208 & 87.5\% & 0.8715 & 0.0247/0.1071 & 0.0856/0.0487 \\
+5 & \texttt{Qwen/Qwen3-0.6B} & 0.02084 & 0.4747 & 0.5431 & +0.02753 & -0.00364 & 76.6\% & 0.8430 & 0.0255/0.1069 & 0.0851/0.0488 \\
+6 & \texttt{HuggingFaceTB/SmolLM2-1.7B} & 0.00756 & 0.1908 & 0.0519 & -0.01857 & +0.00555 & 93.8\% & 0.9197 & 0.0277/0.1053 & 0.0831/0.0441 \\
+7 & \texttt{unsloth/Llama-3.2-3B} & 0.00616 & 0.1453 & 0.0450 & -0.01807 & +0.00072 & 73.4\% & 0.8270 & 0.0328/0.0960 & 0.0849/0.0491 \\
+8 & \texttt{unsloth/gemma-3-1b-pt†} & 0.02704 & 0.5338 & 0.0777 & -0.04673 & +0.00176 & 57.8\% & 0.6403 & 0.0321/0.0984 & 0.0887/0.0438 \\
+9 & \texttt{ibm-granite/granite-4.0-h-350m} & 0.01529 & 0.2845 & 0.0558 & -0.02722 & +0.00217 & 76.6\% & 0.7934 & 0.0173/0.0890 & 0.0853/0.0375 \\
+10 & \texttt{ibm-granite/granite-4.0-h-1b} & 0.01017 & 0.2963 & 0.0329 & -0.01123 & -0.00035 & 75.0\% & 0.7075 & 0.0212/0.1018 & 0.0861/0.0435 \\
+11 & \texttt{AntonV/mamba2-1.3b-hf} & 0.00000 & 0.0000 & 0.0000 & +0.00000 & +0.00000 & 70.3\% & 0.8145 & N/A & N/A \\
+12 & \texttt{BlinkDL/rwkv7-world-1.5B} & 0.00000 & 0.0000 & 0.0000 & +0.00000 & +0.00000 & 95.3\% & 0.9026 & N/A & N/A \\
+13 & \texttt{allenai/OLMo-2-0425-1B} & 0.00808 & 0.2103 & 0.0502 & -0.00625 & -0.00074 & 98.4\% & 0.8952 & 0.0360/0.1003 & 0.0850/0.0620 \\
+14 & \texttt{microsoft/Phi-4-mini-instruct} & 0.00658 & 0.2124 & 0.0310 & -0.00513 & +0.00197 & 71.9\% & 0.6445 & 0.0328/0.0978 & 0.0809/0.0439 \\
+15 & \texttt{tiiuae/Falcon3-3B-Base} & 0.00356 & 0.0944 & 0.0080 & -0.01587 & +0.00084 & 76.6\% & 0.8019 & 0.0293/0.0911 & 0.0847/0.0466 \\
+16 & \texttt{EleutherAI/pythia-2.8b} & 0.00349 & 0.1293 & 0.4893 & -0.01685 & +0.00016 & 45.3\% & 0.7823 & 0.0141/0.0939 & 0.0968/0.0417 \\
+17 & \texttt{stabilityai/stablelm-2-1\_6b} & 0.00447 & 0.1873 & 0.0270 & -0.01451 & +0.00068 & 65.6\% & 0.8437 & 0.0250/0.0969 & 0.0834/0.0457 \\
+18 & \texttt{Zyphra/Zamba2-1.2B} & 0.00203 & 0.0441 & 0.0057 & +0.00604 & -0.00042 & 28.1\% & 0.8088 & 0.0257/0.1028 & 0.0805/0.0390 \\
+19 & \texttt{LiquidAI/LFM2-1.2B} & 0.00853 & 0.4974 & 0.0142 & -0.00247 & +0.00413 & 98.4\% & 0.9867 & 0.0328/0.0866 & 0.0845/0.0461 \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Table 2A (Confirmatory Holm6, 1-s +) \& Table 2B (Post-Hoc Selected Pool, 2-s)}
+\scriptsize
+\begin{tabular}{llrrcc}
+\toprule
+Confirmatory Hypothesis & neg/pos/tie & Mean & Raw $p$ & $p_{\text{H6}}$ & Rej. \\
+\midrule
+\texttt{G\_kv:H1\_A\_INT4\_increases\_S\_stale} & 4n/6p/0t & -0.000474 & 0.537109 & 1.000000 & No \\
+\texttt{G\_kv:H2\_AxB\_long\_lag\_amplifies\_INT4\_DiD} & 6n/4p/0t & +0.000309 & 0.466797 & 1.000000 & No \\
+\texttt{G\_kv:H3\_AxC\_NF4\_amplifies\_INT4\_DiD} & 10n/0p/0t & -0.014851 & 1.000000 & 1.000000 & No \\
+\texttt{G\_kv+hyb:H1\_A\_INT4\_increases\_S\_stale} & 6n/7p/0t & +0.000123 & 0.488037 & 1.000000 & No \\
+\texttt{G\_kv+hyb:H2\_AxB\_long\_lag\_amplifies\_INT4\_DiD} & 6n/7p/0t & +0.000551 & 0.417480 & 1.000000 & No \\
+\texttt{G\_kv+hyb:H3\_AxC\_NF4\_amplifies\_INT4\_DiD} & 12n/1p/0t & -0.012628 & 0.999268 & 1.000000 & No \\
+\bottomrule
+\end{tabular}\\[4pt]
+\begin{tabular}{llrrcc}
+\toprule
+Post-Hoc Exploratory Contrast & neg/pos/tie & Mean & Raw $p$ & $p_{\text{H6}}$ & Status \\
+\midrule
+\texttt{G\_kv:AxC\_S\_DiD\_two\_sided} & 10n/0p/0t & -0.014851 & 0.00195312 & 0.010254 & desc. \\
+\texttt{G\_kv+hyb:AxC\_S\_DiD\_two\_sided} & 12n/1p/0t & -0.012628 & 0.00170898 & 0.010254 & desc. \\
+\texttt{G\_kv:dKL\_KIVI4\_NF4\_minus\_FP16} & 2n/8p/0t & +0.001148 & 0.0410156 & 0.041016 & desc. \\
+\texttt{G\_kv+hyb:dKL\_KIVI4\_NF4\_minus\_FP16} & 3n/10p/0t & +0.001238 & 0.017334 & 0.034668 & desc. \\
+\texttt{G\_kv:KL\_wrong\_axis\_minus\_KIVI4} & 0n/10p/0t & +0.40725 (m:+0.0407) & 0.00195312 & 0.010254 & desc. \\
+\texttt{G\_kv:KL\_KIVI2\_minus\_KIVI4} & 0n/10p/0t & +0.208588 & 0.00195312 & 0.010254 & desc. \\
+\bottomrule
+\end{tabular}
+\normalsize
+
+\section{Table 3: Exploratory Orthogonal $2^3$ Yates Cube ($G_{\text{kv}}=10$, 2-Sided Student-$t$ \& Magnitude-Weighted Sign-Flip)}
+\scriptsize
+\begin{tabular}{llrrccccccc}
+\toprule
+Resp. & Effect & Mean & SD & Neg/10 & SS\% & $p_t$(2s) & $p_{\text{H7(t)}}$ & $p_{\text{fl}}$(2s) & $p_{\text{H7(fl)}}$ & $p_{\text{H4(fl)}}$ \\
+\midrule
+\texttt{stale\_dominance\_S} & Main A (KIVI4 − Native) & -0.000474 & 0.016434 & 4/10 & 0.00\% & 0.929267 & 1.000000 & 0.927734 & 1.000000 & — \\
+\texttt{stale\_dominance\_S} & Main B (Long − Short Lag) & +0.064151 & 0.176062 & 4/10 & 85.58\% & 0.278910 & 1.000000 & 0.248047 & 0.992188 & — \\
+\texttt{stale\_dominance\_S} & Main C (NF4 − Native W) & -0.018686 & 0.095338 & 5/10 & 7.26\% & 0.550768 & 1.000000 & 0.546875 & 1.000000 & — \\
+\texttt{stale\_dominance\_S} & Int A × B & +0.000155 & 0.007430 & 6/10 & 0.00\% & 0.948940 & 1.000000 & 0.933594 & 1.000000 & — \\
+\texttt{stale\_dominance\_S} & Int A × C & -0.007425 & 0.006431 & 10/10 & 1.15\% & 0.005308 & 0.037159 & 0.001953 & 0.013672 & — \\
+\texttt{stale\_dominance\_S} & Int B × C & +0.016787 & 0.020692 & 2/10 & 5.86\% & 0.030406 & 0.182439 & 0.029297 & 0.175781 & — \\
+\texttt{stale\_dominance\_S} & Int A × B × C & -0.002692 & 0.006295 & 9/10 & 0.15\% & 0.209224 & 1.000000 & 0.195312 & 0.976562 & — \\
+\texttt{KL\_full\_vs\_ref*} & Main A (KIVI4 − Native) & +0.008709 & 0.004844 & 0/10 & 97.89\% & 0.000300 & 0.002098 & 0.001953 & 0.013672 & 0.007812 \\
+\texttt{KL\_full\_vs\_ref*} & Main B (Long − Short Lag) & +0.000420 & 0.001142 & 4/10 & 0.23\% & 0.274883 & 1.000000 & 0.253906 & 1.000000 & 0.507812 \\
+\texttt{KL\_full\_vs\_ref*} & Main C (NF4 − Native W) & +0.000574 & 0.000901 & 2/10 & 0.42\% & 0.074778 & 0.448665 & 0.041016 & 0.246094 & 0.123047 \\
+\texttt{KL\_full\_vs\_ref*} & Int A × B & +0.000420 & 0.001142 & 4/10 & 0.23\% & 0.274883 & 1.000000 & 0.253906 & 1.000000 & dup. \\
+\texttt{KL\_full\_vs\_ref*} & Int A × C & +0.000574 & 0.000901 & 2/10 & 0.42\% & 0.074778 & 0.448665 & 0.041016 & 0.246094 & dup. \\
+\texttt{KL\_full\_vs\_ref*} & Int B × C & -0.000557 & 0.001784 & 5/10 & 0.40\% & 0.349024 & 1.000000 & 0.451172 & 1.000000 & 0.507812 \\
+\texttt{KL\_full\_vs\_ref*} & Int A × B × C & -0.000557 & 0.001784 & 5/10 & 0.40\% & 0.349024 & 1.000000 & 0.451172 & 1.000000 & dup. \\
+\bottomrule
+\end{tabular}
+\normalsize
+
+\section{Table 4: LOFO-CV ($\lambda=0.01$, 6 Baselines $\times$ 2 Targets per Suite) \& Conformal ($\alpha=0.20$)}
+\scriptsize
+\begin{tabular}{llrrrrrrrccc}
+\toprule
+Suite & Target & Chal. $Q^2$ & B0 $Q^2$ & B1 $Q^2$ & B2 $Q^2$ & B3 $Q^2$ & B4 $Q^2$ & B5 $Q^2$ & Cov. & $2\hat{q}$ & J12 (min $p_{\text{H12}}$) \\
+\midrule
+G\_kv (4-fit/5-cal), K/V QDQ err & ΔS\_INT4 & -1.2302 & +0.0000 & +0.1335 & -2.7378 & +0.0065 & -0.2171 & +0.1605 & 8/10 & 0.0803 & 0/12 (0.8203) \\
+G\_kv (4-fit/5-cal), K/V QDQ err & DiD\_AxC & -0.3913 & +0.0000 & -0.5286 & -0.9010 & +0.2831 & -0.3764 & +0.1206 & 8/10 & 0.1676 & 0/12 (0.8203) \\
+G\_kv (4-fit/5-cal), cal KL\_u/KL\_s & ΔS\_INT4 & -2.6537 & +0.0000 & +0.1335 & -2.7378 & +0.0065 & -0.2171 & +0.1605 & 8/10 & 0.1936 & 0/12 (0.1172) \\
+G\_kv (4-fit/5-cal), cal KL\_u/KL\_s & DiD\_AxC & -13.0436 & +0.0000 & -0.5286 & -0.9010 & +0.2831 & -0.3764 & +0.1206 & 7/10 & 0.1228 & 0/12 (0.1172) \\
+G\_kv+hyb (7-fit/5-cal), K/V QDQ err & ΔS\_INT4 & -0.9507 & +0.0000 & +0.2592 & -0.4438 & -0.2231 & -0.2082 & -0.9008 & 11/13 & 0.0727 & 0/12 (1.0000) \\
+G\_kv+hyb (7-fit/5-cal), K/V QDQ err & DiD\_AxC & -0.5257 & +0.0000 & -0.1273 & -0.4995 & +0.3060 & -0.1914 & -0.0170 & 11/13 & 0.1077 & 0/12 (1.0000) \\
+\bottomrule
+\end{tabular}
+\normalsize
+
+\section{Table 5: Complete $G=15$ Lineage Crosswalk \& Exact Family-Level Means}
+\scriptsize
+\begin{tabular}{llrcccccc}
+\toprule
+Lineage & Str. & $n$ & $\Delta S_{\text{nat}}$ & $\Delta S_{\text{N4}}$ & DiD$_S$ & $\Delta$KL4 & WA$-$K4 & K2$-$K4 \\
+\midrule
+\texttt{falcon3} & G\_kv & 1 & -0.00415 & -0.02002 & -0.01587 & +0.00084 & +0.0052 & +0.0902 \\
+\texttt{gemma3\_swa} & G\_kv & 1 & -0.00419 & -0.05092 & -0.04673 & +0.00176 & +0.0407 & +0.3898 \\
+\texttt{granite4\_hybrid} & G\_hyb & 2 & +0.02527 & +0.00604 & -0.01923 & +0.00091 & +0.0302 & +0.2651 \\
+\texttt{lfm2\_hybrid} & G\_hyb & 1 & -0.00401 & -0.00648 & -0.00247 & +0.00413 & +0.0055 & +0.5472 \\
+\texttt{llama32} & G\_kv & 1 & -0.00647 & -0.02454 & -0.01807 & +0.00072 & +0.0376 & +0.1377 \\
+\texttt{mamba2\_ssm} & G\_0kv & 1 & +0.00000 & +0.00000 & +0.00000 & +0.00000 & +0.0000 & +0.0000 \\
+\texttt{olmo2} & G\_kv & 1 & +0.00974 & +0.00349 & -0.00625 & -0.00074 & +0.0407 & +0.1835 \\
+\texttt{phi4\_longrope} & G\_kv & 1 & -0.01562 & -0.02075 & -0.00513 & +0.00197 & +0.0255 & +0.1801 \\
+\texttt{pythia} & G\_kv & 1 & +0.01318 & -0.00366 & -0.01685 & +0.00016 & +0.4821 & +0.1165 \\
+\texttt{qwen25} & G\_kv & 3 & +0.01113 & +0.00602 & -0.00511 & +0.00131 & +3.0274 & +0.2458 \\
+\texttt{qwen3} & G\_kv & 2 & +0.01724 & +0.01581 & -0.00143 & -0.00078 & +0.3427 & +0.3616 \\
+\texttt{rwkv7\_dplr} & G\_0kv & 1 & +0.00000 & +0.00000 & +0.00000 & +0.00000 & +0.0000 & +0.0000 \\
+\texttt{smollm2} & G\_kv & 1 & +0.02905 & +0.01048 & -0.01857 & +0.00555 & +0.0435 & +0.2119 \\
+\texttt{stablelm2} & G\_kv & 1 & +0.01961 & +0.00510 & -0.01451 & +0.00068 & +0.0273 & +0.1689 \\
+\texttt{zamba2\_hybrid} & G\_hyb & 1 & -0.00708 & -0.00104 & +0.00604 & -0.00042 & +0.0040 & +0.0423 \\
+\bottomrule
+\end{tabular}
+\normalsize
+
+\section{Appendix Table 6: Revisions, Forward Evals, NF4 KL \& INT2 $k_u/64$ Counts}
+\scriptsize
+\begin{longtable}{rlcrcccc}
+\toprule
+\# & Model & Rev. & Evals & KL4(N4,S) & KL2(N4,S) & $k_u$ S (nat$\to$K2) & $k_u$ L (nat$\to$K2) \\
+\midrule
+1 & \texttt{Qwen/Qwen2.5-1.5B} & \texttt{8faed761d4} & 1382 & 0.00943 & 0.2372 & 13$\to$18 & 15$\to$17 \\
+2 & \texttt{Qwen/Qwen2.5-1.5B-Instruct} & \texttt{989aa7980e} & 1382 & 0.01299 & 0.4021 & 26$\to$27 & 27$\to$28 \\
+3 & \texttt{Qwen/Qwen2.5-3B} & \texttt{3aab1f1954} & 1382 & 0.00822 & 0.3910 & 13$\to$17 & 13$\to$13 \\
+4 & \texttt{Qwen/Qwen3-0.6B-Base} & \texttt{da87bfb608} & 1382 & 0.01078 & 0.3083 & 6$\to$13 & 4$\to$9 \\
+5 & \texttt{Qwen/Qwen3-0.6B} & \texttt{c1899de289} & 1382 & 0.01876 & 0.4106 & 2$\to$14 & 7$\to$10 \\
+6 & \texttt{HuggingFaceTB/SmolLM2-1.7B} & \texttt{effd688a12} & 1382 & 0.01279 & 0.2793 & 2$\to$8 & 4$\to$10 \\
+7 & \texttt{unsloth/Llama-3.2-3B} & \texttt{d4446454d8} & 1382 & 0.00645 & 0.1849 & 10$\to$7 & 6$\to$6 \\
+8 & \texttt{unsloth/gemma-3-1b-pt†} & \texttt{34a98bf3ea} & 1382 & 0.02162 & 0.4608 & 16$\to$21 & 17$\to$18 \\
+9 & \texttt{ibm-granite/granite-4.0-h-350m} & \texttt{3b17b717b8} & 1382 & 0.01308 & 0.3797 & 11$\to$17 & 10$\to$15 \\
+10 & \texttt{ibm-granite/granite-4.0-h-1b} & \texttt{d18cca4c12} & 1382 & 0.01113 & 0.4205 & 11$\to$23 & 6$\to$16 \\
+11 & \texttt{AntonV/mamba2-1.3b-hf} & \texttt{703e19a43f} & 324 & 0.00000 & 0.0000 & 8$\to$8 & 8$\to$8 \\
+12 & \texttt{BlinkDL/rwkv7-world-1.5B} & \texttt{2c0ebae3b3} & 514 & 0.00000 & 0.0000 & 1$\to$1 & 1$\to$1 \\
+13 & \texttt{allenai/OLMo-2-0425-1B} & \texttt{a1847dff35} & 1382 & 0.00734 & 0.1354 & 1$\to$5 & 3$\to$4 \\
+14 & \texttt{microsoft/Phi-4-mini-instruct} & \texttt{cfbefacb99} & 1382 & 0.00733 & 0.2125 & 12$\to$12 & 11$\to$5 \\
+15 & \texttt{tiiuae/Falcon3-3B-Base} & \texttt{092c29e311} & 1382 & 0.00418 & 0.1009 & 10$\to$16 & 11$\to$16 \\
+16 & \texttt{EleutherAI/pythia-2.8b} & \texttt{2a259cdd96} & 1382 & 0.00359 & 0.1361 & 19$\to$13 & 17$\to$11 \\
+17 & \texttt{stabilityai/stablelm-2-1\_6b} & \texttt{f499ead74c} & 1382 & 0.00592 & 0.2560 & 10$\to$14 & 12$\to$16 \\
+18 & \texttt{Zyphra/Zamba2-1.2B} & \texttt{6b05bf29d1} & 1382 & 0.00158 & 0.0638 & 26$\to$24 & 28$\to$26 \\
+19 & \texttt{LiquidAI/LFM2-1.2B} & \texttt{40f3da0d01} & 1382 & 0.01865 & 0.4634 & 0$\to$2 & 0$\to$0 \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Provenance (Full 64-Hex SHA-256) \& Key References}
+\scriptsize
+\begin{itemize}
+\item Empirical JSON: \texttt{33b909117e439f66b9a83f439010c151464aedf2ce449372b649fd936b01a8ae}
+\item Tokenizer/SWA Audit: \texttt{43c0d52b944db8dc3175c3f0ec81627f928a0a51618d0f8af10312c75d980dbd}
+\item Sensitivity JSON: \texttt{0219e899c61c6ec23f2bef0de703775428c9ec0ec7a578a1882d40334d868cf1}
+\item Design Consilium: \texttt{25dbf9b5500d6568866d3c0236e4c675f7801156deffe59bd041dd811f38e565}
+\item Source Bundle: \texttt{0208cba99fefb1fe82f87ba3a60a71b3ea39374c76b531794a42d80edff08418}
+\item References: Liu et al.\ (2024), \textit{KIVI} (ICML); Dettmers et al.\ (2023), \textit{QLoRA/NF4} (NeurIPS); Holm (1979), \textit{Scand.\ J.\ Stat.} 6:65--70; Vovk et al.\ (2005) / Lei et al.\ (2018), \textit{JASA} 113:1094--1111.
+\end{itemize}
+\normalsize
+\end{document}

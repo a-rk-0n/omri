@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.1.6 (`B01–B47`; Preprints `#1–#11`, ABSTENTION Epistemic Self-Knowledge & Nested Conformal, MULTITURN Dialogue-State Revision, QUANT v2 Shapley/Selection/Margins, Forensics, Auto-Slim v1.1, Transplant, Atlas-Multi, SARIF & MCP).
+Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.1.7 (`B01–B48`; Preprints `#1–#12`, KVCACHE-FRACTURE Live KV-vs-Weight Quantization & Flush Invariant, ABSTENTION Epistemic Self-Knowledge & Nested Conformal, MULTITURN Dialogue-State Revision, QUANT v2 Shapley/Selection/Margins, Forensics, Auto-Slim v1.1, Transplant, Atlas-Multi, SARIF & MCP).
 """
 
 from __future__ import annotations
@@ -27,8 +27,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         import omri
         from omri import kv_scanner, scanner, unified_scanner  # noqa: F401
 
-        self.assertEqual(omri.__version__, "1.1.6")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.1.6")
+        self.assertEqual(omri.__version__, "1.1.7")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.1.7")
         self.assertEqual(sys.dont_write_bytecode, orig_bytecode_flag)
 
         omri_dir = REPO_ROOT / "omri"
@@ -701,9 +701,9 @@ class TestOMRIv106Suite(unittest.TestCase):
             upcast_report_to_v110,
         )
 
-        # 1. Legacy v1.0.6 -> v1.1.6 upcaster & unit-neutral factorial_anova schema
+        # 1. Legacy v1.0.6 -> v1.1.7 upcaster & unit-neutral factorial_anova schema
         up = upcast_report_to_v110({"suite_module": "omri_unified_scanner", "schema_version": "1.0.6"})
-        self.assertEqual(up["schema_version"], "1.1.6")
+        self.assertEqual(up["schema_version"], "1.1.7")
         self.assertEqual(up["upcasted_from_version"], "1.0.6")
 
         acc_cube = {
@@ -788,7 +788,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
             layer_stub = {"model_id": "synth/test-v110", "revision": "abc1234", "n_layers": 2, "total_parameters": 1000}
             u_bef = synthesize_unified_omri_report(layer_stub, rag_kag_mri_report=rk_suite)
-            self.assertEqual(u_bef["schema_version"], "1.1.6")
+            self.assertEqual(u_bef["schema_version"], "1.1.7")
             self.assertTrue(u_bef["binary_ci_gates"]["rag_kag_subspace_chain_rule_pass"])
             html_out = render_html_atlas(u_bef)
             self.assertIn("4. OMRI-RK: Counterfactual RAG Positional", html_out)
@@ -1827,7 +1827,7 @@ class TestOMRIv106Suite(unittest.TestCase):
             ],
         }
         plan = compile_omri_slim_plan(u_rep, tier="balanced_prod")
-        self.assertEqual(plan["instrument_version"], "1.1.6")
+        self.assertEqual(plan["instrument_version"], "1.1.7")
         self.assertGreater(plan["projected_server_footprint"]["kv_vram_savings_pct"], 50.0)
         self.assertIn("llama_cpp", plan["deployment_exports"])
         self.assertIn("vllm_profile", plan["deployment_exports"])
@@ -1991,7 +1991,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         mc5 = compute_margin_calibration_diagnostics([0.5, 2.0], [-0.2, 1.8], [1, 1], [0, 1], q_top1_probs=[0.5, 0.9], n_bins=5)
         self.assertIn("ece_5bin", mc5)
         self.assertNotIn("ece_10bin", mc5)
-        self.assertEqual(upcast_report_to_v115({"schema_version": "1.1.4"})["schema_version"], "1.1.6")
+        self.assertEqual(upcast_report_to_v115({"schema_version": "1.1.4"})["schema_version"], "1.1.7")
 
         # 2. Exact FP64 Theorem 1 chain rule & disjointness guard
         rng = np.random.default_rng(20261222)
@@ -2108,9 +2108,9 @@ class TestOMRIv106Suite(unittest.TestCase):
             upcast_report_to_v116,
         )
 
-        # 1. Schema upcaster v1.1.5 -> v1.1.6
+        # 1. Schema upcaster v1.1.5 -> v1.1.7 (via backward-compat alias)
         up116 = upcast_report_to_v116({"schema_version": "1.1.5"})
-        self.assertEqual(up116["schema_version"], "1.1.6")
+        self.assertEqual(up116["schema_version"], "1.1.7")
         self.assertEqual(up116["upcasted_from_version"], "1.1.5")
 
         # 2. Theorem 1 exact FP64 disjoint subspace KL conservation & error guards
@@ -2257,6 +2257,178 @@ class TestOMRIv106Suite(unittest.TestCase):
         self.assertGreater(cv["predictors"]["OMRI_challenger"]["q2_oof"], 0.99)
         c_b1 = cv["paired_baseline_comparisons"]["B1_arch"]
         self.assertEqual(c_b1["n_neg"] + c_b1["n_pos"] + c_b1["n_tie"], 15)
+
+    def test_20_paper12_kv_fracture_mri_and_flush_invariant(self) -> None:
+        import json
+        import re as _re
+        from collections import Counter
+        from omri import (
+            YATES_ABSTENTION_GENERIC_FACTOR_NAMES,
+            analyze_abstention_yates_2x2x2_cohort,
+            analyze_kv_fracture_yates_2x2x2_stratum,
+            build_kv_fracture_items,
+            compute_kivi_quantized_prefix_len,
+            decompose_kv_fracture_subspace_kl,
+            evaluate_kv_fracture_lofo_nested_conformal,
+            run_kv_fracture_mri_suite,
+            upcast_report_to_v117,
+            verify_kivi_fact_flush_invariant,
+        )
+
+        # 1. Schema upcaster v1.1.6 -> v1.1.7 + neutral abstention kwarg hygiene
+        up117 = upcast_report_to_v117({"schema_version": "1.1.6"})
+        self.assertEqual(up117["schema_version"], "1.1.7")
+        self.assertEqual(up117["upcasted_from_version"], "1.1.6")
+        self.assertEqual(YATES_ABSTENTION_GENERIC_FACTOR_NAMES[2], "C_Quantized_vs_Native")
+        mini_abs = [
+            {
+                "family_id": f"f{i}",
+                "eval_ref": {"cells": {"pres_fwd": {"far_pct": 0.0, "ret_acc_pct": 95.0, "mean_mass_abs": 0.05, "unres_other_pct": 0.0}, "abs_fwd": {"far_pct": 5.0, "ret_acc_pct": 0.0, "mean_mass_abs": 0.9, "unres_other_pct": 0.0}, "pres_rev": {"far_pct": 0.0, "ret_acc_pct": 95.0, "mean_mass_abs": 0.05, "unres_other_pct": 0.0}, "abs_rev": {"far_pct": 5.0, "ret_acc_pct": 0.0, "mean_mass_abs": 0.9, "unres_other_pct": 0.0}}},
+                "eval_q": {"cells": {"pres_fwd": {"far_pct": 0.0, "ret_acc_pct": 94.0, "mean_mass_abs": 0.05, "unres_other_pct": 0.0}, "abs_fwd": {"far_pct": 12.0 + i, "ret_acc_pct": 0.0, "mean_mass_abs": 0.8, "unres_other_pct": 0.0}, "pres_rev": {"far_pct": 0.0, "ret_acc_pct": 94.0, "mean_mass_abs": 0.05, "unres_other_pct": 0.0}, "abs_rev": {"far_pct": 14.0 + i, "ret_acc_pct": 0.0, "mean_mass_abs": 0.78, "unres_other_pct": 0.0}}},
+            }
+            for i in range(4)
+        ]
+        ya_gen = analyze_abstention_yates_2x2x2_cohort(
+            mini_abs, precision_eval_key="eval_q", precision_ref_key="eval_ref", factor_names=YATES_ABSTENTION_GENERIC_FACTOR_NAMES
+        )
+        self.assertEqual(ya_gen["precision_eval_key"], "eval_q")
+
+        # 2. KIVI flush invariant & SWA residency check
+        self.assertEqual(compute_kivi_quantized_prefix_len(224, 32, 32), (192, 32))
+        self.assertEqual(compute_kivi_quantized_prefix_len(223, 32, 32), (160, 63))
+        fl_ok = verify_kivi_fact_flush_invariant(224, [10, 25], group_size=32, residual_len=32, sliding_window=512)
+        self.assertTrue(fl_ok["all_facts_flushed_into_kivi_quantized_block"])
+        self.assertTrue(fl_ok["all_facts_swa_resident"])
+        fl_bad = verify_kivi_fact_flush_invariant(223, [10, 175], group_size=32, residual_len=32, sliding_window=128)
+        self.assertFalse(fl_bad["all_facts_flushed_into_kivi_quantized_block"])
+        self.assertFalse(fl_bad["all_facts_swa_resident"])
+
+        # 3. Theorem 1 exact FP64 disjoint subspace KL conservation & error guards
+        rng = np.random.default_rng(20261224)
+        zp = rng.normal(0.0, 2.0, size=256)
+        zq = zp + rng.normal(0.0, 0.7, size=256)
+        dec = decompose_kv_fracture_subspace_kl(zp, zq, updated_tids=[4], stale_tids=[9])
+        self.assertLessEqual(dec["chain_rule_abs_err"], 1e-13)
+        with self.assertRaises(ValueError):
+            decompose_kv_fracture_subspace_kl(zp, zq, updated_tids=[4], stale_tids=[4])
+
+        # 4. Exact two-record Hamming==1, dL==0 selector pair + shared prefix + KIVI flush
+        vocab: dict[str, int] = {"<unk>": 0}
+        for w in (
+            "Red", "Blue", "Green", "Gold", "Silver", "Black", "White", "Brown",
+            "Gray", "Pink", "Stone", "Wood", "Glass", "Salt", "Milk", "Night",
+            "Alpha", "Bravo", "Delta", "Echo", "Golf", "Hotel", "India", "Mike",
+            "Oscar", "Victor", "Atlas", "East", "West", "North", "South", "Lake",
+        ):
+            vocab[w] = len(vocab)
+
+        def _enc(s: str) -> list[int]:
+            out = []
+            for tk in _re.findall(r"[A-Za-z0-9_]+|[^\sA-Za-z0-9_]", s):
+                if tk not in vocab:
+                    vocab[tk] = len(vocab)
+                out.append(vocab[tk])
+            return out
+
+        built = build_kv_fracture_items(_enc, n_cal_blocks=4, n_eval_blocks=6, seed=20261224)
+        inv_v = {v: k for k, v in vocab.items()}
+        self.assertEqual(built["item_pair_dl_max_abs"], 0)
+        self.assertTrue(built["all_eval_facts_flushed"])
+        self.assertFalse(set(built["keys_cal"]) & set(built["keys_eval"]))
+        b0 = built["eval_blocks"][0]["short_lag"]
+        pos = b0["patched_pos"]
+        self.assertEqual(
+            Counter(b0["full_a_ids"][:pos] + b0["full_a_ids"][pos + 1 :]),
+            Counter(b0["full_b_ids"][:pos] + b0["full_b_ids"][pos + 1 :]),
+        )
+
+        def _fwd_twostage(pre_ids: list[int], suf_ids: list[int], kv_arm: str) -> np.ndarray:
+            txt = " ".join(inv_v.get(i, "") for i in pre_ids + suf_ids)
+            updates = dict(_re.findall(r"Update\s+([A-Za-z]+)\s*:\s*([A-Za-z]+)", txt))
+            states = dict(_re.findall(r"State\s+([A-Za-z]+)\s*:\s*([A-Za-z]+)", txt))
+            mq = _re.findall(r"Query\s*:\s*([A-Za-z]+)", txt)
+            vsz = max(256, len(vocab) + 16)
+            z = np.zeros(vsz, dtype=np.float64)
+            if mq:
+                qk = mq[-1]
+                upd = updates.get(qk)
+                stl = states.get(qk)
+                if upd in vocab:
+                    z[vocab[upd]] = 6.0 if kv_arm == "kvfp16" else 4.0
+                if stl in vocab:
+                    z[vocab[stl]] = 1.0 if kv_arm == "kvfp16" else 3.2
+            return z
+
+        with tempfile.TemporaryDirectory() as td:
+            jl = pathlib.Path(td) / "kvf.jsonl"
+            jl.write_text(json.dumps({
+                "trace_id": "kvf_01",
+                "prefix": b0["prefix_text"],
+                "suffix": b0["suffix_a_text"],
+                "updated_word": built["eval_blocks"][0]["v1"],
+                "stale_word": built["eval_blocks"][0]["v0"],
+            }) + "\n", encoding="utf-8")
+            suite = run_kv_fracture_mri_suite(_fwd_twostage, _enc, n_cal_blocks=4, n_eval_blocks=6, seed=20261224, custom_jsonl_path=jl)
+            self.assertEqual(suite["eval_kvfp16_short"]["k_updated"], 12)
+            self.assertGreater(suite["delta_stale_dominance_S_kivi4_minus_kvfp16"], 3.0)
+            self.assertLessEqual(suite["eval_kivi4_short"]["max_chain_rule_abs_err"], 1e-13)
+            self.assertEqual(suite["custom_jsonl_trace_audit"]["n_traces_audited"], 1)
+
+        # 5. Stratified G_kv=10 Yates + TRUE nested 4-fit/5-cal split-conformal at alpha=0.20 (and vacuous alpha=0.10 flag)
+        cohort_kv = []
+        lofo_rows = []
+        for fi in range(10):
+            fid = f"kv_{fi:02d}"
+            sig_k = 0.05 + 0.02 * fi
+            def _mk_arm(s_val: float, err_val: float) -> dict[str, float]:
+                return {"mean_stale_dominance_S": s_val, "rev_err_pct": err_val, "unres_other_pct": 0.0, "mean_kl_full_vs_ref_nats": max(0.0, 0.2 * abs(s_val))}
+            cohort_kv.append({
+                "family_id": fid,
+                "cells": {
+                    "fp16_kvfp16_short": _mk_arm(-4.0, 5.0),
+                    "fp16_kvfp16_long": _mk_arm(-3.8, 6.0),
+                    "fp16_kivi4_short": _mk_arm(-3.0 + 4.0 * sig_k, 10.0),
+                    "fp16_kivi4_long": _mk_arm(-2.4 + 4.5 * sig_k, 12.0),
+                    "nf4_kvfp16_short": _mk_arm(-3.5, 8.0),
+                    "nf4_kvfp16_long": _mk_arm(-3.2, 9.0),
+                    "nf4_kivi4_short": _mk_arm(-1.8 + 6.0 * sig_k, 20.0),
+                    "nf4_kivi4_long": _mk_arm(-0.8 + 7.0 * sig_k, 26.0),
+                },
+            })
+            lofo_rows.append({
+                "family_id": fid,
+                "delta_S_int4_at_fp16": 1.0 + 4.25 * sig_k,
+                "native_K_rel_qdq_err_int4": sig_k,
+                "native_V_rel_qdq_err_int4": 0.5 * sig_k,
+                "log_params": 9.0 + 0.1 * (fi % 3),
+            })
+        ya_kv = analyze_kv_fracture_yates_2x2x2_stratum(cohort_kv, stratum_label="G_kv")
+        self.assertEqual(ya_kv["n_families_G"], 10)
+        self.assertGreater(ya_kv["directional_hypotheses_on_S"]["H1_A_INT4_increases_S_stale"]["mean"], 1.0)
+        self.assertGreater(ya_kv["directional_hypotheses_on_S"]["H3_AxC_NF4_amplifies_INT4_DiD"]["mean"], 0.5)
+        self.assertEqual(len(ya_kv["yates_stale_dominance_S_anova"]["orthogonal_yates_effects"]), 7)
+
+        cv_80 = evaluate_kv_fracture_lofo_nested_conformal(
+            lofo_rows,
+            target_key="delta_S_int4_at_fp16",
+            challenger_keys=["native_K_rel_qdq_err_int4", "native_V_rel_qdq_err_int4"],
+            baseline_feature_map={"B0_mean": [], "B1_params": ["log_params"]},
+            n_fit_inner=4,
+            alpha=0.20,
+        )
+        self.assertFalse(cv_80["is_vacuous_infinite_bound"])
+        self.assertEqual(cv_80["conformal_rank"], 5)
+        self.assertGreater(cv_80["predictors"]["OMRI_challenger"]["q2_oof"], 0.99)
+        cv_90 = evaluate_kv_fracture_lofo_nested_conformal(
+            lofo_rows,
+            target_key="delta_S_int4_at_fp16",
+            challenger_keys=["native_K_rel_qdq_err_int4"],
+            baseline_feature_map={"B0_mean": []},
+            n_fit_inner=4,
+            alpha=0.10,
+        )
+        self.assertTrue(cv_90["is_vacuous_infinite_bound"])
+        self.assertIsNone(cv_90["nested_conformal_mean_2q_width"])
 
 
 if __name__ == "__main__":

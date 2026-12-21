@@ -1,7 +1,25 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7`).
+
+---
+
+## [`1.1.7`] — 2026-12-21
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending mint (previous `v1.1.6`: [`10.5281/zenodo.25473508`](https://doi.org/10.5281/zenodo.25473508))
+
+### Added (Preprint #12: `OMRI-KVCACHE-FRACTURE` — `48` Python Modules)
+- **`omri/instruments/kv_fracture_mri.py` (`--kv-fracture-mri`, `--kv-fracture-jsonl`):** Pure-NumPy live KV-cache vs weight quantization tomography suite accompanying self-deposited **Preprint #12 (`OMRI-KVCACHE-FRACTURE`)** across `19` open-weight models / `G = 15` disjoint families (`24,332` deterministic `Tesla T4` evaluations):
+  - `decompose_kv_fracture_subspace_kl` (exact `FP64` `V_updated u V_stale u V_other` Kullback-Cover-Thomas chain-rule partition, max error `<= 7.105e-15` nats);
+  - `compute_kivi_quantized_prefix_len` & `verify_kivi_fact_flush_invariant` (verifying every evaluation fact sits inside the quantized prefix region for `KIVI` per-channel `K` / per-token `V`, zero padding, `SWA` residency checks, and pure-`O(1)` no-op cache invariance);
+  - Symmetric 2-record `Hamming == 1`, `dL == 0` selector pairs sharing quantized prefix caches, `apply_kivi_or_wrong_axis_to_tensors` (`KIVI-INT8/INT4/INT2` and wrong-axis `INT4`), `analyze_kv_fracture_yates_2x2x2_stratum` (exact `2^G` sign-flip & Student-`t` Yates ANOVA with side-by-side Holm corrections);
+  - `evaluate_kv_fracture_lofo_nested_conformal` (nested family-held-out Ridge with finite-sample split-conformal coverage & `is_vacuous_infinite_bound` flag), `run_kv_fracture_mri_suite`, and `audit_custom_kv_fracture_jsonl`.
+- **Upcaster, Hygiene & Tests:**
+  - Added `upcast_report_to_v117` (retaining aliases `v116`, `v115`, `v114`, `v113`, `v112`, `v111`, `v110`, `v106`, `v120`).
+  - Added opt-in `YATES_ABSTENTION_GENERIC_FACTOR_NAMES` and optional `precision_eval_key` / `precision_ref_key` / `factor_names` kwargs in `omri/instruments/abstention_mri.py` (preserving `v1.1.6` defaults unchanged).
+  - Wired `--kv-fracture-mri` / `--kv-fracture-jsonl` into `omri/cli.py` with `cache_position` signature check and refreshed `omri/report/fuse.py` docstring.
+  - Expanded deterministic verification suite `tests/test_omri_v1_0_6.py` from `19/19` to **`20/20`** (`test_20_paper12_kv_fracture_mri_and_flush_invariant`).
 
 ---
 

@@ -1,37 +1,37 @@
-# `OMRI` (`Open LLM MRI`) v1.1.6 — Full Mechanistic LLM MRI, `OMRI-ABSTENTION` Epistemic Calibration, `OMRI-MULTITURN`, `QUANT v2`, Forensics, Auto-Slim, Transplant, Honest Atlas, SARIF CI Gate & MCP Suite
+# `OMRI` (`Open LLM MRI`) v1.1.7 — Full Mechanistic LLM MRI, `OMRI-KVCACHE-FRACTURE`, `OMRI-ABSTENTION`, `OMRI-MULTITURN`, `QUANT v2`, Forensics, Auto-Slim, Transplant, Honest Atlas, SARIF CI Gate & MCP Suite
 
 [![CI](https://github.com/a-rk-on/omri/actions/workflows/ci.yml/badge.svg)](https://github.com/a-rk-on/omri/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.1.6-blue)](https://pypi.org/project/omri/1.1.6/)
-[![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.1.6-orange)](https://crates.io/crates/omri)
+[![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.1.7-blue)](https://pypi.org/project/omri/1.1.7/)
+[![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.1.7-orange)](https://crates.io/crates/omri)
 [![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25473508.svg)](https://doi.org/10.5281/zenodo.25473508)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 
 > **`Science ≈ Result(Criticism) | Honesty, Reproducibility, Openness`**  
-> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25473508`](https://doi.org/10.5281/zenodo.25473508) (`v1.1.6`)
+> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25473508`](https://doi.org/10.5281/zenodo.25473508) (`v1.1.6` pinned; `v1.1.7` Zenodo DOI minting)
 
 ---
 
-## What's New in `OMRI v1.1.6` (`47` Python Modules, Pure `NumPy` Core)
+## What's New in `OMRI v1.1.7` (`48` Python Modules, Pure `NumPy` Core)
 
-- **`omri.instruments.abstention_mri` (Preprint #11: `OMRI-ABSTENTION`, `--abstention-mri`, `--abstention-jsonl`):**
-  - `decompose_abstention_subspace_kl`: exact `FP64` `V_abstain ⊔ V_answer ⊔ V_other` Kullback–Cover–Thomas chain-rule partition (`max err <= 1.421e-14` nats across `21,888` `Tesla T4` evaluations).
-  - Structural `Hamming == 1`, `dL == 0` item-pair interventions (zero padding tokens): `present <-> absent` query-key swap & exact token-multiset `Forward <-> Reversed` ledger permutation across `19` open-weight models / `G = 15` lineages (`FP16`, `nf4_g64` confirmatory, `w3_g64` exploratory).
-  - `compute_exact_auroc` (Wilcoxon–Mann–Whitney with `0.5` ties), `compute_binary_ece_brier`, exact `k/N` counts, unrestricted full-vocab argmax tracking, `evaluate_abstention_lofo_nested_conformal` (**true nested `5-fit / 9-cal` family-held-out split-conformal calibration**), `analyze_abstention_yates_2x2x2_cohort`, and `audit_custom_abstention_jsonl`.
-  - Pre-registered `FP16` competence gate (`>= 70%` ret & `>= 70%` abs): `6/19` models (`G_comp = 5`); all `19/19` retained unconditionally.
-- **Fixes & Hardening:** `omri/instruments/multiturn_mri.py` docstrings aligned with `v1.1.5` Archival Methods Erratum; `omri/report/fuse.py` docstring refreshed; `upcast_report_to_v116` added.
-- **Full `v1.1.5` Suite Retained:** `OMRI-MULTITURN`, `QUANT v2`, Blind Forensics `F1–F6`, Auto-Slim v1.1, 3-Wave `O(1)` Transplant, 6-axis Honest Atlas, `SARIF 2.1.0` / GitHub Action (`uses: a-rk-on/omri@v1.1.6`), and zero-dependency `stdio` MCP Server (`omri --mode mcp`, `7` tools).
+- **`omri.instruments.kv_fracture_mri` (Preprint #12: `OMRI-KVCACHE-FRACTURE`, `--kv-fracture-mri`, `--kv-fracture-jsonl`):**
+  - `decompose_kv_fracture_subspace_kl`: exact `FP64` `V_updated ⊔ V_stale ⊔ V_other` Kullback–Cover–Thomas chain-rule partition (`max err <= 7.105e-15` nats across `24,332` deterministic `Tesla T4` evaluations).
+  - `compute_kivi_quantized_prefix_len` & `verify_kivi_fact_flush_invariant`: enforces complete `KIVI (g=32, r=32)` flush into the quantized block (`>=39`-token safety margin, `100%` sliding-window residency incl. `gemma-3-1b-pt`† `FP32`, `0.0` KV no-op drift on `G_0kv=2`).
+  - Symmetric 2-record `Hamming == 1`, `dL == 0` selector pairs sharing quantized prefix caches (`1,216/1,216` pairs audited across all `19` real tokenizers), `apply_kivi_or_wrong_axis_to_tensors` (`INT8/INT4/INT2` + wrong-axis `INT4`), exact `2^G` sign-flip & Student-`t` Yates ANOVA, nested family-held-out split-conformal calibration (`is_vacuous_infinite_bound` flag), and `audit_custom_kv_fracture_jsonl`.
+  - Confirmatory `Holm(6)` (1-sided positive): **`0/6` rejected** (`p_Holm6 = 1.0`, upfront Class III negative finding) with full post-hoc/exploratory disclosures, `Table 1A–6`, and `19 -> 15` lineage crosswalk.
+- **Hygiene & Upcaster:** `upcast_report_to_v117` (retaining `v116..v106/v120` aliases); opt-in neutral kwargs in `abstention_mri.py` (`v1.1.6` defaults unchanged); `tests/test_omri_v1_0_6.py` expanded to **`20/20 OK`**.
+- **Full `v1.1.6` Suite Retained:** `OMRI-ABSTENTION`, `OMRI-MULTITURN`, `QUANT v2`, Blind Forensics `F1–F6`, Auto-Slim v1.1, 3-Wave `O(1)` Transplant, 6-axis Honest Atlas, `SARIF 2.1.0` / GitHub Action (`uses: a-rk-on/omri@v1.1.7`), and zero-dependency `stdio` MCP Server (`omri --mode mcp`, `7` tools).
 
 ---
 
 ## Quickstart (`pip`, `cargo`, `GitHub Action` & `MCP`)
 
 ```bash
-pip install "omri[scan]==1.1.6"
+pip install "omri[scan]==1.1.7"
 
-# 1. Full 8-Instrument + OMRI-MULTITURN + OMRI-ABSTENTION Single-Session Scan + Offline HTML5/SVG Atlas
+# 1. Full 8-Instrument + MULTITURN + ABSTENTION + KVCACHE-FRACTURE Single-Session Scan
 omri --model Qwen/Qwen2.5-1.5B --dtype float16 --rate-distortion --verify-slim-recipe \
      --task-kernel --rag-kag-mri --cot-mri --agent-mri --quant-mri \
-     --multiturn-mri --abstention-mri --out mri.json --out-html atlas.html
+     --multiturn-mri --abstention-mri --kv-fracture-mri --out mri.json --out-html atlas.html
 
 # 2. Forensics (F1-F6), Auto-Slim v1.1, Transplant Blueprint & Multi-Model Honest Atlas
 omri --mode forensics --model Qwen/Qwen2.5-1.5B --layer-json mri.json --format sarif --out forensics.sarif
@@ -44,19 +44,20 @@ omri --mode check --after-json mri.json --policy examples/ci_policy_example.json
 
 # 4. Zero-Dependency MCP Server (`7` tools) & Companion Rust CLI
 omri --mode mcp
-cargo install omri --version "=1.1.6"
+cargo install omri --version "=1.1.7"
 ```
 
 ---
 
-## CERN Zenodo DOI Registry & Self-Deposited Scientific Preprints (`#1 – #11`)
+## CERN Zenodo DOI Registry & Self-Deposited Scientific Preprints (`#1 – #12`)
 
-> **Publication Status Disclosure:** All eleven papers below are **self-deposited scientific preprints** (`CC-BY-4.0` manuscripts/datasets, `Apache-2.0` software) audited by multi-model adversarial LLM Consilium rounds and reproducible binary CI gates; they have **not** undergone external academic journal or conference peer review.
+> **Publication Status Disclosure:** All twelve papers below are **self-deposited scientific preprints** (`CC-BY-4.0` manuscripts/datasets, `Apache-2.0` software) audited by multi-model adversarial LLM Consilium rounds and reproducible binary CI gates; they have **not** undergone external academic journal or conference peer review.
 
 | Artifact | Permanent `Concept DOI` | Pinned `Version / Preprint DOI` | Canonical Repository Files |
 | :--- | :---: | :---: | :--- |
-| **`OMRI` Software Suite (`v1.1.6`)** | [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) | [`10.5281/zenodo.25473508`](https://doi.org/10.5281/zenodo.25473508) (`v1.1.6`; `v1.1.5`: [`10.5281/zenodo.25438902`](https://doi.org/10.5281/zenodo.25438902); `v1.1.4`: [`10.5281/zenodo.25433861`](https://doi.org/10.5281/zenodo.25433861)) | `omri/` (`47` modules) · `tests/test_omri_v1_0_6.py` (`19/19 OK`) · [`notebooks/OMRI_v1_1_6_1Click_Suite_Replication.ipynb`](notebooks/OMRI_v1_1_6_1Click_Suite_Replication.ipynb) |
-| **Preprint #11 (`OMRI-ABSTENTION`, `G=15`)** | [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) | Archived in [`10.5281/zenodo.25473508`](https://doi.org/10.5281/zenodo.25473508) | [`PDF`](paper/OMRI_ABSTENTION_Paper11_Epistemic_Self_Knowledge_and_Calibration_Tomography_v1_1_6.pdf) · [`Markdown`](docs/OMRI_ABSTENTION_Paper11_Epistemic_Self_Knowledge_and_Calibration_Tomography.md) · [`LaTeX`](paper/omri_abstention_epistemic_calibration.tex) · [`Empirical JSON`](benchmarks/results/omri_paper11_abstention_mri_empirical.json) · [`Audit Packet`](docs/35b_OMRI_Paper11_External_Consilium_Packet_RU.md) |
+| **`OMRI` Software Suite (`v1.1.7`)** | [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) | [`10.5281/zenodo.25473508`](https://doi.org/10.5281/zenodo.25473508) (`v1.1.6` pinned; `v1.1.7` Zenodo DOI minting; `v1.1.6`: [`10.5281/zenodo.25473508`](https://doi.org/10.5281/zenodo.25473508); `v1.1.5`: [`10.5281/zenodo.25438902`](https://doi.org/10.5281/zenodo.25438902)) | `omri/` (`48` modules) · `tests/test_omri_v1_0_6.py` (`20/20 OK`) · [`notebooks/OMRI_v1_1_7_1Click_Suite_Replication.ipynb`](notebooks/OMRI_v1_1_7_1Click_Suite_Replication.ipynb) |
+| **Preprint #12 (`OMRI-KVCACHE-FRACTURE`, `G=15`)** | [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) | Archived in [`10.5281/zenodo.25473508`](https://doi.org/10.5281/zenodo.25473508) | [`PDF`](paper/OMRI_KVCACHE_FRACTURE_Paper12_Live_KV_vs_Weight_Quantization_Tomography_v1_1_7.pdf) · [`Markdown`](docs/OMRI_KVCACHE_FRACTURE_Paper12_Live_KV_vs_Weight_Quantization_Tomography.md) · [`LaTeX`](paper/omri_kvcache_fracture_live_kv_vs_weight_quant.tex) · [`Empirical JSON`](benchmarks/results/omri_paper12_kv_fracture_empirical.json) · [`Audit Packet`](docs/36b_OMRI_Paper12_External_Consilium_Packet_RU.md) |
+| **Preprint #11 (`OMRI-ABSTENTION`, `G=15`)** | — | Archived in [`10.5281/zenodo.25473508`](https://doi.org/10.5281/zenodo.25473508) | `docs/OMRI_ABSTENTION_Paper11_*.md` · `paper/omri_abstention_*.tex` |
 | **Preprint #10 (`OMRI-MULTITURN`, `G=15`)** | — | Archived in [`10.5281/zenodo.25438902`](https://doi.org/10.5281/zenodo.25438902) | `docs/OMRI_MULTITURN_Paper10_*.md` · `paper/omri_multiturn_*.tex` |
 | **Preprint #9 (`OMRI-QUANT v2`, `G=15`)** | — | Archived in [`10.5281/zenodo.25433861`](https://doi.org/10.5281/zenodo.25433861) | `docs/OMRI_QUANT_v2_Paper9_*.md` · `paper/omri_quant_v2_*.tex` |
 | **Preprint #1 (`OMRI` Layer MRI `1–5`)** | — | [`10.5281/zenodo.25321036`](https://doi.org/10.5281/zenodo.25321036) | [`docs/OMRI_Paper1_Layer_MRI.md`](docs/OMRI_Paper1_Layer_MRI.md) · [`paper/arkon_v1_0_6_universal_neural_mri.tex`](paper/arkon_v1_0_6_universal_neural_mri.tex) |

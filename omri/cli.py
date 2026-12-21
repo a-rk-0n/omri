@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """
 Unified Orchestrator & CLI Entrypoints (`omri`, `open-llm-mri`, `omri-unified`, `omri-layer`, `omri-kv`)
-for OMRI v1.1.6 (`B01–B11, B39–B43`; Preprints `#1–#11`).
+for OMRI v1.1.7 (`B01–B11, B39–B48`; Preprints `#1–#12`).
 """
 
 from __future__ import annotations
@@ -17,12 +17,19 @@ import numpy as np
 from ._version import SCHEMA_VERSION, __version__
 from .config import ScanConfig, atomic_write_json, write_npz_sidecar
 from .core.cache_adapter import infer_configured_attention_layer_indices, inspect_past_key_values
+from .core.cache_call import call_model_with_cache
 from .core.probes import SplitRegistry
 from .core.session import ModelSession
+from .core.snapshot import VerifiedSnapshot
 from .instruments.abstention_mri import audit_custom_abstention_jsonl, run_abstention_mri_suite
 from .instruments.agent_mri import audit_custom_agent_jsonl, run_agent_mri_suite
 from .instruments.cot_mri import audit_custom_cot_jsonl, run_cot_mri_suite
 from .instruments.forensics import evaluate_forensic_customs_dossier, run_live_forensics_scan
+from .instruments.kv_fracture_mri import (
+    apply_kivi_or_wrong_axis_to_tensors,
+    audit_custom_kv_fracture_jsonl,
+    run_kv_fracture_mri_suite,
+)
 from .instruments.kv_mri import scan_hf_kv_cache_mri
 from .instruments.layer_mri import scan_huggingface_model, scan_rwkv7_pth_model
 from .instruments.mla_moe import detect_mla_and_moe_anatomy, run_mla_and_moe_mri
@@ -84,6 +91,8 @@ def run_unified_omri_scan(
     multiturn_jsonl: Optional[str] = None,
     run_abstention_mri: bool = False,
     abstention_jsonl: Optional[str] = None,
+    run_kv_fracture_mri: bool = False,
+    kv_fracture_jsonl: Optional[str] = None,
     batch_size_lmin: int = 8,
     seed: int = 20261216,
     out_npz: Optional[str] = None,
@@ -146,6 +155,7 @@ def run_unified_omri_scan(
     quant_rep: Optional[Dict[str, Any]] = None
     multiturn_rep: Optional[Dict[str, Any]] = None
     abstention_rep: Optional[Dict[str, Any]] = None
+    kv_fracture_rep: Optional[Dict[str, Any]] = None
 
     if arch == "rwkv7_pth":
         if not vocab_path:
@@ -377,6 +387,54 @@ def run_unified_omri_scan(
                     ),
                 }
 
+            if run_kv_fracture_mri or kv_fracture_jsonl:
+                def _fwd_twostage_kv(pre_ids: List[int], suf_ids: List[int], kv_arm: str) -> np.ndarray:
+                    import inspect as _insp
+                    p_t = torch.tensor([pre_ids], dtype=torch.long, device=session.device)
+                    s_t = torch.tensor([suf_ids], dtype=torch.long, device=session.device)
+                    cpos = torch.arange(len(pre_ids), len(pre_ids) + len(suf_ids), dtype=torch.long, device=session.device)
+                    extra_kw: Dict[str, Any] = {}
+                    try:
+                        if "cache_position" in _insp.signature(session.model.forward).parameters:
+                            extra_kw["cache_position"] = cpos
+                    except (TypeError, ValueError):
+                        extra_kw["cache_position"] = cpos
+                    with torch.no_grad():
+                        out_p = session.model(p_t, use_cache=True)
+                        snap_p = VerifiedSnapshot(out_p.past_key_values, config=session.model.config, model=session.model)
+                        if kv_arm == "kivi4" and len(snap_p.insp.attention_layers) > 0:
+                            c_arm = snap_p.restore(
+                                out_p.past_key_values,
+                                kv_mutator=lambda _li, k, v: apply_kivi_or_wrong_axis_to_tensors(k, v, bits=4, group_size=32, residual_len=32, wrong_axis=False)[:2],
+                            )
+                        else:
+                            c_arm = snap_p.restore(out_p.past_key_values)
+                        out_s = call_model_with_cache(session.model, s_t, c_arm, use_cache=True, **extra_kw)
+                        return out_s.logits[0, -1].detach().float().cpu().numpy().astype(np.float64)
+
+                enc_fn = lambda s: list(session.tokenizer.encode(s, add_special_tokens=False))
+                if run_kv_fracture_mri:
+                    kv_fracture_rep = run_kv_fracture_mri_suite(
+                        forward_twostage_fn=_fwd_twostage_kv,
+                        encode_fn=enc_fn,
+                        n_cal_blocks=4,
+                        n_eval_blocks=8,
+                        seed=seed,
+                        custom_jsonl_path=kv_fracture_jsonl,
+                    )
+                else:
+                    kv_fracture_rep = {
+                        "enabled": True,
+                        "instrument_version": __version__,
+                        "zero_llm_as_a_judge_calls": True,
+                        "zero_external_db_dependencies": True,
+                        "custom_jsonl_trace_audit": audit_custom_kv_fracture_jsonl(
+                            forward_twostage_fn=_fwd_twostage_kv,
+                            encode_fn=enc_fn,
+                            jsonl_path=kv_fracture_jsonl,
+                        ),
+                    }
+
             det_mm = detect_mla_and_moe_anatomy(session.model)
             if run_mla_moe or det_mm["has_mla"] or det_mm["has_moe"]:
                 with session.mamba_chunk_override(max_chunk=64):
@@ -404,6 +462,8 @@ def run_unified_omri_scan(
         unified["multiturn_mri"] = multiturn_rep
     if abstention_rep is not None:
         unified["abstention_mri"] = abstention_rep
+    if kv_fracture_rep is not None:
+        unified["kv_fracture_mri"] = kv_fracture_rep
 
     if out_npz and raw_arrays:
         unified["npz_raw_probes_sidecar"] = write_npz_sidecar(out_npz, raw_arrays)
@@ -472,6 +532,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--multiturn-jsonl", default=None, help="Audit custom multi-turn JSONL transcripts for stale-turn echo (zero LLM-as-a-Judge)")
     ap.add_argument("--abstention-mri", "--run-abstention-mri", dest="abstention_mri", action="store_true", help="Run OMRI-ABSTENTION logit-level unanswerable-slot calibration MRI")
     ap.add_argument("--abstention-jsonl", default=None, help="Audit custom present/absent JSONL transcripts for abstention failures (zero LLM-as-a-Judge)")
+    ap.add_argument("--kv-fracture-mri", "--run-kv-fracture-mri", dest="kv_fracture_mri", action="store_true", help="Run OMRI-KVCACHE-FRACTURE live KIVI-INT4 vs native KV-cache state-revision MRI")
+    ap.add_argument("--kv-fracture-jsonl", default=None, help="Audit custom prefix/suffix JSONL traces under native vs KIVI-INT4 KV cache")
     ap.add_argument("--policy", default=None, help="Optional JSON policy file for `--mode check` CI deployment gate")
     ap.add_argument("--batch-size-lmin", type=int, default=8, help="Batch size for zero-padding L_min forward accelerator")
     ap.add_argument("--layer-json", default=None, help="Existing Layer MRI JSON (`--mode merge` or `--mode atlas`)")
@@ -646,6 +708,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             multiturn_jsonl=args.multiturn_jsonl,
             run_abstention_mri=args.abstention_mri,
             abstention_jsonl=args.abstention_jsonl,
+            run_kv_fracture_mri=args.kv_fracture_mri,
+            kv_fracture_jsonl=args.kv_fracture_jsonl,
             batch_size_lmin=args.batch_size_lmin,
             seed=args.seed,
             out_npz=args.out_npz,

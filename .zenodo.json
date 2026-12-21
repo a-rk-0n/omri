@@ -1,8 +1,8 @@
 {
-  "title": "OMRI (Open LLM MRI) v1.1.6 & Preprint #11 (OMRI-ABSTENTION): Epistemic Self-Knowledge & Unanswerable-Slot Calibration Tomography",
+  "title": "OMRI (Open LLM MRI) v1.1.7 & Preprint #12 (OMRI-KVCACHE-FRACTURE): Live KV-Cache vs. Weight Quantization Under Exact Two-Stage State Revision",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "publication_date": "2026-12-21",
   "creators": [
     {
@@ -10,5 +10,5 @@
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "v1.1.6 archival release of OMRI (Open LLM MRI, 47 Python modules + Rust CLI) with self-deposited Preprint #11 (OMRI-ABSTENTION: 19 open-weight models / G=15 distinct architecture lineages, 21,888 deterministic Tesla T4 evaluations, exact FP64 V_abstain u V_answer u V_other chain-rule KL <= 1.421e-14 nats, structural dL==0 Hamming==1 pairs, true nested 5-fit/9-cal family-held-out split-conformal calibration, NF4 confirmatory + W3g64 exploratory, and upfront Class III negative findings). Verified 19/19 unit tests & 4/4 CI matrix."
+  "description": "v1.1.7 archival release of OMRI (Open LLM MRI, 48 Python modules + Rust CLI) with self-deposited Preprint #12 (OMRI-KVCACHE-FRACTURE: 19 open-weight models / G=15 distinct architecture lineages, 24,332 deterministic Tesla T4 evaluations, exact FP64 V_updated u V_stale u V_other chain-rule KL <= 7.105e-15 nats, KIVI flush & SWA residency invariants, symmetric dL==0 Hamming==1 selector pairs, upfront Class III 0/6 confirmatory Holm(6) negative result, axis/bit-width sensitivity, and nested split-conformal calibration). Verified 20/20 unit tests & 4/4 CI matrix."
 }
