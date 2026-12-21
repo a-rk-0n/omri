@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.1.6`] — 2026-12-21
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending mint (previous `v1.1.5`: [`10.5281/zenodo.25438902`](https://doi.org/10.5281/zenodo.25438902))
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25473508`](https://doi.org/10.5281/zenodo.25473508) (`v1.1.6` minted & HTTP-200 verified; previous `v1.1.5`: [`10.5281/zenodo.25438902`](https://doi.org/10.5281/zenodo.25438902))
 
 ### Added (Preprint #11: `OMRI-ABSTENTION` — `47` Python Modules)
 - **`omri/instruments/abstention_mri.py` (`--abstention-mri`, `--abstention-jsonl`):** Pure-NumPy logit-level epistemic self-knowledge & unanswerable-slot calibration tomography suite accompanying self-deposited **Preprint #11 (`OMRI-ABSTENTION`)** across `19` open-weight models / `G = 15` disjoint families:

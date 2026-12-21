@@ -3,11 +3,11 @@
 [![CI](https://github.com/a-rk-on/omri/actions/workflows/ci.yml/badge.svg)](https://github.com/a-rk-on/omri/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.1.6-blue)](https://pypi.org/project/omri/1.1.6/)
 [![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.1.6-orange)](https://crates.io/crates/omri)
-[![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25438902.svg)](https://doi.org/10.5281/zenodo.25438902)
+[![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25473508.svg)](https://doi.org/10.5281/zenodo.25473508)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 
 > **`Science ≈ Result(Criticism) | Honesty, Reproducibility, Openness`**  
-> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25438902`](https://doi.org/10.5281/zenodo.25438902) (`v1.1.5` pinned; `v1.1.6` Zenodo DOI minting)
+> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25473508`](https://doi.org/10.5281/zenodo.25473508) (`v1.1.6`)
 
 ---
 
@@ -55,8 +55,8 @@ cargo install omri --version "=1.1.6"
 
 | Artifact | Permanent `Concept DOI` | Pinned `Version / Preprint DOI` | Canonical Repository Files |
 | :--- | :---: | :---: | :--- |
-| **`OMRI` Software Suite (`v1.1.6`)** | [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) | [`10.5281/zenodo.25438902`](https://doi.org/10.5281/zenodo.25438902) (`v1.1.5` pinned; `v1.1.6` Zenodo DOI minting; `v1.1.5`: [`10.5281/zenodo.25438902`](https://doi.org/10.5281/zenodo.25438902); `v1.1.4`: [`10.5281/zenodo.25433861`](https://doi.org/10.5281/zenodo.25433861)) | `omri/` (`47` modules) · `tests/test_omri_v1_0_6.py` (`19/19 OK`) · [`notebooks/OMRI_v1_1_6_1Click_Suite_Replication.ipynb`](notebooks/OMRI_v1_1_6_1Click_Suite_Replication.ipynb) |
-| **Preprint #11 (`OMRI-ABSTENTION`, `G=15`)** | [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) | Archived in [`10.5281/zenodo.25438902`](https://doi.org/10.5281/zenodo.25438902) | [`PDF`](paper/OMRI_ABSTENTION_Paper11_Epistemic_Self_Knowledge_and_Calibration_Tomography_v1_1_6.pdf) · [`Markdown`](docs/OMRI_ABSTENTION_Paper11_Epistemic_Self_Knowledge_and_Calibration_Tomography.md) · [`LaTeX`](paper/omri_abstention_epistemic_calibration.tex) · [`Empirical JSON`](benchmarks/results/omri_paper11_abstention_mri_empirical.json) · [`Audit Packet`](docs/35b_OMRI_Paper11_External_Consilium_Packet_RU.md) |
+| **`OMRI` Software Suite (`v1.1.6`)** | [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) | [`10.5281/zenodo.25473508`](https://doi.org/10.5281/zenodo.25473508) (`v1.1.6`; `v1.1.5`: [`10.5281/zenodo.25438902`](https://doi.org/10.5281/zenodo.25438902); `v1.1.4`: [`10.5281/zenodo.25433861`](https://doi.org/10.5281/zenodo.25433861)) | `omri/` (`47` modules) · `tests/test_omri_v1_0_6.py` (`19/19 OK`) · [`notebooks/OMRI_v1_1_6_1Click_Suite_Replication.ipynb`](notebooks/OMRI_v1_1_6_1Click_Suite_Replication.ipynb) |
+| **Preprint #11 (`OMRI-ABSTENTION`, `G=15`)** | [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) | Archived in [`10.5281/zenodo.25473508`](https://doi.org/10.5281/zenodo.25473508) | [`PDF`](paper/OMRI_ABSTENTION_Paper11_Epistemic_Self_Knowledge_and_Calibration_Tomography_v1_1_6.pdf) · [`Markdown`](docs/OMRI_ABSTENTION_Paper11_Epistemic_Self_Knowledge_and_Calibration_Tomography.md) · [`LaTeX`](paper/omri_abstention_epistemic_calibration.tex) · [`Empirical JSON`](benchmarks/results/omri_paper11_abstention_mri_empirical.json) · [`Audit Packet`](docs/35b_OMRI_Paper11_External_Consilium_Packet_RU.md) |
 | **Preprint #10 (`OMRI-MULTITURN`, `G=15`)** | — | Archived in [`10.5281/zenodo.25438902`](https://doi.org/10.5281/zenodo.25438902) | `docs/OMRI_MULTITURN_Paper10_*.md` · `paper/omri_multiturn_*.tex` |
 | **Preprint #9 (`OMRI-QUANT v2`, `G=15`)** | — | Archived in [`10.5281/zenodo.25433861`](https://doi.org/10.5281/zenodo.25433861) | `docs/OMRI_QUANT_v2_Paper9_*.md` · `paper/omri_quant_v2_*.tex` |
 | **Preprint #1 (`OMRI` Layer MRI `1–5`)** | — | [`10.5281/zenodo.25321036`](https://doi.org/10.5281/zenodo.25321036) | [`docs/OMRI_Paper1_Layer_MRI.md`](docs/OMRI_Paper1_Layer_MRI.md) · [`paper/arkon_v1_0_6_universal_neural_mri.tex`](paper/arkon_v1_0_6_universal_neural_mri.tex) |
