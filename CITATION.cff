@@ -3,7 +3,7 @@ message: "If you use OMRI (Open LLM MRI) in research or production, please cite 
 title: "OMRI (Open LLM MRI) v1.1.7 & Preprint #12 (OMRI-KVCACHE-FRACTURE)"
 version: "1.1.7"
 date-released: "2026-12-21"
-doi: "10.5281/zenodo.25473508"
+doi: "10.5281/zenodo.25478027"
 license: Apache-2.0
 url: "https://a-rk-on.github.io/#section-omri"
 repository-code: "https://github.com/a-rk-on/omri"

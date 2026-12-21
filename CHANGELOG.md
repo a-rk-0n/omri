@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.1.7`] — 2026-12-21
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending mint (previous `v1.1.6`: [`10.5281/zenodo.25473508`](https://doi.org/10.5281/zenodo.25473508))
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25478027`](https://doi.org/10.5281/zenodo.25478027) (`v1.1.7` minted & HTTP-200 verified; previous `v1.1.6`: [`10.5281/zenodo.25473508`](https://doi.org/10.5281/zenodo.25473508))
 
 ### Added (Preprint #12: `OMRI-KVCACHE-FRACTURE` — `48` Python Modules)
 - **`omri/instruments/kv_fracture_mri.py` (`--kv-fracture-mri`, `--kv-fracture-jsonl`):** Pure-NumPy live KV-cache vs weight quantization tomography suite accompanying self-deposited **Preprint #12 (`OMRI-KVCACHE-FRACTURE`)** across `19` open-weight models / `G = 15` disjoint families (`24,332` deterministic `Tesla T4` evaluations):
