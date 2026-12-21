@@ -17,14 +17,16 @@ full-KV Transformers, hybrid SSM+Attention, pure SSM (`Mamba-2`), and `O(1)` mat
          sensitivity (`delta_K_update_Vu` and logit sensitivity `R`);
        - Stale-Echo Patch (`X -> X'` at the obsolete Turn-1 slot): measures causal leakage
          from the superseded value (`delta_K_stale_Vs` and stale dominance `S`).
-  3. Token-Exact `2^3` Yates Cube (`A: Revision Semantics x B: Interference x C: Authority`):
-     Left-pads each factor block inside the model's own tokenizer so `total_tokens`,
-     `stale_to_query_lag`, and `update_to_query_lag` achieve `0.000%` within-item spread
-     across all 8 cells and all patches, plus `uncontested_1slot_binding` competence control
-     and fixed-length `short_lag` vs `long_lag` sweep.
-  4. Zero-Leakage `LOFO-CV` (`evaluate_multiturn_lomo_lofo_cv`): predicts held-out lineage
-     revision accuracy & stale dominance from calibration-template `effective_revision_signal`
-     vs baselines `B0..B5` under `Joint Holm(12)`.
+  3. Cell-Mean Balanced `2^3` Yates Cube (`A: Revision Semantics x B: Interference x C: Authority`):
+     Left-pads each factor block inside the model's own tokenizer so evaluation-cell means
+     (`total_tokens`, `stale_to_query_lag`, `update_to_query_lag`) stay within `<= 0.5%`
+     (observed `0.0%` in Preprint #10), plus `uncontested_1slot_binding` competence control
+     and matched-block `4+1` vs `1+4` dialogue-position contrast (`short_lag` vs `long_lag`).
+  4. Family-Held-Out `LOFO-CV` (`evaluate_multiturn_lomo_lofo_cv`): predicts held-out lineage
+     revision accuracy & stale dominance from the 2-feature calibration vector
+     `[cal_delta_K_update_Vu, cal_delta_K_stale_Vs]` versus baselines `B0..B5` under
+     `Joint Holm(12)` (point predictions are family-held-out; `90%` coverage diagnostic is
+     retrospective cross-fitted residual coverage unless nested calibration is used).
   5. Custom Production Transcript Auditor (`audit_custom_multiturn_jsonl`).
 """
 

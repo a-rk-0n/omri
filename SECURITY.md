@@ -4,7 +4,7 @@
 
 | Version | Supported |
 | :--- | :---: |
-| `1.1.x` (latest: `1.1.5`) | Yes |
+| `1.1.x` (latest: `1.1.6`) | Yes |
 | `<= 1.0.6` | Upgrade to latest `1.1.x` |
 
 ## Reporting a Vulnerability

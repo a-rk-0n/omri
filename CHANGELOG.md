@@ -1,7 +1,24 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6`).
+
+---
+
+## [`1.1.6`] — 2026-12-21
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending mint (previous `v1.1.5`: [`10.5281/zenodo.25438902`](https://doi.org/10.5281/zenodo.25438902))
+
+### Added (Preprint #11: `OMRI-ABSTENTION` — `47` Python Modules)
+- **`omri/instruments/abstention_mri.py` (`--abstention-mri`, `--abstention-jsonl`):** Pure-NumPy logit-level epistemic self-knowledge & unanswerable-slot calibration tomography suite accompanying self-deposited **Preprint #11 (`OMRI-ABSTENTION`)** across `19` open-weight models / `G = 15` disjoint families:
+  - `decompose_abstention_subspace_kl` (exact `FP64` `V_abstain u V_answer u V_other` Kullback-Cover-Thomas chain-rule partition, zero top-k truncation / epsilon smoothing);
+  - `build_abstention_yates_items` (structurally `dL == 0`, `Hamming == 1` `present <-> absent` query-key swap & exact token-multiset `Forward <-> Reversed` ledger permutation, zero padding, strictly disjoint `cal` / `eval` key pools);
+  - `compute_exact_auroc` (exact Wilcoxon-Mann-Whitney with `0.5` tie handling), `compute_binary_ece_brier`, `score_abstention_logits_against_ref` (exact `k/N` counts, unrestricted full-vocab outcomes, paired `present <-> absent` patch KL);
+  - `evaluate_abstention_lofo_nested_conformal` (true nested family-held-out split-conformal calibration: `n_fit_inner = 5`, `n_cal_inner = 9`, zero outer-test leakage into Ridge weights or `q_hat`), `analyze_abstention_yates_2x2x2_cohort`, and `audit_custom_abstention_jsonl`.
+- **Upcaster, Docstrings & Tests:**
+  - Added `upcast_report_to_v116` (retaining aliases `v115`, `v114`, `v113`, `v112`, `v111`, `v110`, `v106`, `v120`).
+  - Updated `omri/instruments/multiturn_mri.py` docstrings to match the `v1.1.5` Archival Methods Erratum and refreshed `omri/report/fuse.py` docstring.
+  - Expanded deterministic verification suite `tests/test_omri_v1_0_6.py` from `18/18` to **`19/19`** (`test_19_paper11_abstention_mri_and_nested_conformal`).
 
 ---
 

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """
 Unified Orchestrator & CLI Entrypoints (`omri`, `open-llm-mri`, `omri-unified`, `omri-layer`, `omri-kv`)
-for OMRI v1.1.2 (`B01–B11, B39–B43`; Preprints `#1–#8`).
+for OMRI v1.1.6 (`B01–B11, B39–B43`; Preprints `#1–#11`).
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from .config import ScanConfig, atomic_write_json, write_npz_sidecar
 from .core.cache_adapter import infer_configured_attention_layer_indices, inspect_past_key_values
 from .core.probes import SplitRegistry
 from .core.session import ModelSession
+from .instruments.abstention_mri import audit_custom_abstention_jsonl, run_abstention_mri_suite
 from .instruments.agent_mri import audit_custom_agent_jsonl, run_agent_mri_suite
 from .instruments.cot_mri import audit_custom_cot_jsonl, run_cot_mri_suite
 from .instruments.forensics import evaluate_forensic_customs_dossier, run_live_forensics_scan
@@ -81,6 +82,8 @@ def run_unified_omri_scan(
     quant_lowbit_scheme: str = "w3_g64",
     run_multiturn_mri: bool = False,
     multiturn_jsonl: Optional[str] = None,
+    run_abstention_mri: bool = False,
+    abstention_jsonl: Optional[str] = None,
     batch_size_lmin: int = 8,
     seed: int = 20261216,
     out_npz: Optional[str] = None,
@@ -142,6 +145,7 @@ def run_unified_omri_scan(
     agent_rep: Optional[Dict[str, Any]] = None
     quant_rep: Optional[Dict[str, Any]] = None
     multiturn_rep: Optional[Dict[str, Any]] = None
+    abstention_rep: Optional[Dict[str, Any]] = None
 
     if arch == "rwkv7_pth":
         if not vocab_path:
@@ -346,6 +350,33 @@ def run_unified_omri_scan(
                     ),
                 }
 
+            abstention_rep = None
+            if run_abstention_mri:
+                abstention_rep = run_abstention_mri_suite(
+                    forward_prompts_fn=lambda ps: session.forward_prompts_last_logits_lmin(
+                        ps, batch_size=batch_size_lmin, verify_invariance_once=True
+                    ),
+                    encode_fn=lambda s: list(session.tokenizer.encode(s, add_special_tokens=False)),
+                    n_cal_blocks=8,
+                    n_eval_blocks=16,
+                    seed=seed,
+                    custom_jsonl_path=abstention_jsonl,
+                )
+            elif abstention_jsonl:
+                abstention_rep = {
+                    "enabled": True,
+                    "instrument_version": __version__,
+                    "zero_llm_as_a_judge_calls": True,
+                    "zero_external_db_dependencies": True,
+                    "custom_jsonl_trace_audit": audit_custom_abstention_jsonl(
+                        forward_prompts_fn=lambda ps: session.forward_prompts_last_logits_lmin(
+                            ps, batch_size=batch_size_lmin, verify_invariance_once=True
+                        ),
+                        encode_fn=lambda s: list(session.tokenizer.encode(s, add_special_tokens=False)),
+                        jsonl_path=abstention_jsonl,
+                    ),
+                }
+
             det_mm = detect_mla_and_moe_anatomy(session.model)
             if run_mla_moe or det_mm["has_mla"] or det_mm["has_moe"]:
                 with session.mamba_chunk_override(max_chunk=64):
@@ -371,6 +402,8 @@ def run_unified_omri_scan(
     unified["total_unified_elapsed_sec"] = round(time.time() - t0, 2)
     if multiturn_rep is not None:
         unified["multiturn_mri"] = multiturn_rep
+    if abstention_rep is not None:
+        unified["abstention_mri"] = abstention_rep
 
     if out_npz and raw_arrays:
         unified["npz_raw_probes_sidecar"] = write_npz_sidecar(out_npz, raw_arrays)
@@ -437,6 +470,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--quant-scheme", default="w3_g64", choices=["w8_per_channel", "nf4_g64", "w4_g128", "w3_g64"], help="Target low-bit quantization scheme for --quant-mri")
     ap.add_argument("--multiturn-mri", "--run-multiturn-mri", dest="multiturn_mri", action="store_true", help="Run OMRI-MULTITURN counterfactual Dialogue-State Revision & Stale-Turn Echo MRI")
     ap.add_argument("--multiturn-jsonl", default=None, help="Audit custom multi-turn JSONL transcripts for stale-turn echo (zero LLM-as-a-Judge)")
+    ap.add_argument("--abstention-mri", "--run-abstention-mri", dest="abstention_mri", action="store_true", help="Run OMRI-ABSTENTION logit-level unanswerable-slot calibration MRI")
+    ap.add_argument("--abstention-jsonl", default=None, help="Audit custom present/absent JSONL transcripts for abstention failures (zero LLM-as-a-Judge)")
     ap.add_argument("--policy", default=None, help="Optional JSON policy file for `--mode check` CI deployment gate")
     ap.add_argument("--batch-size-lmin", type=int, default=8, help="Batch size for zero-padding L_min forward accelerator")
     ap.add_argument("--layer-json", default=None, help="Existing Layer MRI JSON (`--mode merge` or `--mode atlas`)")
@@ -609,6 +644,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             quant_lowbit_scheme=args.quant_scheme,
             run_multiturn_mri=args.multiturn_mri,
             multiturn_jsonl=args.multiturn_jsonl,
+            run_abstention_mri=args.abstention_mri,
+            abstention_jsonl=args.abstention_jsonl,
             batch_size_lmin=args.batch_size_lmin,
             seed=args.seed,
             out_npz=args.out_npz,

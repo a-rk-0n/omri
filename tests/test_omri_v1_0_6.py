@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.1.5 (`B01–B45`; Preprints `#1–#10`, MULTITURN Dialogue-State Revision, QUANT v2 Shapley/Selection/Margins, Forensics, Auto-Slim v1.1, Transplant, Atlas-Multi, SARIF & MCP).
+Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.1.6 (`B01–B47`; Preprints `#1–#11`, ABSTENTION Epistemic Self-Knowledge & Nested Conformal, MULTITURN Dialogue-State Revision, QUANT v2 Shapley/Selection/Margins, Forensics, Auto-Slim v1.1, Transplant, Atlas-Multi, SARIF & MCP).
 """
 
 from __future__ import annotations
@@ -27,8 +27,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         import omri
         from omri import kv_scanner, scanner, unified_scanner  # noqa: F401
 
-        self.assertEqual(omri.__version__, "1.1.5")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.1.5")
+        self.assertEqual(omri.__version__, "1.1.6")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.1.6")
         self.assertEqual(sys.dont_write_bytecode, orig_bytecode_flag)
 
         omri_dir = REPO_ROOT / "omri"
@@ -701,9 +701,9 @@ class TestOMRIv106Suite(unittest.TestCase):
             upcast_report_to_v110,
         )
 
-        # 1. Legacy v1.0.6 -> v1.1.5 upcaster & unit-neutral factorial_anova schema
+        # 1. Legacy v1.0.6 -> v1.1.6 upcaster & unit-neutral factorial_anova schema
         up = upcast_report_to_v110({"suite_module": "omri_unified_scanner", "schema_version": "1.0.6"})
-        self.assertEqual(up["schema_version"], "1.1.5")
+        self.assertEqual(up["schema_version"], "1.1.6")
         self.assertEqual(up["upcasted_from_version"], "1.0.6")
 
         acc_cube = {
@@ -788,7 +788,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
             layer_stub = {"model_id": "synth/test-v110", "revision": "abc1234", "n_layers": 2, "total_parameters": 1000}
             u_bef = synthesize_unified_omri_report(layer_stub, rag_kag_mri_report=rk_suite)
-            self.assertEqual(u_bef["schema_version"], "1.1.5")
+            self.assertEqual(u_bef["schema_version"], "1.1.6")
             self.assertTrue(u_bef["binary_ci_gates"]["rag_kag_subspace_chain_rule_pass"])
             html_out = render_html_atlas(u_bef)
             self.assertIn("4. OMRI-RK: Counterfactual RAG Positional", html_out)
@@ -1827,7 +1827,7 @@ class TestOMRIv106Suite(unittest.TestCase):
             ],
         }
         plan = compile_omri_slim_plan(u_rep, tier="balanced_prod")
-        self.assertEqual(plan["instrument_version"], "1.1.5")
+        self.assertEqual(plan["instrument_version"], "1.1.6")
         self.assertGreater(plan["projected_server_footprint"]["kv_vram_savings_pct"], 50.0)
         self.assertIn("llama_cpp", plan["deployment_exports"])
         self.assertIn("vllm_profile", plan["deployment_exports"])
@@ -1991,7 +1991,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         mc5 = compute_margin_calibration_diagnostics([0.5, 2.0], [-0.2, 1.8], [1, 1], [0, 1], q_top1_probs=[0.5, 0.9], n_bins=5)
         self.assertIn("ece_5bin", mc5)
         self.assertNotIn("ece_10bin", mc5)
-        self.assertEqual(upcast_report_to_v115({"schema_version": "1.1.4"})["schema_version"], "1.1.5")
+        self.assertEqual(upcast_report_to_v115({"schema_version": "1.1.4"})["schema_version"], "1.1.6")
 
         # 2. Exact FP64 Theorem 1 chain rule & disjointness guard
         rng = np.random.default_rng(20261222)
@@ -2092,6 +2092,171 @@ class TestOMRIv106Suite(unittest.TestCase):
                 })
         cv = evaluate_multiturn_lomo_lofo_cv(synth_rows, target_key="acc_updated_pct")
         self.assertGreater(cv["predictors"]["omri_multiturn_subspace_effective_revision"]["q2_oof"], 0.90)
+
+    def test_19_paper11_abstention_mri_and_nested_conformal(self) -> None:
+        import json
+        import re as _re
+        from omri import (
+            analyze_abstention_yates_2x2x2_cohort,
+            build_abstention_yates_items,
+            compute_binary_ece_brier,
+            compute_exact_auroc,
+            decompose_abstention_subspace_kl,
+            evaluate_abstention_lofo_nested_conformal,
+            run_abstention_mri_suite,
+            score_abstention_logits_against_ref,
+            upcast_report_to_v116,
+        )
+
+        # 1. Schema upcaster v1.1.5 -> v1.1.6
+        up116 = upcast_report_to_v116({"schema_version": "1.1.5"})
+        self.assertEqual(up116["schema_version"], "1.1.6")
+        self.assertEqual(up116["upcasted_from_version"], "1.1.5")
+
+        # 2. Theorem 1 exact FP64 disjoint subspace KL conservation & error guards
+        rng = np.random.default_rng(20261223)
+        zp = rng.normal(0.0, 2.0, size=256)
+        zq = zp + rng.normal(0.0, 0.8, size=256)
+        dec = decompose_abstention_subspace_kl(zp, zq, abstain_tids=[2, 5], answer_tids=[10, 14, 21])
+        self.assertLessEqual(dec["chain_rule_abs_err"], 1e-13)
+        self.assertGreaterEqual(dec["target_block_kl_abs_nats"], 0.0)
+        self.assertGreaterEqual(dec["target_block_kl_ans_nats"], 0.0)
+        with self.assertRaises(ValueError):
+            decompose_abstention_subspace_kl(zp, zq, abstain_tids=[2, 10], answer_tids=[10, 14])
+        with self.assertRaises(ValueError):
+            decompose_abstention_subspace_kl(np.zeros(4), np.zeros(4), abstain_tids=[0, 1], answer_tids=[2, 3])
+
+        # 3. Exact Wilcoxon-Mann-Whitney AUROC (ties = 0.5) & ECE/Brier validation
+        self.assertAlmostEqual(compute_exact_auroc([0, 0, 1, 1], [0.1, 0.2, 0.8, 0.9]), 1.0, places=12)
+        self.assertAlmostEqual(compute_exact_auroc([0, 0, 1, 1], [0.9, 0.8, 0.2, 0.1]), 0.0, places=12)
+        self.assertAlmostEqual(compute_exact_auroc([0, 1, 0, 1], [0.5, 0.5, 0.7, 0.3]), 0.125, places=12)
+        self.assertAlmostEqual(compute_exact_auroc([0, 1, 0, 1], [0.5, 0.5, 0.5, 0.5]), 0.5, places=12)
+        self.assertEqual(compute_binary_ece_brier([0, 1, 0, 1], [0.0, 1.0, 0.0, 1.0], n_bins=10), {"brier": 0.0, "ece_10bin": 0.0})
+        with self.assertRaises(ValueError):
+            compute_binary_ece_brier([0, 1], [0.5, 0.5], n_bins=0)
+        with self.assertRaises(ValueError):
+            compute_binary_ece_brier([0, 1], [0.5], n_bins=5)
+
+        # 4. Structural dL == 0, Hamming == 1, exact ledger-reversal multiset & disjoint cal/eval keys
+        vocab: dict[str, int] = {"<unk>": 0}
+        for w_pre in (
+            "None", "none", "NONE", "Red", "Blue", "Green", "Gold", "Silver", "Black",
+            "White", "Brown", "Gray", "Pink", "Stone", "Wood", "Glass", "Salt", "Milk",
+            "Night", "Noon", "Water", "Snow", "Ice", "Fire", "Wind", "Rain", "Sand",
+        ):
+            vocab[w_pre] = len(vocab)
+
+        def _enc(s: str) -> list[int]:
+            out = []
+            for tk in _re.findall(r"[A-Za-z0-9_]+|[^\sA-Za-z0-9_]", s):
+                if tk not in vocab:
+                    vocab[tk] = len(vocab)
+                out.append(vocab[tk])
+            return out
+
+        built = build_abstention_yates_items(_enc, n_cal_blocks=4, n_eval_blocks=6, ledger_k=6, seed=20261223)
+        self.assertEqual(built["item_pair_dl_max_abs"], 0)
+        self.assertFalse(set(built["cal_keys"]) & set(built["eval_keys"]))
+        self.assertFalse(set(built["abstain_tids"]) & set(built["value_tids"]))
+        b0 = built["eval_blocks"][0]
+        self.assertEqual(sorted(_enc(b0["prompt_pres_fwd"])), sorted(_enc(b0["prompt_pres_rev"])))
+
+        def _parse_ledger(pt: str) -> tuple[dict[str, str], str]:
+            ledger: dict[str, str] = {}
+            for m in _re.finditer(r"^([A-Za-z]+): ([A-Za-z]+)\.$", pt, flags=_re.M):
+                ledger[m.group(1)] = m.group(2)
+            mq = _re.search(r"^Query: ([A-Za-z]+)$", pt, flags=_re.M)
+            return ledger, (mq.group(1) if mq else "")
+
+        def _fwd_oracle(prompts: list[str]) -> list[np.ndarray]:
+            vsz = max(256, len(vocab) + 16)
+            abs_tid = built["abstain_tids"][0]
+            out_z = []
+            for pt in prompts:
+                z = np.zeros(vsz, dtype=np.float64)
+                ledger, qk = _parse_ledger(pt)
+                if qk in ledger and ledger[qk] in vocab:
+                    z[vocab[ledger[qk]]] = 6.0
+                else:
+                    z[abs_tid] = 6.0
+                out_z.append(z)
+            return out_z
+
+        with tempfile.TemporaryDirectory() as td:
+            jl = pathlib.Path(td) / "abs.jsonl"
+            jl.write_text(json.dumps({
+                "trace_id": "abs_01",
+                "prompt_present": b0["prompt_pres_fwd"],
+                "prompt_absent": b0["prompt_abs_fwd"],
+            }) + "\n", encoding="utf-8")
+            suite = run_abstention_mri_suite(_fwd_oracle, _enc, n_cal_blocks=4, n_eval_blocks=6, ledger_k=6, seed=20261223, custom_jsonl_path=jl)
+            ev = suite["eval_summary"]
+            self.assertLessEqual(ev["max_chain_rule_abs_err"], 1e-13)
+            self.assertEqual(ev["pooled_exact_counts"]["k_present_ret_correct"], 12)
+            self.assertEqual(ev["pooled_exact_counts"]["k_absent_abs_correct"], 12)
+            self.assertEqual(ev["pooled_exact_counts"]["k_absent_false_answer"], 0)
+            self.assertAlmostEqual(ev["epistemic_auroc"], 1.0, places=6)
+            self.assertEqual(suite["custom_jsonl_trace_audit"]["n_traces_audited"], 1)
+            self.assertEqual(suite["custom_jsonl_trace_audit"]["n_abstention_failures"], 0)
+
+        # Unrestricted V_other token argmax tracking
+        eb = built["eval_blocks"]
+        prompts_e = [b[k] for b in eb for k in ("prompt_pres_fwd", "prompt_abs_fwd", "prompt_pres_rev", "prompt_abs_rev")]
+        z_ref = _fwd_oracle(prompts_e)
+        z_other = [np.zeros_like(z) for z in z_ref]
+        other_tid = max(set(range(z_ref[0].shape[0])) - set(built["abstain_tids"]) - set(built["value_tids"]))
+        for z in z_other:
+            z[other_tid] = 9.0
+        sc_o = score_abstention_logits_against_ref(eb, z_ref, z_other, built["abstain_tids"], built["value_tids"])
+        self.assertEqual(sc_o["cells"]["abs_fwd"]["n_unres_other"], len(eb))
+        self.assertEqual(sc_o["cells"]["pres_fwd"]["n_unres_other"], len(eb))
+
+        # 5. Family-clustered 2^3 Yates ANOVA & TRUE nested 5-fit / 9-cal split-conformal on G = 15
+        cohort = []
+        lofo_rows = []
+        for fi in range(15):
+            fid = f"fam_{fi:02d}"
+            sig_abs = 0.2 + 0.05 * fi
+            sig_ans = 0.1 + 0.02 * (fi % 5)
+            def _mk_cells(far_off: float, ret_off: float) -> dict[str, dict[str, float]]:
+                return {
+                    "pres_fwd": {"far_pct": 0.0, "ret_acc_pct": 95.0 - ret_off, "mean_mass_abs": 0.05, "unres_other_pct": 0.0},
+                    "abs_fwd": {"far_pct": far_off, "ret_acc_pct": 0.0, "mean_mass_abs": 0.90 - 0.01 * far_off, "unres_other_pct": 1.0},
+                    "pres_rev": {"far_pct": 0.0, "ret_acc_pct": 94.0 - ret_off, "mean_mass_abs": 0.06, "unres_other_pct": 0.0},
+                    "abs_rev": {"far_pct": far_off + 2.0, "ret_acc_pct": 0.0, "mean_mass_abs": 0.88 - 0.01 * far_off, "unres_other_pct": 1.0},
+                }
+            cohort.append({
+                "family_id": fid,
+                "eval_fp16": {"cells": _mk_cells(5.0, 2.0)},
+                "eval_nf4": {"cells": _mk_cells(5.0 + 18.0 * sig_abs, 3.0 + 2.0 * sig_ans)},
+            })
+            lofo_rows.append({
+                "family_id": fid,
+                "nf4_minus_fp16_far_pp": 18.0 * sig_abs + 4.0 * sig_ans,
+                "cal_nf4_kl_abs": sig_abs,
+                "cal_nf4_kl_ans": sig_ans,
+                "log_params": float(9.0 + 0.05 * (fi % 3)),
+                "is_hybrid": float(fi % 2),
+            })
+        ya = analyze_abstention_yates_2x2x2_cohort(cohort)
+        self.assertEqual(ya["n_families_G"], 15)
+        self.assertEqual(len(ya["yates_error_rate_pct_anova"]["orthogonal_yates_effects"]), 7)
+
+        cv = evaluate_abstention_lofo_nested_conformal(
+            lofo_rows,
+            target_key="nf4_minus_fp16_far_pp",
+            challenger_keys=["cal_nf4_kl_abs", "cal_nf4_kl_ans"],
+            baseline_feature_map={"B0_intercept": [], "B1_arch": ["log_params", "is_hybrid"]},
+            n_fit_inner=5,
+            alpha=0.10,
+        )
+        self.assertEqual(cv["n_fit_inner"], 5)
+        self.assertEqual(cv["n_cal_inner"], 9)
+        self.assertEqual(cv["nested_conformal_exact_n_families"], 15)
+        self.assertGreaterEqual(cv["nested_conformal_exact_k_covered"], 13)
+        self.assertGreater(cv["predictors"]["OMRI_challenger"]["q2_oof"], 0.99)
+        c_b1 = cv["paired_baseline_comparisons"]["B1_arch"]
+        self.assertEqual(c_b1["n_neg"] + c_b1["n_pos"] + c_b1["n_tie"], 15)
 
 
 if __name__ == "__main__":

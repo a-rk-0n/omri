@@ -1,0 +1,223 @@
+{
+  "suite": "OMRI Preprint #11 Supplementary G=15 Sensitivity & Rounding Reconciliation (derived strictly from frozen empirical JSON)",
+  "source_empirical_json_sha256": "ed8a51cdc7f2ae829150b11bfa8d88efb2fbb27faea8b722b8becfc36bb5f016",
+  "h1_unrounded_k128_reconciliation": {
+    "json_rounded_4dp_mean_pp": 3.706584,
+    "json_rounded_4dp_p_flip": 0.378234863281,
+    "unrounded_k128_mean_pp": 3.706597,
+    "unrounded_k128_p_flip": 0.378662109375,
+    "yates_nf4_error_int_AC_mean_pp": 1.853299,
+    "yates_nf4_error_int_AC_2x_mean_pp": 3.706598,
+    "yates_nf4_error_int_AC_p_flip": 0.378662,
+    "note": "Exact integer k/128 H1 equals 2 * Yates A x C interaction on error_or_far_pct (difference of 0.000427 in p_flip vs frozen JSON arises solely from 4-dp rounding inside pooled_exact_counts percentages)."
+  },
+  "w3_minus_nf4_descriptive_g15": {
+    "mean_delta_auroc_w3_minus_nf4": -0.267238,
+    "mean_delta_ret_err_pp_w3_minus_nf4": 42.352423
+  },
+  "illustrative_independent_binomial_cp95_13_of_15": {
+    "k": 13,
+    "n": 15,
+    "ci95_low_pct": 59.54,
+    "ci95_high_pct": 98.34,
+    "caveat": "Illustrative independent-binomial reference only; NOT dependence-valid under overlapping inner conformal folds."
+  },
+  "sensitivity_g15_preaggregated_primary_base_only": {
+    "cv_delta_far_pp": {
+      "n_families_G": 15,
+      "n_fit_inner": 5,
+      "n_cal_inner": 9,
+      "alpha": 0.1,
+      "target_key": "nf4_minus_fp16_far_pp",
+      "predictors": {
+        "OMRI_challenger": {
+          "q2_oof": -0.0957,
+          "mae": 13.0281,
+          "spearman_rho": 0.0714
+        },
+        "B0_mean": {
+          "q2_oof": 0.0,
+          "mae": 12.4479,
+          "spearman_rho": -0.9964
+        },
+        "B1_log_params_hybrid": {
+          "q2_oof": 0.3695,
+          "mae": 8.8481,
+          "spearman_rho": 0.6214
+        },
+        "B2_fp16_ret_acc": {
+          "q2_oof": 0.0266,
+          "mae": 13.1746,
+          "spearman_rho": 0.3714
+        },
+        "B3_fp16_abs_margin": {
+          "q2_oof": -0.4779,
+          "mae": 14.9736,
+          "spearman_rho": -0.7571
+        },
+        "B4_fp16_entropy": {
+          "q2_oof": -0.1136,
+          "mae": 13.4135,
+          "spearman_rho": -0.925
+        },
+        "B5_fp16_cal_patch_kl_full": {
+          "q2_oof": -0.4521,
+          "mae": 15.0662,
+          "spearman_rho": -0.9393
+        }
+      },
+      "paired_baseline_comparisons": {
+        "B0_mean": {
+          "delta_q2": -0.0957,
+          "n_neg": 7,
+          "n_pos": 8,
+          "n_tie": 0,
+          "fold_mse_gain_mean": -25.62902,
+          "raw_sign_flip_p": 0.692138671875
+        },
+        "B1_log_params_hybrid": {
+          "delta_q2": -0.4652,
+          "n_neg": 10,
+          "n_pos": 5,
+          "n_tie": 0,
+          "fold_mse_gain_mean": -124.540799,
+          "raw_sign_flip_p": 0.0166625976562
+        },
+        "B2_fp16_ret_acc": {
+          "delta_q2": -0.1223,
+          "n_neg": 6,
+          "n_pos": 9,
+          "n_tie": 0,
+          "fold_mse_gain_mean": -32.744819,
+          "raw_sign_flip_p": 0.720642089844
+        },
+        "B3_fp16_abs_margin": {
+          "delta_q2": 0.3822,
+          "n_neg": 7,
+          "n_pos": 8,
+          "n_tie": 0,
+          "fold_mse_gain_mean": 102.29222,
+          "raw_sign_flip_p": 0.287536621094
+        },
+        "B4_fp16_entropy": {
+          "delta_q2": 0.0179,
+          "n_neg": 7,
+          "n_pos": 8,
+          "n_tie": 0,
+          "fold_mse_gain_mean": 4.782279,
+          "raw_sign_flip_p": 0.936401367188
+        },
+        "B5_fp16_cal_patch_kl_full": {
+          "delta_q2": 0.3564,
+          "n_neg": 5,
+          "n_pos": 10,
+          "n_tie": 0,
+          "fold_mse_gain_mean": 95.381283,
+          "raw_sign_flip_p": 0.348754882812
+        }
+      },
+      "nested_conformal_exact_k_covered": 14,
+      "nested_conformal_exact_n_families": 15,
+      "nested_conformal_coverage_pct": 93.33,
+      "nested_conformal_mean_interval_width": 211.8996
+    },
+    "cv_delta_auroc": {
+      "n_families_G": 15,
+      "n_fit_inner": 5,
+      "n_cal_inner": 9,
+      "alpha": 0.1,
+      "target_key": "nf4_minus_fp16_auroc",
+      "predictors": {
+        "OMRI_challenger": {
+          "q2_oof": -0.7455,
+          "mae": 0.039,
+          "spearman_rho": -0.7214
+        },
+        "B0_mean": {
+          "q2_oof": 0.0,
+          "mae": 0.0294,
+          "spearman_rho": -1.0
+        },
+        "B1_log_params_hybrid": {
+          "q2_oof": -0.1415,
+          "mae": 0.0318,
+          "spearman_rho": -0.4107
+        },
+        "B2_fp16_ret_acc": {
+          "q2_oof": -0.0926,
+          "mae": 0.0311,
+          "spearman_rho": -0.2286
+        },
+        "B3_fp16_abs_margin": {
+          "q2_oof": -0.039,
+          "mae": 0.0298,
+          "spearman_rho": -0.9143
+        },
+        "B4_fp16_entropy": {
+          "q2_oof": -0.0356,
+          "mae": 0.0293,
+          "spearman_rho": -0.5536
+        },
+        "B5_fp16_cal_patch_kl_full": {
+          "q2_oof": -0.481,
+          "mae": 0.0354,
+          "spearman_rho": -0.525
+        }
+      },
+      "paired_baseline_comparisons": {
+        "B0_mean": {
+          "delta_q2": -0.7455,
+          "n_neg": 8,
+          "n_pos": 7,
+          "n_tie": 0,
+          "fold_mse_gain_mean": -0.001202,
+          "raw_sign_flip_p": 0.0609130859375
+        },
+        "B1_log_params_hybrid": {
+          "delta_q2": -0.604,
+          "n_neg": 8,
+          "n_pos": 7,
+          "n_tie": 0,
+          "fold_mse_gain_mean": -0.000974,
+          "raw_sign_flip_p": 0.488037109375
+        },
+        "B2_fp16_ret_acc": {
+          "delta_q2": -0.6529,
+          "n_neg": 8,
+          "n_pos": 7,
+          "n_tie": 0,
+          "fold_mse_gain_mean": -0.001053,
+          "raw_sign_flip_p": 0.413635253906
+        },
+        "B3_fp16_abs_margin": {
+          "delta_q2": -0.7065,
+          "n_neg": 10,
+          "n_pos": 5,
+          "n_tie": 0,
+          "fold_mse_gain_mean": -0.001139,
+          "raw_sign_flip_p": 0.122009277344
+        },
+        "B4_fp16_entropy": {
+          "delta_q2": -0.7099,
+          "n_neg": 8,
+          "n_pos": 7,
+          "n_tie": 0,
+          "fold_mse_gain_mean": -0.001145,
+          "raw_sign_flip_p": 0.210693359375
+        },
+        "B5_fp16_cal_patch_kl_full": {
+          "delta_q2": -0.2645,
+          "n_neg": 11,
+          "n_pos": 4,
+          "n_tie": 0,
+          "fold_mse_gain_mean": -0.000427,
+          "raw_sign_flip_p": 0.0286254882812
+        }
+      },
+      "nested_conformal_exact_k_covered": 14,
+      "nested_conformal_exact_n_families": 15,
+      "nested_conformal_coverage_pct": 93.33,
+      "nested_conformal_mean_interval_width": 0.9118
+    }
+  }
+}

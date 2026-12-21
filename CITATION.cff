@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use OMRI (Open LLM MRI) in research or production, please cite this software and its CERN Zenodo preprints."
-title: "OMRI (Open LLM MRI) v1.1.5 & Preprint #10 (OMRI-MULTITURN)"
-version: "1.1.5"
-date-released: "2026-12-20"
+title: "OMRI (Open LLM MRI) v1.1.6 & Preprint #11 (OMRI-ABSTENTION)"
+version: "1.1.6"
+date-released: "2026-12-21"
 doi: "10.5281/zenodo.25438902"
 license: Apache-2.0
 url: "https://a-rk-on.github.io/#section-omri"
