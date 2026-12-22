@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.1.9`] — 2026-12-21
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending mint (previous `v1.1.8`: [`10.5281/zenodo.25487056`](https://doi.org/10.5281/zenodo.25487056))
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25509404`](https://doi.org/10.5281/zenodo.25509404) (`v1.1.9` minted & HTTP-200 verified; previous `v1.1.8`: [`10.5281/zenodo.25487056`](https://doi.org/10.5281/zenodo.25487056))
 
 ### Added (Preprint #14: `OMRI-KVCACHE-CONFIRM-7B` — `50` Python Modules)
 - **`omri/instruments/kv_confirm_7b_mri.py` (`--kv-confirm-mri`, `--kv-confirm-jsonl`):** Pure-NumPy confirmatory `2.57B–8.83B` upgrade accompanying self-deposited **Preprint #14 (`OMRI-KVCACHE-CONFIRM-7B`)**:

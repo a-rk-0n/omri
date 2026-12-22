@@ -3,11 +3,11 @@
 [![CI](https://github.com/a-rk-on/omri/actions/workflows/ci.yml/badge.svg)](https://github.com/a-rk-on/omri/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.1.9-blue)](https://pypi.org/project/omri/1.1.9/)
 [![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.1.9-orange)](https://crates.io/crates/omri)
-[![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25487056.svg)](https://doi.org/10.5281/zenodo.25487056)
+[![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25509404.svg)](https://doi.org/10.5281/zenodo.25509404)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 
 > **`Science ≈ Result(Criticism) | Honesty, Reproducibility, Openness`**  
-> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25487056`](https://doi.org/10.5281/zenodo.25487056) (`v1.1.8` pinned; `v1.1.9` Zenodo DOI minting)
+> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25509404`](https://doi.org/10.5281/zenodo.25509404) (`v1.1.9`)
 
 ---
 
@@ -39,8 +39,8 @@ cargo install omri --version "=1.1.9"
 
 | Artifact | Permanent `Concept DOI` | Pinned `Version / Preprint DOI` | Canonical Repository Files |
 | :--- | :---: | :---: | :--- |
-| **`OMRI` Software Suite (`v1.1.9`)** | [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) | [`10.5281/zenodo.25487056`](https://doi.org/10.5281/zenodo.25487056) (`v1.1.8` pinned; `v1.1.9` Zenodo DOI minting; `v1.1.8`: [`10.5281/zenodo.25487056`](https://doi.org/10.5281/zenodo.25487056)) | `omri/` (`50` modules) · `tests/test_omri_suite.py` (`22/22 OK`) · [`notebooks/OMRI_v1_1_9_1Click_Suite_Replication.ipynb`](notebooks/OMRI_v1_1_9_1Click_Suite_Replication.ipynb) |
-| **Preprint #14 (`OMRI-KVCACHE-CONFIRM-7B`, `G=17`)** | [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) | Archived in [`10.5281/zenodo.25487056`](https://doi.org/10.5281/zenodo.25487056) | [`PDF`](paper/OMRI_KVCACHE_CONFIRM_7B_Paper14_Confirmatory_Single_Axis_KV_and_Physical_SWA_Eviction_v1_1_9.pdf) · [`Markdown`](docs/OMRI_KVCACHE_CONFIRM_7B_Paper14_Confirmatory_Single_Axis_KV_and_Physical_SWA_Eviction.md) · [`LaTeX`](paper/omri_kvcache_confirm_7b_physical_swa_and_template_b.tex) · [`Empirical JSON`](benchmarks/results/omri_paper14_kv_confirm_7b_empirical.json) · [`Prespec`](benchmarks/results/omri_paper14_prespec.json) · [`Audit Packet`](docs/38b_OMRI_Paper14_External_Consilium_Packet_RU.md) |
+| **`OMRI` Software Suite (`v1.1.9`)** | [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) | [`10.5281/zenodo.25509404`](https://doi.org/10.5281/zenodo.25509404) (`v1.1.9`; `v1.1.8`: [`10.5281/zenodo.25487056`](https://doi.org/10.5281/zenodo.25487056)) | `omri/` (`50` modules) · `tests/test_omri_suite.py` (`22/22 OK`) · [`notebooks/OMRI_v1_1_9_1Click_Suite_Replication.ipynb`](notebooks/OMRI_v1_1_9_1Click_Suite_Replication.ipynb) |
+| **Preprint #14 (`OMRI-KVCACHE-CONFIRM-7B`, `G=17`)** | [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) | Archived in [`10.5281/zenodo.25509404`](https://doi.org/10.5281/zenodo.25509404) | [`PDF`](paper/OMRI_KVCACHE_CONFIRM_7B_Paper14_Confirmatory_Single_Axis_KV_and_Physical_SWA_Eviction_v1_1_9.pdf) · [`Markdown`](docs/OMRI_KVCACHE_CONFIRM_7B_Paper14_Confirmatory_Single_Axis_KV_and_Physical_SWA_Eviction.md) · [`LaTeX`](paper/omri_kvcache_confirm_7b_physical_swa_and_template_b.tex) · [`Empirical JSON`](benchmarks/results/omri_paper14_kv_confirm_7b_empirical.json) · [`Prespec`](benchmarks/results/omri_paper14_prespec.json) · [`Audit Packet`](docs/38b_OMRI_Paper14_External_Consilium_Packet_RU.md) |
 | **Preprint #13 (`OMRI-KVCACHE-COMPETENT-2K`, `G=15`)** | — | Archived in [`10.5281/zenodo.25487056`](https://doi.org/10.5281/zenodo.25487056) | `docs/OMRI_KVCACHE_COMPETENT_2K_Paper13_*.md` |
 | **Preprints #9–#12 (`QUANT v2`, `MULTITURN`, `ABSTENTION`, `KVCACHE-FRACTURE`)** | — | [`10.5281/zenodo.25433861`](https://doi.org/10.5281/zenodo.25433861) .. [`10.5281/zenodo.25478027`](https://doi.org/10.5281/zenodo.25478027) | `docs/OMRI_*_Paper*.md` |
 | **Preprints #1–#8 (`Layer/KV`, `TK/FA/RK`, `COT/AGENT/QUANT`)** | — | [`10.5281/zenodo.25321036`](https://doi.org/10.5281/zenodo.25321036), [`10.5281/zenodo.25321394`](https://doi.org/10.5281/zenodo.25321394), [`10.5281/zenodo.25372912`](https://doi.org/10.5281/zenodo.25372912), [`10.5281/zenodo.25387173`](https://doi.org/10.5281/zenodo.25387173) | `docs/OMRI_*_Paper*.md` |
