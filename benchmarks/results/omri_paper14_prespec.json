@@ -1,0 +1,97 @@
+{
+  "prespec_id": "OMRI_PAPER14_KVCACHE_CONFIRM_7B_V119",
+  "status": "INTERNALLY_PRE_SPECIFIED_BEFORE_ANY_7B_GPU_FORWARD",
+  "disclosure": "Logged via 9-model multi-vendor Design Consilium (9/9 OK) and SHA-256 pinned locally prior to any GPU execution on any #14 cohort model; NOT an OSF/AsPredicted third-party timestamped registration.",
+  "design_consilium_source": "results/sprint3_live/omri_paper14_design_consilium.json",
+  "cohort": {
+    "n_models": 19,
+    "n_lineages_G": 17,
+    "strata": {"G_kv": 12, "G_hyb": 3, "G_0kv": 2},
+    "transformer_kv_14": [
+      {"model_id": "Qwen/Qwen2.5-7B-Instruct", "family_id": "qwen25", "role": "primary_rep"},
+      {"model_id": "Qwen/Qwen2.5-7B", "family_id": "qwen25", "role": "paired_base"},
+      {"model_id": "Qwen/Qwen3-8B", "family_id": "qwen3", "role": "primary_rep"},
+      {"model_id": "Qwen/Qwen3-8B-Base", "family_id": "qwen3", "role": "paired_base"},
+      {"model_id": "unsloth/Meta-Llama-3.1-8B-Instruct", "family_id": "llama31", "role": "primary_rep"},
+      {"model_id": "unsloth/mistral-7b-instruct-v0.3", "family_id": "mistral", "role": "primary_rep"},
+      {"model_id": "tiiuae/Falcon3-7B-Instruct", "family_id": "falcon3", "role": "primary_rep"},
+      {"model_id": "allenai/OLMo-2-1124-7B-Instruct", "family_id": "olmo2", "role": "primary_rep"},
+      {"model_id": "unsloth/gemma-2-9b-it", "family_id": "gemma2_swa", "role": "primary_rep_softcap_full_at_1536"},
+      {"model_id": "unsloth/gemma-3-4b-it", "family_id": "gemma3_swa", "role": "primary_rep_bf16_swa1024_active"},
+      {"model_id": "internlm/internlm3-8b-instruct", "family_id": "internlm3", "role": "primary_rep_gqa16"},
+      {"model_id": "01-ai/Yi-1.5-9B-Chat", "family_id": "yi15", "role": "primary_rep"},
+      {"model_id": "ibm-granite/granite-3.1-8b-instruct", "family_id": "granite3_kv", "role": "primary_rep"},
+      {"model_id": "EleutherAI/pythia-6.9b", "family_id": "pythia", "role": "primary_rep_d128_base"}
+    ],
+    "hybrid_ssm_attn_3": [
+      {"model_id": "ibm-granite/granite-4.0-h-micro", "family_id": "granite4_hyb", "note": "dense 36 mamba + 4 attn, D=64"},
+      {"model_id": "Zyphra/Zamba2-7B-Instruct", "family_id": "zamba2_hyb", "note": "D=112, per-head g_v=112 pre-declared"},
+      {"model_id": "LiquidAI/LFM2-2.6B", "family_id": "lfm2_hyb", "note": "dense 22 conv + 8 attn, D=64"}
+    ],
+    "pure_o1_state_2": [
+      {"model_id": "AntonV/mamba2-2.7b-hf", "family_id": "mamba2_0kv"},
+      {"model_id": "BlinkDL/rwkv-7-world", "pth_filename": "RWKV-x070-World-2.9B-v3-20250211-ctx4096.pth", "family_id": "rwkv7_0kv"}
+    ]
+  },
+  "hardware_and_precision": {
+    "accelerator": "Kaggle 2x Tesla T4 (sm_75, 30 GiB VRAM total, device_map='auto', batch_size=1, attn_implementation='eager')",
+    "dtype_disclosure": "T4 (sm_75) lacks native BF16 Tensor Cores; bfloat16 avoids eager+fp16 NaN overflow (caught in #13 at T>=495) and runs via slower non-Tensor-Core kernel paths. Metrics/KL computed in FP64.",
+    "zero_tuning_rule": "Zero pilot prompt/filler tuning on any #14 model before executing locked sweep."
+  },
+  "prompt_protocol": {
+    "template_A": "Byte-identical Paper #13 balanced 4-shot selector-revision with diverse archival log filler (Hamming==1, dL==0; strictly out-of-sample on #14 models; Qwen2.5-1.5B provenance disclosed).",
+    "template_B": "Chronological multi-turn UPDATE key=value overwrite (initial SET key=V_old, diverse archival log filler turns, subsequent UPDATE key=V_new; balanced twin swaps which value is written last, Hamming==1, dL==0; Qwen3 enable_thinking=False).",
+    "splits_per_template": {
+      "n_gate_twins": 32,
+      "n_eval_twins": 32,
+      "pooled_AB_gate_queries_per_T": 128,
+      "pooled_AB_eval_queries_per_T": 128,
+      "pooled_AB_acc_grid_pp": 0.78125
+    },
+    "context_tiers": {
+      "T_short": 512,
+      "T_long": 1536,
+      "late_buffer_tokens": 128,
+      "early_fact_offset_tokens": 160,
+      "h2o_mandatory_on_early": true
+    },
+    "competence_gate": {
+      "primary_unit": "lineage primary_rep (instruct when paired; base reported separately)",
+      "min_pooled_AB_k_of_128": 90,
+      "threshold_pct": 70.3125,
+      "required_lengths": ["short_512_late", "long_1536_late"],
+      "powered_tiers": {"lt_7": "DOWNGRADED_DESCRIPTIVE_LT7_LINEAGES", "eq_7": "CONFIRMATORY_MINIMAL_G7", "ge_8": "CONFIRMATORY_POWERED_GE8"}
+    }
+  },
+  "physical_per_layer_byte_parity": {
+    "rule": "T_phys(l) = min(T, SWA_l) for sliding layers, else T. B_kivi(l) computed strictly on T_phys(l) with native storage element width (2B BF16). keep_tokens(l) = min(T_phys(l), B_kivi(l) // bpt_l). Assert 0 <= B_kivi(l) - keep_tokens(l) * bpt_l < bpt_l on every KV layer independently.",
+    "gemma3_4b_it_swa1024": "Separates active SWA=1024 from FP32 (bfloat16 weights, physical sliding T_phys=1024 vs full T_phys=1536).",
+    "gemma2_9b_it_swa4096": "SWA=4096 is inactive at T<=1536; pre-declared full-attention/softcap=50.0 case, NOT an SWA truncation test.",
+    "pythia_6p9b_d128": "D=128 divisible by g=32; zero D=80 per-head fallback.",
+    "zamba2_7b_d112": "D=112 not divisible by 32; per-head g_v=112 fallback pre-declared."
+  },
+  "confirmatory_family_holm3": {
+    "stratum": "G_comp (lineage-level primary_rep mean across pooled Templates A+B)",
+    "test": "Exact two-sided 2^G magnitude-weighted sign-flip permutation, Holm(3), alpha=0.05 (m=3 ensures G=7 is rejectable: 2/128=0.015625 < 0.05/3=0.016667)",
+    "eps_floor": 1e-12,
+    "hypotheses": [
+      "H1_K_axis_log_ratio_1536_late: log((KL_Q10 + 1e-12) / (KL_Q00 + 1e-12)) at T=1536 LATE",
+      "H2_H2O_vs_Q00_log_ratio_512_late: log((KL_H2O + 1e-12) / (KL_Q00 + 1e-12)) at T=512 LATE (physically byte-matched)",
+      "H3_SnapKV_vs_Q00_log_ratio_1536_early: log((KL_SnapKV + 1e-12) / (KL_Q00 + 1e-12)) at T=1536 EARLY (physically byte-matched)"
+    ],
+    "secondary_sensitivity": [
+      "Template A-only and Template B-only replications",
+      "Paired exact Wilcoxon signed-rank, Student-t CI90/95, 10k BCa bootstrap CI",
+      "Behavioral delta_Acc (Q10-Q00, H2O-Q00, SnapKV-Q00) and TOST ±3.0 pp on 0.78125 pp pooled grid",
+      "H2O on T=1536 EARLY & T=1536 LATE; Q01-Q00 (V-axis), bitwise k_only4/v_only4, StreamingLLM",
+      "Exact 0.0 no-op drift on G_0kv=2 (mamba2-2.7b-hf, rwkv7-world-2.9B)"
+    ]
+  },
+  "preflight_assertions": [
+    "Per-layer device alignment: k.device == v.device == layer_dev after every QDQ and DynamicCache rebuild",
+    "Per-layer physical byte slack: 0 <= B_kivi(l) - keep_tokens(l) * bpt_l < bpt_l",
+    "All untouched axis tensors torch.equal in k_only4/v_only4 and tail [t_quant:]",
+    "eager output_attentions is not None, finite, row-sum ~ 1, DEGENERATE_BASELINE == False",
+    "max_noop_diff == 0.0 on G_0kv=2 (mamba2-2.7b-hf, rwkv7-world-2.9B)"
+  ]
+}

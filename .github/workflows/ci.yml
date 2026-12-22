@@ -23,7 +23,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install core dependencies & build tools
         run: python -m pip install --prefer-binary --no-cache-dir --upgrade pip build numpy
-      - name: Run deterministic unit & property suite (21/21 via canonical test_omri_suite.py alias)
+      - name: Run deterministic unit & property suite (22/22 via canonical test_omri_suite.py alias)
         run: python -B -m unittest -v tests/test_omri_suite.py
       - name: Verify PEP-701 f-string compatibility & package hygiene
         run: |

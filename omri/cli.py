@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """
 Unified Orchestrator & CLI Entrypoints (`omri`, `open-llm-mri`, `omri-unified`, `omri-layer`, `omri-kv`)
-for OMRI v1.1.8 (`B01–B11, B39–B49`; Preprints `#1–#13`).
+for OMRI v1.1.9 (`B01–B11, B39–B50`; Preprints `#1–#14`).
 """
 
 from __future__ import annotations
@@ -28,6 +28,10 @@ from .instruments.forensics import evaluate_forensic_customs_dossier, run_live_f
 from .instruments.kv_competent_mri import (
     audit_custom_kv_competent_jsonl,
     run_kv_competent_mri_suite,
+)
+from .instruments.kv_confirm_7b_mri import (
+    audit_custom_kv_confirm_jsonl,
+    run_kv_confirm_7b_mri_suite,
 )
 from .instruments.kv_fracture_mri import (
     apply_kivi_or_wrong_axis_to_tensors,
@@ -99,6 +103,8 @@ def run_unified_omri_scan(
     kv_fracture_jsonl: Optional[str] = None,
     run_kv_competent_mri: bool = False,
     kv_competent_jsonl: Optional[str] = None,
+    run_kv_confirm_mri: bool = False,
+    kv_confirm_jsonl: Optional[str] = None,
     batch_size_lmin: int = 8,
     seed: int = 20261216,
     out_npz: Optional[str] = None,
@@ -163,6 +169,7 @@ def run_unified_omri_scan(
     abstention_rep: Optional[Dict[str, Any]] = None
     kv_fracture_rep: Optional[Dict[str, Any]] = None
     kv_competent_rep: Optional[Dict[str, Any]] = None
+    kv_confirm_rep: Optional[Dict[str, Any]] = None
 
     if arch == "rwkv7_pth":
         if not vocab_path:
@@ -458,6 +465,22 @@ def run_unified_omri_scan(
                         "custom_jsonl_trace_audit": audit_custom_kv_competent_jsonl(kv_competent_jsonl),
                     }
 
+            if run_kv_confirm_mri or kv_confirm_jsonl:
+                if run_kv_confirm_mri:
+                    kv_confirm_rep = run_kv_confirm_7b_mri_suite(
+                        loaded_model=session.model,
+                        loaded_tokenizer=session.tokenizer,
+                        seed=seed,
+                    )
+                    if kv_confirm_jsonl:
+                        kv_confirm_rep["custom_jsonl_trace_audit"] = audit_custom_kv_confirm_jsonl(kv_confirm_jsonl)
+                else:
+                    kv_confirm_rep = {
+                        "enabled": True,
+                        "instrument_version": __version__,
+                        "custom_jsonl_trace_audit": audit_custom_kv_confirm_jsonl(kv_confirm_jsonl),
+                    }
+
             det_mm = detect_mla_and_moe_anatomy(session.model)
             if run_mla_moe or det_mm["has_mla"] or det_mm["has_moe"]:
                 with session.mamba_chunk_override(max_chunk=64):
@@ -489,6 +512,8 @@ def run_unified_omri_scan(
         unified["kv_fracture_mri"] = kv_fracture_rep
     if kv_competent_rep is not None:
         unified["kv_competent_mri"] = kv_competent_rep
+    if kv_confirm_rep is not None:
+        unified["kv_confirm_7b_mri"] = kv_confirm_rep
 
     if out_npz and raw_arrays:
         unified["npz_raw_probes_sidecar"] = write_npz_sidecar(out_npz, raw_arrays)
@@ -561,6 +586,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--kv-fracture-jsonl", default=None, help="Audit custom prefix/suffix JSONL traces under native vs KIVI-INT4 KV cache")
     ap.add_argument("--kv-competent-mri", "--run-kv-competent-mri", dest="kv_competent_mri", action="store_true", help="Run OMRI-KVCACHE-COMPETENT-2K single-axis 2x2 KV factorial & matched-byte eviction audit")
     ap.add_argument("--kv-competent-jsonl", default=None, help="Audit custom KV competent JSONL traces (zero LLM-as-a-Judge)")
+    ap.add_argument("--kv-confirm-mri", "--run-kv-confirm-mri", dest="kv_confirm_mri", action="store_true", help="Run OMRI-KVCACHE-CONFIRM-7B physical per-layer byte-parity & Template B overwrite audit")
+    ap.add_argument("--kv-confirm-jsonl", default=None, help="Audit custom KV confirm JSONL traces (zero LLM-as-a-Judge)")
     ap.add_argument("--policy", default=None, help="Optional JSON policy file for `--mode check` CI deployment gate")
     ap.add_argument("--batch-size-lmin", type=int, default=8, help="Batch size for zero-padding L_min forward accelerator")
     ap.add_argument("--layer-json", default=None, help="Existing Layer MRI JSON (`--mode merge` or `--mode atlas`)")
@@ -739,6 +766,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             kv_fracture_jsonl=args.kv_fracture_jsonl,
             run_kv_competent_mri=args.kv_competent_mri,
             kv_competent_jsonl=args.kv_competent_jsonl,
+            run_kv_confirm_mri=args.kv_confirm_mri,
+            kv_confirm_jsonl=args.kv_confirm_jsonl,
             batch_size_lmin=args.batch_size_lmin,
             seed=args.seed,
             out_npz=args.out_npz,

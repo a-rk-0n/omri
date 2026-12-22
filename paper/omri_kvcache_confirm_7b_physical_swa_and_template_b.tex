@@ -1,0 +1,22 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=18mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,hyperref}
+\title{OMRI Preprint \#14 (OMRI-KVCACHE-CONFIRM-7B, v1.1.9): Single-Axis KV-Cache Quantization Factorial, Layer-Residency-Aware Analytical Byte Matching, and Dual-Template Overwrite Tomography (2.57B--8.83B Cohort)}
+\author{Mike Mantush (ORCID 0009-0004-8539-6661), Arkon Research}
+\date{2026-12-22 UTC}
+\begin{document}\maketitle
+\begin{abstract}
+Self-deposited scientific preprint (not externally peer reviewed). Motto: Science $\approx$ Result(Criticism) $|$ Honesty, Reproducibility, Openness. Evaluates 19 open-weight models spanning 2.57B--8.83B ($G=17$ lineages; 87,347 deterministic 2$\times$15 GB Tesla T4 forward calls; max chain-rule error 1.421e-14; $8/12$ primary $G_{\text{kv}}$ lineages passing $\ge 90/128$ at both 512L and 1536L). Layer-residency-aware analytical packed-byte matching (BF16 fake-QDQ, not packed INT4 VRAM). Primary Holm(3) monotone max: H1 geom=2.256$\times$ (4/256, $p_{\text{Holm3}}=0.023438$, Falcon3 outlier 0.68$\times$, survives 8/8 drop-one at 0.046875), manipulation checks H2 geom=1126.569$\times$ (Template A: 685.44$\times$, 2/256, $p_{\text{Holm3}}=0.023438$), H3 geom=183.475$\times$ (2/256, $p_{\text{Holm3}}=0.023438$). At 1536 LATE, eviction shows small observed KL differences vs Q00 (buffer-size hypothesis: 249 vs 89 recent tokens; unlogged retention counts). Dual-criterion TOST: INCONCLUSIVE\_OR\_NON\_EQUIVALENT overall (Acc\_pp equivalent $p=0.011719$, S\_nats inconclusive $p=0.085938$). Both 0-KV controls yield exact 0.0 no-op drift.
+\end{abstract}
+\section{Disclosures and Artifacts}
+Prespec SHA-256: \texttt{9a4de8a692f32b5901c61a0f9bc13837ee764c1dd66292afabc2f2fe87fa3c27}. Empirical SHA-256: \texttt{15c142c2ac66d382cc29307d3a499dc60197dfc5e8a8c09ef5e8e15231f82d16}. Tesla T4 (sm\_75) lacks native BF16 Tensor Cores. Template B implements balanced Hamming=2 Counter-equal positional swap ($\Delta L=0$); Template A-only and Gate A$\ge$45/64 sensitivities also reject 3/3. Exact $2^G$ sign-flip $p$-values require independence and sign-symmetry.
+\section{Primary Holm(3) Summary}
+\begin{tabular}{lrrrl}\toprule
+Hypothesis & $G$ & Geom. Ratio & $p_{\text{Holm}(3)}$ & Decision \\\midrule
+\texttt{H1\_K\_axis\_log\_ratio\_1536\_late} & 8 & 2.256$\times$ & 0.023438 & REJECT \\
+\texttt{H2\_H2O\_vs\_Q00\_log\_ratio\_512\_late} & 8 & 1126.569$\times$ & 0.023438 & REJECT \\
+\texttt{H3\_SnapKV\_vs\_Q00\_log\_ratio\_1536\_early} & 8 & 183.475$\times$ & 0.023438 & REJECT \\
+\bottomrule\end{tabular}
+\end{document}

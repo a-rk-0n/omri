@@ -1,7 +1,21 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9`).
+
+---
+
+## [`1.1.9`] — 2026-12-21
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending mint (previous `v1.1.8`: [`10.5281/zenodo.25487056`](https://doi.org/10.5281/zenodo.25487056))
+
+### Added (Preprint #14: `OMRI-KVCACHE-CONFIRM-7B` — `50` Python Modules)
+- **`omri/instruments/kv_confirm_7b_mri.py` (`--kv-confirm-mri`, `--kv-confirm-jsonl`):** Pure-NumPy confirmatory `2.57B–8.83B` upgrade accompanying self-deposited **Preprint #14 (`OMRI-KVCACHE-CONFIRM-7B`)**:
+  - **Layer-residency-aware analytical packed-byte budget matching** (`compute_physical_per_layer_byte_budget`, `build_model_physical_byte_plan`): computes packed-byte budgets per KV layer from live cached length `L_live(l)` (`1023 = SWA - 1` on sliding layers vs `1536` on full layers), eliminating the `1.82x`/`2.14x` analytical headroom confound on SWA architectures (`gemma-3-4b-it`, `SWA=1024`, `bfloat16`);
+  - **Device-safe multi-GPU QDQ wrapper** (`apply_single_axis_kv_qdq_device_safe`) asserting strict per-layer device & dtype invariance across `device_map="auto"` (`2x Tesla T4 30 GiB`);
+  - **Template B — Chronological multi-turn `UPDATE` overwrite** (`build_kv_chronological_update_items`, `dL==0`, exact `Counter` multiset equality, balanced `Hamming==2` swap of `V_old <-> V_new`);
+  - **Confirmatory `Holm(3)` log-ratio suite** (`analyze_kv_confirm_7b_holm3`: `H1 Q10/Q00` at `T=1536 LATE`, `H2 H2O/Q00` at `T=512 LATE`, `H3 SnapKV/Q00` at `T=1536 EARLY`, exact `2^G` sign-flip, `G=7` minimal rejectable / `G>=8` powered tiers, pure-NumPy exact paired Wilcoxon signed-rank `compute_exact_wilcoxon_signed_rank_p`, deterministic `10,000`-resample BCa bootstrap `compute_bca_bootstrap_ci95`, and dual-criterion intersection-union `TOST`).
+- **Upcaster & Suite (`22/22`):** Added `upcast_report_to_v119` (retaining `v118..v106/v120` aliases) and `test_22_paper14_kv_confirm_7b_physical_swa_and_holm3`.
 
 ---
 

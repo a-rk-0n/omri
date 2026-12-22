@@ -4,26 +4,21 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omri"
-version = "1.1.8"
-description = "OMRI (Open LLM MRI) v1.1.8 — 8-Instrument Mechanistic MRI, OMRI-KVCACHE-COMPETENT-2K, OMRI-KVCACHE-FRACTURE, OMRI-ABSTENTION, OMRI-MULTITURN, QUANT v2, Forensics, Auto-Slim v1.1, Transplant, Honest Atlas, SARIF 2.1.0 CI Gate & MCP Server."
+version = "1.1.9"
+description = "OMRI (Open LLM MRI) v1.1.9 — 8-Instrument Mechanistic MRI, OMRI-KVCACHE-CONFIRM-7B, KVCACHE-COMPETENT-2K, KVCACHE-FRACTURE, ABSTENTION, MULTITURN, QUANT v2, Forensics, Auto-Slim v1.1, Transplant, Honest Atlas, SARIF 2.1.0 CI Gate & MCP Server."
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.10"
-authors = [
-  {name = "Mike Mantush (Arkon Research)"}
-]
-keywords = ["llm", "interpretability", "mechanistic-interpretability", "mri", "kv-cache", "kivi", "eviction", "h2o", "snapkv", "quantization", "abstention", "multi-turn", "forensics", "sarif", "mcp", "omri"]
+authors = [{name = "Mike Mantush (Arkon Research)"}]
+keywords = ["llm", "interpretability", "mechanistic-interpretability", "mri", "kv-cache", "kivi", "eviction", "h2o", "snapkv", "quantization", "forensics", "sarif", "mcp", "omri"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
-  "Intended Audience :: Science/Research",
-  "Intended Audience :: Developers",
   "License :: OSI Approved :: Apache Software License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
-  "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = ["numpy>=1.24.0"]
 

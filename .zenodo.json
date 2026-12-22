@@ -1,14 +1,14 @@
 {
-  "title": "OMRI (Open LLM MRI) v1.1.8 & Preprint #13 (OMRI-KVCACHE-COMPETENT-2K): Single-Axis KV-Cache Factorial & Matched-Byte Eviction Tomography",
+  "title": "OMRI (Open LLM MRI) v1.1.9 & Preprint #14 (OMRI-KVCACHE-CONFIRM-7B): Confirmatory Single-Axis KV Factorial, Analytical Byte Matching & Chronological Overwrite",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.1.8",
-  "publication_date": "2026-12-21",
+  "version": "1.1.9",
+  "publication_date": "2026-12-22",
   "creators": [
     {
       "name": "Mantush, Mike",
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "v1.1.8 archival release of OMRI (Open LLM MRI, 49 Python modules + Rust CLI) with self-deposited Preprint #13 (OMRI-KVCACHE-COMPETENT-2K: 19 open-weight models / G=15 distinct architecture lineages, 31,505 deterministic Tesla T4 forward calls, complete 2x2 single-axis KV quantization factorial + bitwise untouched k_only/v_only controls, matched-byte StreamingLLM/H2O/SnapKV eviction vs KIVI-INT4 (16/17 byte_slack=0/0 B/layer, pythia-2.8b 0/8192 B/layer), exact FP64 chain-rule KL <= 8.882e-15 nats, 1/19 dual >=45/64 competence-gate outcome triggering upfront Class III descriptive downgrade, intersection-union TOST, and ordinary lineage LOFO-CV lambda=1.0). Verified 21/21 unit tests & 4/4 CI matrix."
+  "description": "v1.1.9 archival release of OMRI (50 Python modules + Rust CLI) with self-deposited Preprint #14 (OMRI-KVCACHE-CONFIRM-7B: 19 2.57B-8.83B/hybrid/0-KV models / G=17 lineages, 87,347 deterministic 2x Tesla T4 forward calls, layer-residency-aware analytical packed-byte budget matching, Template A Hamming==1 + Template B chronological UPDATE Hamming==2 Counter-equal, confirmatory Holm(3) log-ratio suite, exact Wilcoxon, 10k BCa CI, dual-criterion TOST, 8/12 primary G_kv competence gate). Verified 22/22 unit tests."
 }

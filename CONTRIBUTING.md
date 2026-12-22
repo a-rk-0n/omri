@@ -15,7 +15,7 @@ python -m pip install -e ".[scan]"   # or `-e .` for the NumPy-only core
 
 ## Running Verification Checks
 
-1. **Python deterministic unit & property suite (`21/21`):**
+1. **Python deterministic unit & property suite (`22/22`):**
    ```bash
    python -B -m unittest -v tests/test_omri_suite.py
    ```

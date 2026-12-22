@@ -1,6 +1,6 @@
 [package]
 name = "omri"
-version = "1.1.8"
+version = "1.1.9"
 edition = "2021"
 license = "Apache-2.0"
 authors = ["Mike Mantush <https://orcid.org/0009-0004-8539-6661>"]
