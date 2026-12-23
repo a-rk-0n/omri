@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.2.0`] — 2026-12-23
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending mint (previous `v1.1.9`: [`10.5281/zenodo.25509404`](https://doi.org/10.5281/zenodo.25509404))
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25550992`](https://doi.org/10.5281/zenodo.25550992) (`v1.2.0` minted & HTTP-200 verified; previous `v1.1.9`: [`10.5281/zenodo.25509404`](https://doi.org/10.5281/zenodo.25509404))
 
 ### Added (Preprint #15: `OMRI-EVICT-RETENTION-LOG` — `51` Python Modules)
 - **`omri/instruments/evict_retention_mri.py` (`--evict-retention-mri`, `--evict-retention-jsonl`):** Pure-NumPy + lazy-PyTorch causal KV-cache eviction retention tomography & long-context `K`-axis scaling suite accompanying self-deposited **Preprint #15 (`OMRI-EVICT-RETENTION-LOG`)**:
