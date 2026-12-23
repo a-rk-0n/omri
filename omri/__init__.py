@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-OMRI (`Open LLM MRI`) v1.1.9 — Unified Mechanistic Layer, Live KV-Cache, Confirmatory 7B+ Single-Axis KV Factorial & Physical Per-Layer Matched-Byte Eviction, Single-Axis KV-Cache Factorial & Matched-Byte Eviction, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite.
+OMRI (`Open LLM MRI`) v1.2.0 — Unified Mechanistic Layer, Live KV-Cache, Causal Eviction Retention Tomography & Long-Context K-Axis Scaling, Confirmatory 7B+ Single-Axis KV Factorial & Layer-Residency-Aware Analytical Byte Matching, Single-Axis KV-Cache Factorial & Matched-Byte Eviction, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite.
 
 Public API:
   - `run_unified_omri_scan`: Single-load 2-in-1 Layer + KV-Cache + Repair + Pareto + Task-Kernel + MLA/MoE scan
@@ -52,6 +52,17 @@ from .instruments.kv_competent_mri import (
     evaluate_kv_competent_ordinary_lofo,
     run_kv_competent_mri_suite,
     score_kv_competent_logits_against_ref,
+)
+from .instruments.evict_retention_mri import (
+    analyze_evict_retention_holm2,
+    audit_custom_evict_retention_jsonl,
+    build_retention_cliff_offset_items,
+    compute_eviction_keep_with_provenance,
+    compute_fact_retention_telemetry,
+    compute_policy_buffer_split,
+    compute_qblocked_h2o_and_snapkv_scores,
+    ols_slope_log2_t,
+    run_evict_retention_mri_suite,
 )
 from .instruments.kv_confirm_7b_mri import (
     analyze_kv_confirm_7b_holm3,
@@ -361,14 +372,23 @@ __all__ = [
     "upcast_report_to_v115",
     "upcast_report_to_v116",
     "upcast_report_to_v117",
+    "analyze_evict_retention_holm2",
     "analyze_kv_confirm_7b_holm3",
     "apply_single_axis_kv_qdq_device_safe",
+    "audit_custom_evict_retention_jsonl",
     "audit_custom_kv_confirm_jsonl",
     "build_kv_chronological_update_items",
     "build_model_physical_byte_plan",
+    "build_retention_cliff_offset_items",
     "compute_bca_bootstrap_ci95",
+    "compute_eviction_keep_with_provenance",
     "compute_exact_wilcoxon_signed_rank_p",
+    "compute_fact_retention_telemetry",
     "compute_physical_per_layer_byte_budget",
+    "compute_policy_buffer_split",
+    "compute_qblocked_h2o_and_snapkv_scores",
+    "ols_slope_log2_t",
+    "run_evict_retention_mri_suite",
     "run_kv_confirm_7b_mri_suite",
     "upcast_report_to_v118",
     "upcast_report_to_v119",

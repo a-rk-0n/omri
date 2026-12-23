@@ -1,0 +1,96 @@
+{
+  "suite": "OMRI v1.2.0 Clean-Room Tesla T4 Full-Suite Verification (23/23 Tests + EVICT-RETENTION-LOG + linear_attention Fix + 9 Instruments + Live F1-F6 Forensics + SARIF + MCP)",
+  "omri_version": "1.2.0",
+  "schema_version": "1.2.0",
+  "gpu_environment": {
+    "gpu_name": "Tesla T4",
+    "sm_capability": "sm_75",
+    "total_vram_mib": 14913,
+    "torch_version": "2.14.1+cu130",
+    "orphan_vms_remaining": 0
+  },
+  "unit_test_suite_23_of_23_passed": true,
+  "linear_attention_exclusion_verified": true,
+  "evict_retention_live_smoke": {
+    "omri_version": "1.2.0",
+    "instrument": "evict_retention_mri",
+    "t_cliff": 512,
+    "keep_tokens": 182,
+    "q_block": 64,
+    "conservation_verified": true,
+    "layer0_smoke_telemetry": [
+      {
+        "zone": "inside_50",
+        "d_fact_oldest": 59,
+        "d_fact_newest": 52,
+        "layer_idx": 0,
+        "layer_type": "full_attention",
+        "logical_seq_len": 512,
+        "l_live": 512,
+        "fact_total_count": 8,
+        "fact_retained_count": 8,
+        "fact_retained_frac": 1.0,
+        "fact_in_sink_count": 0,
+        "fact_in_recent_count": 8,
+        "fact_in_attn_sel_count": 0,
+        "fact_outside_swa_count": 0,
+        "fact_evicted_count": 0,
+        "value_total_count": 2,
+        "value_retained_count": 2,
+        "value_retained_frac": 1.0,
+        "value_all_exact_kept": true,
+        "value_score_rank_min": 398,
+        "topk_threshold": 16.922849655151367
+      },
+      {
+        "zone": "outside_50",
+        "d_fact_oldest": 120,
+        "d_fact_newest": 113,
+        "layer_idx": 0,
+        "layer_type": "full_attention",
+        "logical_seq_len": 512,
+        "l_live": 512,
+        "fact_total_count": 8,
+        "fact_retained_count": 0,
+        "fact_retained_frac": 0.0,
+        "fact_in_sink_count": 0,
+        "fact_in_recent_count": 0,
+        "fact_in_attn_sel_count": 0,
+        "fact_outside_swa_count": 0,
+        "fact_evicted_count": 8,
+        "value_total_count": 2,
+        "value_retained_count": 0,
+        "value_retained_frac": 0.0,
+        "value_all_exact_kept": false,
+        "value_score_rank_min": 326,
+        "topk_threshold": 17.035297393798828
+      }
+    ]
+  },
+  "kv_competent_chain_err": 3.642919299551295e-16,
+  "binary_ci_gates": {
+    "zero_snapshot_drift_pass": true,
+    "zero_split_leakage_pass": true,
+    "non_degenerate_eviction_masks_pass": true,
+    "b32_vs_b1_causal_invariance_pass": true,
+    "strict_rfc8259_finite_json_pass": true,
+    "rag_kag_subspace_chain_rule_pass": true,
+    "cot_subspace_chain_rule_pass": true,
+    "agent_subspace_chain_rule_pass": true,
+    "quant_subspace_chain_rule_pass": true,
+    "quant_zero_restore_drift_pass": true,
+    "all_gates_passed": true
+  },
+  "total_unified_elapsed_sec": 195.6,
+  "live_forensics": {
+    "customs_verdict": "SUSPICIOUS_ANOMALIES",
+    "trust_score": 70.0
+  },
+  "omri_ci_cli_sarif_exit_codes": {
+    "pass_deploy": 0,
+    "block_violation": 2
+  },
+  "mcp_tools_count": 7,
+  "timestamp_utc": "2026-12-22T06:02:17Z",
+  "omri_source_bundle_sha256": "ea4e87a114de5ba6a54d7fd479be35e1c536bd3177fbb0cb942f38896d9abb56"
+}

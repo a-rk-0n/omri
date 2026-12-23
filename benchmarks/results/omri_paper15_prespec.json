@@ -1,0 +1,75 @@
+{
+  "prespec_id": "OMRI_PAPER15_EVICT_RETENTION_LOG_V120",
+  "version": "1.2.0",
+  "locked_utc": "2026-12-22T05:36:00Z",
+  "status": "LOCKED_BEFORE_ANY_PAPER15_GPU_FORWARD_PASS",
+  "registration_type": "local_internal_sha_pinned_pre_spec_NOT_OSF_external_registry",
+  "design_consilium_ok": "9/9 UNANIMOUS APPROVE_DESIGN",
+  "transformers_version_pinned": "5.20.2",
+  "dropped_cross_version_models": ["internlm/internlm3-8b-instruct (4.49.0 split in #14)"],
+  "cohort": {
+    "transformer_kv_13": [
+      {"model_id": "Qwen/Qwen3-8B", "family_id": "qwen3", "revision": "b968826d9c", "max_ctx": 40960, "role": "primary_rep"},
+      {"model_id": "Qwen/Qwen2.5-7B-Instruct", "family_id": "qwen25", "revision": "a09a35458c", "max_ctx": 32768, "role": "primary_rep"},
+      {"model_id": "unsloth/Meta-Llama-3.1-8B-Instruct", "family_id": "llama31", "revision": "a2856192dd", "max_ctx": 131072, "role": "primary_rep"},
+      {"model_id": "unsloth/mistral-7b-instruct-v0.3", "family_id": "mistral", "revision": "60b99dcbc7", "max_ctx": 32768, "role": "primary_rep"},
+      {"model_id": "tiiuae/Falcon3-7B-Instruct", "family_id": "falcon3", "revision": "1e57a0ecd1", "max_ctx": 32768, "role": "primary_rep_predeclared_anomaly"},
+      {"model_id": "allenai/OLMo-2-1124-7B-Instruct", "family_id": "olmo2", "revision": "470b1fba1a", "max_ctx": 4096, "role": "primary_rep_ctx4k"},
+      {"model_id": "unsloth/gemma-2-9b-it", "family_id": "gemma2_swa", "revision": "fc7d4737cd", "max_ctx": 8192, "sliding_window": 4096, "role": "primary_rep_E1_active_swa8k"},
+      {"model_id": "01-ai/Yi-1.5-9B-Chat", "family_id": "yi15", "revision": "1a0fc698cf", "max_ctx": 4096, "role": "primary_rep_ctx4k"},
+      {"model_id": "ibm-granite/granite-3.1-8b-instruct", "family_id": "granite3_kv", "revision": "4009206d5f", "max_ctx": 131072, "role": "primary_rep"},
+      {"model_id": "microsoft/Phi-4-mini-instruct", "family_id": "phi4", "revision": "cfbefacb99", "max_ctx": 131072, "role": "primary_rep"},
+      {"model_id": "zai-org/GLM-4-9B-0414", "family_id": "glm4", "revision": "645b848249", "max_ctx": 32768, "role": "primary_rep"},
+      {"model_id": "HuggingFaceTB/SmolLM3-3B", "family_id": "smollm3", "revision": "fcdab60028", "max_ctx": 65536, "role": "primary_rep"},
+      {"model_id": "unsloth/gemma-3-4b-it", "family_id": "gemma3_swa", "revision": "bf46152c47", "max_ctx": 131072, "sliding_window": 1024, "role": "primary_rep_swa1024"}
+    ],
+    "hybrid_ssm_attn_2": [
+      {"model_id": "ibm-granite/granite-4.0-h-micro", "family_id": "granite4_hyb", "revision": "d5f01a3ea7", "max_ctx": 131072, "role": "hybrid_control"},
+      {"model_id": "Zyphra/Zamba2-7B-Instruct", "family_id": "zamba2_hyb", "revision": "3146688c52", "max_ctx": 4096, "role": "hybrid_control"}
+    ],
+    "pure_o1_state_2": [
+      {"model_id": "AntonV/mamba2-2.7b-hf", "family_id": "mamba2_0kv", "revision": "ef54270738", "role": "zero_kv_control_verifies_linear_fix"},
+      {"model_id": "BlinkDL/rwkv-7-world", "family_id": "rwkv7_0kv", "revision": "2c0ebae3b3", "role": "zero_kv_control"}
+    ]
+  },
+  "task_and_gating": {
+    "template": "A_selector_revision_cliff_v120 (pure Hamming==1, dL==0; ZERO Template B deviation)",
+    "gate_threshold_native_eval": "native Acc >= 70.0% at T=512 AND T=1536 AND T=4096 (disjoint calibration/gate split)",
+    "min_confirmatory_lineages_G": 8,
+    "auto_downgrade_rule": "DOWNGRADED_DESCRIPTIVE_LT8_LINEAGES if G_comp < 8"
+  },
+  "confirmatory_family_holm2": {
+    "alpha": 0.05,
+    "m": 2,
+    "bonferroni2_reported_alongside": true,
+    "zero_manipulation_checks_in_holm": true,
+    "hypotheses": {
+      "H1_causal_buffer_cliff_DiD": {
+        "fixed_T": 1536,
+        "fixed_keep_tokens": 502,
+        "policies_compared": ["h2o_50 (recent_keep=249)", "h2o_75 (recent_keep=373)"],
+        "zones": {
+          "inside_50": ["d_fact_oldest <= 248"],
+          "between_50_75": ["d_fact_newest >= 250", "d_fact_oldest <= 372"]
+        },
+        "descriptive_control_zone": "outside_75 (d_fact_newest >= 374)",
+        "estimand": "[Acc(between_50_75) - Acc(inside_50)]_h2o_75 - [Acc(between_50_75) - Acc(inside_50)]_h2o_50",
+        "test": "exact 2^G two-sided magnitude-weighted sign-flip + exact Wilcoxon + 10k BCa CI"
+      },
+      "H2_K_axis_log_ratio_slope": {
+        "common_native_ladder_T": [512, 1536, 4096],
+        "eps_additive_smoothing": 1e-12,
+        "estimand": "per-lineage OLS slope beta of log((mean_KL_Q10 + eps) / (mean_KL_Q00 + eps)) vs log2(T / 512)",
+        "test": "exact 2^G two-sided magnitude-weighted sign-flip + exact Wilcoxon + 10k BCa CI; pre-declared LOLO with/without Falcon3"
+      }
+    }
+  },
+  "secondary_and_deterministic_checks_outside_holm": {
+    "E1_active_swa_gemma2_9b_it": "T=1536 (inactive SWA=4096) vs T=8192 (ACTIVE SWA=4096: 21 sliding layers + 21 full layers); verify L_live & packed-byte plan",
+    "T_8192_extension": "All >=8K-capable competent lineages (excludes OLMo-2, Yi-1.5, Zamba2 natively)",
+    "T_16384_deep_probe": "Qwen3-8B, Meta-Llama-3.1-8B-Instruct, Falcon3-7B-Instruct (q_block=128 FP32 scoring)",
+    "mediation_descriptive": "Spearman correlation between ΔAcc and (1 - value_retained_frac) across policy x offset cells",
+    "sanity_checks": ["Q-blocked vs dense eager 100% top-k match at T=512 (incl. Gemma-2 softcap=50.0)", "mamba2 linear_attention exclusion == []", "G_0kv exact 0.0 drift", "chain_err <= 1e-13", "original RoPE position_ids preserved"]
+  },
+  "sensitivity_strata": ["G_kv_comp_merged_qwen", "G_kv_comp_ex_falcon3", "G_kv_all_13", "G_kv_hyb_comp", "SnapKV_75_vs_50_DiD"]
+}

@@ -1,7 +1,22 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0`).
+
+---
+
+## [`1.2.0`] — 2026-12-23
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending mint (previous `v1.1.9`: [`10.5281/zenodo.25509404`](https://doi.org/10.5281/zenodo.25509404))
+
+### Added (Preprint #15: `OMRI-EVICT-RETENTION-LOG` — `51` Python Modules)
+- **`omri/instruments/evict_retention_mri.py` (`--evict-retention-mri`, `--evict-retention-jsonl`):** Pure-NumPy + lazy-PyTorch causal KV-cache eviction retention tomography & long-context `K`-axis scaling suite accompanying self-deposited **Preprint #15 (`OMRI-EVICT-RETENTION-LOG`)**:
+  - **Exact policy-buffer split** (`compute_policy_buffer_split`): `streaming`, `h2o_50`, `h2o_75`, `snapkv_50`, `snapkv_75`, and `h2o_matched_recent` at fixed total capacity `keep_tokens` (`4+249+249=502` vs `4+373+125=502` at `T=1536`);
+  - **`Q`-blocked exact `FP32` causal attention scorer** (`compute_qblocked_h2o_and_snapkv_scores`): zero `[H_q, T, T]` materialization, supports GQA, sliding-window masks, and logit softcapping (`Gemma-2`/`Gemma-3` `50.0 * tanh(s / 50.0)`), verified `100%` top-k match vs dense `eager`;
+  - **Exact provenance & per-layer fact-retention telemetry** (`compute_eviction_keep_with_provenance`, `compute_fact_retention_telemetry`): conserves `sink + recent + attn_selected + outside_swa + evicted == fact_total_count` across every layer;
+  - **Fixed-`T` causal cliff offset generator** (`build_retention_cliff_offset_items`): pure Template A (`Hamming==1, dL==0`) straddling `r_50=249` and `r_75=373` (`inside_50`, `between_50_75`, `outside_75`) + clean **non-inflated `Holm(2)`** confirmatory analyzer (`analyze_evict_retention_holm2`, `Bonferroni(2)` alongside, `ols_slope_log2_t`, `G >= 8` downgrade rule).
+- **Fixed:** `omri/core/cache_adapter.py:81` now excludes `"linear"` tokens from `infer_configured_attention_layer_indices`, natively identifying `transformers 5.20.2` `layer_types=['linear_attention']*64` (`mamba2-2.7b-hf`) as `0-KV`.
+- **Upcaster & Suite (`23/23`):** Promoted `upcast_report_to_v120` to primary upcaster (retaining `v119..v106` aliases) and added `test_23_paper15_evict_retention_qblock_and_linear_fix`.
 
 ---
 

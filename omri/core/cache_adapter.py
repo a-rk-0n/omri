@@ -78,7 +78,7 @@ def infer_configured_attention_layer_indices(config: Any = None, model: Any = No
                     i
                     for i, kind in enumerate(lt)
                     if any(tok in str(kind).lower() for tok in ("attention", "attn", "swa", "sliding", "global", "mla"))
-                    and not any( bad in str(kind).lower() for bad in ("mamba", "ssm", "rwkv", "recurrent", "conv"))
+                    and not any(bad in str(kind).lower() for bad in ("mamba", "ssm", "rwkv", "recurrent", "conv", "linear"))
                 ]
                 return attn_idx
         attn_explicit = getattr(cfg, "attn_layer_indices", None)

@@ -1,0 +1,21 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=18mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,hyperref}
+\title{OMRI Preprint \#15 (OMRI-EVICT-RETENTION-LOG, v1.2.0): Policy-Buffer Boundary Tomography, Per-Layer Retention Conservation Logging, and Long-Context K-Axis Scaling (512--16,384 Tokens)}
+\author{Mike Mantush (ORCID 0009-0004-8539-6661), Arkon Research}
+\date{2026-12-23 UTC}
+\begin{document}\maketitle
+\begin{abstract}
+Self-deposited scientific preprint (not externally peer reviewed). Motto: Science $\approx$ Result(Criticism) $|$ Honesty, Reproducibility, Openness. Evaluates 17 model-level analysis units under unified transformers (5.20.2; 45,697 deterministic 2$\times$15 GB Tesla T4 forward calls; max chain-rule error 1.776e-14; 450 retention-conservation cells verified). Primary tier: DOWNGRADED\_DESCRIPTIVE\_LT8\_LINEAGES ($G_{\text{kv,comp}}=7$, 0 primary confirmatory rejections). Clean Holm(2) (Bonferroni(2) alongside; zero manipulation checks inside Holm): H1 (H2O-75\% vs H2O-50\% policy-reallocation DiD at T=1536, keep=502): mean +79.687500 pp ($p_{\text{raw}}=0.015625$, $p_{\text{Holm2}}=0.031250$, $p_{\text{Bonf2}}=0.031250$, reject=False due to G<8); H2 (OLS slope of $\ln(Q10/Q00)$ vs $\log_2(T/512)$ on T$\in\{512,1536,4096\}$): mean +0.231581 ($p_{\text{raw}}=0.140625$, $p_{\text{Holm2}}=0.140625$). Zero-KV engineering controls yield exact 0.0 no-op drift and mamba2 linear\_attention exclusion returns empty list.
+\end{abstract}
+\section{Disclosures}
+Prespec SHA-256: \texttt{e673075f7a5c6f3212ae3456566f0a2861fc2e21db806a13c3a2aabd298cfde9}. Empirical SHA-256: \texttt{92041bcebe696fd4eeb795a51b848d83a572917a4b073cdfc5b6ab1113568b41}. Sensitivity SHA-256: \texttt{e972065f873cf63a2931a6c99648320033889c662f22c6e156d6ffc78ce45c35}. Local internal SHA-pinned pre-specification (not external OSF registry). Tesla T4 (sm\_75) lacks native BF16 Tensor Cores. Exact $2^G$ sign-flip $p$-values require analysis-unit independence, null sign-symmetry, and gate-selection conditioning. Sensitivity strata cannot rescue primary confirmatory status.
+\section{Primary Holm(2) Summary}
+\begin{tabular}{lrrrlll}\toprule
+Hypothesis & $G$ & Mean & $p_{\text{raw}}$ & $p_{\text{Holm}(2)}$ & $p_{\text{Bonf}(2)}$ & Decision \\\midrule
+\texttt{H1\_causal\_buffer\_cliff\_DiD} & 7 & +79.687500 pp & 0.015625 & 0.031250 & 0.031250 & desc. (reject=F) \\
+\texttt{H2\_K\_axis\_log\_ratio\_slope} & 7 & +0.231581 & 0.140625 & 0.140625 & 0.281250 & desc. (reject=F) \\
+\bottomrule\end{tabular}
+\end{document}

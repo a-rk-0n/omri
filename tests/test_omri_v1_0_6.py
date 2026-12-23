@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.1.9 (`B01–B50`; Preprints `#1–#14`, KVCACHE-CONFIRM-7B Physical-SWA Per-Layer Parity & Template B Chronological Overwrite, KVCACHE-COMPETENT-2K Single-Axis KV Factorial & Matched-Byte Eviction, KVCACHE-FRACTURE, ABSTENTION, MULTITURN, QUANT v2, Forensics, Auto-Slim v1.1, Transplant, Atlas-Multi, SARIF & MCP).
+Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.2.0 (`B01–B51`; Preprints `#1–#15`, EVICT-RETENTION-LOG Causal Policy-Buffer Telemetry, Q-Blocked FP32 Scorer & `"linear"` Cache-Adapter Fix) & Template B Chronological Overwrite, KVCACHE-COMPETENT-2K Single-Axis KV Factorial & Matched-Byte Eviction, KVCACHE-FRACTURE, ABSTENTION, MULTITURN, QUANT v2, Forensics, Auto-Slim v1.1, Transplant, Atlas-Multi, SARIF & MCP).
 """
 
 from __future__ import annotations
@@ -27,8 +27,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         import omri
         from omri import kv_scanner, scanner, unified_scanner  # noqa: F401
 
-        self.assertEqual(omri.__version__, "1.1.9")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.1.9")
+        self.assertEqual(omri.__version__, "1.2.0")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.2.0")
         self.assertEqual(sys.dont_write_bytecode, orig_bytecode_flag)
 
         omri_dir = REPO_ROOT / "omri"
@@ -701,9 +701,9 @@ class TestOMRIv106Suite(unittest.TestCase):
             upcast_report_to_v110,
         )
 
-        # 1. Legacy v1.0.6 -> v1.1.9 upcaster & unit-neutral factorial_anova schema
+        # 1. Legacy v1.0.6 -> v1.2.0 upcaster & unit-neutral factorial_anova schema
         up = upcast_report_to_v110({"suite_module": "omri_unified_scanner", "schema_version": "1.0.6"})
-        self.assertEqual(up["schema_version"], "1.1.9")
+        self.assertEqual(up["schema_version"], "1.2.0")
         self.assertEqual(up["upcasted_from_version"], "1.0.6")
 
         acc_cube = {
@@ -788,7 +788,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
             layer_stub = {"model_id": "synth/test-v110", "revision": "abc1234", "n_layers": 2, "total_parameters": 1000}
             u_bef = synthesize_unified_omri_report(layer_stub, rag_kag_mri_report=rk_suite)
-            self.assertEqual(u_bef["schema_version"], "1.1.9")
+            self.assertEqual(u_bef["schema_version"], "1.2.0")
             self.assertTrue(u_bef["binary_ci_gates"]["rag_kag_subspace_chain_rule_pass"])
             html_out = render_html_atlas(u_bef)
             self.assertIn("4. OMRI-RK: Counterfactual RAG Positional", html_out)
@@ -1827,7 +1827,7 @@ class TestOMRIv106Suite(unittest.TestCase):
             ],
         }
         plan = compile_omri_slim_plan(u_rep, tier="balanced_prod")
-        self.assertEqual(plan["instrument_version"], "1.1.9")
+        self.assertEqual(plan["instrument_version"], "1.2.0")
         self.assertGreater(plan["projected_server_footprint"]["kv_vram_savings_pct"], 50.0)
         self.assertIn("llama_cpp", plan["deployment_exports"])
         self.assertIn("vllm_profile", plan["deployment_exports"])
@@ -1991,7 +1991,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         mc5 = compute_margin_calibration_diagnostics([0.5, 2.0], [-0.2, 1.8], [1, 1], [0, 1], q_top1_probs=[0.5, 0.9], n_bins=5)
         self.assertIn("ece_5bin", mc5)
         self.assertNotIn("ece_10bin", mc5)
-        self.assertEqual(upcast_report_to_v115({"schema_version": "1.1.4"})["schema_version"], "1.1.9")
+        self.assertEqual(upcast_report_to_v115({"schema_version": "1.1.4"})["schema_version"], "1.2.0")
 
         # 2. Exact FP64 Theorem 1 chain rule & disjointness guard
         rng = np.random.default_rng(20261222)
@@ -2108,9 +2108,9 @@ class TestOMRIv106Suite(unittest.TestCase):
             upcast_report_to_v116,
         )
 
-        # 1. Schema upcaster v1.1.5 -> v1.1.9 (via backward-compat alias)
+        # 1. Schema upcaster v1.1.5 -> v1.2.0 (via backward-compat alias)
         up116 = upcast_report_to_v116({"schema_version": "1.1.5"})
-        self.assertEqual(up116["schema_version"], "1.1.9")
+        self.assertEqual(up116["schema_version"], "1.2.0")
         self.assertEqual(up116["upcasted_from_version"], "1.1.5")
 
         # 2. Theorem 1 exact FP64 disjoint subspace KL conservation & error guards
@@ -2275,9 +2275,9 @@ class TestOMRIv106Suite(unittest.TestCase):
             verify_kivi_fact_flush_invariant,
         )
 
-        # 1. Schema upcaster v1.1.6 -> v1.1.9 + neutral abstention kwarg hygiene
+        # 1. Schema upcaster v1.1.6 -> v1.2.0 + neutral abstention kwarg hygiene
         up117 = upcast_report_to_v117({"schema_version": "1.1.6"})
-        self.assertEqual(up117["schema_version"], "1.1.9")
+        self.assertEqual(up117["schema_version"], "1.2.0")
         self.assertEqual(up117["upcasted_from_version"], "1.1.6")
         self.assertEqual(YATES_ABSTENTION_GENERIC_FACTOR_NAMES[2], "C_Quantized_vs_Native")
         mini_abs = [
@@ -2446,9 +2446,9 @@ class TestOMRIv106Suite(unittest.TestCase):
             upcast_report_to_v118,
         )
 
-        # 1. Schema upcaster v1.1.7 -> v1.1.9 (alias)
+        # 1. Schema upcaster v1.1.7 -> v1.2.0 (alias)
         up118 = upcast_report_to_v118({"schema_version": "1.1.7"})
-        self.assertEqual(up118["schema_version"], "1.1.9")
+        self.assertEqual(up118["schema_version"], "1.2.0")
         self.assertEqual(up118["upcasted_from_version"], "1.1.7")
 
         # 2. Exact matched-byte budget parity (evict_bytes <= kivi_bytes, slack < 1 token)
@@ -2589,9 +2589,9 @@ class TestOMRIv106Suite(unittest.TestCase):
             upcast_report_to_v119,
         )
 
-        # 1. Schema upcaster v1.1.8 -> v1.1.9
+        # 1. Schema upcaster v1.1.8 -> v1.2.0
         up119 = upcast_report_to_v119({"schema_version": "1.1.8"})
-        self.assertEqual(up119["schema_version"], "1.1.9")
+        self.assertEqual(up119["schema_version"], "1.2.0")
         self.assertEqual(up119["upcasted_from_version"], "1.1.8")
 
         # 2. Physical per-layer SWA byte parity (gemma-3-4b-it: SWA=1024, 5:1 sliding:full, D=256, H_kv=4, BF16=2B)
@@ -2708,6 +2708,119 @@ class TestOMRIv106Suite(unittest.TestCase):
             self.assertEqual(aud["n_records"], 1)
             self.assertLessEqual(aud["max_chain_rule_abs_err"], 1e-13)
             self.assertTrue(aud["all_facts_flushed"])
+
+    def test_23_paper15_evict_retention_qblock_and_linear_fix(self) -> None:
+        import json
+        import math
+        import re as _re
+        import types
+
+        from omri import (
+            analyze_evict_retention_holm2,
+            audit_custom_evict_retention_jsonl,
+            build_retention_cliff_offset_items,
+            compute_eviction_keep_with_provenance,
+            compute_fact_retention_telemetry,
+            compute_policy_buffer_split,
+            compute_qblocked_h2o_and_snapkv_scores,
+            ols_slope_log2_t,
+            upcast_report_to_v119,
+            upcast_report_to_v120,
+        )
+        from omri.core.cache_adapter import infer_configured_attention_layer_indices
+
+        # 1. v1.2.0 upcaster + backward-compat alias + `linear_attention` exclusion regression
+        self.assertEqual(upcast_report_to_v120({"schema_version": "1.1.9"})["schema_version"], "1.2.0")
+        self.assertEqual(upcast_report_to_v119({"schema_version": "1.1.9"})["schema_version"], "1.2.0")
+        cfg_m2 = types.SimpleNamespace(layer_types=["linear_attention"] * 64, model_type="mamba2")
+        self.assertEqual(infer_configured_attention_layer_indices(cfg_m2), [])
+        cfg_hyb = types.SimpleNamespace(layer_types=["mamba", "linear_attention", "full_attention", "sliding_attention"])
+        self.assertEqual(infer_configured_attention_layer_indices(cfg_hyb), [2, 3])
+
+        # 2. Exact policy buffer splits & conservation at T=1536, keep=502
+        s50 = compute_policy_buffer_split("h2o_50", 1536, 502)
+        s75 = compute_policy_buffer_split("h2o_75", 1536, 502)
+        sst = compute_policy_buffer_split("streaming", 1536, 502)
+        self.assertEqual((s50["sink_keep"], s50["recent_keep"], s50["attn_budget"]), (4, 249, 249))
+        self.assertEqual((s75["sink_keep"], s75["recent_keep"], s75["attn_budget"]), (4, 373, 125))
+        self.assertEqual((sst["sink_keep"], sst["recent_keep"], sst["attn_budget"]), (4, 498, 0))
+
+        # 3. Provenance & SWA retention conservation
+        kept, prov = compute_eviction_keep_with_provenance("h2o_50", 1023, 363, h2o_scores=list(range(1023)))
+        self.assertEqual(len(kept), 363)
+        self.assertEqual(kept, sorted(kept))
+        tel = compute_fact_retention_telemetry(kept, prov, [100, 600, 1450], [1450], logical_seq_len=1536, layer_idx=0, layer_type="sliding_attention", l_live=1023, scores_1d=list(range(1023)))
+        self.assertEqual(tel["fact_outside_swa_count"], 1)
+        self.assertEqual(tel["fact_evicted_count"], 1)
+        self.assertEqual(tel["fact_in_recent_count"], 1)
+        self.assertEqual(tel["fact_in_sink_count"] + tel["fact_in_recent_count"] + tel["fact_in_attn_sel_count"] + tel["fact_outside_swa_count"] + tel["fact_evicted_count"], 3)
+        self.assertTrue(tel["value_all_exact_kept"])
+
+        # 4. Q-blocked FP32 scorer vs dense eager (incl. GQA + softcap=50.0 + sliding_window=40!)
+        try:
+            import torch
+
+            gen = torch.Generator().manual_seed(20261230)
+            q = torch.randn(1, 8, 96, 32, generator=gen)
+            k = torch.randn(1, 2, 96, 32, generator=gen)
+            sc_val = 1.0 / math.sqrt(32.0)
+            qb = compute_qblocked_h2o_and_snapkv_scores(q, k, scaling=sc_val, softcap=50.0, sliding_window=40, q_block=17, obs_window=16, pool_kernel=5)
+            # Dense eager reference
+            kf = k[0].float().repeat_interleave(4, dim=0)
+            lg = torch.matmul(q[0].float(), kf.transpose(-1, -2)) * sc_val
+            lg = 50.0 * torch.tanh(lg / 50.0)
+            idx_a = torch.arange(96)
+            mask = (idx_a[None, :] > idx_a[:, None]) | ((idx_a[:, None] - idx_a[None, :]) >= 40)
+            lg = lg.masked_fill(mask.unsqueeze(0), float("-inf"))
+            pr = torch.softmax(lg, dim=-1)
+            dense_h2o = pr.sum(dim=(0, 1)).numpy().astype(np.float64)
+            self.assertLessEqual(float(np.max(np.abs(qb["h2o_scores"] - dense_h2o))), 1e-4)
+            k_blk, _ = compute_eviction_keep_with_provenance("h2o_50", 96, 40, h2o_scores=qb["h2o_scores"])
+            k_dns, _ = compute_eviction_keep_with_provenance("h2o_50", 96, 40, h2o_scores=dense_h2o)
+            self.assertEqual(k_blk, k_dns)
+        except ImportError:
+            pass
+
+        # 5. Fixed-T causal cliff offset builder (Template A, Hamming==1, dL==0, strict zone separation)
+        vocab: dict[str, int] = {"<unk>": 0}
+        def _enc(s: str) -> list[int]:
+            out = []
+            for tk in _re.findall(r"[A-Za-z0-9_]+|[^\sA-Za-z0-9_]", s):
+                if tk not in vocab:
+                    vocab[tk] = len(vocab)
+                out.append(vocab[tk])
+            return out
+
+        cliff = build_retention_cliff_offset_items(
+            _enc, n_pairs=2, target_len=512,
+            offset_specs=(("in_50", 40, 1, 88), ("mid", 105, 90, 145), ("out", 180, 146, 480)),
+            seed=20261230,
+        )
+        self.assertEqual(len(cliff["zones"]), 3)
+        it0 = cliff["zones"]["mid"][0]
+        self.assertEqual(len(it0["prefix_ids"]), 512)
+        self.assertEqual(it0["dl"], 0)
+        self.assertEqual(it0["hamming_distance"], 1)
+        self.assertGreaterEqual(it0["d_fact_newest"], 90)
+        self.assertLessEqual(it0["d_fact_oldest"], 145)
+
+        # 6. Clean Holm(2) confirmatory family + OLS slope + JSONL audit
+        self.assertAlmostEqual(ols_slope_log2_t([512, 1024, 2048], [1.0, 2.0, 3.0]), 1.0, places=9)
+        h1r = [{"family_id": f"f{i}", "did_h2o_75_minus_50_pp": 25.0 + i} for i in range(8)]
+        h2r = [{"family_id": f"f{i}", "slope_log_Q10_over_Q00_vs_log2T": 0.4 + 0.05 * i} for i in range(8)]
+        res_h2 = analyze_evict_retention_holm2(h1r, h2r)
+        self.assertEqual(res_h2["confirmatory_tier"], "CONFIRMATORY_GE8")
+        self.assertEqual(res_h2["n_rejected_holm2"], 2)
+        res_d = analyze_evict_retention_holm2(h1r[:7], h2r[:7])
+        self.assertEqual(res_d["confirmatory_tier"], "DOWNGRADED_DESCRIPTIVE_LT8_LINEAGES")
+        self.assertEqual(res_d["n_rejected_holm2"], 0)
+
+        with tempfile.TemporaryDirectory() as td:
+            jl = pathlib.Path(td) / "ret.jsonl"
+            jl.write_text(json.dumps({**tel, "logits_ref": [0.0] * 8, "logits_arm": [0.0, 1.0] + [0.0] * 6, "updated_tid": 1, "stale_tid": 2}) + "\n", encoding="utf-8")
+            aud = audit_custom_evict_retention_jsonl(jl)
+            self.assertTrue(aud["conservation_verified"])
+            self.assertLessEqual(aud["max_chain_rule_abs_err"], 1e-13)
 
 
 if __name__ == "__main__":

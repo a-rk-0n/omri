@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omri"
-version = "1.1.9"
-description = "OMRI (Open LLM MRI) v1.1.9 — 8-Instrument Mechanistic MRI, OMRI-KVCACHE-CONFIRM-7B, KVCACHE-COMPETENT-2K, KVCACHE-FRACTURE, ABSTENTION, MULTITURN, QUANT v2, Forensics, Auto-Slim v1.1, Transplant, Honest Atlas, SARIF 2.1.0 CI Gate & MCP Server."
+version = "1.2.0"
+description = "OMRI (Open LLM MRI) v1.2.0 — 9-Instrument Mechanistic MRI, OMRI-EVICT-RETENTION-LOG, KVCACHE-CONFIRM-7B, KVCACHE-COMPETENT-2K, KVCACHE-FRACTURE, ABSTENTION, MULTITURN, QUANT v2, Forensics, Auto-Slim v1.1, Transplant, Honest Atlas, SARIF 2.1.0 CI Gate & MCP Server."
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.10"

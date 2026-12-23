@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """
 Unified Orchestrator & CLI Entrypoints (`omri`, `open-llm-mri`, `omri-unified`, `omri-layer`, `omri-kv`)
-for OMRI v1.1.9 (`B01–B11, B39–B50`; Preprints `#1–#14`).
+for OMRI v1.2.0 (`B01–B11, B39–B51`; Preprints `#1–#15`).
 """
 
 from __future__ import annotations
@@ -24,6 +24,10 @@ from .core.snapshot import VerifiedSnapshot
 from .instruments.abstention_mri import audit_custom_abstention_jsonl, run_abstention_mri_suite
 from .instruments.agent_mri import audit_custom_agent_jsonl, run_agent_mri_suite
 from .instruments.cot_mri import audit_custom_cot_jsonl, run_cot_mri_suite
+from .instruments.evict_retention_mri import (
+    audit_custom_evict_retention_jsonl,
+    run_evict_retention_mri_suite,
+)
 from .instruments.forensics import evaluate_forensic_customs_dossier, run_live_forensics_scan
 from .instruments.kv_competent_mri import (
     audit_custom_kv_competent_jsonl,
@@ -105,6 +109,8 @@ def run_unified_omri_scan(
     kv_competent_jsonl: Optional[str] = None,
     run_kv_confirm_mri: bool = False,
     kv_confirm_jsonl: Optional[str] = None,
+    run_evict_retention_mri: bool = False,
+    evict_retention_jsonl: Optional[str] = None,
     batch_size_lmin: int = 8,
     seed: int = 20261216,
     out_npz: Optional[str] = None,
@@ -170,6 +176,7 @@ def run_unified_omri_scan(
     kv_fracture_rep: Optional[Dict[str, Any]] = None
     kv_competent_rep: Optional[Dict[str, Any]] = None
     kv_confirm_rep: Optional[Dict[str, Any]] = None
+    evict_retention_rep: Optional[Dict[str, Any]] = None
 
     if arch == "rwkv7_pth":
         if not vocab_path:
@@ -481,6 +488,22 @@ def run_unified_omri_scan(
                         "custom_jsonl_trace_audit": audit_custom_kv_confirm_jsonl(kv_confirm_jsonl),
                     }
 
+            if run_evict_retention_mri or evict_retention_jsonl:
+                if run_evict_retention_mri:
+                    evict_retention_rep = run_evict_retention_mri_suite(
+                        loaded_model=session.model,
+                        loaded_tokenizer=session.tokenizer,
+                        seed=seed,
+                    )
+                    if evict_retention_jsonl:
+                        evict_retention_rep["custom_jsonl_trace_audit"] = audit_custom_evict_retention_jsonl(evict_retention_jsonl)
+                else:
+                    evict_retention_rep = {
+                        "enabled": True,
+                        "instrument_version": __version__,
+                        "custom_jsonl_trace_audit": audit_custom_evict_retention_jsonl(evict_retention_jsonl),
+                    }
+
             det_mm = detect_mla_and_moe_anatomy(session.model)
             if run_mla_moe or det_mm["has_mla"] or det_mm["has_moe"]:
                 with session.mamba_chunk_override(max_chunk=64):
@@ -514,6 +537,8 @@ def run_unified_omri_scan(
         unified["kv_competent_mri"] = kv_competent_rep
     if kv_confirm_rep is not None:
         unified["kv_confirm_7b_mri"] = kv_confirm_rep
+    if evict_retention_rep is not None:
+        unified["evict_retention_mri"] = evict_retention_rep
 
     if out_npz and raw_arrays:
         unified["npz_raw_probes_sidecar"] = write_npz_sidecar(out_npz, raw_arrays)
@@ -588,6 +613,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--kv-competent-jsonl", default=None, help="Audit custom KV competent JSONL traces (zero LLM-as-a-Judge)")
     ap.add_argument("--kv-confirm-mri", "--run-kv-confirm-mri", dest="kv_confirm_mri", action="store_true", help="Run OMRI-KVCACHE-CONFIRM-7B physical per-layer byte-parity & Template B overwrite audit")
     ap.add_argument("--kv-confirm-jsonl", default=None, help="Audit custom KV confirm JSONL traces (zero LLM-as-a-Judge)")
+    ap.add_argument("--evict-retention-mri", "--run-evict-retention-mri", dest="evict_retention_mri", action="store_true", help="Run OMRI-EVICT-RETENTION-LOG Q-blocked retention-cliff telemetry smoke check")
+    ap.add_argument("--evict-retention-jsonl", default=None, help="Audit custom eviction retention JSONL logs (conservation & KL chain rule)")
     ap.add_argument("--policy", default=None, help="Optional JSON policy file for `--mode check` CI deployment gate")
     ap.add_argument("--batch-size-lmin", type=int, default=8, help="Batch size for zero-padding L_min forward accelerator")
     ap.add_argument("--layer-json", default=None, help="Existing Layer MRI JSON (`--mode merge` or `--mode atlas`)")
@@ -768,6 +795,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             kv_competent_jsonl=args.kv_competent_jsonl,
             run_kv_confirm_mri=args.kv_confirm_mri,
             kv_confirm_jsonl=args.kv_confirm_jsonl,
+            run_evict_retention_mri=args.evict_retention_mri,
+            evict_retention_jsonl=args.evict_retention_jsonl,
             batch_size_lmin=args.batch_size_lmin,
             seed=args.seed,
             out_npz=args.out_npz,
