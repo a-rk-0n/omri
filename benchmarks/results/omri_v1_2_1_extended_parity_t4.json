@@ -1,0 +1,82 @@
+{
+  "triton_version": "3.8.0",
+  "torch_version": "2.14.1+cu130",
+  "head_dim_suites": {
+    "80": {
+      "n_rows": 12,
+      "all_passed": true,
+      "k_triton_used": true,
+      "v_triton_used": false,
+      "k_uint16_bit_eq_4096": true,
+      "v_uint16_bit_eq_4096": true,
+      "storage_4096_bytes": 914560,
+      "analytical_4096_bytes": 914560,
+      "exact_byte_match": true
+    },
+    "96": {
+      "n_rows": 12,
+      "all_passed": true,
+      "k_triton_used": true,
+      "v_triton_used": true,
+      "k_uint16_bit_eq_4096": true,
+      "v_uint16_bit_eq_4096": true,
+      "storage_4096_bytes": 999936,
+      "analytical_4096_bytes": 999936,
+      "exact_byte_match": true
+    },
+    "128": {
+      "n_rows": 12,
+      "all_passed": true,
+      "k_triton_used": true,
+      "v_triton_used": true,
+      "k_uint16_bit_eq_4096": true,
+      "v_uint16_bit_eq_4096": true,
+      "storage_4096_bytes": 1333248,
+      "analytical_4096_bytes": 1333248,
+      "exact_byte_match": true
+    },
+    "256": {
+      "n_rows": 12,
+      "all_passed": true,
+      "k_triton_used": true,
+      "v_triton_used": true,
+      "k_uint16_bit_eq_4096": true,
+      "v_uint16_bit_eq_4096": true,
+      "storage_4096_bytes": 2666496,
+      "analytical_4096_bytes": 2666496,
+      "exact_byte_match": true
+    }
+  },
+  "edge_cases": [
+    {
+      "case": "constant_3p25",
+      "k_uint16_bit_eq": true,
+      "v_uint16_bit_eq": true,
+      "max_abs_err_vs_input": 0.0,
+      "all_finite": true
+    },
+    {
+      "case": "all_zeros",
+      "k_uint16_bit_eq": true,
+      "v_uint16_bit_eq": true,
+      "max_abs_err_vs_input": 0.0,
+      "all_finite": true
+    },
+    {
+      "case": "dc_plus_50",
+      "k_uint16_bit_eq": true,
+      "v_uint16_bit_eq": true,
+      "max_abs_err_vs_input": 0.125,
+      "all_finite": true
+    },
+    {
+      "case": "dc_minus_50",
+      "k_uint16_bit_eq": true,
+      "v_uint16_bit_eq": true,
+      "max_abs_err_vs_input": 0.125,
+      "all_finite": true
+    }
+  ],
+  "timestamp_utc": "2026-12-23T14:57:03Z",
+  "orphan_vms_remaining": 0
+}

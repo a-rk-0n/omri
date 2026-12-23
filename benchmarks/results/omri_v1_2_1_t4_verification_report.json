@@ -1,0 +1,191 @@
+{
+  "suite": "OMRI v1.2.1 Clean-Room Tesla T4 Full-Suite Verification (24/24 Tests + PackedInt4 CUDA/Triton Roundtrip + 9 Instruments + Live F1-F6 Forensics + SARIF + MCP)",
+  "omri_version": "1.2.1",
+  "schema_version": "1.2.1",
+  "gpu_environment": {
+    "gpu_name": "Tesla T4",
+    "sm_capability": "sm_75",
+    "total_vram_mib": 14913,
+    "torch_version": "2.14.1+cu130",
+    "triton_version": "3.8.0",
+    "orphan_vms_remaining": 0
+  },
+  "unit_test_suite_24_of_24_passed": true,
+  "triton_available": true,
+  "packed_int4_cuda_roundtrip": {
+    "all_passed": true,
+    "rows": [
+      {
+        "L": 31,
+        "scheme": "KIVI_Q00",
+        "t_quant": 0,
+        "r_keep": 31,
+        "k_max_diff": 0.0,
+        "v_max_diff": 0.0,
+        "triton_bit_eq": true,
+        "storage_nbytes": 31744,
+        "analytical_bytes": 31744,
+        "exact_byte_match": true
+      },
+      {
+        "L": 31,
+        "scheme": "Q10",
+        "t_quant": 0,
+        "r_keep": 31,
+        "k_max_diff": 0.0,
+        "v_max_diff": 0.0,
+        "triton_bit_eq": true,
+        "storage_nbytes": 31744,
+        "analytical_bytes": 31744,
+        "exact_byte_match": true
+      },
+      {
+        "L": 32,
+        "scheme": "KIVI_Q00",
+        "t_quant": 0,
+        "r_keep": 32,
+        "k_max_diff": 0.0,
+        "v_max_diff": 0.0,
+        "triton_bit_eq": true,
+        "storage_nbytes": 32768,
+        "analytical_bytes": 32768,
+        "exact_byte_match": true
+      },
+      {
+        "L": 32,
+        "scheme": "Q10",
+        "t_quant": 0,
+        "r_keep": 32,
+        "k_max_diff": 0.0,
+        "v_max_diff": 0.0,
+        "triton_bit_eq": true,
+        "storage_nbytes": 32768,
+        "analytical_bytes": 32768,
+        "exact_byte_match": true
+      },
+      {
+        "L": 33,
+        "scheme": "KIVI_Q00",
+        "t_quant": 0,
+        "r_keep": 33,
+        "k_max_diff": 0.0,
+        "v_max_diff": 0.0,
+        "triton_bit_eq": true,
+        "storage_nbytes": 33792,
+        "analytical_bytes": 33792,
+        "exact_byte_match": true
+      },
+      {
+        "L": 33,
+        "scheme": "Q10",
+        "t_quant": 0,
+        "r_keep": 33,
+        "k_max_diff": 0.0,
+        "v_max_diff": 0.0,
+        "triton_bit_eq": true,
+        "storage_nbytes": 33792,
+        "analytical_bytes": 33792,
+        "exact_byte_match": true
+      },
+      {
+        "L": 4095,
+        "scheme": "KIVI_Q00",
+        "t_quant": 4032,
+        "r_keep": 63,
+        "k_max_diff": 0.0,
+        "v_max_diff": 0.0,
+        "triton_bit_eq": true,
+        "storage_nbytes": 1354752,
+        "analytical_bytes": 1354752,
+        "exact_byte_match": true
+      },
+      {
+        "L": 4095,
+        "scheme": "Q10",
+        "t_quant": 4032,
+        "r_keep": 63,
+        "k_max_diff": 0.0,
+        "v_max_diff": 0.0,
+        "triton_bit_eq": true,
+        "storage_nbytes": 1354752,
+        "analytical_bytes": 1354752,
+        "exact_byte_match": true
+      },
+      {
+        "L": 4096,
+        "scheme": "KIVI_Q00",
+        "t_quant": 4064,
+        "r_keep": 32,
+        "k_max_diff": 0.0,
+        "v_max_diff": 0.0,
+        "triton_bit_eq": true,
+        "storage_nbytes": 1333248,
+        "analytical_bytes": 1333248,
+        "exact_byte_match": true
+      },
+      {
+        "L": 4096,
+        "scheme": "Q10",
+        "t_quant": 4064,
+        "r_keep": 32,
+        "k_max_diff": 0.0,
+        "v_max_diff": 0.0,
+        "triton_bit_eq": true,
+        "storage_nbytes": 1333248,
+        "analytical_bytes": 1333248,
+        "exact_byte_match": true
+      },
+      {
+        "L": 4097,
+        "scheme": "KIVI_Q00",
+        "t_quant": 4064,
+        "r_keep": 33,
+        "k_max_diff": 0.0,
+        "v_max_diff": 0.0,
+        "triton_bit_eq": true,
+        "storage_nbytes": 1334272,
+        "analytical_bytes": 1334272,
+        "exact_byte_match": true
+      },
+      {
+        "L": 4097,
+        "scheme": "Q10",
+        "t_quant": 4064,
+        "r_keep": 33,
+        "k_max_diff": 0.0,
+        "v_max_diff": 0.0,
+        "triton_bit_eq": true,
+        "storage_nbytes": 1334272,
+        "analytical_bytes": 1334272,
+        "exact_byte_match": true
+      }
+    ]
+  },
+  "linear_attention_exclusion_verified": true,
+  "kv_competent_chain_err": 3.642919299551295e-16,
+  "binary_ci_gates": {
+    "zero_snapshot_drift_pass": true,
+    "zero_split_leakage_pass": true,
+    "non_degenerate_eviction_masks_pass": true,
+    "b32_vs_b1_causal_invariance_pass": true,
+    "strict_rfc8259_finite_json_pass": true,
+    "rag_kag_subspace_chain_rule_pass": true,
+    "cot_subspace_chain_rule_pass": true,
+    "agent_subspace_chain_rule_pass": true,
+    "quant_subspace_chain_rule_pass": true,
+    "quant_zero_restore_drift_pass": true,
+    "all_gates_passed": true
+  },
+  "total_unified_elapsed_sec": 204.24,
+  "live_forensics": {
+    "customs_verdict": "SUSPICIOUS_ANOMALIES",
+    "trust_score": 70.0
+  },
+  "omri_ci_cli_sarif_exit_codes": {
+    "pass_deploy": 0,
+    "block_violation": 2
+  },
+  "mcp_tools_count": 7,
+  "timestamp_utc": "2026-12-23T08:15:04Z",
+  "omri_source_bundle_sha256": "f43a69405b6d2692863365b547d90871fad855187f9e5d24216fbd96fa249704"
+}

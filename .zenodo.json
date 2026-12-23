@@ -1,8 +1,8 @@
 {
-  "title": "OMRI (Open LLM MRI) v1.2.0 & Preprint #15 (OMRI-EVICT-RETENTION-LOG): Causal Buffer Cliff Tomography, Per-Query Retention Logging & Long-Context KV Scaling",
+  "title": "OMRI (Open LLM MRI) v1.2.1 & Preprint #16 (OMRI-KVCACHE-PACKED-INT4): Real Bit-Packed Triton INT4 KV-Cache, Memory Allocator Decomposition & Matched-Byte Eviction on sm_75",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "publication_date": "2026-12-23",
   "creators": [
     {
@@ -10,5 +10,5 @@
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "v1.2.0 archival release of OMRI (51 Python modules + Rust CLI) with self-deposited Preprint #15 (OMRI-EVICT-RETENTION-LOG: 17 disjoint lineages under unified transformers 5.20.2, Q-blocked exact FP32 scorer, provenance-tracked per-layer fact/value retention conservation across 450 cells, causal H2O-75% vs H2O-50% buffer cliff DiD, long-context K-axis scaling T={512,1536,4096[,8192,16384]}, clean Holm(2) + Bonferroni(2), mamba2 linear_attention exclusion fix). Verified 23/23 unit tests."
+  "description": "v1.2.1 archival release of OMRI (52 Python modules + Rust CLI) with self-deposited Preprint #16 (OMRI-KVCACHE-PACKED-INT4: 17 models on native FP16+SDPA sm_75, real uint8 2x4-bit nibbles, lazy @triton.jit fused unpack layer-streaming, 65/65 exact untyped_storage byte matches, G_elig=13, clean Holm(3) + Bonferroni(3)). Verified 24/24 unit tests."
 }

@@ -1,0 +1,22 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs,amsmath,amssymb,geometry}
+\geometry{margin=18mm}
+\title{OMRI Preprint \#16 (OMRI-KVCACHE-PACKED-INT4): Memory--Latency Trade-Offs of Real Bit-Packed Triton INT4 KV-Cache and Matched-Byte Eviction on sm\_75}
+\author{Mike Mantush (ORCID 0009-0004-8539-6661), Arkon Research}
+\date{2026-12-23 (Self-Deposited Preprint, Non-Peer-Reviewed)}
+\begin{document}
+\maketitle
+\begin{abstract}
+Non-acceleration notice: all 13/13 primary models run slower under Triton INT4 streaming than pre-allocated FP16\_static on Tesla T4 (sm\_75), and pooled H1/H3 estimates mix heterogeneous hardware/PyTorch/Triton strata (7/13 2xT4 GQA runs show a signature consistent with SDPBackend.MATH fallback; actual Kaggle dispatch unverified in situ). We benchmark a real uint8 (2x4-bit nibbles) INT4 KV-cache engine across 17 open-weight models (G=13 eligible primary GQA/MHA lineages; 9 dual-GPU and 4 single-GPU) under transformers 5.20.2 and triton 3.6.0/3.8.0. All 65/65 non-OOM cells match analytical byte equations exactly via deduplicated untyped\_storage().nbytes(). Clean Holm(3) results (CONFIRMATORY\_GE8): H1 mean=-0.593436 (geom-mean 0.552x, median 0.633x, p\_Holm3=0.000732); H2 mean=-0.037217 nats (p\_Holm3=0.612549, insufficient evidence, equivalence not tested); H3 mean=0.624171 (geom-mean slowdown 1.867x, median 1.208x, p\_Holm3=0.000732). Prespec SHA-256: 159406b00b47d1bb. Empirical SHA-256: 1882caf40d7165a5. Self-deposited preprint; not peer-reviewed.
+\end{abstract}
+\section{Primary Holm(3) Summary}
+\begin{tabular}{lccccccc}\toprule
+Hypothesis & $G$ & Mean & Median & pos/neg/tie & $p_{\text{raw}}$ & $p_{\text{Holm}(3)}$ & $p_{\text{Bonf}(3)}$ \\\midrule
+H1 ln(pk\_tri/pk\_fp16) & 13 & -0.593436 & -0.457155 & 0/13/0 & 0.000244 & 0.000732 & 0.000732 \\
+H2 KL(KIVI)-KL(H2O\_mb) & 13 & -0.037217 & -0.000070 & 6/7/0 & 0.612549 & 0.612549 & 1.000000 \\
+H3 ln(t\_tri/t\_fp16) & 13 & 0.624171 & 0.188655 & 13/0/0 & 0.000244 & 0.000732 & 0.000732 \\
+\bottomrule\end{tabular}
+\section{Exact Lineage Provenance}
+\noindent See Markdown manuscript and archived empirical JSON (\texttt{omri\_paper16\_packed\_int4\_empirical.json}) for Tables 1a--6, Appendix A (LOLO), and Appendix B (rounded 6-d.p.\ vectors).
+\end{document}

@@ -213,6 +213,19 @@ from .schema.upcast import (
     upcast_report_to_v118,
     upcast_report_to_v119,
     upcast_report_to_v120,
+    upcast_report_to_v121,
+)
+from .instruments.kv_packed_int4_mri import (
+    PackedInt4LayerState,
+    analyze_packed_int4_holm3,
+    compute_packed_int4_analytical_bytes,
+    deduplicated_storage_nbytes,
+    fake_qdq_from_pack_params,
+    get_triton_unpack_kernel,
+    pack_tensor_int4_uint8,
+    unpack_tensor_int4_eager,
+    unpack_tensor_int4_triton,
+    verify_packed_int4_roundtrip_boundaries,
 )
 
 __all__ = [
@@ -393,6 +406,17 @@ __all__ = [
     "upcast_report_to_v118",
     "upcast_report_to_v119",
     "upcast_report_to_v120",
+    "upcast_report_to_v121",
+    "PackedInt4LayerState",
+    "analyze_packed_int4_holm3",
+    "compute_packed_int4_analytical_bytes",
+    "deduplicated_storage_nbytes",
+    "fake_qdq_from_pack_params",
+    "get_triton_unpack_kernel",
+    "pack_tensor_int4_uint8",
+    "unpack_tensor_int4_eager",
+    "unpack_tensor_int4_triton",
+    "verify_packed_int4_roundtrip_boundaries",
     "verify_kivi_fact_flush_invariant",
     "write_npz_sidecar",
 ]

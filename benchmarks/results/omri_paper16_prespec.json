@@ -1,0 +1,80 @@
+{
+  "prespec_id": "OMRI_PAPER16_KVCACHE_PACKED_INT4_V121",
+  "omri_version": "1.2.1",
+  "schema_version": "1.2.1",
+  "design_consilium_file": "results/sprint3_live/omri_paper16_design_consilium.json",
+  "governance": "LOCAL_INTERNAL_SHA_PINNED_NOT_EXTERNAL_OSF_REGISTRY",
+  "transformers_version_pinned": "5.20.2_unified_single_version_or_exact_runtime_reported",
+  "hardware_baseline": {
+    "gpu": "2x Tesla T4 (sm_75, 15 GiB each)",
+    "deployment_dtype_primary": "float16 (native sm_75 Tensor Cores; avoids BF16 emulation strawman)",
+    "historical_parity_dtype": "bfloat16 (disclosed bridge to Preprints #12-#15 where needed)",
+    "attention_backend": "sdpa (no FlashAttention-2 on sm_75)",
+    "timing_method": "synchronized host wall-clock timer across all devices + nvidia-smi temp/clock/power log; 10 warmup + 15 interleaved ABAB repeats, median ms/step & IQR",
+    "allocator_config": "expandable_segments:True (identical across all arms; empty_cache strictly between arms/runs, NEVER inside timed decode loops)"
+  },
+  "quantization_spec": {
+    "scheme_primary": "PackedInt4_KIVI (per-channel K, per-token V, g=32, r=32, uint8 2x4-bit nibbles, native FP16 scale+zero_point metadata, unquantized rolling FP16 residual tail r_keep = L - 32*floor((L-32)/32))",
+    "scheme_secondary": "PackedInt4_Q10 (per-token K, per-token V, g=32, r=32)",
+    "unpack_engine_primary": "triton_fused_unpack_layer_streaming (reusing 1 pre-allocated FP16 workspace tensor per GPU; bitwise-verified vs eager before timing)",
+    "unpack_ablations_secondary": [
+      "eager_pytorch_unpack_layer_streaming",
+      "full_cache_unpack_all_layers_anti_baseline"
+    ],
+    "boundary_unit_test_lengths": [31, 32, 33, 4095, 4096, 4097]
+  },
+  "cohort": {
+    "inclusion_rule": "ungated, trust_remote_code=False native transformers class, standard materialized GQA/MHA (no MLA, no hybrid SSM, no active SWA at T<=4096 for primary G_kv), fits <= 2x15 GiB T4 FP16",
+    "primary_G_kv_full_14": [
+      {"model_id": "nvidia/Nemotron-Mini-4B-Instruct", "family_id": "nemotron4", "gpu_tier": "1xT4", "kvh": 8, "hd": 128, "attn_type": "GQA"},
+      {"model_id": "stabilityai/stablelm-zephyr-3b", "family_id": "stablelm3", "gpu_tier": "1xT4", "kvh": 32, "hd": 80, "attn_type": "MHA"},
+      {"model_id": "microsoft/Phi-4-mini-instruct", "family_id": "phi4", "gpu_tier": "1xT4", "kvh": 8, "hd": 128, "attn_type": "GQA"},
+      {"model_id": "HuggingFaceTB/SmolLM3-3B", "family_id": "smollm3", "gpu_tier": "1xT4", "kvh": 4, "hd": 128, "attn_type": "GQA"},
+      {"model_id": "Qwen/Qwen3-8B", "family_id": "qwen3", "gpu_tier": "2xT4", "kvh": 8, "hd": 128, "attn_type": "GQA"},
+      {"model_id": "unsloth/Meta-Llama-3.1-8B-Instruct", "family_id": "llama31", "gpu_tier": "2xT4", "kvh": 8, "hd": 128, "attn_type": "GQA"},
+      {"model_id": "tiiuae/Falcon3-7B-Instruct", "family_id": "falcon3", "gpu_tier": "2xT4", "kvh": 4, "hd": 256, "attn_type": "GQA"},
+      {"model_id": "01-ai/Yi-1.5-9B-Chat", "family_id": "yi15", "gpu_tier": "2xT4", "kvh": 4, "hd": 128, "attn_type": "GQA"},
+      {"model_id": "ibm-granite/granite-3.1-8b-instruct", "family_id": "granite3_kv", "gpu_tier": "2xT4", "kvh": 8, "hd": 128, "attn_type": "GQA"},
+      {"model_id": "zai-org/GLM-4-9B-0414", "family_id": "glm4", "gpu_tier": "2xT4", "kvh": 2, "hd": 128, "attn_type": "GQA"},
+      {"model_id": "allenai/OLMo-2-1124-7B-Instruct", "family_id": "olmo2", "gpu_tier": "2xT4", "kvh": 32, "hd": 128, "attn_type": "MHA"},
+      {"model_id": "deepseek-ai/deepseek-llm-7b-chat", "family_id": "deepseek_mha", "gpu_tier": "2xT4", "kvh": 32, "hd": 128, "attn_type": "MHA"},
+      {"model_id": "LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct", "family_id": "exaone35", "gpu_tier": "2xT4", "kvh": 8, "hd": 128, "attn_type": "GQA"},
+      {"model_id": "unsloth/mistral-7b-instruct-v0.3", "family_id": "mistral", "gpu_tier": "2xT4", "kvh": 8, "hd": 128, "attn_type": "GQA"}
+    ],
+    "swa_controls_3": [
+      {"model_id": "unsloth/gemma-2-9b-it", "family_id": "gemma2_swa", "swa": 4096, "gpu_tier": "2xT4"},
+      {"model_id": "bigcode/starcoder2-7b", "family_id": "starcoder2_swa", "swa": 4096, "gpu_tier": "2xT4"},
+      {"model_id": "unsloth/gemma-3-4b-it", "family_id": "gemma3_swa", "swa": 1024, "gpu_tier": "1xT4"}
+    ],
+    "zero_kv_control_1": [
+      {"model_id": "AntonV/mamba2-2.7b-hf", "family_id": "mamba2_0kv", "gpu_tier": "1xT4"}
+    ],
+    "excluded_by_rule": {
+      "openbmb/MiniCPM4-8B": "requires trust_remote_code=True",
+      "openbmb/MiniCPM3-4B": "MLA latent cache + remote code",
+      "deepseek-ai/DeepSeek-V2-Lite-Chat": "MLA + ~32 GB weights > 2x15 GB T4",
+      "CohereForAI/aya-expanse-8b": "gated HTTP 401"
+    }
+  },
+  "primary_holm3": {
+    "alpha": 0.05,
+    "bonferroni_reported_alongside": true,
+    "exact_two_sided_sign_flip": true,
+    "min_confirmatory_lineages_G": 8,
+    "auto_downgrade_label": "DOWNGRADED_DESCRIPTIVE_LT8_LINEAGES",
+    "locked_cell": {"T": 4096, "batch_size_systems": 4, "decode_tokens": 32, "batch_size_quality": 1},
+    "hypotheses": {
+      "H1_streaming_peak_kv_delta_log_ratio": "ln(peak_KV_delta(PackedInt4_KIVI_Triton_stream) / peak_KV_delta(FP16_SDPA_native)) at T=4096, bs=4 (aggregate net of weights baseline; includes metadata, residual tail, allocator rounding & 1-layer transient unpack workspace)",
+      "H2_quality_packed_kivi_minus_matched_h2o_kl": "mean_KL(PackedInt4_KIVI) - mean_KL(matched_byte_H2O_FP16) at T=4096, bs=1, Template A (Hamming==1, dL==0), full-vocab FP64 KL(P_fp16_native || Q_arm), charging H2O score/index/residual bytes honestly",
+      "H3_decode32_latency_log_ratio_triton_vs_fp16": "ln(median_t_decode_32(Triton_PackedInt4_KIVI_stream) / median_t_decode_32(FP16_SDPA_native)) at T=4096, bs=4 (two-sided; measures real runtime cost of preserving context with fused Triton unpack on sm_75)"
+    }
+  },
+  "engineering_floor_checks_outside_holm": [
+    "bit_exact_roundtrip: max |dequant(pack(K,V)) - fake_qdq(K,V)| == 0.0 for KIVI and Q10 across L in {31,32,33,4095,4096,4097}",
+    "triton_vs_eager_bit_exact: torch.equal(triton_out.view(uint16), eager_out.view(uint16)) == True on sm_75",
+    "storage_vs_analytical: deduplicated untyped_storage().nbytes() matches compute_physical_per_layer_byte_budget equation",
+    "zero_kv_noop: mamba2-2.7b-hf max_noop_diff == 0.0, inferred_attn_layer_count == 0",
+    "kl_chain_rule: max_chain_rule_abs_err <= 1e-13"
+  ],
+  "oom_policy": "record explicit status='OOM_INFEASIBLE' for failing cell; NEVER silently drop models or shrink batch size inside primary G_kv"
+}

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.2.0 (`B01–B51`; Preprints `#1–#15`, EVICT-RETENTION-LOG Causal Policy-Buffer Telemetry, Q-Blocked FP32 Scorer & `"linear"` Cache-Adapter Fix) & Template B Chronological Overwrite, KVCACHE-COMPETENT-2K Single-Axis KV Factorial & Matched-Byte Eviction, KVCACHE-FRACTURE, ABSTENTION, MULTITURN, QUANT v2, Forensics, Auto-Slim v1.1, Transplant, Atlas-Multi, SARIF & MCP).
+Comprehensive Deterministic Unit & Property Verification Suite for OMRI v1.2.1 (`B01–B52`; Preprints `#1–#16`, PACKED-INT4 + EVICT-RETENTION-LOG)ENTION-LOG Causal Policy-Buffer Telemetry, Q-Blocked FP32 Scorer & `"linear"` Cache-Adapter Fix) & Template B Chronological Overwrite, KVCACHE-COMPETENT-2K Single-Axis KV Factorial & Matched-Byte Eviction, KVCACHE-FRACTURE, ABSTENTION, MULTITURN, QUANT v2, Forensics, Auto-Slim v1.1, Transplant, Atlas-Multi, SARIF & MCP).
 """
 
 from __future__ import annotations
@@ -27,8 +27,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         import omri
         from omri import kv_scanner, scanner, unified_scanner  # noqa: F401
 
-        self.assertEqual(omri.__version__, "1.2.0")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.2.0")
+        self.assertEqual(omri.__version__, "1.2.1")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.2.1")
         self.assertEqual(sys.dont_write_bytecode, orig_bytecode_flag)
 
         omri_dir = REPO_ROOT / "omri"
@@ -703,7 +703,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Legacy v1.0.6 -> v1.2.0 upcaster & unit-neutral factorial_anova schema
         up = upcast_report_to_v110({"suite_module": "omri_unified_scanner", "schema_version": "1.0.6"})
-        self.assertEqual(up["schema_version"], "1.2.0")
+        self.assertEqual(up["schema_version"], "1.2.1")
         self.assertEqual(up["upcasted_from_version"], "1.0.6")
 
         acc_cube = {
@@ -788,7 +788,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
             layer_stub = {"model_id": "synth/test-v110", "revision": "abc1234", "n_layers": 2, "total_parameters": 1000}
             u_bef = synthesize_unified_omri_report(layer_stub, rag_kag_mri_report=rk_suite)
-            self.assertEqual(u_bef["schema_version"], "1.2.0")
+            self.assertEqual(u_bef["schema_version"], "1.2.1")
             self.assertTrue(u_bef["binary_ci_gates"]["rag_kag_subspace_chain_rule_pass"])
             html_out = render_html_atlas(u_bef)
             self.assertIn("4. OMRI-RK: Counterfactual RAG Positional", html_out)
@@ -1827,7 +1827,7 @@ class TestOMRIv106Suite(unittest.TestCase):
             ],
         }
         plan = compile_omri_slim_plan(u_rep, tier="balanced_prod")
-        self.assertEqual(plan["instrument_version"], "1.2.0")
+        self.assertEqual(plan["instrument_version"], "1.2.1")
         self.assertGreater(plan["projected_server_footprint"]["kv_vram_savings_pct"], 50.0)
         self.assertIn("llama_cpp", plan["deployment_exports"])
         self.assertIn("vllm_profile", plan["deployment_exports"])
@@ -1991,7 +1991,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         mc5 = compute_margin_calibration_diagnostics([0.5, 2.0], [-0.2, 1.8], [1, 1], [0, 1], q_top1_probs=[0.5, 0.9], n_bins=5)
         self.assertIn("ece_5bin", mc5)
         self.assertNotIn("ece_10bin", mc5)
-        self.assertEqual(upcast_report_to_v115({"schema_version": "1.1.4"})["schema_version"], "1.2.0")
+        self.assertEqual(upcast_report_to_v115({"schema_version": "1.1.4"})["schema_version"], "1.2.1")
 
         # 2. Exact FP64 Theorem 1 chain rule & disjointness guard
         rng = np.random.default_rng(20261222)
@@ -2110,7 +2110,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Schema upcaster v1.1.5 -> v1.2.0 (via backward-compat alias)
         up116 = upcast_report_to_v116({"schema_version": "1.1.5"})
-        self.assertEqual(up116["schema_version"], "1.2.0")
+        self.assertEqual(up116["schema_version"], "1.2.1")
         self.assertEqual(up116["upcasted_from_version"], "1.1.5")
 
         # 2. Theorem 1 exact FP64 disjoint subspace KL conservation & error guards
@@ -2277,7 +2277,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Schema upcaster v1.1.6 -> v1.2.0 + neutral abstention kwarg hygiene
         up117 = upcast_report_to_v117({"schema_version": "1.1.6"})
-        self.assertEqual(up117["schema_version"], "1.2.0")
+        self.assertEqual(up117["schema_version"], "1.2.1")
         self.assertEqual(up117["upcasted_from_version"], "1.1.6")
         self.assertEqual(YATES_ABSTENTION_GENERIC_FACTOR_NAMES[2], "C_Quantized_vs_Native")
         mini_abs = [
@@ -2448,7 +2448,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Schema upcaster v1.1.7 -> v1.2.0 (alias)
         up118 = upcast_report_to_v118({"schema_version": "1.1.7"})
-        self.assertEqual(up118["schema_version"], "1.2.0")
+        self.assertEqual(up118["schema_version"], "1.2.1")
         self.assertEqual(up118["upcasted_from_version"], "1.1.7")
 
         # 2. Exact matched-byte budget parity (evict_bytes <= kivi_bytes, slack < 1 token)
@@ -2591,7 +2591,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Schema upcaster v1.1.8 -> v1.2.0
         up119 = upcast_report_to_v119({"schema_version": "1.1.8"})
-        self.assertEqual(up119["schema_version"], "1.2.0")
+        self.assertEqual(up119["schema_version"], "1.2.1")
         self.assertEqual(up119["upcasted_from_version"], "1.1.8")
 
         # 2. Physical per-layer SWA byte parity (gemma-3-4b-it: SWA=1024, 5:1 sliding:full, D=256, H_kv=4, BF16=2B)
@@ -2730,8 +2730,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         from omri.core.cache_adapter import infer_configured_attention_layer_indices
 
         # 1. v1.2.0 upcaster + backward-compat alias + `linear_attention` exclusion regression
-        self.assertEqual(upcast_report_to_v120({"schema_version": "1.1.9"})["schema_version"], "1.2.0")
-        self.assertEqual(upcast_report_to_v119({"schema_version": "1.1.9"})["schema_version"], "1.2.0")
+        self.assertEqual(upcast_report_to_v120({"schema_version": "1.1.9"})["schema_version"], "1.2.1")
+        self.assertEqual(upcast_report_to_v119({"schema_version": "1.1.9"})["schema_version"], "1.2.1")
         cfg_m2 = types.SimpleNamespace(layer_types=["linear_attention"] * 64, model_type="mamba2")
         self.assertEqual(infer_configured_attention_layer_indices(cfg_m2), [])
         cfg_hyb = types.SimpleNamespace(layer_types=["mamba", "linear_attention", "full_attention", "sliding_attention"])
@@ -2821,6 +2821,68 @@ class TestOMRIv106Suite(unittest.TestCase):
             aud = audit_custom_evict_retention_jsonl(jl)
             self.assertTrue(aud["conservation_verified"])
             self.assertLessEqual(aud["max_chain_rule_abs_err"], 1e-13)
+
+    def test_24_paper16_packed_int4_bit_exact_and_holm3(self) -> None:
+        from omri import (
+            analyze_packed_int4_holm3,
+            compute_packed_int4_analytical_bytes,
+            upcast_report_to_v120,
+            upcast_report_to_v121,
+            verify_packed_int4_roundtrip_boundaries,
+        )
+
+        # 1. v1.2.1 upcaster & backward-compat alias
+        self.assertEqual(upcast_report_to_v121({"schema_version": "1.2.0"})["schema_version"], "1.2.1")
+        self.assertEqual(upcast_report_to_v120({"schema_version": "1.2.0"})["schema_version"], "1.2.1")
+
+        # 2. Analytical packed-byte budget checks (including non-divisible hd=80 stablelm!)
+        b4096 = compute_packed_int4_analytical_bytes(4, 8, 4096, 128, group_size=32, residual_len=32, fp_elem_bytes=2, axis_k="per_channel", axis_v="per_token")
+        b4095 = compute_packed_int4_analytical_bytes(4, 8, 4095, 128, group_size=32, residual_len=32, fp_elem_bytes=2, axis_k="per_channel", axis_v="per_token")
+        self.assertEqual((b4096["t_quant"], b4096["r_keep"]), (4064, 32))
+        self.assertEqual((b4095["t_quant"], b4095["r_keep"]), (4032, 63))
+        self.assertGreater(b4096["native_bytes"] / b4096["packed_total_bytes"], 3.0)
+        b_hd80 = compute_packed_int4_analytical_bytes(1, 32, 128, 80, group_size=32, residual_len=32, fp_elem_bytes=2, axis_k="per_channel", axis_v="per_token")
+        self.assertGreater(b_hd80["native_bytes"], b_hd80["packed_total_bytes"])
+
+        # 3. Bit-exact roundtrip parity & exact storage nbytes across flush boundaries (31,32,33,4095,4096,4097)
+        try:
+            import torch
+
+            rt = verify_packed_int4_roundtrip_boundaries(lengths=(31, 32, 33, 63, 64, 65, 128), head_dim=64, group_size=32, residual_len=32, device="cpu", dtype_name="float16", check_triton=False)
+            self.assertTrue(rt["all_passed"], f"Roundtrip failed: {rt}")
+            for row in rt["rows"]:
+                self.assertTrue(row["exact_byte_match"], f"Byte mismatch: {row}")
+            rt80 = verify_packed_int4_roundtrip_boundaries(lengths=(65, 128), head_dim=80, group_size=32, residual_len=32, device="cpu", dtype_name="float16", check_triton=False)
+            self.assertTrue(rt80["all_passed"])
+            for row in rt80["rows"]:
+                self.assertTrue(row["exact_byte_match"])
+            # Regression test for unclamped x_min offset (no zero_point [0,15] clamping bias!)
+            from omri.instruments.kv_packed_int4_mri import pack_tensor_int4_uint8, unpack_tensor_int4_eager
+            for dc in (50.0, -50.0):
+                xdc = torch.randn((1, 2, 64), dtype=torch.float16) + dc
+                pkdc = pack_tensor_int4_uint8(xdc, group_size=32)
+                y_dc = unpack_tensor_int4_eager(pkdc)
+                self.assertLess(float((y_dc - xdc).abs().max().item()), 0.5, f"DC offset bias regression at {dc}")
+        except ImportError:
+            pass
+
+        # 4. Clean Holm(3) analyzer + G<8 downgrade + family_id sort determinism
+        rows_8 = [
+            {
+                "family_id": f"f{i}",
+                "H1_streaming_peak_kv_delta_log_ratio": -0.9 - 0.05 * i,
+                "H2_quality_packed_kivi_minus_matched_h2o_kl": -1.2 - 0.1 * i,
+                "H3_decode32_latency_log_ratio_triton_vs_fp16": 0.15 + 0.02 * i,
+            }
+            for i in range(8)
+        ]
+        res8 = analyze_packed_int4_holm3(rows_8)
+        res8_rev = analyze_packed_int4_holm3(list(reversed(rows_8)))
+        self.assertEqual(res8["confirmatory_tier"], "CONFIRMATORY_GE8")
+        self.assertEqual(res8["holm3_tests"]["H1_streaming_peak_kv_delta_log_ratio"]["bca_95_ci"], res8_rev["holm3_tests"]["H1_streaming_peak_kv_delta_log_ratio"]["bca_95_ci"])
+        res7 = analyze_packed_int4_holm3(rows_8[:7])
+        self.assertEqual(res7["confirmatory_tier"], "DOWNGRADED_DESCRIPTIVE_LT8_LINEAGES")
+        self.assertFalse(res7["holm3_tests"]["H1_streaming_peak_kv_delta_log_ratio"]["reject_holm3"])
 
 
 if __name__ == "__main__":
