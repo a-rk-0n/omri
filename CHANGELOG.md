@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.2.1`] — 2026-12-23
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending mint (previous `v1.2.0`: [`10.5281/zenodo.25550992`](https://doi.org/10.5281/zenodo.25550992))
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25572410`](https://doi.org/10.5281/zenodo.25572410) (`v1.2.1` minted & HTTP-200 verified; previous `v1.2.0`: [`10.5281/zenodo.25550992`](https://doi.org/10.5281/zenodo.25550992))
 
 ### Added (Preprint #16: `OMRI-KVCACHE-PACKED-INT4` — `52` Python Modules)
 - **`omri/instruments/kv_packed_int4_mri.py`:** Real bit-packed `uint8` (`2 x 4-bit` nibbles/byte) `INT4` KV-cache engine (`PackedInt4LayerState`, `pack_tensor_int4_uint8`, `unpack_tensor_int4_eager`, optional `@triton.jit` fused `unpack_tensor_int4_triton`, `fake_qdq_from_pack_params`, `deduplicated_storage_nbytes` via `untyped_storage().data_ptr()`, `compute_packed_int4_analytical_bytes` supporting non-divisible `head_dim=80`, `verify_packed_int4_roundtrip_boundaries`, and clean `Holm(3)` analyzer `analyze_packed_int4_holm3` with `family_id`-sorted deterministic BCa CIs and `G < 8` auto-downgrade).
