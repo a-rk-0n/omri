@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.2.2`] — 2026-12-23
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending mint (previous `v1.2.1`: [`10.5281/zenodo.25572410`](https://doi.org/10.5281/zenodo.25572410))
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25584617`](https://doi.org/10.5281/zenodo.25584617) (`v1.2.2` minted & HTTP-200 verified; previous `v1.2.1`: [`10.5281/zenodo.25572410`](https://doi.org/10.5281/zenodo.25572410))
 
 ### Added (Preprint #17: `OMRI-ISOLATED-RECENT-SWEEP` — `53` Python Modules)
 - **`omri/instruments/isolated_recent_mri.py` (`--isolated-recent-mri`, `--isolated-recent-jsonl`):** Exact pairwise-disjoint common-support `2x2` KV-cache eviction decomposition (`P = S(4) U R50(249) U B(124) U U_comp`, static H2O scored strictly on `U_comp`, arms `A00=502 / A10=626 / A01=378 / A11=502 [=frozen h2o_75_std]`), capacity-matched random placebos (`placebo_+124`, `placebo_-124`), bridge `h2o_50_std` (`|I_attn50_std ∩ B|` overlap tracking), 4-shot ICL `build_band_fact_items` (with demo-word exclusion), raw paired `FP64 ΔKL_full` (no epsilon) `analyze_isolated_recent_holm3` (`Bonferroni(3)` alongside, exact `2^G` sign-flip, Wilcoxon, `10k BCa`, `G < 8` auto-downgrade), and `audit_custom_isolated_recent_jsonl`.

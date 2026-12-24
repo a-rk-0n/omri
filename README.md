@@ -3,11 +3,11 @@
 [![CI](https://github.com/a-rk-on/omri/actions/workflows/ci.yml/badge.svg)](https://github.com/a-rk-on/omri/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.2.2-blue)](https://pypi.org/project/omri/1.2.2/)
 [![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.2.2-orange)](https://crates.io/crates/omri)
-[![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25572410.svg)](https://doi.org/10.5281/zenodo.25572410)
+[![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25584617.svg)](https://doi.org/10.5281/zenodo.25584617)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 
 > **`Science ≈ Result(Criticism) | Honesty, Reproducibility, Openness`**  
-> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25572410`](https://doi.org/10.5281/zenodo.25572410) (`v1.2.1` pinned; `v1.2.2` Zenodo DOI minting)
+> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25584617`](https://doi.org/10.5281/zenodo.25584617) (`v1.2.2`)
 
 ---
 
@@ -38,7 +38,7 @@ cargo install omri --version "=1.2.2"
 
 | # | Code | Preprint DOI | Software Archive DOI |
 | :---: | :--- | :---: | :---: |
-| **17** | `OMRI-ISOLATED-RECENT-SWEEP` (`v1.2.2`) | Minting standalone preprint DOI post-release (archived in [`10.5281/zenodo.25572410`](https://doi.org/10.5281/zenodo.25572410)) | [`10.5281/zenodo.25572410`](https://doi.org/10.5281/zenodo.25572410) |
+| **17** | `OMRI-ISOLATED-RECENT-SWEEP` (`v1.2.2`) | Minting standalone preprint DOI post-release (archived in [`10.5281/zenodo.25584617`](https://doi.org/10.5281/zenodo.25584617)) | [`10.5281/zenodo.25584617`](https://doi.org/10.5281/zenodo.25584617) |
 | **16** | `OMRI-KVCACHE-PACKED-INT4` (`v1.2.1`) | [`10.5281/zenodo.25575563`](https://doi.org/10.5281/zenodo.25575563) | [`10.5281/zenodo.25572410`](https://doi.org/10.5281/zenodo.25572410) |
 | **15** | `OMRI-EVICT-RETENTION-LOG` (`v1.2.0`) | [`10.5281/zenodo.25577490`](https://doi.org/10.5281/zenodo.25577490) | [`10.5281/zenodo.25550992`](https://doi.org/10.5281/zenodo.25550992) |
 | **14** | `OMRI-KVCACHE-CONFIRM-7B` (`v1.1.9`) | [`10.5281/zenodo.25577345`](https://doi.org/10.5281/zenodo.25577345) | [`10.5281/zenodo.25509404`](https://doi.org/10.5281/zenodo.25509404) |
