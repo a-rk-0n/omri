@@ -27,8 +27,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         import omri
         from omri import kv_scanner, scanner, unified_scanner  # noqa: F401
 
-        self.assertEqual(omri.__version__, "1.2.1")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.2.1")
+        self.assertEqual(omri.__version__, "1.2.2")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.2.2")
         self.assertEqual(sys.dont_write_bytecode, orig_bytecode_flag)
 
         omri_dir = REPO_ROOT / "omri"
@@ -703,7 +703,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Legacy v1.0.6 -> v1.2.0 upcaster & unit-neutral factorial_anova schema
         up = upcast_report_to_v110({"suite_module": "omri_unified_scanner", "schema_version": "1.0.6"})
-        self.assertEqual(up["schema_version"], "1.2.1")
+        self.assertEqual(up["schema_version"], "1.2.2")
         self.assertEqual(up["upcasted_from_version"], "1.0.6")
 
         acc_cube = {
@@ -788,7 +788,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
             layer_stub = {"model_id": "synth/test-v110", "revision": "abc1234", "n_layers": 2, "total_parameters": 1000}
             u_bef = synthesize_unified_omri_report(layer_stub, rag_kag_mri_report=rk_suite)
-            self.assertEqual(u_bef["schema_version"], "1.2.1")
+            self.assertEqual(u_bef["schema_version"], "1.2.2")
             self.assertTrue(u_bef["binary_ci_gates"]["rag_kag_subspace_chain_rule_pass"])
             html_out = render_html_atlas(u_bef)
             self.assertIn("4. OMRI-RK: Counterfactual RAG Positional", html_out)
@@ -1827,7 +1827,7 @@ class TestOMRIv106Suite(unittest.TestCase):
             ],
         }
         plan = compile_omri_slim_plan(u_rep, tier="balanced_prod")
-        self.assertEqual(plan["instrument_version"], "1.2.1")
+        self.assertEqual(plan["instrument_version"], "1.2.2")
         self.assertGreater(plan["projected_server_footprint"]["kv_vram_savings_pct"], 50.0)
         self.assertIn("llama_cpp", plan["deployment_exports"])
         self.assertIn("vllm_profile", plan["deployment_exports"])
@@ -1991,7 +1991,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         mc5 = compute_margin_calibration_diagnostics([0.5, 2.0], [-0.2, 1.8], [1, 1], [0, 1], q_top1_probs=[0.5, 0.9], n_bins=5)
         self.assertIn("ece_5bin", mc5)
         self.assertNotIn("ece_10bin", mc5)
-        self.assertEqual(upcast_report_to_v115({"schema_version": "1.1.4"})["schema_version"], "1.2.1")
+        self.assertEqual(upcast_report_to_v115({"schema_version": "1.1.4"})["schema_version"], "1.2.2")
 
         # 2. Exact FP64 Theorem 1 chain rule & disjointness guard
         rng = np.random.default_rng(20261222)
@@ -2110,7 +2110,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Schema upcaster v1.1.5 -> v1.2.0 (via backward-compat alias)
         up116 = upcast_report_to_v116({"schema_version": "1.1.5"})
-        self.assertEqual(up116["schema_version"], "1.2.1")
+        self.assertEqual(up116["schema_version"], "1.2.2")
         self.assertEqual(up116["upcasted_from_version"], "1.1.5")
 
         # 2. Theorem 1 exact FP64 disjoint subspace KL conservation & error guards
@@ -2277,7 +2277,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Schema upcaster v1.1.6 -> v1.2.0 + neutral abstention kwarg hygiene
         up117 = upcast_report_to_v117({"schema_version": "1.1.6"})
-        self.assertEqual(up117["schema_version"], "1.2.1")
+        self.assertEqual(up117["schema_version"], "1.2.2")
         self.assertEqual(up117["upcasted_from_version"], "1.1.6")
         self.assertEqual(YATES_ABSTENTION_GENERIC_FACTOR_NAMES[2], "C_Quantized_vs_Native")
         mini_abs = [
@@ -2448,7 +2448,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Schema upcaster v1.1.7 -> v1.2.0 (alias)
         up118 = upcast_report_to_v118({"schema_version": "1.1.7"})
-        self.assertEqual(up118["schema_version"], "1.2.1")
+        self.assertEqual(up118["schema_version"], "1.2.2")
         self.assertEqual(up118["upcasted_from_version"], "1.1.7")
 
         # 2. Exact matched-byte budget parity (evict_bytes <= kivi_bytes, slack < 1 token)
@@ -2591,7 +2591,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Schema upcaster v1.1.8 -> v1.2.0
         up119 = upcast_report_to_v119({"schema_version": "1.1.8"})
-        self.assertEqual(up119["schema_version"], "1.2.1")
+        self.assertEqual(up119["schema_version"], "1.2.2")
         self.assertEqual(up119["upcasted_from_version"], "1.1.8")
 
         # 2. Physical per-layer SWA byte parity (gemma-3-4b-it: SWA=1024, 5:1 sliding:full, D=256, H_kv=4, BF16=2B)
@@ -2730,8 +2730,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         from omri.core.cache_adapter import infer_configured_attention_layer_indices
 
         # 1. v1.2.0 upcaster + backward-compat alias + `linear_attention` exclusion regression
-        self.assertEqual(upcast_report_to_v120({"schema_version": "1.1.9"})["schema_version"], "1.2.1")
-        self.assertEqual(upcast_report_to_v119({"schema_version": "1.1.9"})["schema_version"], "1.2.1")
+        self.assertEqual(upcast_report_to_v120({"schema_version": "1.1.9"})["schema_version"], "1.2.2")
+        self.assertEqual(upcast_report_to_v119({"schema_version": "1.1.9"})["schema_version"], "1.2.2")
         cfg_m2 = types.SimpleNamespace(layer_types=["linear_attention"] * 64, model_type="mamba2")
         self.assertEqual(infer_configured_attention_layer_indices(cfg_m2), [])
         cfg_hyb = types.SimpleNamespace(layer_types=["mamba", "linear_attention", "full_attention", "sliding_attention"])
@@ -2832,8 +2832,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         )
 
         # 1. v1.2.1 upcaster & backward-compat alias
-        self.assertEqual(upcast_report_to_v121({"schema_version": "1.2.0"})["schema_version"], "1.2.1")
-        self.assertEqual(upcast_report_to_v120({"schema_version": "1.2.0"})["schema_version"], "1.2.1")
+        self.assertEqual(upcast_report_to_v121({"schema_version": "1.2.0"})["schema_version"], "1.2.2")
+        self.assertEqual(upcast_report_to_v120({"schema_version": "1.2.0"})["schema_version"], "1.2.2")
 
         # 2. Analytical packed-byte budget checks (including non-divisible hd=80 stablelm!)
         b4096 = compute_packed_int4_analytical_bytes(4, 8, 4096, 128, group_size=32, residual_len=32, fp_elem_bytes=2, axis_k="per_channel", axis_v="per_token")
@@ -2883,6 +2883,99 @@ class TestOMRIv106Suite(unittest.TestCase):
         res7 = analyze_packed_int4_holm3(rows_8[:7])
         self.assertEqual(res7["confirmatory_tier"], "DOWNGRADED_DESCRIPTIVE_LT8_LINEAGES")
         self.assertFalse(res7["holm3_tests"]["H1_streaming_peak_kv_delta_log_ratio"]["reject_holm3"])
+
+    def test_25_paper17_isolated_recent_disjoint_2x2_and_holm3(self) -> None:
+        import json, re as _re
+        from omri import (
+            analyze_isolated_recent_holm3,
+            audit_custom_isolated_recent_jsonl,
+            build_band_fact_items,
+            build_disjoint_recent_2x2_sets,
+            classify_span_block_membership,
+            compute_fp64_full_kl_no_eps,
+            upcast_report_to_v121,
+            upcast_report_to_v122,
+        )
+
+        # 1. Upcaster & alias
+        self.assertEqual(upcast_report_to_v122({"schema_version": "1.2.1"})["schema_version"], "1.2.2")
+        self.assertEqual(upcast_report_to_v121({"schema_version": "1.2.1"})["schema_version"], "1.2.2")
+
+        # 2. Exact disjoint common-support 2x2 (delta_r=124 -> 502/626/378/502, A11 == h2o_75_std!)
+        scores = np.linspace(0.0, 1.0, 1536, dtype=np.float64)
+        # Deliberately put huge scores inside B ([1536-373, 1536-249)) to stress overlap rejection
+        scores[1536 - 373 : 1536 - 249] = 99.0
+        part = build_disjoint_recent_2x2_sets(1536, scores, sink_keep=4, r50=249, delta_r=124, a_total=249, seed=20261231)
+        self.assertTrue(part["conservation_ok"])
+        self.assertEqual(part["cardinalities"]["A00"], 502)
+        self.assertEqual(part["cardinalities"]["A10"], 626)
+        self.assertEqual(part["cardinalities"]["A01"], 378)
+        self.assertEqual(part["cardinalities"]["A11"], 502)
+        self.assertEqual(part["cardinalities"]["placebo_add_rand"], 626)
+        self.assertEqual(part["cardinalities"]["placebo_drop_rand"], 378)
+        self.assertEqual(part["overlap_h2o50_std_cap_B"], 124)
+        self.assertTrue(part["a11_equals_h2o75_std"])
+
+        # Common-support sweep check (delta_r=64 with max_band_len=186)
+        p64 = build_disjoint_recent_2x2_sets(1536, scores, sink_keep=4, r50=249, delta_r=64, a_total=249, max_band_len=186, seed=20261231)
+        self.assertEqual(p64["cardinalities"]["A10"], 566)
+        self.assertEqual(p64["cardinalities"]["A01"], 438)
+        self.assertEqual(p64["cardinalities"]["A11"], 502)
+
+        # 3. Span classification conservation & exact Hamming==1, dL==0 band fact generator
+        vocab: dict[str, int] = {"<unk>": 0}
+        def _enc(s: str) -> list[int]:
+            out = []
+            for tk in _re.findall(r"[A-Za-z0-9_]+|[^\sA-Za-z0-9_]", s):
+                if tk not in vocab:
+                    vocab[tk] = len(vocab)
+                out.append(vocab[tk])
+            return out
+
+        bf = build_band_fact_items(_enc, template="A", n_pairs_per_stratum=3, target_len=1536, seed=20261231)
+        self.assertEqual(len(bf["strata"]["between_50_75"]), 6)
+        for s_name, items in bf["strata"].items():
+            for it in items:
+                self.assertEqual(it["dl"], 0)
+                self.assertEqual(it["hamming_distance"], 1)
+                self.assertEqual(len(it["prefix_ids"]), 1536)
+                mem = classify_span_block_membership(it["fact_span_indices"], part)
+                self.assertEqual(sum(mem["counts"].values()), len(it["fact_span_indices"]))
+                if s_name == "between_50_75":
+                    self.assertGreater(mem["counts"]["B"], 0)
+
+        # 4. Exact FP64 no-eps KL
+        kl0 = compute_fp64_full_kl_no_eps([1.0, 2.0, 3.0], [1.0, 2.0, 3.0], [0, 2])
+        self.assertTrue(kl0["finite_ok"] and kl0["top1_match"])
+        self.assertEqual(kl0["kl_full_nats"], 0.0)
+        kl_nan = compute_fp64_full_kl_no_eps([1.0, float("nan")], [1.0, 2.0])
+        self.assertFalse(kl_nan["finite_ok"])
+
+        # 5. Clean Holm(3) + family_id sort invariance + G<8 auto-downgrade
+        rows_8 = [
+            {
+                "family_id": f"f{i}",
+                "H1_plus_B_on_between_dKL": 0.8 + 0.05 * i,
+                "H2_minus_Alo_on_outside_dKL": 0.3 + 0.02 * i,
+                "H3_interaction_2x2_outside_dKL": -0.05 - 0.01 * i,
+            }
+            for i in range(8)
+        ]
+        r8 = analyze_isolated_recent_holm3(rows_8)
+        r8_rev = analyze_isolated_recent_holm3(list(reversed(rows_8)))
+        self.assertEqual(r8["confirmatory_tier"], "CONFIRMATORY_GE8")
+        self.assertEqual(r8["n_rejected_holm3"], 3)
+        self.assertEqual(r8["holm3_tests"]["H1_plus_B_on_between_dKL"]["bca_95_ci"], r8_rev["holm3_tests"]["H1_plus_B_on_between_dKL"]["bca_95_ci"])
+        r7 = analyze_isolated_recent_holm3(rows_8[:7])
+        self.assertEqual(r7["confirmatory_tier"], "DOWNGRADED_DESCRIPTIVE_LT8_LINEAGES")
+        self.assertEqual(r7["n_rejected_holm3"], 0)
+
+        with tempfile.TemporaryDirectory() as td:
+            jl = pathlib.Path(td) / "ir.jsonl"
+            jl.write_text(json.dumps({"logits_ref": [0.0, 2.0], "logits_arm": [1.0, 0.5], "cand_tids": [0, 1]}) + "\n", encoding="utf-8")
+            aud = audit_custom_isolated_recent_jsonl(jl)
+            self.assertTrue(aud["conservation_verified"])
+            self.assertGreater(aud["mean_kl_full_nats"], 0.0)
 
 
 if __name__ == "__main__":

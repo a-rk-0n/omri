@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use OMRI in research or production, please cite this software and its CERN Zenodo preprints."
-title: "OMRI (Open LLM MRI) v1.2.1 & Preprint #16 (OMRI-KVCACHE-PACKED-INT4)"
-version: "1.2.1"
+title: "OMRI (Open LLM MRI) v1.2.2 & Preprint #17 (OMRI-ISOLATED-RECENT-SWEEP)"
+version: "1.2.2"
 date-released: "2026-12-23"
 doi: "10.5281/zenodo.25572410"
 license: Apache-2.0

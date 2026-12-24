@@ -1,0 +1,42 @@
+{
+  "suite": "OMRI v1.2.2 Clean-Room Tesla T4 Full-Suite Verification (25/25 Tests + Disjoint 2x2 + PackedInt4 Roundtrip + 9 Instruments + F1-F6 + SARIF + MCP)",
+  "omri_version": "1.2.2",
+  "schema_version": "1.2.2",
+  "gpu_environment": {
+    "gpu_name": "Tesla T4",
+    "sm_capability": "sm_75",
+    "total_vram_mib": 14913,
+    "torch_version": "2.14.1+cu130",
+    "triton_version": "3.8.0",
+    "orphan_vms_remaining": 0
+  },
+  "unit_test_suite_25_of_25_passed": true,
+  "triton_available": true,
+  "isolated_recent_a11_eq_h2o75_verified": true,
+  "isolated_recent_primary_contrasts": null,
+  "binary_ci_gates": {
+    "zero_snapshot_drift_pass": true,
+    "zero_split_leakage_pass": true,
+    "non_degenerate_eviction_masks_pass": true,
+    "b32_vs_b1_causal_invariance_pass": true,
+    "strict_rfc8259_finite_json_pass": true,
+    "rag_kag_subspace_chain_rule_pass": true,
+    "cot_subspace_chain_rule_pass": true,
+    "agent_subspace_chain_rule_pass": true,
+    "quant_subspace_chain_rule_pass": true,
+    "quant_zero_restore_drift_pass": true,
+    "all_gates_passed": true
+  },
+  "total_unified_elapsed_sec": 188.13,
+  "live_forensics": {
+    "customs_verdict": "SUSPICIOUS_ANOMALIES",
+    "trust_score": 70.0
+  },
+  "omri_ci_cli_sarif_exit_codes": {
+    "pass_deploy": 0,
+    "block_violation": 2
+  },
+  "mcp_tools_count": 7,
+  "timestamp_utc": "2026-12-23T22:55:51Z",
+  "omri_source_bundle_sha256": "1b08184ac64010e09a2642e12d3823115ac58c0c6976d0018efee33f5cdc5d22"
+}

@@ -214,6 +214,16 @@ from .schema.upcast import (
     upcast_report_to_v119,
     upcast_report_to_v120,
     upcast_report_to_v121,
+    upcast_report_to_v122,
+)
+from .instruments.isolated_recent_mri import (
+    analyze_isolated_recent_holm3,
+    audit_custom_isolated_recent_jsonl,
+    build_band_fact_items,
+    build_disjoint_recent_2x2_sets,
+    classify_span_block_membership,
+    compute_fp64_full_kl_no_eps,
+    run_isolated_recent_mri_suite,
 )
 from .instruments.kv_packed_int4_mri import (
     PackedInt4LayerState,
@@ -407,6 +417,14 @@ __all__ = [
     "upcast_report_to_v119",
     "upcast_report_to_v120",
     "upcast_report_to_v121",
+    "upcast_report_to_v122",
+    "analyze_isolated_recent_holm3",
+    "audit_custom_isolated_recent_jsonl",
+    "build_band_fact_items",
+    "build_disjoint_recent_2x2_sets",
+    "classify_span_block_membership",
+    "compute_fp64_full_kl_no_eps",
+    "run_isolated_recent_mri_suite",
     "PackedInt4LayerState",
     "analyze_packed_int4_holm3",
     "compute_packed_int4_analytical_bytes",

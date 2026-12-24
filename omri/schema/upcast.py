@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Backward-compatible schema upcaster from OMRI v0.2.0 / v1.0.5..v1.2.0 JSON reports to v1.2.1."""
+"""Backward-compatible schema upcaster from OMRI v0.2.0 / v1.0.5..v1.2.1 JSON reports to v1.2.2."""
 
 from __future__ import annotations
 
@@ -10,10 +10,10 @@ from .._version import SCHEMA_VERSION
 from ..config import _sanitize_strict_json_numbers
 
 
-def upcast_report_to_v121(report: Dict[str, Any]) -> Dict[str, Any]:
+def upcast_report_to_v122(report: Dict[str, Any]) -> Dict[str, Any]:
     """
-    Normalizes a `v0.2.0` / `v1.0.5`..`v1.2.0` standalone or unified OMRI JSON report
-    to `SCHEMA_VERSION = "1.2.1"` without mutating the caller's dictionary, validating
+    Normalizes a `v0.2.0` / `v1.0.5`..`v1.2.1` standalone or unified OMRI JSON report
+    to `SCHEMA_VERSION = "1.2.2"` without mutating the caller's dictionary, validating
     strict RFC-8259 numeric finiteness.
     """
     rep = copy.deepcopy(report)
@@ -30,16 +30,17 @@ def upcast_report_to_v121(report: Dict[str, Any]) -> Dict[str, Any]:
     return _sanitize_strict_json_numbers(rep)
 
 
-# Backward-compatible public aliases for v1.0.6..v1.2.0 callers
-upcast_report_to_v120 = upcast_report_to_v121
-upcast_report_to_v119 = upcast_report_to_v121
-upcast_report_to_v118 = upcast_report_to_v121
-upcast_report_to_v117 = upcast_report_to_v121
-upcast_report_to_v116 = upcast_report_to_v121
-upcast_report_to_v115 = upcast_report_to_v121
-upcast_report_to_v114 = upcast_report_to_v121
-upcast_report_to_v113 = upcast_report_to_v121
-upcast_report_to_v112 = upcast_report_to_v121
-upcast_report_to_v111 = upcast_report_to_v121
-upcast_report_to_v110 = upcast_report_to_v121
-upcast_report_to_v106 = upcast_report_to_v121
+# Backward-compatible public aliases for v1.0.6..v1.2.1 callers
+upcast_report_to_v121 = upcast_report_to_v122
+upcast_report_to_v120 = upcast_report_to_v122
+upcast_report_to_v119 = upcast_report_to_v122
+upcast_report_to_v118 = upcast_report_to_v122
+upcast_report_to_v117 = upcast_report_to_v122
+upcast_report_to_v116 = upcast_report_to_v122
+upcast_report_to_v115 = upcast_report_to_v122
+upcast_report_to_v114 = upcast_report_to_v122
+upcast_report_to_v113 = upcast_report_to_v122
+upcast_report_to_v112 = upcast_report_to_v122
+upcast_report_to_v111 = upcast_report_to_v122
+upcast_report_to_v110 = upcast_report_to_v122
+upcast_report_to_v106 = upcast_report_to_v122

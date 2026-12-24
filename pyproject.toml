@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omri"
-version = "1.2.1"
-description = "OMRI (Open LLM MRI) v1.2.1 — 9-Instrument Mechanistic MRI, OMRI-KVCACHE-PACKED-INT4 (real bit-packed uint8 + Triton INT4 KV-cache), EVICT-RETENTION-LOG, KVCACHE-CONFIRM-7B, Forensics, Auto-Slim v1.1, Transplant, Honest Atlas, SARIF 2.1.0 CI Gate & MCP Server."
+version = "1.2.2"
+description = "OMRI (Open LLM MRI) v1.2.2 — 9-Instrument Mechanistic MRI, OMRI-ISOLATED-RECENT-SWEEP (disjoint common-support 2x2 recency vs attention + SDPA CUDA profiler provenance), KVCACHE-PACKED-INT4, EVICT-RETENTION-LOG, Forensics, Auto-Slim, Transplant, Atlas, SARIF 2.1.0 & MCP Server."
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.10"
 authors = [{name = "Mike Mantush (Arkon Research)"}]
-keywords = ["llm", "interpretability", "mechanistic-interpretability", "mri", "kv-cache", "kivi", "int4", "triton", "eviction", "h2o", "quantization", "forensics", "sarif", "mcp", "omri"]
+keywords = ["llm", "interpretability", "mechanistic-interpretability", "mri", "kv-cache", "h2o", "eviction", "recency", "sdpa", "quantization", "forensics", "sarif", "mcp", "omri"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "License :: OSI Approved :: Apache Software License",

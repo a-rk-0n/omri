@@ -1,0 +1,22 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs,amsmath,amssymb,geometry}
+\geometry{margin=18mm}
+\title{OMRI Preprint \#17 (OMRI-ISOLATED-RECENT-SWEEP): Disjoint Common-Support 2x2 Decomposition of Fact-Containing Near-Window Band (+B) vs.\ Low-Rank Heavy-Hitter Eviction (-A\_lo) and Partial Attention Kernel Provenance on sm\_75}
+\author{Mike Mantush (ORCID 0009-0004-8539-6661), Arkon Research}
+\date{2026-12-23 (Self-Deposited Preprint, Non-Peer-Reviewed)}
+\begin{document}
+\maketitle
+\begin{abstract}
+We evaluate a common-support 2x2 KV-cache factorial design constructed from pairwise-disjoint token blocks (A00=502, A10=626 [+B], A01=378 [-A\_lo], A11=502 [=frozen h2o\_75\_std]) across 17 open-weight models (G=8 primary lineages passing the immutable 32-pair full\_fp16 >=48/64 finite gate; strictly conditional on lineage-level independence/sign-symmetry at knife-edge G=8 only, where every <8 lineage or shape deletion downgrades to descriptive) in native FP16 on Tesla T4 (sm\_75), with unified transformers 5.20.2, full pip freeze, and unforced torch.profiler attention CUDA kernel traces across 16 attention models (15 sdpa + 1 eager gemma2\_swa; 4 in-situ + 4 same-build + 8 cross-build sm\_75 proxies, observing an in-situ prefill difference in two exemplars olmo2 MHA vs qwen3 GQA on Kaggle 2.11.0 while partially addressing \#16's dispatch provenance). Under clean Holm(3) on raw paired FP64 dKL\_full without epsilon (CONFIRMATORY\_GE8, conditional G=8-only): H1 (+B fact-band retention) mean=11.526187 nats (p\_Holm3=0.023438); H2 (-A\_lo eviction) mean=1.192882 nats (p\_Holm3=0.023438); H3 mean=-0.069821 nats (p\_Holm3=0.195312, insufficient evidence against additivity; neither additivity nor equivalence tested). Matched-capacity seeded random placebos contrast fact-containing band retention against random +124 selection (placebo\_+124 - A10 mean=11.4767 nats; fact-free recency per se unidentified) and show seeded random -124 eviction yields mean=2.5673 nats damage on outside\_75. Prespec SHA-256: 13f2c18ddc5c6fd1. Empirical SHA-256: f00443dc7a8af0ce. Self-deposited preprint; not peer-reviewed.
+\end{abstract}
+\section{Primary Holm(3) Summary}
+\begin{tabular}{lccccccc}\toprule
+Hypothesis & $G$ & Mean & Median & pos/neg/tie & $p_{\text{raw}}$ & $p_{\text{Holm}(3)}$ & $p_{\text{Bonf}(3)}$ \\\midrule
+H1 KL(A00)-KL(A10) (+B, between) & 8 & 11.526187 & 12.444889 & 8/0/0 & 0.007812 & 0.023438 & 0.023438 \\
+H2 KL(A01)-KL(A00) (-Alo, outside) & 8 & 1.192882 & 1.222230 & 8/0/0 & 0.007812 & 0.023438 & 0.023438 \\
+H3 2x2 interaction (outside) & 8 & -0.069821 & -0.052035 & 2/6/0 & 0.195312 & 0.195312 & 0.585938 \\
+\bottomrule\end{tabular}
+\section{Exact Provenance}
+\noindent See Markdown manuscript and archived empirical JSON (\texttt{omri\_paper17\_isolated\_recent\_empirical.json}) for Tables 1--6, Appendices A--B, full \texttt{pip freeze}, and unforced CUDA kernel traces.
+\end{document}

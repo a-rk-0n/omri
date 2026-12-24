@@ -35,14 +35,15 @@ def preferred_cache_kwarg(model: Any) -> str:
 def call_model_with_cache(
     model: Any,
     input_ids: Any,
-    cache_obj: Any,
+    cache_obj: Any = None,
     use_cache: Optional[bool] = True,
     **kwargs: Any,
 ) -> Any:
     """Invokes `model(input_ids, ..., <cache|past_key_values>=cache_obj)` safely."""
-    kw = preferred_cache_kwarg(model)
     call_kwargs = dict(kwargs)
-    call_kwargs[kw] = cache_obj
+    if cache_obj is not None:
+        kw = preferred_cache_kwarg(model)
+        call_kwargs[kw] = cache_obj
     if use_cache is not None:
         call_kwargs["use_cache"] = use_cache
     return model(input_ids, **call_kwargs)

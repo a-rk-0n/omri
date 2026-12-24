@@ -1,0 +1,129 @@
+{
+  "prespec_id": "OMRI_PAPER17_ISOLATED_RECENT_SWEEP_V122",
+  "omri_version": "1.2.2",
+  "schema_version": "1.2.2",
+  "design_consilium_file": "results/sprint3_live/omri_paper17_design_consilium.json",
+  "design_consilium_summary": "9/9 OK (8/9 APPROVE_WITH_REVISIONS, 1/9 REDESIGN by GPT-6.3 Astra — ALL common-support, raw FP64 ΔKL, placebo, and unforced profiler trace revisions adopted verbatim)",
+  "governance": "LOCAL_INTERNAL_SHA_PINNED_NOT_EXTERNAL_OSF_REGISTRY",
+  "publication_status": "SELF_DEPOSITED_NON_PEER_REVIEWED_PREPRINT_CERN_ZENODO",
+  "transformers_version_pinned": "5.20.2_unified_or_exact_pip_freeze_persisted",
+  "hardware_baseline": {
+    "gpu": "2x Tesla T4 (sm_75, 15 GiB each) on Kaggle",
+    "dtype_primary": "float16 (native sm_75 Tensor Cores; explicit isfinite check on EVERY query for ALL 17 models; no BF16 mixing from #14/#15)",
+    "attention_backend": "default sdpa (eager for gemma-2-9b-it softcap); in-situ UNFORCED torch.profiler CUDA kernel trace persisted per shard for prefill & decode on real (H_q, H_kv, T, D) shapes",
+    "mandatory_shard_provenance": [
+      "pip_freeze_full",
+      "torch_version",
+      "torch_cuda_version",
+      "triton_version",
+      "transformers_version",
+      "nvidia_smi_csv",
+      "gpu_compute_capability",
+      "sdpa_enabled_flags",
+      "sdpa_unforced_profiler_kernels_prefill",
+      "sdpa_unforced_profiler_kernels_decode",
+      "hf_device_map_and_offload_check"
+    ]
+  },
+  "disjoint_common_support_2x2": {
+    "prefix_partition": "P = S U R50 U B U U_comp (pairwise disjoint; S={0,1,2,3}, R50=last 249, B=next 124 preceding R50, U_comp=P \\ (S U R50 U B))",
+    "scoring_rule": "ONE static FP32 Q-blocked H2O score vector s from uncompressed FP16 full-KV prefill, ranked STRICTLY on U_comp (deterministic (-score, idx) tie-breaking); physical KV gather preserving post-RoPE keys and original positions (NO attn_mask)",
+    "blocks": {
+      "S": 4,
+      "R50": 249,
+      "B": 124,
+      "A_hi": "top 125 of U_comp",
+      "A_lo": "ranks 126..249 of U_comp"
+    },
+    "arms": {
+      "A00": {"expr": "S U R50 U A_hi U A_lo", "keep": 502, "role": "common-support base"},
+      "A10": {"expr": "S U R50 U A_hi U A_lo U B", "keep": 626, "role": "capacity-increasing +B simple edit (+124)"},
+      "A01": {"expr": "S U R50 U A_hi", "keep": 378, "role": "capacity-decreasing -A_lo simple edit (-124)"},
+      "A11": {"expr": "S U R50 U A_hi U B", "keep": 502, "role": "budget-neutral swap (= frozen-score h2o_75_std)"}
+    },
+    "bridge_and_placebo_controls_outside_holm": [
+      "h2o_50_std (scored on U_comp U B; logs |I_attn50_std ∩ B| per layer & KL(h2o_50_std) - KL(A00))",
+      "h2o_75_std (asserted set-equal to A11 per layer at delta_r=124)",
+      "streaming_502 (recent-only capacity-matched control)",
+      "placebo_add_rand (A00 U rand_124(U_comp \\ A_249), keep=626, frozen seed — separates B identity from +124 capacity)",
+      "placebo_drop_rand (S U R50 U rand_125(A_hi U A_lo), keep=378, frozen seed — separates A_lo identity from -124 capacity)",
+      "snapkv_50 (pooled-window secondary control, keep=502)"
+    ],
+    "secondary_sweep_outside_holm": {
+      "T": 1536,
+      "keep_base": 502,
+      "delta_r_values": [64, 124, 186],
+      "common_support_U_max": "P \\ (S U R_{50+186})"
+    },
+    "secondary_scaling_outside_holm": {
+      "T": 4096,
+      "keep_base": 1024,
+      "delta_r": 256,
+      "r50": 510
+    }
+  },
+  "strata_and_templates": {
+    "T_primary": 1536,
+    "pairs_per_stratum": 16,
+    "queries_per_stratum": 32,
+    "counterfactual_invariants": "Hamming==1, dL==0, tokenized full fact span strictly asserted inside declared band",
+    "bands": {
+      "inside_50": [60, 120, 180],
+      "between_50_75": [275, 310, 345],
+      "outside_75": [480, 620, 780]
+    },
+    "primary_template": "Template A (confirmatory Holm(3))",
+    "secondary_template": "Template B (rephrased generalization check outside Holm(3))"
+  },
+  "competence_gate": {
+    "disjoint_pairs": 32,
+    "disjoint_queries": 64,
+    "template": "Template A at T=1536",
+    "threshold_metric": "full_fp16 accuracy ONLY (evaluated strictly BEFORE any eviction arm)",
+    "threshold_acc": 0.75,
+    "min_hits": 48,
+    "require_all_logits_finite": true,
+    "min_confirmatory_lineages_G": 8,
+    "auto_downgrade_label": "DOWNGRADED_DESCRIPTIVE_LT8_LINEAGES",
+    "no_posthoc_threshold_or_roster_changes": true
+  },
+  "primary_holm3": {
+    "alpha": 0.05,
+    "bonferroni_reported_alongside": true,
+    "unit_of_inference": "independent training lineage (queries averaged within model, equal weight per lineage)",
+    "metric": "raw paired ΔKL_full in nats (FP64 D_KL(P_fp16 || Q_arm) from FP32-cast logits, full vocab at answer position; NO epsilon!)",
+    "tests": {
+      "H1_plus_B_on_between_dKL": "KL(A00) - KL(A10) on between_50_75 band (simple effect: removing B with A_hi U A_lo fixed; capacity+content)",
+      "H2_minus_Alo_on_outside_dKL": "KL(A01) - KL(A00) on outside_75 band (simple effect: dropping A_lo with R50 U A_hi fixed; capacity+content)",
+      "H3_interaction_2x2_outside_dKL": "(KL(A11) - KL(A10)) - (KL(A01) - KL(A00)) on outside_75 band (true 2x2 non-additivity interaction)"
+    },
+    "inference": "exact 2^G two-sided sign-flip primary; exact Wilcoxon signed-rank & 10k BCa 95% CI (sorted by family_id) alongside; LOLO drop-one & leave-one-shape-out (llama31/mistral) sensitivity reported"
+  },
+  "cohort": {
+    "primary_G_kv_13": [
+      {"model_id": "nvidia/Nemotron-Mini-4B-Instruct", "family_id": "nemotron4", "gpu_tier": "1xT4", "kvh": 8, "hd": 128},
+      {"model_id": "stabilityai/stablelm-zephyr-3b", "family_id": "stablelm3", "gpu_tier": "1xT4", "kvh": 32, "hd": 80},
+      {"model_id": "microsoft/Phi-4-mini-instruct", "family_id": "phi4", "gpu_tier": "1xT4", "kvh": 8, "hd": 128},
+      {"model_id": "HuggingFaceTB/SmolLM3-3B", "family_id": "smollm3", "gpu_tier": "1xT4", "kvh": 4, "hd": 128},
+      {"model_id": "Qwen/Qwen3-8B", "family_id": "qwen3", "gpu_tier": "2xT4", "kvh": 8, "hd": 128},
+      {"model_id": "unsloth/Meta-Llama-3.1-8B-Instruct", "family_id": "llama31", "gpu_tier": "2xT4", "kvh": 8, "hd": 128},
+      {"model_id": "tiiuae/Falcon3-7B-Instruct", "family_id": "falcon3", "gpu_tier": "2xT4", "kvh": 4, "hd": 256},
+      {"model_id": "01-ai/Yi-1.5-9B-Chat", "family_id": "yi15", "gpu_tier": "2xT4", "kvh": 4, "hd": 128},
+      {"model_id": "ibm-granite/granite-3.1-8b-instruct", "family_id": "granite3_kv", "gpu_tier": "2xT4", "kvh": 8, "hd": 128},
+      {"model_id": "zai-org/GLM-4-9B-0414", "family_id": "glm4", "gpu_tier": "2xT4", "kvh": 2, "hd": 128},
+      {"model_id": "allenai/OLMo-2-1124-7B-Instruct", "family_id": "olmo2", "gpu_tier": "2xT4", "kvh": 32, "hd": 128},
+      {"model_id": "deepseek-ai/deepseek-llm-7b-chat", "family_id": "deepseek_mha", "gpu_tier": "2xT4", "kvh": 32, "hd": 128},
+      {"model_id": "unsloth/mistral-7b-instruct-v0.3", "family_id": "mistral", "gpu_tier": "2xT4", "kvh": 8, "hd": 128}
+    ],
+    "controls_4": [
+      {"model_id": "unsloth/gemma-2-9b-it", "family_id": "gemma2_swa", "group": "swa_control", "gpu_tier": "2xT4", "swa": 4096},
+      {"model_id": "bigcode/starcoder2-7b", "family_id": "starcoder2_swa", "group": "swa_control", "gpu_tier": "2xT4", "swa": 4096},
+      {"model_id": "unsloth/gemma-3-4b-it", "family_id": "gemma3_swa", "group": "swa_control", "gpu_tier": "1xT4", "swa": 1024},
+      {"model_id": "AntonV/mamba2-2.7b-hf", "family_id": "mamba2_0kv", "group": "zero_kv_control", "gpu_tier": "1xT4"}
+    ],
+    "excluded_by_rule": {
+      "LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct": "requires trust_remote_code=True in transformers 5.20.2",
+      "Qwen/Qwen2.5-7B-Instruct": "NOT added to avoid inflating lineage count alongside Qwen/Qwen3-8B"
+    }
+  }
+}

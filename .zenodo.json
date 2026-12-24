@@ -1,8 +1,8 @@
 {
-  "title": "OMRI (Open LLM MRI) v1.2.1 & Preprint #16 (OMRI-KVCACHE-PACKED-INT4): Real Bit-Packed Triton INT4 KV-Cache, Memory Allocator Decomposition & Matched-Byte Eviction on sm_75",
+  "title": "OMRI (Open LLM MRI) v1.2.2 & Preprint #17 (OMRI-ISOLATED-RECENT-SWEEP): Disjoint Common-Support 2x2 Decomposition & SDPA Kernel Provenance on sm_75",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "publication_date": "2026-12-23",
   "creators": [
     {
@@ -10,5 +10,5 @@
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "v1.2.1 archival release of OMRI (52 Python modules + Rust CLI) with self-deposited Preprint #16 (OMRI-KVCACHE-PACKED-INT4: 17 models on native FP16+SDPA sm_75, real uint8 2x4-bit nibbles, lazy @triton.jit fused unpack layer-streaming, 65/65 exact untyped_storage byte matches, G_elig=13, clean Holm(3) + Bonferroni(3)). Verified 24/24 unit tests."
+  "description": "v1.2.2 archival release of OMRI (53 Python modules + Rust CLI) with self-deposited Preprint #17 (OMRI-ISOLATED-RECENT-SWEEP: 17 models on native FP16 sm_75, exact disjoint 2x2, G_pass=8, raw FP64 dKL_full Holm(3) + placebos, SDPA profiler 16/16). Verified 25/25 unit tests."
 }
