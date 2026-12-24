@@ -1,7 +1,17 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3`).
+
+---
+
+## [`1.2.3`] — 2026-12-24
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending mint (previous `v1.2.2`: [`10.5281/zenodo.25584617`](https://doi.org/10.5281/zenodo.25584617))
+
+### Added (Preprint #18: `OMRI-MULTILINGUAL` — `54` Python Modules)
+- **`omri/instruments/multilingual_mri.py` (`--multilingual-mri`, `--multilingual-jsonl`):** Cross-lingual (`EN/RU/ZH/DE/FR`) KV-cache eviction, `KIVI-INT4` quantization, and tokenizer-fertility tomography separating: (a) **Regime A** token-matched conditional geometry (`T=1536, K=502 [32.68%: S=4, R=249, A=249], d_mid in {550, 650, 820} > 498` + `inside_rec d=100`), (b) **Regime B** parallel semantic corpus (`B1` fixed `K=round(0.33*T_EN)` vs `B2` proportional `K=round(0.33*T_L)`), and (c) mandatory **`EN_len_matched`** control yielding `Phi_total(L) = Lambda_len(L) + R_B(L)`. In-situ verified non-lexical ASCII single-token codes after `": "` across all 5 languages (+ secondary native-script multi-token teacher-forced `ΔNLL`), per-layer `fact_span` & `value_token` overlap + H2O rank telemetry, and clean two-sided per-contrast `Holm(3)`.
+- **Upcaster & Suite (`26/26`):** Promoted `upcast_report_to_v123` to primary upcaster (retaining `v122..v106` aliases) and added `test_26_paper18_multilingual_in_situ_fertility_and_holm3`.
 
 ---
 

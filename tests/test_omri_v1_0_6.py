@@ -27,8 +27,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         import omri
         from omri import kv_scanner, scanner, unified_scanner  # noqa: F401
 
-        self.assertEqual(omri.__version__, "1.2.2")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.2.2")
+        self.assertEqual(omri.__version__, "1.2.3")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.2.3")
         self.assertEqual(sys.dont_write_bytecode, orig_bytecode_flag)
 
         omri_dir = REPO_ROOT / "omri"
@@ -703,7 +703,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Legacy v1.0.6 -> v1.2.0 upcaster & unit-neutral factorial_anova schema
         up = upcast_report_to_v110({"suite_module": "omri_unified_scanner", "schema_version": "1.0.6"})
-        self.assertEqual(up["schema_version"], "1.2.2")
+        self.assertEqual(up["schema_version"], "1.2.3")
         self.assertEqual(up["upcasted_from_version"], "1.0.6")
 
         acc_cube = {
@@ -788,7 +788,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
             layer_stub = {"model_id": "synth/test-v110", "revision": "abc1234", "n_layers": 2, "total_parameters": 1000}
             u_bef = synthesize_unified_omri_report(layer_stub, rag_kag_mri_report=rk_suite)
-            self.assertEqual(u_bef["schema_version"], "1.2.2")
+            self.assertEqual(u_bef["schema_version"], "1.2.3")
             self.assertTrue(u_bef["binary_ci_gates"]["rag_kag_subspace_chain_rule_pass"])
             html_out = render_html_atlas(u_bef)
             self.assertIn("4. OMRI-RK: Counterfactual RAG Positional", html_out)
@@ -1827,7 +1827,7 @@ class TestOMRIv106Suite(unittest.TestCase):
             ],
         }
         plan = compile_omri_slim_plan(u_rep, tier="balanced_prod")
-        self.assertEqual(plan["instrument_version"], "1.2.2")
+        self.assertEqual(plan["instrument_version"], "1.2.3")
         self.assertGreater(plan["projected_server_footprint"]["kv_vram_savings_pct"], 50.0)
         self.assertIn("llama_cpp", plan["deployment_exports"])
         self.assertIn("vllm_profile", plan["deployment_exports"])
@@ -1991,7 +1991,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         mc5 = compute_margin_calibration_diagnostics([0.5, 2.0], [-0.2, 1.8], [1, 1], [0, 1], q_top1_probs=[0.5, 0.9], n_bins=5)
         self.assertIn("ece_5bin", mc5)
         self.assertNotIn("ece_10bin", mc5)
-        self.assertEqual(upcast_report_to_v115({"schema_version": "1.1.4"})["schema_version"], "1.2.2")
+        self.assertEqual(upcast_report_to_v115({"schema_version": "1.1.4"})["schema_version"], "1.2.3")
 
         # 2. Exact FP64 Theorem 1 chain rule & disjointness guard
         rng = np.random.default_rng(20261222)
@@ -2110,7 +2110,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Schema upcaster v1.1.5 -> v1.2.0 (via backward-compat alias)
         up116 = upcast_report_to_v116({"schema_version": "1.1.5"})
-        self.assertEqual(up116["schema_version"], "1.2.2")
+        self.assertEqual(up116["schema_version"], "1.2.3")
         self.assertEqual(up116["upcasted_from_version"], "1.1.5")
 
         # 2. Theorem 1 exact FP64 disjoint subspace KL conservation & error guards
@@ -2277,7 +2277,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Schema upcaster v1.1.6 -> v1.2.0 + neutral abstention kwarg hygiene
         up117 = upcast_report_to_v117({"schema_version": "1.1.6"})
-        self.assertEqual(up117["schema_version"], "1.2.2")
+        self.assertEqual(up117["schema_version"], "1.2.3")
         self.assertEqual(up117["upcasted_from_version"], "1.1.6")
         self.assertEqual(YATES_ABSTENTION_GENERIC_FACTOR_NAMES[2], "C_Quantized_vs_Native")
         mini_abs = [
@@ -2448,7 +2448,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Schema upcaster v1.1.7 -> v1.2.0 (alias)
         up118 = upcast_report_to_v118({"schema_version": "1.1.7"})
-        self.assertEqual(up118["schema_version"], "1.2.2")
+        self.assertEqual(up118["schema_version"], "1.2.3")
         self.assertEqual(up118["upcasted_from_version"], "1.1.7")
 
         # 2. Exact matched-byte budget parity (evict_bytes <= kivi_bytes, slack < 1 token)
@@ -2591,7 +2591,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Schema upcaster v1.1.8 -> v1.2.0
         up119 = upcast_report_to_v119({"schema_version": "1.1.8"})
-        self.assertEqual(up119["schema_version"], "1.2.2")
+        self.assertEqual(up119["schema_version"], "1.2.3")
         self.assertEqual(up119["upcasted_from_version"], "1.1.8")
 
         # 2. Physical per-layer SWA byte parity (gemma-3-4b-it: SWA=1024, 5:1 sliding:full, D=256, H_kv=4, BF16=2B)
@@ -2730,8 +2730,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         from omri.core.cache_adapter import infer_configured_attention_layer_indices
 
         # 1. v1.2.0 upcaster + backward-compat alias + `linear_attention` exclusion regression
-        self.assertEqual(upcast_report_to_v120({"schema_version": "1.1.9"})["schema_version"], "1.2.2")
-        self.assertEqual(upcast_report_to_v119({"schema_version": "1.1.9"})["schema_version"], "1.2.2")
+        self.assertEqual(upcast_report_to_v120({"schema_version": "1.1.9"})["schema_version"], "1.2.3")
+        self.assertEqual(upcast_report_to_v119({"schema_version": "1.1.9"})["schema_version"], "1.2.3")
         cfg_m2 = types.SimpleNamespace(layer_types=["linear_attention"] * 64, model_type="mamba2")
         self.assertEqual(infer_configured_attention_layer_indices(cfg_m2), [])
         cfg_hyb = types.SimpleNamespace(layer_types=["mamba", "linear_attention", "full_attention", "sliding_attention"])
@@ -2832,8 +2832,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         )
 
         # 1. v1.2.1 upcaster & backward-compat alias
-        self.assertEqual(upcast_report_to_v121({"schema_version": "1.2.0"})["schema_version"], "1.2.2")
-        self.assertEqual(upcast_report_to_v120({"schema_version": "1.2.0"})["schema_version"], "1.2.2")
+        self.assertEqual(upcast_report_to_v121({"schema_version": "1.2.0"})["schema_version"], "1.2.3")
+        self.assertEqual(upcast_report_to_v120({"schema_version": "1.2.0"})["schema_version"], "1.2.3")
 
         # 2. Analytical packed-byte budget checks (including non-divisible hd=80 stablelm!)
         b4096 = compute_packed_int4_analytical_bytes(4, 8, 4096, 128, group_size=32, residual_len=32, fp_elem_bytes=2, axis_k="per_channel", axis_v="per_token")
@@ -2898,8 +2898,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         )
 
         # 1. Upcaster & alias
-        self.assertEqual(upcast_report_to_v122({"schema_version": "1.2.1"})["schema_version"], "1.2.2")
-        self.assertEqual(upcast_report_to_v121({"schema_version": "1.2.1"})["schema_version"], "1.2.2")
+        self.assertEqual(upcast_report_to_v122({"schema_version": "1.2.1"})["schema_version"], "1.2.3")
+        self.assertEqual(upcast_report_to_v121({"schema_version": "1.2.1"})["schema_version"], "1.2.3")
 
         # 2. Exact disjoint common-support 2x2 (delta_r=124 -> 502/626/378/502, A11 == h2o_75_std!)
         scores = np.linspace(0.0, 1.0, 1536, dtype=np.float64)
@@ -2976,6 +2976,103 @@ class TestOMRIv106Suite(unittest.TestCase):
             aud = audit_custom_isolated_recent_jsonl(jl)
             self.assertTrue(aud["conservation_verified"])
             self.assertGreater(aud["mean_kl_full_nats"], 0.0)
+
+    def test_26_paper18_multilingual_in_situ_fertility_and_holm3(self) -> None:
+        import json, re as _re
+        from omri import (
+            LANGUAGES,
+            analyze_multilingual_holm3,
+            audit_custom_multilingual_jsonl,
+            build_in_situ_cross_lingual_code_pool,
+            build_multilingual_gate_items,
+            build_multilingual_regime_a_items,
+            build_native_script_control_items,
+            build_regime_b_and_en_len_matched_items,
+            compute_fp64_gold_nll_and_entropy,
+            compute_h2o_502_keep_and_fact_overlap,
+            decompose_fertility_vs_length,
+            measure_parallel_corpus_fertility,
+            upcast_report_to_v122,
+            upcast_report_to_v123,
+        )
+
+        # 1. Upcaster & alias
+        self.assertEqual(upcast_report_to_v123({"schema_version": "1.2.3"})["schema_version"], "1.2.3")
+        self.assertEqual(upcast_report_to_v122({"schema_version": "1.2.3"})["schema_version"], "1.2.3")
+
+        # Simple deterministic byte-aware mock tokenizer simulating higher fertility on RU/ZH
+        vocab: dict[str, int] = {"<unk>": 0}
+        def _enc(s: str) -> list[int]:
+            out = []
+            for ch in _re.findall(r" [A-Za-z0-9]+|[A-Za-z0-9]+|[\u4e00-\u9fff]|[\u0400-\u04ff]{1,2}|[^\s]", s):
+                if ch not in vocab:
+                    vocab[ch] = len(vocab)
+                out.append(vocab[ch])
+            return out
+
+        # 2. In-situ cross-lingual single-token ASCII pool verified across all 5 languages
+        pool = build_in_situ_cross_lingual_code_pool(_enc, langs=LANGUAGES, min_needed=8)
+        self.assertGreaterEqual(pool["n_codes"], 8)
+        self.assertEqual(pool["pool_kind"], "nonlexical_ascii_letters")
+
+        # 3. Fertility & Regime A / Gate / Regime B + EN_len_matched
+        fert = measure_parallel_corpus_fertility(_enc, n_records=18)
+        self.assertAlmostEqual(fert["expansion_ratio_F_vs_EN"]["EN"], 1.0, places=9)
+        self.assertGreater(fert["expansion_ratio_F_vs_EN"]["RU"], 1.0)
+
+        reg_a = build_multilingual_regime_a_items(_enc, pool, n_pairs_mid=2, n_pairs_rec=1, target_len=1536, seed=20261231)
+        for lg in LANGUAGES:
+            for it in reg_a[lg]["mid_evict"]:
+                self.assertEqual(it["dl"], 0)
+                self.assertEqual(it["hamming_distance"], 1)
+                self.assertEqual(len(it["prefix_ids"]), 1536)
+                self.assertGreaterEqual(it["d_value_from_prefix_end"], 505)
+                self.assertEqual(it["prefix_ids"][it["value_token_index"]], it["gold_tid"])
+        gate = build_multilingual_gate_items(_enc, pool, n_pairs=2, target_len=1536)
+        self.assertEqual(len(gate["EN"]), 4)
+        reg_b = build_regime_b_and_en_len_matched_items(_enc, pool, fert, n_pairs=2, max_seq_cap=3840)
+        self.assertIn("RU", reg_b["en_len_matched_items"])
+        self.assertEqual(len(reg_b["lang_items"]["RU"][0]["prefix_ids"]), len(reg_b["en_len_matched_items"]["RU"][0]["prefix_ids"]))
+        nat = build_native_script_control_items(_enc, n_pairs=2, target_len=1536)
+        self.assertEqual(len(nat["ZH"]), 2)
+
+        # 4. Exact algebraic fertility decomposition & fact/value overlap telemetry
+        dec = decompose_fertility_vs_length(2.5, 0.5, 1.4, y_lang_b2=0.8, y_en_b2=0.5)
+        self.assertLess(dec["identity_err"], 1e-12)
+        self.assertAlmostEqual(dec["lambda_len"] + dec["r_b_residual"], dec["phi_total"], places=12)
+
+        sc = np.linspace(0.0, 1.0, 1536, dtype=np.float64)
+        it0 = reg_a["EN"]["mid_evict"][0]
+        sc[it0["value_token_index"]] = 50.0
+        ov = compute_h2o_502_keep_and_fact_overlap(1536, sc, it0["fact_span_indices"], it0["value_token_index"], keep_tokens=502)
+        self.assertEqual(ov["keep_len"], 502)
+        self.assertEqual(ov["value_tok_in_arm"], 1)
+        self.assertEqual(ov["value_tok_bucket"], "attn_selected")
+        self.assertEqual(ov["value_tok_attn_rank"], 0)
+
+        gn = compute_fp64_gold_nll_and_entropy([0.0, 3.0, 0.5], [0.0, 1.0, 0.5], 1)
+        self.assertTrue(gn["finite_ok"])
+        self.assertGreater(gn["dnll_gold_nats"], 0.0)
+
+        # 5. Per-contrast Holm(3) with G>=8 check & family_id determinism
+        rows_8 = [{"family_id": f"f{i}", "value": 0.5 + 0.05 * i} for i in range(8)]
+        rows_7 = rows_8[:7]
+        h = analyze_multilingual_holm3({
+            "H1_h2o502_ZH_vs_EN_dKL": rows_8,
+            "H2_h2o502_RU_vs_EN_dKL": list(reversed(rows_8)),
+            "H3_kivi4_RUZH_vs_EN_dKL": rows_7,
+        })
+        self.assertEqual(h["holm3_tests"]["H1_h2o502_ZH_vs_EN_dKL"]["confirmatory_tier"], "CONFIRMATORY_GE8")
+        self.assertTrue(h["holm3_tests"]["H1_h2o502_ZH_vs_EN_dKL"]["reject_holm3"])
+        self.assertEqual(h["holm3_tests"]["H3_kivi4_RUZH_vs_EN_dKL"]["confirmatory_tier"], "DOWNGRADED_DESCRIPTIVE_LT8_LINEAGES")
+        self.assertFalse(h["holm3_tests"]["H3_kivi4_RUZH_vs_EN_dKL"]["reject_holm3"])
+
+        with tempfile.TemporaryDirectory() as td:
+            jl = pathlib.Path(td) / "ml.jsonl"
+            jl.write_text(json.dumps({"lang": "RU", "logits_ref": [0.0, 2.0], "logits_arm": [1.0, 0.5], "gold_tid": 1}) + "\n", encoding="utf-8")
+            aud = audit_custom_multilingual_jsonl(jl)
+            self.assertTrue(aud["conservation_verified"])
+            self.assertIn("RU", aud["mean_kl_by_lang"])
 
 
 if __name__ == "__main__":

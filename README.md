@@ -1,43 +1,43 @@
-# `OMRI` (`Open LLM MRI`) v1.2.2 — Full Mechanistic LLM MRI, `OMRI-ISOLATED-RECENT-SWEEP`, `KVCACHE-PACKED-INT4`, `EVICT-RETENTION-LOG`, Forensics, Auto-Slim, Transplant, Honest Atlas, SARIF CI Gate & MCP Suite
+# `OMRI` (`Open LLM MRI`) v1.2.3 — Full Mechanistic LLM MRI, `OMRI-MULTILINGUAL`, `OMRI-ISOLATED-RECENT-SWEEP`, `KVCACHE-PACKED-INT4`, `EVICT-RETENTION-LOG`, Forensics, Auto-Slim, Transplant, Honest Atlas, SARIF CI Gate & MCP Suite
 
 [![CI](https://github.com/a-rk-on/omri/actions/workflows/ci.yml/badge.svg)](https://github.com/a-rk-on/omri/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.2.2-blue)](https://pypi.org/project/omri/1.2.2/)
-[![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.2.2-orange)](https://crates.io/crates/omri)
+[![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.2.3-blue)](https://pypi.org/project/omri/1.2.3/)
+[![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.2.3-orange)](https://crates.io/crates/omri)
 [![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25584617.svg)](https://doi.org/10.5281/zenodo.25584617)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 
 > **`Science ≈ Result(Criticism) | Honesty, Reproducibility, Openness`**  
-> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25584617`](https://doi.org/10.5281/zenodo.25584617) (`v1.2.2`)
+> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25584617`](https://doi.org/10.5281/zenodo.25584617) (`v1.2.2` pinned; `v1.2.3` Zenodo DOI minting)
 
 ---
 
-## What's New in `OMRI v1.2.2` (`53` Python Modules, Pure `NumPy` Core)
+## What's New in `OMRI v1.2.3` (`54` Python Modules, Pure `NumPy` Core)
 
-- **`omri.instruments.isolated_recent_mri` (Preprint #17: `OMRI-ISOLATED-RECENT-SWEEP`):**
-  - Exact **pairwise-disjoint common-support `2×2`** KV-cache eviction decomposition (`P = S(4) ∪ R50(249) ∪ B(124) ∪ U_comp`, static H2O scored strictly on `U_comp`, arms `A00=502 / A10=626 / A01=378 / A11=502 [=frozen h2o_75_std]`).
-  - Capacity-matched random placebos (`placebo_+124`, `placebo_-124`), bridge `h2o_50_std` overlap diagnostics, 4-shot ICL `build_band_fact_items`, raw paired **`FP64 ΔKL_full` (no epsilon)** `Holm(3)` + `Bonferroni(3)` + exact `2^G` sign-flip + Wilcoxon + `10k BCa`.
-  - `17` open-weight models on native `FP16 sm_75` (`G=8` gate-passing primary lineages, unified `transformers 5.20.2`, full `pip freeze` + unforced `torch.profiler` CUDA kernel traces `16/16`).
-- **Canonical Test Suite (`25/25 OK`):** adds `test_25_paper17_isolated_recent_disjoint_2x2_and_holm3` + `upcast_report_to_v122` (retaining `v121..v106` aliases).
+- **`omri.instruments.multilingual_mri` (Preprint #18: `OMRI-MULTILINGUAL`):**
+  - Cross-lingual (`EN/RU/ZH/DE/FR`) KV-cache eviction & quantization suite on a **100% homogeneous Colab `Tesla T4 (sm_75)` fleet** (`19` models, `1` unique `pip_freeze_sha256`, `18/18` in-situ `torch.profiler` traces, `0` transformer layers offloaded, `0` cross-build proxies).
+  - Exact algebraic fertility decomposition `Phi_total = Lambda_len + R_B` (`max err = 4.441e-16`), in-situ non-lexical ASCII single-token pool after `": "`, per-layer `fact_span` & `value_tok` H2O rank telemetry (exploratory, consistent with a script-switch salience hypothesis — not causally isolated), native-script multi-token `ΔNLL/tok` control, and clean per-contrast `Holm(3)`.
+- **Canonical Test Suite (`26/26 OK`):** adds `test_26_paper18_multilingual_in_situ_fertility_and_holm3` + `upcast_report_to_v123` (retaining `v122..v106` aliases).
 
 ---
 
 ## Quickstart (`pip`, `cargo`, `GitHub Action` & `MCP`)
 
 ```bash
-pip install "omri[scan]==1.2.2"
-omri --model Qwen/Qwen2.5-7B-Instruct --dtype float16 --isolated-recent-mri --out mri.json
+pip install "omri[scan]==1.2.3"
+omri --model Qwen/Qwen3-4B --dtype float16 --multilingual-mri --out mri.json
 omri --mode check --after-json mri.json --policy examples/ci_policy_example.json --format sarif --out gate.sarif
-cargo install omri --version "=1.2.2"
+cargo install omri --version "=1.2.3"
 ```
 
 ---
 
-## Standalone CERN Zenodo Preprint DOIs (`#1 – #17`, `CC-BY-4.0`)
+## Standalone CERN Zenodo Preprint DOIs (`#1 – #18`, `CC-BY-4.0`)
 
-> **Publication Status Disclosure:** All seventeen papers below are **self-deposited scientific preprints** (`CC-BY-4.0` manuscripts/datasets, `Apache-2.0` software) audited by multi-model adversarial LLM Consilium rounds and reproducible binary CI gates; they have **not** undergone external academic journal or conference peer review.
+> **Publication Status Disclosure:** All eighteen papers below are **self-deposited scientific preprints** (`CC-BY-4.0` manuscripts/datasets, `Apache-2.0` software) audited by multi-model adversarial LLM Consilium rounds and reproducible binary CI gates; they have **not** undergone external academic journal or conference peer review.
 
 | # | Code | Preprint DOI | Software Archive DOI |
 | :---: | :--- | :---: | :---: |
+| **18** | `OMRI-MULTILINGUAL` (`v1.2.3`) | Minting standalone preprint DOI post-release (archived in [`10.5281/zenodo.25584617`](https://doi.org/10.5281/zenodo.25584617)) | [`10.5281/zenodo.25584617`](https://doi.org/10.5281/zenodo.25584617) |
 | **17** | `OMRI-ISOLATED-RECENT-SWEEP` (`v1.2.2`) | [`10.5281/zenodo.25584636`](https://doi.org/10.5281/zenodo.25584636) | [`10.5281/zenodo.25584617`](https://doi.org/10.5281/zenodo.25584617) |
 | **16** | `OMRI-KVCACHE-PACKED-INT4` (`v1.2.1`) | [`10.5281/zenodo.25575563`](https://doi.org/10.5281/zenodo.25575563) | [`10.5281/zenodo.25572410`](https://doi.org/10.5281/zenodo.25572410) |
 | **15** | `OMRI-EVICT-RETENTION-LOG` (`v1.2.0`) | [`10.5281/zenodo.25577490`](https://doi.org/10.5281/zenodo.25577490) | [`10.5281/zenodo.25550992`](https://doi.org/10.5281/zenodo.25550992) |
@@ -56,4 +56,4 @@ cargo install omri --version "=1.2.2"
 | **2** | `OMRI-KV` (`v1.0.5`) | [`10.5281/zenodo.25321394`](https://doi.org/10.5281/zenodo.25321394) | [`10.5281/zenodo.25320885`](https://doi.org/10.5281/zenodo.25320885) |
 | **1** | `Layer MRI` (`v1.0.5`) | [`10.5281/zenodo.25321036`](https://doi.org/10.5281/zenodo.25321036) | [`10.5281/zenodo.25320885`](https://doi.org/10.5281/zenodo.25320885) |
 
-Released `2026-12-23 UTC` by **Mike Mantush** ([ORCID `0009-0004-8539-6661`](https://orcid.org/0009-0004-8539-6661)), **Arkon Research**.
+Released `2026-12-24 UTC` by **Mike Mantush** ([ORCID `0009-0004-8539-6661`](https://orcid.org/0009-0004-8539-6661)), **Arkon Research**.

@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omri"
-version = "1.2.2"
-description = "OMRI (Open LLM MRI) v1.2.2 — 9-Instrument Mechanistic MRI, OMRI-ISOLATED-RECENT-SWEEP (disjoint common-support 2x2 recency vs attention + SDPA CUDA profiler provenance), KVCACHE-PACKED-INT4, EVICT-RETENTION-LOG, Forensics, Auto-Slim, Transplant, Atlas, SARIF 2.1.0 & MCP Server."
+version = "1.2.3"
+description = "OMRI (Open LLM MRI) v1.2.3 — 9-Instrument Mechanistic MRI, OMRI-MULTILINGUAL (cross-lingual KV-cache eviction, fertility decomposition, exploratory script-associated attention-rank telemetry & uniform sm_75 provenance), OMRI-ISOLATED-RECENT-SWEEP, KVCACHE-PACKED-INT4, Forensics, Auto-Slim, Transplant, Atlas, SARIF 2.1.0 & MCP Server."
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.10"
 authors = [{name = "Mike Mantush (Arkon Research)"}]
-keywords = ["llm", "interpretability", "mechanistic-interpretability", "mri", "kv-cache", "h2o", "eviction", "recency", "sdpa", "quantization", "forensics", "sarif", "mcp", "omri"]
+keywords = ["llm", "interpretability", "mechanistic-interpretability", "mri", "multilingual", "tokenizer-fertility", "kv-cache", "h2o", "eviction", "sdpa", "quantization", "forensics", "sarif", "mcp", "omri"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "License :: OSI Approved :: Apache Software License",

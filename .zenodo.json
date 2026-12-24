@@ -1,14 +1,14 @@
 {
-  "title": "OMRI (Open LLM MRI) v1.2.2 & Preprint #17 (OMRI-ISOLATED-RECENT-SWEEP): Disjoint Common-Support 2x2 Decomposition & SDPA Kernel Provenance on sm_75",
+  "title": "OMRI (Open LLM MRI) v1.2.3 & Preprint #18 (OMRI-MULTILINGUAL): Cross-Lingual KV-Cache Eviction, Tokenizer-Fertility Decomposition & Exploratory Script-Associated Attention-Rank Differences on sm_75",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.2.2",
-  "publication_date": "2026-12-23",
+  "version": "1.2.3",
+  "publication_date": "2026-12-24",
   "creators": [
     {
       "name": "Mantush, Mike",
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "v1.2.2 archival release of OMRI (53 Python modules + Rust CLI) with self-deposited Preprint #17 (OMRI-ISOLATED-RECENT-SWEEP: 17 models on native FP16 sm_75, exact disjoint 2x2, G_pass=8, raw FP64 dKL_full Holm(3) + placebos, SDPA profiler 16/16). Verified 25/25 unit tests."
+  "description": "v1.2.3 archival release of OMRI (54 Python modules + Rust CLI) with self-deposited Preprint #18 (OMRI-MULTILINGUAL: 19 models on 100% homogeneous Colab Tesla T4 sm_75, pip_freeze unique hashes=1, in-situ profiler=18/18, 0 transformer offload). Verified 26/26 unit tests."
 }

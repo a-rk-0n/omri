@@ -32,6 +32,10 @@ from .instruments.isolated_recent_mri import (
     audit_custom_isolated_recent_jsonl,
     run_isolated_recent_mri_suite,
 )
+from .instruments.multilingual_mri import (
+    audit_custom_multilingual_jsonl,
+    run_multilingual_mri_suite,
+)
 from .instruments.forensics import evaluate_forensic_customs_dossier, run_live_forensics_scan
 from .instruments.kv_competent_mri import (
     audit_custom_kv_competent_jsonl,
@@ -117,6 +121,8 @@ def run_unified_omri_scan(
     evict_retention_jsonl: Optional[str] = None,
     run_isolated_recent_mri: bool = False,
     isolated_recent_jsonl: Optional[str] = None,
+    run_multilingual_mri: bool = False,
+    multilingual_jsonl: Optional[str] = None,
     batch_size_lmin: int = 8,
     seed: int = 20261216,
     out_npz: Optional[str] = None,
@@ -184,6 +190,7 @@ def run_unified_omri_scan(
     kv_confirm_rep: Optional[Dict[str, Any]] = None
     evict_retention_rep: Optional[Dict[str, Any]] = None
     isolated_recent_rep: Optional[Dict[str, Any]] = None
+    multilingual_rep: Optional[Dict[str, Any]] = None
 
     if arch == "rwkv7_pth":
         if not vocab_path:
@@ -527,6 +534,22 @@ def run_unified_omri_scan(
                         "custom_jsonl_trace_audit": audit_custom_isolated_recent_jsonl(isolated_recent_jsonl),
                     }
 
+            if run_multilingual_mri or multilingual_jsonl:
+                if run_multilingual_mri:
+                    multilingual_rep = run_multilingual_mri_suite(
+                        loaded_model=session.model,
+                        loaded_tokenizer=session.tokenizer,
+                        seed=seed,
+                    )
+                    if multilingual_jsonl:
+                        multilingual_rep["custom_jsonl_trace_audit"] = audit_custom_multilingual_jsonl(multilingual_jsonl)
+                else:
+                    multilingual_rep = {
+                        "enabled": True,
+                        "instrument_version": __version__,
+                        "custom_jsonl_trace_audit": audit_custom_multilingual_jsonl(multilingual_jsonl),
+                    }
+
             det_mm = detect_mla_and_moe_anatomy(session.model)
             if run_mla_moe or det_mm["has_mla"] or det_mm["has_moe"]:
                 with session.mamba_chunk_override(max_chunk=64):
@@ -564,6 +587,8 @@ def run_unified_omri_scan(
         unified["evict_retention_mri"] = evict_retention_rep
     if isolated_recent_rep is not None:
         unified["isolated_recent_mri"] = isolated_recent_rep
+    if multilingual_rep is not None:
+        unified["multilingual_mri"] = multilingual_rep
 
     if out_npz and raw_arrays:
         unified["npz_raw_probes_sidecar"] = write_npz_sidecar(out_npz, raw_arrays)
@@ -642,6 +667,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--evict-retention-jsonl", default=None, help="Audit custom eviction retention JSONL logs (conservation & KL chain rule)")
     ap.add_argument("--isolated-recent-mri", "--run-isolated-recent-mri", dest="isolated_recent_mri", action="store_true", help="Run OMRI-ISOLATED-RECENT-SWEEP disjoint 2x2 recency-vs-attention smoke check")
     ap.add_argument("--isolated-recent-jsonl", default=None, help="Audit custom isolated-recent JSONL logs (no-eps FP64 KL)")
+    ap.add_argument("--multilingual-mri", "--run-multilingual-mri", dest="multilingual_mri", action="store_true", help="Run OMRI-MULTILINGUAL cross-lingual fertility & in-situ ASCII pool smoke check")
+    ap.add_argument("--multilingual-jsonl", default=None, help="Audit custom multilingual JSONL logs (no-eps FP64 KL)")
     ap.add_argument("--policy", default=None, help="Optional JSON policy file for `--mode check` CI deployment gate")
     ap.add_argument("--batch-size-lmin", type=int, default=8, help="Batch size for zero-padding L_min forward accelerator")
     ap.add_argument("--layer-json", default=None, help="Existing Layer MRI JSON (`--mode merge` or `--mode atlas`)")
@@ -826,6 +853,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             evict_retention_jsonl=args.evict_retention_jsonl,
             run_isolated_recent_mri=args.isolated_recent_mri,
             isolated_recent_jsonl=args.isolated_recent_jsonl,
+            run_multilingual_mri=args.multilingual_mri,
+            multilingual_jsonl=args.multilingual_jsonl,
             batch_size_lmin=args.batch_size_lmin,
             seed=args.seed,
             out_npz=args.out_npz,
