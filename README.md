@@ -38,7 +38,7 @@ cargo install omri --version "=1.2.2"
 
 | # | Code | Preprint DOI | Software Archive DOI |
 | :---: | :--- | :---: | :---: |
-| **17** | `OMRI-ISOLATED-RECENT-SWEEP` (`v1.2.2`) | Minting standalone preprint DOI post-release (archived in [`10.5281/zenodo.25584617`](https://doi.org/10.5281/zenodo.25584617)) | [`10.5281/zenodo.25584617`](https://doi.org/10.5281/zenodo.25584617) |
+| **17** | `OMRI-ISOLATED-RECENT-SWEEP` (`v1.2.2`) | [`10.5281/zenodo.25584636`](https://doi.org/10.5281/zenodo.25584636) | [`10.5281/zenodo.25584617`](https://doi.org/10.5281/zenodo.25584617) |
 | **16** | `OMRI-KVCACHE-PACKED-INT4` (`v1.2.1`) | [`10.5281/zenodo.25575563`](https://doi.org/10.5281/zenodo.25575563) | [`10.5281/zenodo.25572410`](https://doi.org/10.5281/zenodo.25572410) |
 | **15** | `OMRI-EVICT-RETENTION-LOG` (`v1.2.0`) | [`10.5281/zenodo.25577490`](https://doi.org/10.5281/zenodo.25577490) | [`10.5281/zenodo.25550992`](https://doi.org/10.5281/zenodo.25550992) |
 | **14** | `OMRI-KVCACHE-CONFIRM-7B` (`v1.1.9`) | [`10.5281/zenodo.25577345`](https://doi.org/10.5281/zenodo.25577345) | [`10.5281/zenodo.25509404`](https://doi.org/10.5281/zenodo.25509404) |
