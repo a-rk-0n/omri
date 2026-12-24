@@ -183,8 +183,8 @@ def main() -> None:
     b_sha, n_mods = _bundle_sha256()
 
     emp_payload = {
-        "suite": "OMRI Preprint #18 (OMRI-MULTILINGUAL, v1.2.3)",
-        "omri_version": "1.2.3",
+        "suite": "OMRI Preprint #18 (OMRI-MULTILINGUAL, v1.2.4)",
+        "omri_version": "1.2.4",
         "omri_bundle_sha256": b_sha,
         "omri_python_modules_count": n_mods,
         "n_models_ok": len(ok_shards),
@@ -414,7 +414,7 @@ def main() -> None:
     assert len(b_sha) == 64
 
     sens_payload = {
-        "suite": "OMRI Preprint #18 (OMRI-MULTILINGUAL, v1.2.3) Statistical Analysis",
+        "suite": "OMRI Preprint #18 (OMRI-MULTILINGUAL, v1.2.4) Statistical Analysis",
         "primary_holm3_per_contrast_gated": primary_holm3,
         "sensitivity_strata": sens_strata,
         "lolo_drop_one_by_contrast": lolo_map,

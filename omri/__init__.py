@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-OMRI (`Open LLM MRI`) v1.2.0 — Unified Mechanistic Layer, Live KV-Cache, Causal Eviction Retention Tomography & Long-Context K-Axis Scaling, Confirmatory 7B+ Single-Axis KV Factorial & Layer-Residency-Aware Analytical Byte Matching, Single-Axis KV-Cache Factorial & Matched-Byte Eviction, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite.
+OMRI (`Open LLM MRI`) v1.2.4 — Unified 21-Module Mechanistic Layer, Live KV-Cache, Cross-Lingual Eviction & Fertility Decomposition (`OMRI-MULTILINGUAL`), Disjoint 2x2 Recency-vs-Attention (`OMRI-ISOLATED-RECENT-SWEEP`), Bit-Packed `uint8` INT4 KV-Cache (`OMRI-KVCACHE-PACKED-INT4`), Causal Eviction Retention Tomography (`OMRI-EVICT-RETENTION-LOG`), Confirmatory 7B+ Single-Axis KV Factorial, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite (Preprints #1–#18).
 
 Public API:
   - `run_unified_omri_scan`: Single-load 2-in-1 Layer + KV-Cache + Repair + Pareto + Task-Kernel + MLA/MoE scan
@@ -159,6 +159,7 @@ from .instruments.quant_mri import (
 from .instruments.quant_v2 import (
     compute_margin_calibration_diagnostics,
     compute_two_player_shapley_operator_decomposition,
+    run_quant_v2_mri_suite,
     select_operator_exact_byte_budget_fp16,
 )
 from .instruments.rag_kag_mri import (
@@ -216,6 +217,7 @@ from .schema.upcast import (
     upcast_report_to_v121,
     upcast_report_to_v122,
     upcast_report_to_v123,
+    upcast_report_to_v124,
 )
 from .instruments.isolated_recent_mri import (
     analyze_isolated_recent_holm3,
@@ -242,6 +244,7 @@ from .instruments.multilingual_mri import (
     make_parallel_ledger_entry,
     measure_parallel_corpus_fertility,
     run_multilingual_mri_suite,
+    verify_multilingual_tokenizer_integrity,
 )
 from .instruments.kv_packed_int4_mri import (
     PackedInt4LayerState,
@@ -452,6 +455,9 @@ __all__ = [
     "make_parallel_ledger_entry",
     "measure_parallel_corpus_fertility",
     "run_multilingual_mri_suite",
+    "run_quant_v2_mri_suite",
+    "verify_multilingual_tokenizer_integrity",
+    "upcast_report_to_v124",
     "analyze_isolated_recent_holm3",
     "audit_custom_isolated_recent_jsonl",
     "build_band_fact_items",

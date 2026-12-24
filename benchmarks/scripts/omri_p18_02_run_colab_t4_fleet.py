@@ -98,6 +98,7 @@ from omri.instruments.multilingual_mri import (
     compute_h2o_502_keep_and_fact_overlap,
     decompose_fertility_vs_length,
     measure_parallel_corpus_fertility,
+    verify_multilingual_tokenizer_integrity,
 )
 
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
@@ -314,23 +315,59 @@ def _run():
     allow_cpu_emb = bool(SPEC.get("allow_cpu_emb"))
     tok = None
     _tok_errs = []
-    for _tok_fn in (
-        lambda: AutoTokenizer.from_pretrained(mid, revision=rev, trust_remote_code=False),
-        lambda: AutoTokenizer.from_pretrained(mid, revision=rev, trust_remote_code=False, use_fast=False),
-        lambda: __import__("transformers", fromlist=["LlamaTokenizer"]).LlamaTokenizer.from_pretrained(mid, revision=rev, trust_remote_code=False, legacy=False),
-        lambda: __import__("transformers", fromlist=["LlamaTokenizer"]).LlamaTokenizer.from_pretrained(mid, revision=rev, trust_remote_code=False, legacy=True),
+
+    def _verify_cand_tok(cand_obj, tag_name):
+        if cand_obj is None:
+            raise RuntimeError("None tokenizer")
+        if type(cand_obj).__module__.startswith("tokenizers"):
+            class _RawRustTokAdapter:
+                def __init__(self, rtk): self._rtk = rtk
+                def encode(self, text, add_special_tokens=False): return list(self._rtk.encode(str(text), add_special_tokens=False).ids)
+                def decode(self, ids, skip_special_tokens=True): return str(self._rtk.decode([int(i) for i in ids], skip_special_tokens=skip_special_tokens))
+            w_tok = _RawRustTokAdapter(cand_obj)
+        else:
+            w_tok = cand_obj
+        if grp != "zero_kv_control":
+            ef = lambda s: [int(x) for x in w_tok.encode(s, add_special_tokens=False)]
+            df = (lambda ids: str(w_tok.decode(ids, skip_special_tokens=True))) if hasattr(w_tok, "decode") else None
+            chk = verify_multilingual_tokenizer_integrity(ef, decode_fn=df)
+            print(f"  [TOK INTEGRITY OK] {mid} ({tag_name}): {chk['sample_two_word_tokens_by_lang']}", flush=True)
+        return w_tok
+
+    def _load_raw_rust_tokenizer():
+        import tokenizers as _rust_tok_mod
+        from huggingface_hub import hf_hub_download as _hf_dl_tj
+        _tj_p = _hf_dl_tj(repo_id=mid, filename="tokenizer.json", revision=rev)
+        return _rust_tok_mod.Tokenizer.from_file(_tj_p)
+
+    def _load_pretrained_fast_from_json():
+        from huggingface_hub import hf_hub_download as _hf_dl_tj
+        from transformers import PreTrainedTokenizerFast as _PTFast
+        _tj_p = _hf_dl_tj(repo_id=mid, filename="tokenizer.json", revision=rev)
+        return _PTFast(tokenizer_file=_tj_p)
+
+    for _tag_n, _tok_fn in (
+        ("AutoTokenizer(fast)", lambda: AutoTokenizer.from_pretrained(mid, revision=rev, trust_remote_code=False)),
+        ("tokenizers.Tokenizer(tokenizer.json)", _load_raw_rust_tokenizer),
+        ("PreTrainedTokenizerFast(tokenizer.json)", _load_pretrained_fast_from_json),
+        ("AutoTokenizer(slow)", lambda: AutoTokenizer.from_pretrained(mid, revision=rev, trust_remote_code=False, use_fast=False)),
+        ("LlamaTokenizer(legacy=False)", lambda: __import__("transformers", fromlist=["LlamaTokenizer"]).LlamaTokenizer.from_pretrained(mid, revision=rev, trust_remote_code=False, legacy=False)),
+        ("LlamaTokenizer(legacy=True)", lambda: __import__("transformers", fromlist=["LlamaTokenizer"]).LlamaTokenizer.from_pretrained(mid, revision=rev, trust_remote_code=False, legacy=True)),
     ):
         try:
-            tok = _tok_fn()
+            tok = _verify_cand_tok(_tok_fn(), _tag_n)
             break
         except Exception as _te:
-            _tok_errs.append(repr(_te)[:160])
+            _tok_errs.append(f"{_tag_n}:{repr(_te)[:160]}")
     if tok is None:
         # transformers 5.20.2 routes binary SentencePiece tokenizer.model files through TikTokenConverter on sarashina2.2.
-        # Use pre-installed sentencepiece directly (0 pip installs, identical pip_freeze_sha256) and assert vocab parity!
+        # Use pre-installed sentencepiece directly (0 pip installs, identical pip_freeze_sha256) and assert vocab + 5-lang parity!
         import sentencepiece as _sp_mod
         from huggingface_hub import hf_hub_download as _hf_dl
-        _spm_path = _hf_dl(repo_id=mid, filename="tokenizer.model", revision=rev)
+        try:
+            _spm_path = _hf_dl(repo_id=mid, filename="tokenizer.model", revision=rev)
+        except Exception as _sp_err:
+            raise RuntimeError(f"All tokenizer loaders failed on {mid}: {_tok_errs}; sp_err={_sp_err}") from _sp_err
         _sp = _sp_mod.SentencePieceProcessor(model_file=_spm_path)
         _cfg_tmp = AutoConfig.from_pretrained(mid, revision=rev, trust_remote_code=False)
         _cfg_vs = int(getattr(_cfg_tmp, "vocab_size", 0) or 0)
@@ -338,7 +375,8 @@ def _run():
         class _SPTokAdapter:
             def __init__(self, sp): self._sp = sp
             def encode(self, text, add_special_tokens=False): return list(self._sp.encode(str(text), out_type=int))
-        tok = _SPTokAdapter(_sp)
+            def decode(self, ids, skip_special_tokens=True): return str(self._sp.decode([int(i) for i in ids]))
+        tok = _verify_cand_tok(_SPTokAdapter(_sp), "SentencePieceProcessor(tokenizer.model)")
         print(f"  [TOK FALLBACK] {mid}: loaded via pre-installed sentencepiece ({_sp.get_piece_size()} pieces, exact cfg parity)", flush=True)
     cfg = AutoConfig.from_pretrained(mid, revision=rev, trust_remote_code=False)
     sc_val = getattr(cfg, "attn_logit_softcapping", None) or getattr(cfg, "attn_logit_softcap", None)
@@ -804,7 +842,7 @@ if __name__ == "__main__":
 
 
 def _exec(tp: pathlib.Path, rt_name: str, sess: str, code: str, timeout: int = 180) -> Tuple[str, str]:
-    for att in range(6):
+    for att in range(10):
         try:
             res = cm.call_colab_tool(
                 "execute_code",
@@ -817,17 +855,18 @@ def _exec(tp: pathlib.Path, rt_name: str, sess: str, code: str, timeout: int = 1
                 raise RuntimeError(f"Remote error: {str(err)[-1200:]}")
             return str(res.get("stdout") or ""), sess
         except Exception as exc:
-            if "Remote error:" in str(exc) or att == 5:
+            s_exc = str(exc)
+            if "Remote error:" in s_exc or att == 9:
                 raise
-            if "429" in str(exc) or "Quota exceeded" in str(exc):
-                time.sleep(15.0 * (att + 1))
+            if any(t in s_exc for t in ("429", "Quota exceeded", "502", "503", "504", "no such host", "tunnel", "Bad Gateway", "timed out")):
+                time.sleep(8.0 * (att + 1))
                 continue
             try:
                 so = cm.call_colab_tool("create_session", {"parent": rt_name, "sessionId": f"omrip18-{uuid.uuid4().hex[:8]}"}, timeout=60, token_path=tp)
                 sess = str(so.get("name") or sess)
             except Exception:
                 pass
-            time.sleep(3.0)
+            time.sleep(5.0)
     raise RuntimeError("exec retries exhausted")
 
 
@@ -877,7 +916,7 @@ def _build_pkg_b64() -> str:
         pkg_files[pf.relative_to(REPO_ROOT).as_posix()] = pf.read_text(encoding="utf-8")
     pkg_files["pyproject.toml"] = (
         '[build-system]\nrequires = ["setuptools>=68.0", "wheel"]\nbuild-backend = "setuptools.build_meta"\n'
-        '[project]\nname = "omri"\nversion = "1.2.3"\nrequires-python = ">=3.10"\ndependencies = ["numpy>=1.24.0"]\n'
+        '[project]\nname = "omri"\nversion = "1.2.4"\nrequires-python = ">=3.10"\ndependencies = ["numpy>=1.24.0"]\n'
         '[tool.setuptools.packages.find]\ninclude = ["omri*"]\n'
     )
     return base64.b64encode(zlib.compress(json.dumps(pkg_files, sort_keys=True).encode("utf-8"), 9)).decode("ascii")

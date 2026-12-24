@@ -23,7 +23,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install core dependencies & build tools
         run: python -m pip install --prefer-binary --no-cache-dir --upgrade pip build numpy
-      - name: Run deterministic unit & property suite (23/23 via canonical test_omri_suite.py alias)
+      - name: Run deterministic unit & property suite (canonical test_omri_suite.py)
         run: python -B -m unittest -v tests/test_omri_suite.py
       - name: Verify PEP-701 f-string compatibility & package hygiene
         run: |
@@ -71,6 +71,8 @@ jobs:
               assert json.loads((tp / "bad.sarif").read_text(encoding="utf-8"))["version"] == "2.1.0"
               mcp_out = subprocess.check_output(["omri", "--mode", "mcp"], input=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}) + "\n", cwd="/", text=True)
               assert len(json.loads(mcp_out.strip())["result"]["tools"]) == 7
+              help_out = subprocess.check_output(["omri", "--help"], cwd="/", text=True)
+              assert "--quant-v2" in help_out and "--multilingual-mri" in help_out
           print(f"CLI wheel smoke OK (v{omri.__version__})")
           PY
 

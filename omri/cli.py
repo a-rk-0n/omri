@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """
 Unified Orchestrator & CLI Entrypoints (`omri`, `open-llm-mri`, `omri-unified`, `omri-layer`, `omri-kv`)
-for OMRI v1.2.0 (`B01–B11, B39–B51`; Preprints `#1–#15`).
+for OMRI v1.2.4 (`B01–B51`; Preprints `#1–#18`, 21 instrument modules).
 """
 
 from __future__ import annotations
@@ -59,6 +59,7 @@ from .instruments.quant_mri import (
     load_ci_policy_json,
     run_hf_quant_mri_suite,
 )
+from .instruments.quant_v2 import run_quant_v2_mri_suite
 from .instruments.rag_kag_mri import audit_custom_rag_kag_jsonl, run_rag_kag_mri_suite
 from .instruments.task_kernel import measure_task_conditioned_memory_kernel
 from .mcp_server import run_mcp_stdio_server
@@ -107,6 +108,7 @@ def run_unified_omri_scan(
     agent_jsonl: Optional[str] = None,
     run_quant_mri: bool = False,
     quant_lowbit_scheme: str = "w3_g64",
+    run_quant_v2: bool = False,
     run_multiturn_mri: bool = False,
     multiturn_jsonl: Optional[str] = None,
     run_abstention_mri: bool = False,
@@ -130,9 +132,9 @@ def run_unified_omri_scan(
     loaded_tokenizer: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """
-    Executes the end-to-end 8-Instrument OMRI v1.1.2 Tomography Pipeline using a SINGLE `ModelSession`
-    load in VRAM (`single_model_load_reused = True`), zero silent dtype downgrades, and zero
-    fake Zero-KV fallbacks.
+    Executes the end-to-end 21-Module OMRI v1.2.4 Tomography Pipeline (Preprints #1–#18) using a SINGLE
+    `ModelSession` load in VRAM (`single_model_session_reused = True`), zero silent dtype downgrades,
+    and zero fake Zero-KV fallbacks.
     """
     t0 = time.time()
     eff_n_layer = max(32, int(n_layer_probes))
@@ -172,6 +174,23 @@ def run_unified_omri_scan(
         agent_jsonl=agent_jsonl,
         run_quant_mri=run_quant_mri,
         quant_lowbit_scheme=quant_lowbit_scheme,
+        run_quant_v2=run_quant_v2,
+        run_multiturn_mri=run_multiturn_mri,
+        multiturn_jsonl=multiturn_jsonl,
+        run_abstention_mri=run_abstention_mri,
+        abstention_jsonl=abstention_jsonl,
+        run_kv_fracture_mri=run_kv_fracture_mri,
+        kv_fracture_jsonl=kv_fracture_jsonl,
+        run_kv_competent_mri=run_kv_competent_mri,
+        kv_competent_jsonl=kv_competent_jsonl,
+        run_kv_confirm_mri=run_kv_confirm_mri,
+        kv_confirm_jsonl=kv_confirm_jsonl,
+        run_evict_retention_mri=run_evict_retention_mri,
+        evict_retention_jsonl=evict_retention_jsonl,
+        run_isolated_recent_mri=run_isolated_recent_mri,
+        isolated_recent_jsonl=isolated_recent_jsonl,
+        run_multilingual_mri=run_multilingual_mri,
+        multilingual_jsonl=multilingual_jsonl,
         batch_size_lmin=batch_size_lmin,
         seed=seed,
         out_npz=out_npz,
@@ -183,7 +202,9 @@ def run_unified_omri_scan(
     cot_rep: Optional[Dict[str, Any]] = None
     agent_rep: Optional[Dict[str, Any]] = None
     quant_rep: Optional[Dict[str, Any]] = None
+    quant_v2_rep: Optional[Dict[str, Any]] = None
     multiturn_rep: Optional[Dict[str, Any]] = None
+    rwkv7_skipped_flags: List[str] = []
     abstention_rep: Optional[Dict[str, Any]] = None
     kv_fracture_rep: Optional[Dict[str, Any]] = None
     kv_competent_rep: Optional[Dict[str, Any]] = None
@@ -208,6 +229,26 @@ def run_unified_omri_scan(
         )
         kv_rep = build_zero_kv_recurrent_report(layer_rep)
         single_load_flag = True
+        for fl_name, fl_val in (
+            ("run_task_kernel", run_task_kernel),
+            ("run_mla_moe", run_mla_moe),
+            ("run_rag_kag_mri", bool(run_rag_kag_mri or rag_kag_jsonl)),
+            ("run_cot_mri", bool(run_cot_mri or cot_jsonl)),
+            ("run_agent_mri", bool(run_agent_mri or agent_jsonl)),
+            ("run_quant_mri", run_quant_mri),
+            ("run_quant_v2", run_quant_v2),
+            ("run_multiturn_mri", bool(run_multiturn_mri or multiturn_jsonl)),
+            ("run_abstention_mri", bool(run_abstention_mri or abstention_jsonl)),
+            ("run_kv_fracture_mri", bool(run_kv_fracture_mri or kv_fracture_jsonl)),
+            ("run_kv_competent_mri", bool(run_kv_competent_mri or kv_competent_jsonl)),
+            ("run_kv_confirm_mri", bool(run_kv_confirm_mri or kv_confirm_jsonl)),
+            ("run_evict_retention_mri", bool(run_evict_retention_mri or evict_retention_jsonl)),
+            ("run_isolated_recent_mri", bool(run_isolated_recent_mri or isolated_recent_jsonl)),
+            ("run_multilingual_mri", bool(run_multilingual_mri or multilingual_jsonl)),
+        ):
+            if fl_val:
+                rwkv7_skipped_flags.append(fl_name)
+                cfg.record_override(fl_name, True, False, "Skipped on raw --arch rwkv7_pth checkpoint (requires HuggingFace ModelSession)")
     else:
         import torch
 
@@ -359,6 +400,17 @@ def run_unified_omri_scan(
 
             if run_quant_mri:
                 quant_rep = run_hf_quant_mri_suite(
+                    model=session.model,
+                    forward_prompts_fn=lambda ps: session.forward_prompts_last_logits_lmin(
+                        ps, batch_size=batch_size_lmin, verify_invariance_once=True
+                    ),
+                    encode_fn=lambda s: list(session.tokenizer.encode(s, add_special_tokens=False)),
+                    lowbit_scheme=quant_lowbit_scheme,
+                    seed=seed,
+                )
+
+            if run_quant_v2:
+                quant_v2_rep = run_quant_v2_mri_suite(
                     model=session.model,
                     forward_prompts_fn=lambda ps: session.forward_prompts_last_logits_lmin(
                         ps, batch_size=batch_size_lmin, verify_invariance_once=True
@@ -570,25 +622,21 @@ def run_unified_omri_scan(
         cot_mri_report=cot_rep,
         agent_mri_report=agent_rep,
         quant_mri_report=quant_rep,
+        quant_v2_report=quant_v2_rep,
+        multiturn_mri_report=multiturn_rep,
+        abstention_mri_report=abstention_rep,
+        kv_fracture_mri_report=kv_fracture_rep,
+        kv_competent_mri_report=kv_competent_rep,
+        kv_confirm_mri_report=kv_confirm_rep,
+        evict_retention_mri_report=evict_retention_rep,
+        isolated_recent_mri_report=isolated_recent_rep,
+        multilingual_mri_report=multilingual_rep,
     )
     unified["single_model_session_reused"] = single_load_flag
     unified["total_unified_elapsed_sec"] = round(time.time() - t0, 2)
-    if multiturn_rep is not None:
-        unified["multiturn_mri"] = multiturn_rep
-    if abstention_rep is not None:
-        unified["abstention_mri"] = abstention_rep
-    if kv_fracture_rep is not None:
-        unified["kv_fracture_mri"] = kv_fracture_rep
-    if kv_competent_rep is not None:
-        unified["kv_competent_mri"] = kv_competent_rep
-    if kv_confirm_rep is not None:
-        unified["kv_confirm_7b_mri"] = kv_confirm_rep
-    if evict_retention_rep is not None:
-        unified["evict_retention_mri"] = evict_retention_rep
-    if isolated_recent_rep is not None:
-        unified["isolated_recent_mri"] = isolated_recent_rep
-    if multilingual_rep is not None:
-        unified["multilingual_mri"] = multilingual_rep
+    if rwkv7_skipped_flags:
+        unified["rwkv7_pth_unsupported_instruments_skipped"] = rwkv7_skipped_flags
+        unified["provenance_overrides"] = list(cfg.overrides)
 
     if out_npz and raw_arrays:
         unified["npz_raw_probes_sidecar"] = write_npz_sidecar(out_npz, raw_arrays)
@@ -652,7 +700,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--agent-mri", "--run-agent-mri", dest="agent_mri", action="store_true", help="Run OMRI-AGENT counterfactual Tool-Use Argument Binding & Indirect Prompt-Injection Hierarchy MRI")
     ap.add_argument("--agent-jsonl", default=None, help="Audit custom production MCP/agent tool-use JSONL traces (zero LLM-as-a-Judge)")
     ap.add_argument("--quant-mri", "--run-quant-mri", dest="quant_mri", action="store_true", help="Run OMRI-QUANT differential quantization fracture scan & bitrate-matched closed-loop pillar repair")
-    ap.add_argument("--quant-scheme", default="w3_g64", choices=["w8_per_channel", "nf4_g64", "w4_g128", "w3_g64"], help="Target low-bit quantization scheme for --quant-mri")
+    ap.add_argument("--quant-scheme", default="w3_g64", choices=["w8_per_channel", "nf4_g64", "w4_g128", "w3_g64"], help="Target low-bit quantization scheme for --quant-mri / --quant-v2")
+    ap.add_argument("--quant-v2", "--run-quant-v2", dest="quant_v2", action="store_true", help="Run OMRI-QUANT v2 2-player Shapley operator decomposition & margin calibration MRI")
     ap.add_argument("--multiturn-mri", "--run-multiturn-mri", dest="multiturn_mri", action="store_true", help="Run OMRI-MULTITURN counterfactual Dialogue-State Revision & Stale-Turn Echo MRI")
     ap.add_argument("--multiturn-jsonl", default=None, help="Audit custom multi-turn JSONL transcripts for stale-turn echo (zero LLM-as-a-Judge)")
     ap.add_argument("--abstention-mri", "--run-abstention-mri", dest="abstention_mri", action="store_true", help="Run OMRI-ABSTENTION logit-level unanswerable-slot calibration MRI")
@@ -663,11 +712,11 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--kv-competent-jsonl", default=None, help="Audit custom KV competent JSONL traces (zero LLM-as-a-Judge)")
     ap.add_argument("--kv-confirm-mri", "--run-kv-confirm-mri", dest="kv_confirm_mri", action="store_true", help="Run OMRI-KVCACHE-CONFIRM-7B physical per-layer byte-parity & Template B overwrite audit")
     ap.add_argument("--kv-confirm-jsonl", default=None, help="Audit custom KV confirm JSONL traces (zero LLM-as-a-Judge)")
-    ap.add_argument("--evict-retention-mri", "--run-evict-retention-mri", dest="evict_retention_mri", action="store_true", help="Run OMRI-EVICT-RETENTION-LOG Q-blocked retention-cliff telemetry smoke check")
+    ap.add_argument("--evict-retention-mri", "--run-evict-retention-mri", dest="evict_retention_mri", action="store_true", help="Run OMRI-EVICT-RETENTION-LOG Q-blocked retention-cliff & H2O DiD tomography")
     ap.add_argument("--evict-retention-jsonl", default=None, help="Audit custom eviction retention JSONL logs (conservation & KL chain rule)")
-    ap.add_argument("--isolated-recent-mri", "--run-isolated-recent-mri", dest="isolated_recent_mri", action="store_true", help="Run OMRI-ISOLATED-RECENT-SWEEP disjoint 2x2 recency-vs-attention smoke check")
+    ap.add_argument("--isolated-recent-mri", "--run-isolated-recent-mri", dest="isolated_recent_mri", action="store_true", help="Run OMRI-ISOLATED-RECENT-SWEEP disjoint 2x2 recency-vs-attention tomography")
     ap.add_argument("--isolated-recent-jsonl", default=None, help="Audit custom isolated-recent JSONL logs (no-eps FP64 KL)")
-    ap.add_argument("--multilingual-mri", "--run-multilingual-mri", dest="multilingual_mri", action="store_true", help="Run OMRI-MULTILINGUAL cross-lingual fertility & in-situ ASCII pool smoke check")
+    ap.add_argument("--multilingual-mri", "--run-multilingual-mri", dest="multilingual_mri", action="store_true", help="Run OMRI-MULTILINGUAL cross-lingual fertility, ASCII pool & live KV eviction tomography")
     ap.add_argument("--multilingual-jsonl", default=None, help="Audit custom multilingual JSONL logs (no-eps FP64 KL)")
     ap.add_argument("--policy", default=None, help="Optional JSON policy file for `--mode check` CI deployment gate")
     ap.add_argument("--batch-size-lmin", type=int, default=8, help="Batch size for zero-padding L_min forward accelerator")
@@ -804,7 +853,34 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             raise SystemExit("--layer-json is required for --mode merge")
         l_rep = json.loads(pathlib.Path(args.layer_json).read_text(encoding="utf-8"))
         k_rep = json.loads(pathlib.Path(args.kv_json).read_text(encoding="utf-8")) if args.kv_json else None
-        out_obj = synthesize_unified_omri_report(l_rep, k_rep, allow_mismatch=args.allow_mismatch)
+        src_l = l_rep.get("standalone_omri_layer_report") if "standalone_omri_layer_report" in l_rep else l_rep
+        src_k = (k_rep.get("standalone_omri_kv_cache_report") if (isinstance(k_rep, dict) and "standalone_omri_kv_cache_report" in k_rep) else k_rep)
+        def _pick_sub(key_s: str) -> Any:
+            if isinstance(l_rep, dict) and l_rep.get(key_s) is not None:
+                return l_rep.get(key_s)
+            if isinstance(k_rep, dict) and k_rep.get(key_s) is not None:
+                return k_rep.get(key_s)
+            return None
+        out_obj = synthesize_unified_omri_report(
+            src_l,
+            src_k,
+            task_kernel_report=_pick_sub("task_conditioned_memory_kernel"),
+            mla_moe_report=_pick_sub("mla_and_moe_mri"),
+            rag_kag_mri_report=_pick_sub("rag_and_kag_mri"),
+            cot_mri_report=_pick_sub("cot_faithfulness_mri"),
+            agent_mri_report=_pick_sub("agent_tool_and_ipi_mri"),
+            quant_mri_report=_pick_sub("quant_fracture_mri"),
+            quant_v2_report=_pick_sub("quant_v2_mri"),
+            multiturn_mri_report=_pick_sub("multiturn_mri"),
+            abstention_mri_report=_pick_sub("abstention_mri"),
+            kv_fracture_mri_report=_pick_sub("kv_fracture_mri"),
+            kv_competent_mri_report=_pick_sub("kv_competent_mri"),
+            kv_confirm_mri_report=_pick_sub("kv_confirm_7b_mri"),
+            evict_retention_mri_report=_pick_sub("evict_retention_mri"),
+            isolated_recent_mri_report=_pick_sub("isolated_recent_mri"),
+            multilingual_mri_report=_pick_sub("multilingual_mri"),
+            allow_mismatch=args.allow_mismatch,
+        )
     else:
         if not args.model:
             raise SystemExit("--model is required for --mode full")
@@ -839,6 +915,7 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             agent_jsonl=args.agent_jsonl,
             run_quant_mri=args.quant_mri,
             quant_lowbit_scheme=args.quant_scheme,
+            run_quant_v2=args.quant_v2,
             run_multiturn_mri=args.multiturn_mri,
             multiturn_jsonl=args.multiturn_jsonl,
             run_abstention_mri=args.abstention_mri,

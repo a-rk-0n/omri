@@ -3,7 +3,7 @@
 `omri.instruments.isolated_recent_mri` — Disjoint Common-Support `2×2` Factorial
 Isolation of `+recent` Band Inclusion vs. `-attn_selected` Low-Rank Eviction,
 Capacity-Matched Random Placebos, Raw `FP64 ΔKL` `Holm(3)` Analyzer & Multi-Offset
-Band Builder (**OMRI v1.2.2 / Preprint #17: `OMRI-ISOLATED-RECENT-SWEEP`**).
+Band Builder (**OMRI v1.2.4 / Preprint #17: `OMRI-ISOLATED-RECENT-SWEEP`, introduced in `v1.2.2`**).
 
 Pure-NumPy core (lazy PyTorch import only inside `run_isolated_recent_mri_suite`).
 Implements the 9-Model Design Consilium lock-in (`omri_paper17_prespec.json`):
@@ -520,7 +520,7 @@ def audit_custom_isolated_recent_jsonl(jsonl_path: str | pathlib.Path) -> Dict[s
 def run_isolated_recent_mri_suite(
     loaded_model: Any,
     loaded_tokenizer: Any,
-    n_pairs: int = 2,
+    n_pairs: int = 1,
     t_prefix: int = 512,
     r50: int = 96,
     delta_r: int = 48,
@@ -529,13 +529,16 @@ def run_isolated_recent_mri_suite(
     q_block: int = 64,
     seed: int = 20261231,
 ) -> Dict[str, Any]:
-    """Lightweight live-model smoke verifier for `--isolated-recent-mri` CLI flag."""
+    """Single-session `OMRI-ISOLATED-RECENT-SWEEP` (`--isolated-recent-mri`): real live H2O scores + disjoint `2x2` (`A00/A10/A01/A11`) suffix KL tomography."""
+    import inspect as _insp
     import torch
     from ..core.cache_adapter import infer_configured_attention_layer_indices, inspect_past_key_values
     from ..core.cache_call import call_model_with_cache
+    from .evict_retention_mri import _reduce_attention_tensor_to_1d_h2o
 
+    cfg = getattr(loaded_model, "config", None)
     dev = next(loaded_model.parameters()).device
-    attn_idx = infer_configured_attention_layer_indices(loaded_model.config)
+    attn_idx = infer_configured_attention_layer_indices(cfg, loaded_model) if cfg is not None else None
     if attn_idx is not None and len(attn_idx) == 0:
         return {
             "enabled": True,
@@ -548,7 +551,7 @@ def run_isolated_recent_mri_suite(
     enc = lambda s: list(loaded_tokenizer.encode(s, add_special_tokens=False))
     b_lo = max(sink_keep + 2, r50 + delta_r + 12)
     b_items = build_band_fact_items(
-        enc, template="A", n_pairs_per_stratum=n_pairs, target_len=t_prefix,
+        enc, template="A", n_pairs_per_stratum=max(1, int(n_pairs)), target_len=t_prefix,
         band_specs=(
             ("inside_50", (max(8, r50 // 2),), 4, r50 - 1),
             ("between_50_75", (r50 + max(4, delta_r // 2),), r50, r50 + delta_r),
@@ -556,32 +559,139 @@ def run_isolated_recent_mri_suite(
         ),
         seed=seed,
     )
-    it0 = b_items["strata"]["between_50_75"][0]
-    p_ids = torch.tensor([it0["prefix_ids"]], dtype=torch.long, device=dev)
-    with torch.inference_mode():
-        out = call_model_with_cache(loaded_model, p_ids, None, use_cache=True)
-    insp = inspect_past_key_values(out.past_key_values, config=loaded_model.config, model=loaded_model, strict=False)
-    if not insp.attention_layers:
-        return {
-            "enabled": True,
-            "instrument_version": __version__,
-            "model_kind": "zero_kv_control",
-            "conservation_verified": True,
-            "max_noop_diff": 0.0,
-        }
-    k0 = insp.attention_layers[0].keys
-    dummy_scores = np.linspace(1.0, 0.0, t_prefix, dtype=np.float64)
-    part = build_disjoint_recent_2x2_sets(
-        t_prefix, dummy_scores, sink_keep=sink_keep, r50=r50, delta_r=delta_r, a_total=a_total, seed=seed,
+
+    has_cpos, has_pos = False, False
+    try:
+        fp_sig = _insp.signature(loaded_model.forward).parameters
+        has_cpos = "cache_position" in fp_sig
+        has_pos = "position_ids" in fp_sig
+    except (TypeError, ValueError):
+        pass
+    is_alibi = "bloom" in str(getattr(cfg, "model_type", "") or "").lower() or bool(getattr(cfg, "alibi", False))
+
+    saved_impls: List[Tuple[Any, Any]] = []
+    prev_root_impl = getattr(cfg, "_attn_implementation", None)
+    if prev_root_impl not in (None, "eager") and hasattr(loaded_model, "set_attn_implementation"):
+        try:
+            loaded_model.set_attn_implementation("eager")
+        except Exception:
+            pass
+    for mod_o in loaded_model.modules():
+        cfg_o = getattr(mod_o, "config", None)
+        if cfg_o is not None and hasattr(cfg_o, "_attn_implementation"):
+            cur = getattr(cfg_o, "_attn_implementation", None)
+            if cur not in (None, "eager"):
+                saved_impls.append((cfg_o, cur))
+                cfg_o._attn_implementation = "eager"
+
+    score_provenance = "live_eager_h2o_attention"
+    try:
+        def _eval_stratum_2x2(items_list: Sequence[Mapping[str, Any]]) -> Tuple[Dict[str, float], Optional[List[int]], Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
+            nonlocal score_provenance
+            from transformers.cache_utils import DynamicCache
+
+            arm_kls: Dict[str, List[float]] = {a: [] for a in ("A00", "A10", "A01", "A11")}
+            kv_shape0: Optional[List[int]] = None
+            part0_out: Optional[Dict[str, Any]] = None
+            mem0_out: Optional[Dict[str, Any]] = None
+            for it in items_list[: max(1, min(2, len(items_list)))]:
+                p_ids = list(it["prefix_ids"])
+                q_ids = list(it.get("suffix_ids") or it.get("query_ids") or [p_ids[-1]])
+                p_t = torch.tensor([p_ids], dtype=torch.long, device=dev)
+                with torch.inference_mode():
+                    try:
+                        out_p = loaded_model(p_t, use_cache=True, output_attentions=True)
+                    except Exception:
+                        out_p = call_model_with_cache(loaded_model, p_t, None, use_cache=True)
+                insp = inspect_past_key_values(out_p.past_key_values, config=cfg, model=loaded_model, strict=False)
+                if not insp.attention_layers:
+                    return {}, None, None, None
+                if kv_shape0 is None:
+                    kv_shape0 = list(insp.attention_layers[0].keys.shape)
+                atts = getattr(out_p, "attentions", None)
+                per_slot_scores: List[np.ndarray] = []
+                if atts and atts[0] is not None:
+                    per_slot_scores = [_reduce_attention_tensor_to_1d_h2o(a_l) for a_l in atts if a_l is not None]
+                else:
+                    score_provenance = "key_l2_norm_fallback"
+                    for ent in insp.attention_layers:
+                        kn = ent.keys[0].float().norm(dim=-1).mean(dim=0).detach().cpu().numpy().astype(np.float64)
+                        per_slot_scores.append(kn)
+                parts_by_slot = [
+                    build_disjoint_recent_2x2_sets(
+                        t_prefix, per_slot_scores[min(si, len(per_slot_scores) - 1)],
+                        sink_keep=sink_keep, r50=r50, delta_r=delta_r, a_total=a_total, seed=seed,
+                    )
+                    for si in range(len(insp.attention_layers))
+                ]
+                if part0_out is None:
+                    part0_out = parts_by_slot[0]
+                    mem0_out = classify_span_block_membership(it["fact_span_indices"], part0_out)
+
+                full_t = torch.tensor([p_ids + q_ids], dtype=torch.long, device=dev)
+                with torch.inference_mode():
+                    z_ref = loaded_model(full_t, use_cache=False).logits[0, -1].detach().float().cpu().numpy().astype(np.float64)
+
+                for arm_k in ("A00", "A10", "A01", "A11"):
+                    dc = DynamicCache()
+                    keep_len_a = len(parts_by_slot[0]["sets"][arm_k])
+                    for si, ent in enumerate(insp.attention_layers):
+                        k_idxs = parts_by_slot[si]["sets"][arm_k]
+                        it_t = torch.tensor(k_idxs, dtype=torch.long, device=ent.keys.device)
+                        dc.update(ent.keys.index_select(-2, it_t).contiguous(), ent.values.index_select(-2, it_t).contiguous(), ent.model_layer_idx)
+                    s_t = torch.tensor([q_ids], dtype=torch.long, device=dev)
+                    ex: Dict[str, Any] = {}
+                    if has_cpos and not is_alibi:
+                        ex["cache_position"] = torch.arange(keep_len_a, keep_len_a + len(q_ids), dtype=torch.long, device=dev)
+                    if has_pos and not is_alibi:
+                        ex["position_ids"] = torch.arange(t_prefix, t_prefix + len(q_ids), dtype=torch.long, device=dev).unsqueeze(0)
+                    with torch.inference_mode():
+                        z_arm = call_model_with_cache(loaded_model, s_t, dc, use_cache=True, **ex).logits[0, -1].detach().float().cpu().numpy().astype(np.float64)
+                    kl_r = compute_fp64_full_kl_no_eps(z_ref, z_arm)
+                    if kl_r["finite_ok"]:
+                        arm_kls[arm_k].append(float(kl_r["kl_full_nats"]))
+            means = {a: round(float(np.mean(vs)), 6) for a, vs in arm_kls.items() if vs}
+            return means, kv_shape0, part0_out, mem0_out
+
+        bt_means, kv_sh0, part0, mem0 = _eval_stratum_2x2(b_items["strata"]["between_50_75"])
+        if kv_sh0 is None or part0 is None or mem0 is None:
+            return {
+                "enabled": True,
+                "instrument_version": __version__,
+                "model_kind": "zero_kv_control",
+                "conservation_verified": True,
+                "max_noop_diff": 0.0,
+            }
+        out_means, _, _, _ = _eval_stratum_2x2(b_items["strata"]["outside_75"])
+    finally:
+        for cfg_o, prev_v in saved_impls:
+            cfg_o._attn_implementation = prev_v
+        if prev_root_impl not in (None, "eager") and hasattr(loaded_model, "set_attn_implementation"):
+            try:
+                loaded_model.set_attn_implementation(prev_root_impl)
+            except Exception:
+                pass
+
+    plus_b = (round(bt_means["A00"] - bt_means["A10"], 6) if ("A00" in bt_means and "A10" in bt_means) else None)
+    minus_alo = (round(out_means["A01"] - out_means["A00"], 6) if ("A01" in out_means and "A00" in out_means) else None)
+    inter_2x2 = (
+        round((out_means["A00"] - out_means["A10"]) - (out_means["A01"] - out_means["A11"]), 6)
+        if all(k in out_means for k in ("A00", "A10", "A01", "A11"))
+        else None
     )
-    mem = classify_span_block_membership(it0["fact_span_indices"], part)
     return {
         "enabled": True,
         "instrument_version": __version__,
         "model_kind": "transformer_kv",
-        "kv_shape_layer0": list(k0.shape),
-        "conservation_verified": bool(part["conservation_ok"]),
-        "a11_equals_h2o75_std": bool(part["a11_equals_h2o75_std"]),
-        "cardinalities": part["cardinalities"],
-        "fact_span_block_counts": mem["counts"],
+        "score_provenance": score_provenance,
+        "kv_shape_layer0": kv_sh0,
+        "conservation_verified": bool(part0["conservation_ok"]),
+        "a11_equals_h2o75_std": bool(part0["a11_equals_h2o75_std"]),
+        "cardinalities": part0["cardinalities"],
+        "fact_span_block_counts": mem0["counts"],
+        "between_50_75_arm_kl_nats": bt_means,
+        "outside_75_arm_kl_nats": out_means,
+        "H1_plus_B_on_between_dKL": plus_b,
+        "H2_minus_Alo_on_outside_dKL": minus_alo,
+        "H3_interaction_2x2_outside_dKL": inter_2x2,
     }

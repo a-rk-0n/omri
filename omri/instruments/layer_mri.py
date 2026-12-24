@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-OMRI Levels 1-5 Layer & Recurrent State MRI Instrument (`omri/instruments/layer_mri.py`, v1.1.2).
+OMRI Levels 1-5 Layer & Recurrent State MRI Instrument (`omri/instruments/layer_mri.py`, v1.2.4).
 
 Upgrades over v1.0.5 (`B28–B35, B37`):
   - Reuses a single `ModelSession` in VRAM (zero double-load in `omri-unified`);

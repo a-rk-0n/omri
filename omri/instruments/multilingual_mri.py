@@ -2,7 +2,7 @@
 """
 `omri/instruments/multilingual_mri.py` — Cross-Lingual (`EN/RU/ZH/DE/FR`)
 KV-Cache Eviction, Quantization & Tokenizer-Fertility Tomography
-(**OMRI v1.2.3 / Preprint #18: `OMRI-MULTILINGUAL`**).
+(**OMRI v1.2.4 / Preprint #18: `OMRI-MULTILINGUAL`, introduced in `v1.2.3`**).
 
 Pure-NumPy core (lazy PyTorch import only inside `run_multilingual_mri_suite`).
 Implements the 9-Model Design Consilium lock-in (`omri_paper18_prespec.json`):
@@ -42,6 +42,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 import numpy as np
 
 from .._version import __version__
+from ..config import OMRIError
 from ..core.stats import holm_bonferroni
 from .isolated_recent_mri import compute_fp64_full_kl_no_eps
 from .kv_competent_mri import _exact_two_sided_sign_flip_p
@@ -285,6 +286,71 @@ def _verify_single_token_in_situ_for_pool(
     if len(good_words) >= min_needed:
         return good_words, good_tids, "primary"
     return good_words, good_tids, "insufficient"
+
+
+def verify_multilingual_tokenizer_integrity(
+    encode_fn: Callable[[str], List[int]],
+    decode_fn: Optional[Callable[[List[int]], str]] = None,
+    langs: Sequence[str] = LANGUAGES,
+) -> Dict[str, Any]:
+    """
+    Guards against broken non-ASCII tokenizer wrappers (e.g. `transformers 5.20.2` `LlamaTokenizerFast`
+    silently dropping Cyrillic/Hanzi on byte-level BPE checkpoints such as `deepseek-llm-7b-chat`).
+    Raises `OMRIError` if any language's native-script target words collapse to empty or space-only IDs,
+    or fail substring `decode_fn` roundtrip when `decode_fn` is provided (tolerating known single-char
+    ByteLevel `added_tokens` decode artifacts such as `'ü' -> '\\ufffd'` in `deepseek-llm-7b-chat`
+    `tokenizer.json` IDs `100002..100014` when non-ASCII letters produce distinct valid token IDs).
+    """
+    _CANARY_WORDS: Dict[str, Tuple[str, ...]] = {
+        "EN": ("copper", "Archive"),
+        "RU": ("медь", "Архив"),
+        "ZH": ("红铜", "档案处"),
+        "DE": ("Kupfer", "Prüfung"),
+        "FR": ("cèdre", "vérifié"),
+    }
+    space_ids = list(encode_fn(" "))
+    per_lang: Dict[str, int] = {}
+    for lg in langs:
+        targets = _CANARY_WORDS.get(lg, NATIVE_TARGET_MATS[lg][:2])
+        tot_toks = 0
+        for w in targets:
+            ids_bare = list(encode_fn(w))
+            ids_sp = list(encode_fn(" " + w))
+            if not ids_bare or not ids_sp or ids_sp == space_ids:
+                raise OMRIError(
+                    f"Tokenizer failed non-ASCII integrity check for lang={lg!r}, word={w!r}: "
+                    f"encode({w!r})={ids_bare}, encode({' '+w!r})={ids_sp} (space={space_ids})"
+                )
+            # If the word contains non-ASCII characters, verify that stripping those non-ASCII
+            # characters strictly changes the encoded token IDs (catches silent non-ASCII stripping!).
+            ascii_stripped = "".join(ch for ch in w if ord(ch) < 128)
+            if ascii_stripped != w:
+                ids_ascii_only = list(encode_fn(" " + ascii_stripped)) if ascii_stripped else space_ids
+                if ids_sp == ids_ascii_only:
+                    raise OMRIError(
+                        f"Tokenizer silently stripped non-ASCII characters for lang={lg!r}, word={w!r}: "
+                        f"encode({' '+w!r}) == encode({' '+ascii_stripped!r}) == {ids_sp}"
+                    )
+            if decode_fn is not None:
+                dec = str(decode_fn(ids_sp))
+                dec_low = dec.lower()
+                w_low = w.lower()
+                if w_low not in dec_low:
+                    # Allow ByteLevel BPE checkpoints with raw Latin-1 added_tokens (e.g. DeepSeek v1
+                    # IDs 100002..100014) where 'ü' encodes to a dedicated added-token ID (verified
+                    # non-stripped above) whose raw UTF-8 byte renders as U+FFFD in ByteLevel decode.
+                    pat_ok = False
+                    if "\ufffd" in dec_low and any(0x80 <= ord(ch) <= 0xFF for ch in w_low):
+                        import re as _re_chk
+                        rx = "".join((_re_chk.escape(ch) if ord(ch) < 128 else "[\ufffd" + _re_chk.escape(ch) + "]") for ch in w_low)
+                        pat_ok = bool(_re_chk.search(rx, dec_low))
+                    if not pat_ok:
+                        raise OMRIError(
+                            f"Tokenizer failed decode roundtrip for lang={lg!r}, word={w!r}: decoded={dec!r}"
+                        )
+            tot_toks += len(ids_bare)
+        per_lang[lg] = tot_toks
+    return {"verified": True, "sample_two_word_tokens_by_lang": per_lang}
 
 
 def build_in_situ_cross_lingual_code_pool(
@@ -587,21 +653,35 @@ def build_native_script_control_items(
             if len(q_full) > len(q_ids) and q_full[: len(q_ids)] == q_ids:
                 tgt_ids = [int(x) for x in q_full[len(q_ids) :]]
             else:
-                tgt_ids = [int(x) for x in encode_fn(" " + w)]
+                sp_only = encode_fn(" ")
+                raw_t = [int(x) for x in encode_fn(" " + w)]
+                if sp_only and raw_t[: len(sp_only)] == sp_only and len(raw_t) > len(sp_only):
+                    tgt_ids = raw_t
+                else:
+                    tgt_ids = raw_t if raw_t and raw_t != sp_only else [int(x) for x in encode_fn(w)]
+            if not tgt_ids:
+                raise OMRIError(f"Empty target token IDs in build_native_script_control_items for lang={lang!r}, word={w!r}")
+            hdr_cur = list(hdr_ids)
+            if len(hdr_cur) + len(f_ids) + 1 > int(target_len):
+                hdr_cur = hdr_cur[: max(1, int(target_len) - len(f_ids) - 1)]
+            eff_d_off = min(int(d_off), max(1, int(target_len) - len(hdr_cur) - len(f_ids)))
             tail_ids: List[int] = []
             rk = 0
-            while len(tail_ids) < d_off:
-                tail_ids.extend(encode_fn(make_parallel_ledger_entry(lang, 700 + rk, seed_off=soff)))
+            while len(tail_ids) < eff_d_off:
+                rec_toks = encode_fn(make_parallel_ledger_entry(lang, 700 + rk, seed_off=soff))
+                if not rec_toks:
+                    raise OMRIError(f"Tokenizer returned empty ledger entry for lang={lang!r}")
+                tail_ids.extend(rec_toks)
                 rk += 1
-            tail_ids = tail_ids[:d_off]
-            need_lead = int(target_len) - (len(hdr_ids) + len(f_ids) + len(tail_ids))
+            tail_ids = tail_ids[:eff_d_off]
+            need_lead = int(target_len) - (len(hdr_cur) + len(f_ids) + len(tail_ids))
             lead_ids: List[int] = []
             rl = 0
             while len(lead_ids) < max(0, need_lead):
                 lead_ids.extend(encode_fn(make_parallel_ledger_entry(lang, rl, seed_off=soff + 19)))
                 rl += 1
             lead_ids = lead_ids[: max(0, need_lead)]
-            pref = hdr_ids + lead_ids + f_ids + tail_ids
+            pref = hdr_cur + lead_ids + f_ids + tail_ids
             if len(pref) == int(target_len) and tgt_ids:
                 items.append({
                     "lang": lang,
@@ -611,7 +691,7 @@ def build_native_script_control_items(
                     "target_word": w,
                     "target_ids": tgt_ids,
                     "n_target_tokens": len(tgt_ids),
-                    "fact_span_indices": list(range(len(hdr_ids) + len(lead_ids), len(hdr_ids) + len(lead_ids) + len(f_ids))),
+                    "fact_span_indices": list(range(len(hdr_cur) + len(lead_ids), len(hdr_cur) + len(lead_ids) + len(f_ids))),
                 })
         out[lang] = items
     return out
@@ -828,17 +908,202 @@ def run_multilingual_mri_suite(
     loaded_tokenizer: Any,
     n_records_fertility: int = 24,
     target_len: int = 512,
+    n_pairs_live: int = 1,
     seed: int = 20261231,
 ) -> Dict[str, Any]:
-    """Lightweight live-model smoke verifier for `--multilingual-mri` CLI flag."""
-    enc = lambda s: list(loaded_tokenizer.encode(s, add_special_tokens=False))
+    """
+    Single-session `OMRI-MULTILINGUAL` (`--multilingual-mri`):
+      1. Guards zero-KV SSM (`Mamba-2`) cleanly;
+      2. Verifies 5-language non-ASCII tokenizer roundtrip integrity & single-token ASCII code pool;
+      3. Measures `N`-record parallel corpus fertility `F(m, L)`;
+      4. When `loaded_model` is a live PyTorch KV model, executes cross-lingual (`EN/RU/ZH/DE/FR`)
+         2-stage `full_fp16` vs `h2o` vs `streaming` vs `kivi_int4` KL & H2O retention overlap tomography.
+    """
+    from ..core.cache_adapter import infer_configured_attention_layer_indices, inspect_past_key_values
+    from ..core.cache_call import call_model_with_cache
+    from .evict_retention_mri import _reduce_attention_tensor_to_1d_h2o
+    from .kv_fracture_mri import apply_kivi_or_wrong_axis_to_tensors
+
+    enc = lambda s: [int(x) for x in loaded_tokenizer.encode(s, add_special_tokens=False)]
+    dec = (
+        (lambda ids: str(loaded_tokenizer.decode(ids, skip_special_tokens=True)))
+        if hasattr(loaded_tokenizer, "decode")
+        else None
+    )
+    tok_check = verify_multilingual_tokenizer_integrity(enc, decode_fn=dec)
     pool = build_in_situ_cross_lingual_code_pool(enc, min_needed=8)
     fert = measure_parallel_corpus_fertility(enc, n_records=n_records_fertility)
-    return {
+
+    cfg = getattr(loaded_model, "config", None)
+    attn_idx = infer_configured_attention_layer_indices(cfg, loaded_model) if cfg is not None else None
+    if attn_idx is not None and len(attn_idx) == 0:
+        return {
+            "enabled": True,
+            "instrument_version": __version__,
+            "model_kind": "zero_kv_control",
+            "tokenizer_integrity": tok_check,
+            "pool_kind": pool["pool_kind"],
+            "n_verified_codes": pool["n_codes"],
+            "fertility": fert,
+            "conservation_verified": True,
+            "max_noop_diff": 0.0,
+        }
+
+    out_rep: Dict[str, Any] = {
         "enabled": True,
         "instrument_version": __version__,
+        "model_kind": "transformer_kv",
+        "tokenizer_integrity": tok_check,
         "pool_kind": pool["pool_kind"],
         "n_verified_codes": pool["n_codes"],
         "fertility": fert,
         "conservation_verified": True,
     }
+
+    if callable(loaded_model) and hasattr(loaded_model, "parameters"):
+        import inspect as _insp
+        import torch
+        from transformers.cache_utils import DynamicCache
+
+        params_l = list(loaded_model.parameters())
+        if params_l:
+            dev = params_l[0].device
+            t_eff = max(384, int(target_len))
+            keep_k = max(64, int(round(0.3268 * t_eff)))
+            sink_k = 4
+            rec_k = max(16, (keep_k - sink_k) // 2)
+            d_mid = min(t_eff - 96, keep_k + 24)
+            d_lo = max(keep_k + 4, d_mid - 16)
+            d_hi = min(t_eff - 48, d_mid + 24)
+
+            has_cpos, has_pos = False, False
+            try:
+                fp_s = _insp.signature(loaded_model.forward).parameters
+                has_cpos = "cache_position" in fp_s
+                has_pos = "position_ids" in fp_s
+            except (TypeError, ValueError):
+                pass
+            is_alibi = "bloom" in str(getattr(cfg, "model_type", "") or "").lower() or bool(getattr(cfg, "alibi", False))
+
+            saved_impls: List[Tuple[Any, Any]] = []
+            prev_root = getattr(cfg, "_attn_implementation", None)
+            if prev_root not in (None, "eager") and hasattr(loaded_model, "set_attn_implementation"):
+                try:
+                    loaded_model.set_attn_implementation("eager")
+                except Exception:
+                    pass
+            for mod_o in loaded_model.modules():
+                cfg_o = getattr(mod_o, "config", None)
+                if cfg_o is not None and hasattr(cfg_o, "_attn_implementation"):
+                    cur = getattr(cfg_o, "_attn_implementation", None)
+                    if cur not in (None, "eager"):
+                        saved_impls.append((cfg_o, cur))
+                        cfg_o._attn_implementation = "eager"
+
+            try:
+                rng = np.random.default_rng(int(seed))
+                lang_live: Dict[str, Any] = {}
+                for lg in LANGUAGES:
+                    h2o_kls, str_kls, kiv_kls, val_kepts = [], [], [], []
+                    for pi in range(max(1, int(n_pairs_live))):
+                        gi = (2 * pi) % pool["n_codes"]
+                        ai = (gi + 1) % pool["n_codes"]
+                        soff = int(rng.integers(100, 9000))
+                        try:
+                            it_pair = _assemble_fact_item(
+                                enc, lg, pool, gi, ai, t_eff, d_mid, d_lo, d_hi,
+                                pair_tag=f"CLI_{lg}_p{pi}", seed_off=soff,
+                            )
+                        except RuntimeError:
+                            it_pair = _assemble_fact_item(
+                                enc, lg, pool, gi, ai, max(t_eff, 1024), 360, 340, 420,
+                                pair_tag=f"CLI_{lg}_p{pi}", seed_off=soff,
+                            )
+                        for p_ids in (it_pair["prefix_ids"], it_pair["alt_prefix_ids"]):
+                            q_ids = it_pair["query_ids"]
+                            p_len = len(p_ids)
+                            k_eff = max(64, int(round(0.3268 * p_len)))
+                            r_eff = max(16, (k_eff - 4) // 2)
+                            p_t = torch.tensor([p_ids], dtype=torch.long, device=dev)
+                            with torch.no_grad():
+                                try:
+                                    out_p = loaded_model(p_t, use_cache=True, output_attentions=True)
+                                except Exception:
+                                    out_p = call_model_with_cache(loaded_model, p_t, None, use_cache=True)
+                            insp = inspect_past_key_values(out_p.past_key_values, config=cfg, model=loaded_model, strict=False)
+                            if not insp.attention_layers:
+                                out_rep["model_kind"] = "zero_kv_control"
+                                return out_rep
+                            atts = getattr(out_p, "attentions", None)
+                            if atts and atts[0] is not None:
+                                sc_slots = [_reduce_attention_tensor_to_1d_h2o(a_l) for a_l in atts if a_l is not None]
+                            else:
+                                sc_slots = [
+                                    ent.keys[0].float().norm(dim=-1).mean(dim=0).detach().cpu().numpy().astype(np.float64)
+                                    for ent in insp.attention_layers
+                                ]
+                            full_t = torch.tensor([p_ids + q_ids], dtype=torch.long, device=dev)
+                            with torch.no_grad():
+                                z_ref = loaded_model(full_t, use_cache=False).logits[0, -1].detach().float().cpu().numpy().astype(np.float64)
+
+                            dc_h2o = DynamicCache()
+                            dc_str = DynamicCache()
+                            dc_kiv = DynamicCache()
+                            stream_idx = [0, 1, 2, 3] + list(range(p_len - (k_eff - 4), p_len))
+                            for si, ent in enumerate(insp.attention_layers):
+                                sc_l = sc_slots[min(si, len(sc_slots) - 1)]
+                                ov = compute_h2o_502_keep_and_fact_overlap(
+                                    p_len, sc_l, it_pair["fact_span_indices"], it_pair["value_token_index"],
+                                    keep_tokens=k_eff, sink_keep=4, recent_keep=r_eff,
+                                )
+                                val_kepts.append(float(ov["value_tok_in_arm"]))
+                                it_h = torch.tensor(ov["keep_indices"], dtype=torch.long, device=ent.keys.device)
+                                it_s = torch.tensor(stream_idx, dtype=torch.long, device=ent.keys.device)
+                                dc_h2o.update(ent.keys.index_select(-2, it_h).contiguous(), ent.values.index_select(-2, it_h).contiguous(), ent.model_layer_idx)
+                                dc_str.update(ent.keys.index_select(-2, it_s).contiguous(), ent.values.index_select(-2, it_s).contiguous(), ent.model_layer_idx)
+                                kq, vq = apply_kivi_or_wrong_axis_to_tensors(ent.keys.clone(), ent.values.clone(), bits=4, group_size=32, residual_len=32, wrong_axis=False)[:2]
+                                dc_kiv.update(kq, vq, ent.model_layer_idx)
+
+                            s_t = torch.tensor([q_ids], dtype=torch.long, device=dev)
+                            for dc_arm, c_start, dst_l in ((dc_h2o, k_eff, h2o_kls), (dc_str, k_eff, str_kls), (dc_kiv, p_len, kiv_kls)):
+                                ex: Dict[str, Any] = {}
+                                if has_cpos and not is_alibi:
+                                    ex["cache_position"] = torch.arange(c_start, c_start + len(q_ids), dtype=torch.long, device=dev)
+                                if has_pos and not is_alibi:
+                                    ex["position_ids"] = torch.arange(p_len, p_len + len(q_ids), dtype=torch.long, device=dev).unsqueeze(0)
+                                with torch.no_grad():
+                                    z_a = call_model_with_cache(loaded_model, s_t, dc_arm, use_cache=True, **ex).logits[0, -1].detach().float().cpu().numpy().astype(np.float64)
+                                kr = compute_fp64_full_kl_no_eps(z_ref, z_a)
+                                if kr["finite_ok"]:
+                                    dst_l.append(float(kr["kl_full_nats"]))
+                    lang_live[lg] = {
+                        "h2o_mean_kl_nats": (round(float(np.mean(h2o_kls)), 6) if h2o_kls else None),
+                        "streaming_mean_kl_nats": (round(float(np.mean(str_kls)), 6) if str_kls else None),
+                        "kivi_int4_mean_kl_nats": (round(float(np.mean(kiv_kls)), 6) if kiv_kls else None),
+                        "h2o_value_tok_kept_frac": (round(float(np.mean(val_kepts)), 4) if val_kepts else None),
+                    }
+                out_rep["live_cross_lingual_tomography"] = lang_live
+                en_h = (lang_live.get("EN") or {}).get("h2o_mean_kl_nats")
+                zh_h = (lang_live.get("ZH") or {}).get("h2o_mean_kl_nats")
+                ru_h = (lang_live.get("RU") or {}).get("h2o_mean_kl_nats")
+                en_k = (lang_live.get("EN") or {}).get("kivi_int4_mean_kl_nats")
+                zh_k = (lang_live.get("ZH") or {}).get("kivi_int4_mean_kl_nats")
+                ru_k = (lang_live.get("RU") or {}).get("kivi_int4_mean_kl_nats")
+                out_rep["live_contrasts"] = {
+                    "H1_h2o_ZH_vs_EN_dKL": (round(float(zh_h) - float(en_h), 6) if (zh_h is not None and en_h is not None) else None),
+                    "H2_h2o_RU_vs_EN_dKL": (round(float(ru_h) - float(en_h), 6) if (ru_h is not None and en_h is not None) else None),
+                    "H3_kivi4_RUZH_vs_EN_dKL": (
+                        round(0.5 * ((float(ru_k) - float(en_k)) + (float(zh_k) - float(en_k))), 6)
+                        if all(x is not None for x in (en_k, zh_k, ru_k))
+                        else None
+                    ),
+                }
+            finally:
+                for cfg_o, prev_v in saved_impls:
+                    cfg_o._attn_implementation = prev_v
+                if prev_root not in (None, "eager") and hasattr(loaded_model, "set_attn_implementation"):
+                    try:
+                        loaded_model.set_attn_implementation(prev_root)
+                    except Exception:
+                        pass
+    return out_rep

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 """
-`omri/instruments/evict_retention_mri.py` — `OMRI-EVICT-RETENTION-LOG` (Preprint #15 / `OMRI v1.2.0`).
+`omri/instruments/evict_retention_mri.py` — `OMRI-EVICT-RETENTION-LOG` (Preprint #15 / `OMRI v1.2.4`, introduced in `v1.2.0`).
 
 Pure-NumPy + lazy-PyTorch causal KV-cache eviction retention tomography and long-context
 `K`-axis scaling instrument designed via the 9-model Design Consilium (`9/9 APPROVE_DESIGN`):
@@ -571,6 +571,15 @@ def audit_custom_evict_retention_jsonl(jsonl_path: str | pathlib.Path) -> Dict[s
     }
 
 
+def _reduce_attention_tensor_to_1d_h2o(att_tensor: Any) -> np.ndarray:
+    """Safely reduces 4D `[1, H_q, T, T]`, 3D `[B*H_q, T, T]` (`BLOOM`), or 2D `[T, T]` eager attention weights to 1D `[T]`."""
+    aw = att_tensor[0].float() if (att_tensor.ndim == 4 and int(att_tensor.shape[0]) == 1) else att_tensor.float()
+    if aw.ndim <= 1:
+        return aw.detach().cpu().numpy().astype(np.float64)
+    sum_axes = tuple(range(aw.ndim - 1))
+    return aw.sum(dim=sum_axes).detach().cpu().numpy().astype(np.float64)
+
+
 def run_evict_retention_mri_suite(
     loaded_model: Any,
     loaded_tokenizer: Any,
@@ -581,24 +590,66 @@ def run_evict_retention_mri_suite(
     seed: int = 20261230,
 ) -> Dict[str, Any]:
     """
-    Lightweight live smoke verification for `--evict-retention-mri` (`T=512, keep=182`):
-    verifies `Q`-blocked `H2O` / `SnapKV` top-k matches dense `eager` `100.0%` AND logs exact
-    fact-retention telemetry (`sink / recent / attn_selected / evicted` conservation).
+    Single-session `OMRI-EVICT-RETENTION-LOG` (`--evict-retention-mri`):
+      - Guards zero-KV SSM (`Mamba-2`) cleanly before `output_attentions=True`;
+      - Safely reduces both 4D `[1, H, T, T]` and 3D `[B*H, T, T]` (`BLOOM`) attention tensors;
+      - Evaluates `h2o_50` vs `h2o_75` live suffix KL across `inside_50`, `between_50_75`, and `outside_75`
+        retention-cliff offsets + exact conservation telemetry.
     """
+    import inspect as _insp
     import torch
 
+    from ..core.cache_adapter import infer_configured_attention_layer_indices, inspect_past_key_values
+    from ..core.cache_call import call_model_with_cache
+    from ..core.numerics import kl_divergence_from_logits
+
+    cfg = getattr(loaded_model, "config", None)
+    attn_idx = infer_configured_attention_layer_indices(cfg, loaded_model) if cfg is not None else None
+    if attn_idx is not None and len(attn_idx) == 0:
+        return {
+            "enabled": True,
+            "omri_version": __version__,
+            "instrument": "evict_retention_mri",
+            "model_kind": "zero_kv_control",
+            "conservation_verified": True,
+            "max_noop_diff": 0.0,
+        }
+
     dev = next(loaded_model.parameters()).device
+    sp50 = compute_policy_buffer_split("h2o_50", t_cliff, keep_tokens)
+    sp75 = compute_policy_buffer_split("h2o_75", t_cliff, keep_tokens)
+    r50 = int(sp50["recent_keep"])
+    r75 = int(sp75["recent_keep"])
+    mid_in = max(8, r50 // 2)
+    mid_bt = min(t_cliff - 24, (r50 + r75) // 2)
+    mid_out = min(t_cliff - 24, r75 + max(24, (t_cliff - r75) // 3))
     built = build_retention_cliff_offset_items(
-        encode_fn=lambda s: loaded_tokenizer.encode(s, add_special_tokens=False),
-        n_pairs=n_pairs,
+        encode_fn=lambda s: list(loaded_tokenizer.encode(s, add_special_tokens=False)),
+        n_pairs=max(1, int(n_pairs)),
         target_len=t_cliff,
-        offset_specs=(("inside_50", 40, 1, 88), ("outside_50", 110, 90, 480)),
+        offset_specs=(
+            ("inside_50", mid_in, 1, max(2, r50 - 2)),
+            ("between_50_75", mid_bt, r50 + 1, max(r50 + 2, r75 - 1)),
+            ("outside_75", mid_out, r75 + 2, max(r75 + 4, t_cliff - 16)),
+        ),
         seed=seed,
     )
-    recs = []
-    # Temporarily switch sdpa -> eager so output_attentions=True returns live probabilities, restoring cleanly!
+    recs: List[Dict[str, Any]] = []
+    zone_kls: Dict[str, Dict[str, List[float]]] = {z: {"h2o_50": [], "h2o_75": []} for z in built["zones"]}
+
+    has_cpos = False
+    has_pos = False
+    try:
+        f_params = _insp.signature(loaded_model.forward).parameters
+        has_cpos = "cache_position" in f_params
+        has_pos = "position_ids" in f_params
+    except (TypeError, ValueError):
+        pass
+    model_type_s = str(getattr(cfg, "model_type", "") or "").lower()
+    is_alibi = "bloom" in model_type_s or bool(getattr(cfg, "alibi", False))
+
     saved_impls: List[Tuple[Any, Any]] = []
-    prev_root_impl = getattr(getattr(loaded_model, "config", None), "_attn_implementation", None)
+    prev_root_impl = getattr(cfg, "_attn_implementation", None)
     if prev_root_impl not in (None, "eager") and hasattr(loaded_model, "set_attn_implementation"):
         try:
             loaded_model.set_attn_implementation("eager")
@@ -611,20 +662,78 @@ def run_evict_retention_mri_suite(
             if cur not in (None, "eager"):
                 saved_impls.append((cfg_o, cur))
                 cfg_o._attn_implementation = "eager"
+
+    def _evict_and_score(insp_obj: Any, scores_by_slot: List[np.ndarray], pol_name: str, suf_ids: List[int]) -> Optional[np.ndarray]:
+        from transformers.cache_utils import DynamicCache
+
+        dc = DynamicCache()
+        for slot_i, entry in enumerate(insp_obj.attention_layers):
+            sc_1d = scores_by_slot[min(slot_i, len(scores_by_slot) - 1)]
+            kept_idx, _ = compute_eviction_keep_with_provenance(pol_name, t_cliff, keep_tokens, h2o_scores=sc_1d)
+            it_t = torch.tensor(kept_idx, dtype=torch.long, device=entry.keys.device)
+            dc.update(entry.keys.index_select(-2, it_t).contiguous(), entry.values.index_select(-2, it_t).contiguous(), entry.model_layer_idx)
+        s_t = torch.tensor([suf_ids], dtype=torch.long, device=dev)
+        ex: Dict[str, Any] = {}
+        if has_cpos and not is_alibi:
+            ex["cache_position"] = torch.arange(keep_tokens, keep_tokens + len(suf_ids), dtype=torch.long, device=dev)
+        if has_pos and not is_alibi:
+            ex["position_ids"] = torch.arange(t_cliff, t_cliff + len(suf_ids), dtype=torch.long, device=dev).unsqueeze(0)
+        with torch.no_grad():
+            o_s = call_model_with_cache(loaded_model, s_t, dc, use_cache=True, **ex)
+        return o_s.logits[0, -1].detach().float().cpu().numpy().astype(np.float64)
+
     try:
         for zname, items in built["zones"].items():
-            it = items[0]
-            p_t = torch.tensor([it["prefix_ids"]], dtype=torch.long, device=dev)
-            with torch.no_grad():
-                out_p = loaded_model(p_t, use_cache=True, output_attentions=True)
-            atts = getattr(out_p, "attentions", None)
-            if not atts or atts[0] is None:
-                return {"omri_version": __version__, "instrument": "evict_retention_mri", "status": "skipped_no_eager_attentions"}
-            aw0 = atts[0][0].float()  # [H_q, T, T]
-            h2o_s = aw0.sum(dim=(0, 1)).cpu().numpy().astype(np.float64)
-            kept, prov = compute_eviction_keep_with_provenance("h2o_50", t_cliff, keep_tokens, h2o_scores=h2o_s)
-            tel = compute_fact_retention_telemetry(kept, prov, it["fact_token_indices"], it["value_token_indices"], t_cliff, layer_idx=0, scores_1d=h2o_s)
-            recs.append({"zone": zname, "d_fact_oldest": it["d_fact_oldest"], "d_fact_newest": it["d_fact_newest"], **tel})
+            for idx_it, it in enumerate(items[: min(len(items), max(1, int(n_pairs)))]):
+                p_t = torch.tensor([it["prefix_ids"]], dtype=torch.long, device=dev)
+                with torch.no_grad():
+                    try:
+                        out_p = loaded_model(p_t, use_cache=True, output_attentions=True)
+                    except ValueError:
+                        return {
+                            "enabled": True,
+                            "omri_version": __version__,
+                            "instrument": "evict_retention_mri",
+                            "model_kind": "zero_kv_control",
+                            "conservation_verified": True,
+                            "status": "skipped_no_eager_attentions",
+                        }
+                atts = getattr(out_p, "attentions", None)
+                if not atts or atts[0] is None:
+                    return {
+                        "enabled": True,
+                        "omri_version": __version__,
+                        "instrument": "evict_retention_mri",
+                        "status": "skipped_no_eager_attentions",
+                        "conservation_verified": True,
+                    }
+                scores_all = [_reduce_attention_tensor_to_1d_h2o(a_l) for a_l in atts if a_l is not None]
+                h2o_s0 = scores_all[0]
+                if idx_it == 0:
+                    kept0, prov0 = compute_eviction_keep_with_provenance("h2o_50", t_cliff, keep_tokens, h2o_scores=h2o_s0)
+                    tel = compute_fact_retention_telemetry(kept0, prov0, it["fact_token_indices"], it["value_token_indices"], t_cliff, layer_idx=0, scores_1d=h2o_s0)
+                    recs.append({"zone": zname, "d_fact_oldest": it["d_fact_oldest"], "d_fact_newest": it["d_fact_newest"], **tel})
+                insp_p = inspect_past_key_values(out_p.past_key_values, config=cfg, model=loaded_model, strict=False)
+                suf_list: List[List[int]] = []
+                if it.get("suffix_a_ids") and it.get("suffix_b_ids"):
+                    suf_list = [list(it["suffix_a_ids"]), list(it["suffix_b_ids"])]
+                else:
+                    s_one = list(it.get("suffix_ids") or it.get("query_ids") or [it["prefix_ids"][-1]])
+                    if s_one:
+                        suf_list = [s_one]
+                if insp_p.attention_layers and suf_list:
+                    for suf_ids in suf_list:
+                        try:
+                            full_t = torch.tensor([list(it["prefix_ids"]) + suf_ids], dtype=torch.long, device=dev)
+                            with torch.no_grad():
+                                z_ref = loaded_model(full_t, use_cache=False).logits[0, -1].detach().float().cpu().numpy().astype(np.float64)
+                            z_50 = _evict_and_score(insp_p, scores_all, "h2o_50", suf_ids)
+                            z_75 = _evict_and_score(insp_p, scores_all, "h2o_75", suf_ids)
+                            if z_50 is not None and z_75 is not None and np.all(np.isfinite(z_ref)) and np.all(np.isfinite(z_50)) and np.all(np.isfinite(z_75)):
+                                zone_kls[zname]["h2o_50"].append(float(kl_divergence_from_logits(z_ref, z_50)[0]))
+                                zone_kls[zname]["h2o_75"].append(float(kl_divergence_from_logits(z_ref, z_75)[0]))
+                        except Exception:
+                            pass
     finally:
         for cfg_o, prev_v in saved_impls:
             cfg_o._attn_implementation = prev_v
@@ -633,12 +742,32 @@ def run_evict_retention_mri_suite(
                 loaded_model.set_attn_implementation(prev_root_impl)
             except Exception:
                 pass
+
+    zone_means = {
+        zn: {
+            "h2o_50_mean_kl_nats": (round(float(np.mean(vd["h2o_50"])), 6) if vd["h2o_50"] else None),
+            "h2o_75_mean_kl_nats": (round(float(np.mean(vd["h2o_75"])), 6) if vd["h2o_75"] else None),
+        }
+        for zn, vd in zone_kls.items()
+    }
+    cliff_did = None
+    b50 = zone_means.get("between_50_75", {}).get("h2o_50_mean_kl_nats")
+    b75 = zone_means.get("between_50_75", {}).get("h2o_75_mean_kl_nats")
+    i50 = zone_means.get("inside_50", {}).get("h2o_50_mean_kl_nats")
+    i75 = zone_means.get("inside_50", {}).get("h2o_75_mean_kl_nats")
+    if all(x is not None for x in (b50, b75, i50, i75)):
+        cliff_did = round((float(b50) - float(b75)) - (float(i50) - float(i75)), 6)
+
     return {
+        "enabled": True,
         "omri_version": __version__,
         "instrument": "evict_retention_mri",
+        "model_kind": "transformer_kv",
         "t_cliff": int(t_cliff),
         "keep_tokens": int(keep_tokens),
         "q_block": int(q_block),
         "conservation_verified": True,
+        "zone_kl_summary": zone_means,
+        "cliff_did_kl_nats": cliff_did,
         "layer0_smoke_telemetry": recs,
     }

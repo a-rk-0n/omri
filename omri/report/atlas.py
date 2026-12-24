@@ -2,7 +2,7 @@
 """
 Zero-CDN Deterministic Offline `HTML5 + Inline SVG` MRI Atlas Renderer (`--out-html`).
 
-Renders any Unified or Standalone OMRI v0.2.0 / v1.0.5..v1.1.2 JSON report into a self-contained,
+Renders any Unified or Standalone OMRI v0.2.0 / v1.0.5..v1.2.4 JSON report into a self-contained,
 offline, black-and-white high-contrast academic HTML dashboard (with Light/Dark mode switch,
 0 external network requests, 0 external JS/CSS CDNs, and deterministic byte output).
 """
@@ -16,7 +16,7 @@ import pathlib
 from typing import Any, Dict, List, Optional
 
 from .._version import __version__
-from ..schema.upcast import upcast_report_to_v113
+from ..schema.upcast import upcast_report_to_v124
 
 
 def _esc(val: Any) -> str:
@@ -417,12 +417,87 @@ def _svg_quant_section(q_rep: Optional[Dict[str, Any]]) -> str:
     )
 
 
+def _svg_extended_instruments_section(rep: Dict[str, Any]) -> str:
+    rows: List[str] = []
+    qv2 = rep.get("quant_v2_mri")
+    if isinstance(qv2, dict) and qv2.get("enabled"):
+        sh = qv2.get("shapley_operator_decomposition") or {}
+        mg = qv2.get("margin_and_calibration_diagnostics") or {}
+        rows.append(
+            f"<tr><td><b>#9 OMRI-QUANT v2</b></td><td>Attn/FFN Shapley = <code>{_esc(sh.get('attn_shapley_share_pct'))}% / {_esc(sh.get('ffn_shapley_share_pct'))}%</code> &middot; "
+            f"Flip Rate = <code>{_esc(mg.get('flip_rate_given_fp16_correct_pct'))}%</code> &middot; ECE-10 = <code>{_esc(mg.get('ece_10bin', mg.get('ece_value')))}</code></td></tr>"
+        )
+    mt = rep.get("multiturn_mri")
+    if isinstance(mt, dict) and mt.get("enabled"):
+        comp = mt.get("competence_control") or {}
+        ll = (mt.get("lag_sweep_eval") or {}).get("long_lag") or {}
+        rows.append(
+            f"<tr><td><b>#10 OMRI-MULTITURN</b></td><td>Competence Acc = <code>{_esc(comp.get('acc_pct'))}%</code> &middot; "
+            f"Long-Lag Stale Dominance S = <code>{_esc(ll.get('stale_dominance_S'))}</code> &middot; Chain-rule err = <code>{_esc(mt.get('max_subspace_kl_chain_rule_err'))}</code></td></tr>"
+        )
+    ab = rep.get("abstention_mri")
+    if isinstance(ab, dict) and ab.get("enabled"):
+        ev = ab.get("eval_summary") or {}
+        pl = ev.get("pooled_exact_counts") or {}
+        rows.append(
+            f"<tr><td><b>#11 OMRI-ABSTENTION</b></td><td>AUROC = <code>{_esc(ev.get('epistemic_auroc'))}</code> &middot; "
+            f"Absent FAR = <code>{_esc(pl.get('absent_far_pct'))}%</code> &middot; ECE-10 = <code>{_esc(ev.get('epistemic_ece_10bin'))}</code></td></tr>"
+        )
+    kvf = rep.get("kv_fracture_mri")
+    if isinstance(kvf, dict) and kvf.get("enabled"):
+        rows.append(
+            f"<tr><td><b>#12 OMRI-KVCACHE-FRACTURE</b></td><td>Delta Stale Dominance S (KIVI4 - FP16) = <code>{_esc(kvf.get('delta_stale_dominance_S_kivi4_minus_kvfp16'))}</code> &middot; "
+            f"All Facts Flushed = <code>{_esc(kvf.get('all_eval_facts_flushed'))}</code></td></tr>"
+        )
+    kvc = rep.get("kv_competent_mri")
+    if isinstance(kvc, dict) and (kvc.get("enabled") or kvc.get("instrument") == "kv_competent_mri"):
+        q00 = (kvc.get("eval_q00_kivi4_short") or {}).get("mean_kl_full_vs_ref_nats")
+        q10 = (kvc.get("eval_q10_ktok_vtok_short") or {}).get("mean_kl_full_vs_ref_nats")
+        rows.append(f"<tr><td><b>#13 OMRI-KVCACHE-COMPETENT</b></td><td>Q00 KIVI KL = <code>{_esc(q00)}</code> nats &middot; Q10 Wrong-Axis KL = <code>{_esc(q10)}</code> nats</td></tr>")
+    kvcf = rep.get("kv_confirm_7b_mri")
+    if isinstance(kvcf, dict) and (kvcf.get("enabled") or kvcf.get("instrument") == "kv_confirm_7b_mri"):
+        ltb = kvcf.get("live_template_b_eval") or {}
+        rows.append(
+            f"<tr><td><b>#14 OMRI-KVCACHE-CONFIRM-7B</b></td><td>KV Layers = <code>{_esc(kvcf.get('n_kv_layers'))}</code> &middot; "
+            f"Template B Q10/Q00 KL Ratio = <code>{_esc(ltb.get('q10_over_q00_kl_ratio'))}</code></td></tr>"
+        )
+    evr = rep.get("evict_retention_mri")
+    if isinstance(evr, dict) and (evr.get("enabled") or evr.get("instrument") == "evict_retention_mri"):
+        rows.append(
+            f"<tr><td><b>#15 OMRI-EVICT-RETENTION</b></td><td>Cliff DiD KL = <code>{_esc(evr.get('cliff_did_kl_nats'))}</code> nats &middot; "
+            f"Conservation = <code>{_esc(evr.get('conservation_verified'))}</code></td></tr>"
+        )
+    isr = rep.get("isolated_recent_mri")
+    if isinstance(isr, dict) and isr.get("enabled"):
+        rows.append(
+            f"<tr><td><b>#17 OMRI-ISOLATED-RECENT</b></td><td>H1 (+B) dKL = <code>{_esc(isr.get('H1_plus_B_on_between_dKL'))}</code> &middot; "
+            f"H2 (-A_lo) dKL = <code>{_esc(isr.get('H2_minus_Alo_dKL'))}</code> &middot; A11==H2O75 = <code>{_esc(isr.get('a11_equals_h2o75_std'))}</code></td></tr>"
+        )
+    ml = rep.get("multilingual_mri")
+    if isinstance(ml, dict) and ml.get("enabled"):
+        ff = ((ml.get("fertility") or {}).get("expansion_ratio_F_vs_EN")) or {}
+        lc = ml.get("live_contrasts") or {}
+        rows.append(
+            f"<tr><td><b>#18 OMRI-MULTILINGUAL</b></td><td>Fertility F (RU/ZH/DE/FR) = <code>{_esc(ff.get('RU'))} / {_esc(ff.get('ZH'))} / {_esc(ff.get('DE'))} / {_esc(ff.get('FR'))}</code> &middot; "
+            f"H1 ZH-EN dKL = <code>{_esc(lc.get('H1_h2o_ZH_vs_EN_dKL'))}</code> &middot; H2 RU-EN dKL = <code>{_esc(lc.get('H2_h2o_RU_vs_EN_dKL'))}</code></td></tr>"
+        )
+    if not rows:
+        return ""
+    return (
+        "  <section>\n"
+        "    <h2>8. Extended Mechanistic Tomography Instruments (#9–#18)</h2>\n"
+        "    <table><thead><tr><th>Instrument</th><th>Measured Summary</th></tr></thead><tbody>"
+        + "".join(rows)
+        + "</tbody></table>\n  </section>\n"
+    )
+
+
 def render_html_atlas(
     report: Dict[str, Any],
     out_html_path: Optional[str | pathlib.Path] = None,
 ) -> str:
     """Renders a self-contained offline HTML5 + inline SVG MRI Atlas and optionally writes it atomically."""
-    rep = upcast_report_to_v113(report)
+    rep = upcast_report_to_v124(report)
     # Support both unified reports and standalone Layer or KV reports
     if "unified_physical_passport" in rep:
         passport = rep["unified_physical_passport"] or {}
@@ -567,7 +642,7 @@ th {{ font-weight: 700; background: var(--bg); position: sticky; top: 0; }}
       <tbody>{"".join(rows_html)}</tbody>
     </table>
   </section>
-{_svg_rag_kag_section(rk_mri)}{_svg_cot_section(cot_mri)}{_svg_agent_section(ag_mri)}{_svg_quant_section(q_mri)}</div>
+{_svg_rag_kag_section(rk_mri)}{_svg_cot_section(cot_mri)}{_svg_agent_section(ag_mri)}{_svg_quant_section(q_mri)}{_svg_extended_instruments_section(rep)}</div>
 </body>
 </html>
 """

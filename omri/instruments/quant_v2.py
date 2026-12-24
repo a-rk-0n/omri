@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-OMRI-QUANT v2 Analytical Primitives (`omri.instruments.quant_v2` — Preprint #9).
+OMRI-QUANT v2 Analytical & Live Shapley Operator Primitives (`omri.instruments.quant_v2` — OMRI v1.2.4, introduced in v1.1.4 / Preprint #9).
 
 Pure-NumPy, zero-external-database extensions over `OMRI-QUANT v1` (`quant_mri.py`):
   1. `compute_two_player_shapley_operator_decomposition`:
@@ -255,3 +255,205 @@ def compute_margin_calibration_diagnostics(
     if n_bins_i == 10:
         out_diag["ece_10bin"] = ece_val
     return out_diag
+
+
+def run_quant_v2_mri_suite(
+    model: Any,
+    forward_prompts_fn: Any,
+    encode_fn: Any,
+    lowbit_scheme: str = "w3_g64",
+    fp16_budget_frac: float = 0.25,
+    n_cal: int = 4,
+    n_eval: int = 8,
+    seed: int = 20261220,
+) -> Dict[str, Any]:
+    """
+    Live single-session `OMRI-QUANT v2` (`--quant-v2`) scan:
+      1. 2-player cooperative Shapley operator decomposition (`seq_mixer` vs `channel_mixer` vs `full` layer)
+         with exact CPU backup restore (`max_weight_restore_abs_drift == 0.0` asserted in `finally:`);
+      2. Exact parameter-budget greedy FP16 operator protection (`shapley_density` vs `solo_density`);
+      3. `gold - rival` logit-margin collapse, hazard bands, Brier score, and 10-bin ECE on eval trials.
+    """
+    import torch
+
+    from .._version import __version__
+    from ..core.numerics import log_softmax_fp64
+    from ..core.session import locate_sequence_and_channel_submodules, resolve_hf_backbone_anatomy
+    from .quant_mri import (
+        build_quant_mri_benchmark_prompts,
+        decompose_quant_fracture_subspace_kl,
+        quantize_dequantize_torch,
+    )
+
+    try:
+        layers = list(resolve_hf_backbone_anatomy(model)["layers"])
+    except Exception:
+        raw_l = getattr(model, "layers", None) or getattr(getattr(model, "model", None), "layers", None)
+        if raw_l is None:
+            raise
+        layers = list(raw_l)
+    if len(layers) < 1:
+        raise ValueError("OMRI-QUANT v2 requires >= 1 decoder layer")
+
+    seq_params: List[List[Tuple[str, Any, Any]]] = []
+    ch_params: List[List[Tuple[str, Any, Any]]] = []
+    numel_attn: List[int] = []
+    numel_ffn: List[int] = []
+
+    for blk in layers:
+        seq_m, ch_m, _, _ = locate_sequence_and_channel_submodules(blk)
+        seq_ids = {id(p) for _, p in seq_m.named_parameters()} if seq_m is not None else set()
+        ch_ids = {id(p) for _, p in ch_m.named_parameters()} if ch_m is not None else set()
+        s_ent: List[Tuple[str, Any, Any]] = []
+        c_ent: List[Tuple[str, Any, Any]] = []
+        na, nm = 0, 0
+        for pname, p in blk.named_parameters():
+            if not (p.is_floating_point() and p.ndim >= 2):
+                continue
+            bak = p.detach().cpu().clone()
+            if id(p) in seq_ids:
+                s_ent.append((pname, p, bak))
+                na += int(p.numel())
+            elif id(p) in ch_ids or not seq_ids:
+                c_ent.append((pname, p, bak))
+                nm += int(p.numel())
+            else:
+                c_ent.append((pname, p, bak))
+                nm += int(p.numel())
+        seq_params.append(s_ent)
+        ch_params.append(c_ent)
+        numel_attn.append(na)
+        numel_ffn.append(nm)
+
+    tot_numel = max(1, sum(numel_attn) + sum(numel_ffn))
+    max_fp16_numel = int(round(float(fp16_budget_frac) * tot_numel))
+
+    bench = build_quant_mri_benchmark_prompts(
+        encode_fn, m_candidates=16, high_rules=12, low_rules=4, n_cal=n_cal, n_eval=n_eval, seed=seed
+    )
+    tids_b = bench["bridge_tids_B"]
+    tids_y = bench["target_tids_Y"]
+    c2_12 = bench["conditions"]["2hop_12rule"]
+    cal_ps = [pr["p_clean"] for pr in c2_12["calib_probes"]]
+    ev_trials = list(c2_12["eval_trials"])
+    ev_ps = [tr["prompt"] for tr in ev_trials]
+
+    def _restore_entries(entries: Sequence[Tuple[str, Any, Any]]) -> float:
+        md = 0.0
+        with torch.no_grad():
+            for _, p, bak in entries:
+                p.copy_(bak.to(device=p.device, dtype=p.dtype))
+                d = float((p.detach().cpu() - bak).abs().max().item())
+                if d > md:
+                    md = d
+        return md
+
+    def _quant_entries(entries: Sequence[Tuple[str, Any, Any]], sch: str) -> None:
+        with torch.no_grad():
+            for _, p, bak in entries:
+                src = bak.to(device=p.device, dtype=p.dtype)
+                qt, _ = quantize_dequantize_torch(src, scheme=sch)
+                p.copy_(qt)
+
+    def _mean_target_kl(ref_vecs: Sequence[Any], q_vecs: Sequence[Any]) -> Tuple[float, float]:
+        kls: List[float] = []
+        m_err = 0.0
+        for zr, zq in zip(ref_vecs, q_vecs):
+            dec = decompose_quant_fracture_subspace_kl(zr, zq, tids_b, tids_y)
+            kls.append(float(dec["kl_cond_target_Y"]))
+            m_err = max(m_err, float(dec["chain_rule_abs_err"]))
+        return (float(np.mean(kls)) if kls else 0.0), m_err
+
+    max_restore_drift = 0.0
+    max_chain_err = 0.0
+    try:
+        ref_all = list(forward_prompts_fn(cal_ps + ev_ps))
+        ref_cal = ref_all[: len(cal_ps)]
+        ref_ev = ref_all[len(cal_ps) :]
+
+        f_attn_l: List[float] = []
+        f_ffn_l: List[float] = []
+        f_full_l: List[float] = []
+        for li in range(len(layers)):
+            if seq_params[li]:
+                _quant_entries(seq_params[li], lowbit_scheme)
+                ka, ea = _mean_target_kl(ref_cal, list(forward_prompts_fn(cal_ps)))
+                max_restore_drift = max(max_restore_drift, _restore_entries(seq_params[li]))
+                max_chain_err = max(max_chain_err, ea)
+            else:
+                ka = 0.0
+            if ch_params[li]:
+                _quant_entries(ch_params[li], lowbit_scheme)
+                km, em = _mean_target_kl(ref_cal, list(forward_prompts_fn(cal_ps)))
+                max_restore_drift = max(max_restore_drift, _restore_entries(ch_params[li]))
+                max_chain_err = max(max_chain_err, em)
+            else:
+                km = 0.0
+            both_e = list(seq_params[li]) + list(ch_params[li])
+            if both_e:
+                _quant_entries(both_e, lowbit_scheme)
+                kf, ef = _mean_target_kl(ref_cal, list(forward_prompts_fn(cal_ps)))
+                max_restore_drift = max(max_restore_drift, _restore_entries(both_e))
+                max_chain_err = max(max_chain_err, ef)
+            else:
+                kf = 0.0
+            f_attn_l.append(ka)
+            f_ffn_l.append(km)
+            f_full_l.append(kf)
+
+        shap = compute_two_player_shapley_operator_decomposition(f_full_l, f_attn_l, f_ffn_l, numel_attn, numel_ffn)
+        sel_shap = select_operator_exact_byte_budget_fp16(shap["per_layer"], max_fp16_numel, ranking_mode="shapley_density")
+        sel_solo = select_operator_exact_byte_budget_fp16(shap["per_layer"], max_fp16_numel, ranking_mode="solo_density")
+        prot_set = {(int(o["layer_idx"]), str(o["op_kind"])) for o in sel_shap["selected_ops"]}
+
+        # Evaluate Shapley-protected mixed-precision model on eval_trials for margin & calibration diagnostics
+        q_entries_mixed: List[Tuple[str, Any, Any]] = []
+        for li in range(len(layers)):
+            if (li, "attn") not in prot_set:
+                q_entries_mixed.extend(seq_params[li])
+            if (li, "ffn") not in prot_set:
+                q_entries_mixed.extend(ch_params[li])
+        _quant_entries(q_entries_mixed, lowbit_scheme)
+        q_ev = list(forward_prompts_fn(ev_ps))
+        max_restore_drift = max(max_restore_drift, _restore_entries(q_entries_mixed))
+    finally:
+        for li in range(len(layers)):
+            max_restore_drift = max(max_restore_drift, _restore_entries(list(seq_params[li]) + list(ch_params[li])))
+
+    if max_restore_drift > 0.0:
+        raise RuntimeError(f"OMRI-QUANT v2 bit-exact weight restore failed: drift={max_restore_drift}")
+
+    y_arr = [int(t) for t in tids_y]
+    fp16_margins: List[float] = []
+    q_margins: List[float] = []
+    fp16_hits: List[int] = []
+    q_hits: List[int] = []
+    q_probs: List[float] = []
+    for tr, zr_raw, zq_raw in zip(ev_trials, ref_ev, q_ev):
+        gtid = int(tr.get("target_tid", tr.get("gold_tid", y_arr[0])))
+        zr = np.asarray(zr_raw, dtype=np.float64).reshape(-1)
+        zq = np.asarray(zq_raw, dtype=np.float64).reshape(-1)
+        rivals_r = [zr[t] for t in y_arr if t != gtid and t < zr.size] or [float(np.max(np.delete(zr, gtid)))]
+        rivals_q = [zq[t] for t in y_arr if t != gtid and t < zq.size] or [float(np.max(np.delete(zq, gtid)))]
+        fp16_margins.append(float(zr[gtid] - max(rivals_r)))
+        q_margins.append(float(zq[gtid] - max(rivals_q)))
+        fp16_hits.append(int(int(np.argmax(zr)) == gtid))
+        pred_q = int(np.argmax(zq))
+        q_hits.append(int(pred_q == gtid))
+        lp_q = log_softmax_fp64(zq)
+        q_probs.append(float(np.exp(lp_q[pred_q])))
+
+    margin_diag = compute_margin_calibration_diagnostics(fp16_margins, q_margins, fp16_hits, q_hits, q_top1_probs=q_probs)
+    return {
+        "enabled": True,
+        "instrument": "quant_v2",
+        "instrument_version": __version__,
+        "lowbit_scheme": lowbit_scheme,
+        "zero_weight_restore_drift_verified": max_restore_drift == 0.0,
+        "max_weight_restore_abs_drift": max_restore_drift,
+        "subspace_kl_chain_rule_max_abs_err": float(f"{max_chain_err:.3e}"),
+        "shapley_operator_decomposition": shap,
+        "operator_fp16_selection_shapley": sel_shap,
+        "operator_fp16_selection_solo": sel_solo,
+        "margin_and_calibration_diagnostics": margin_diag,
+    }

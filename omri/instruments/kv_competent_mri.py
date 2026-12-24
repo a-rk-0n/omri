@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 """
-`omri/instruments/kv_competent_mri.py` — `OMRI-KVCACHE-COMPETENT-2K` (Preprint #13 / `OMRI v1.1.8`).
+`omri/instruments/kv_competent_mri.py` — `OMRI-KVCACHE-COMPETENT-2K` (Preprint #13 / `OMRI v1.2.4`, introduced in `v1.1.8`).
 
 Pure-NumPy core causal tomography closing all 6 limitations identified in Preprint #12:
   1. Competence-gated balanced 4-shot two-record state-revision template (`Hamming==1, dL==0`,
@@ -833,8 +833,22 @@ def run_kv_competent_mri_suite(
     """
     import inspect as _insp
     import torch
+    from ..core.cache_adapter import infer_configured_attention_layer_indices
     from ..core.cache_call import call_model_with_cache
     from ..core.snapshot import VerifiedSnapshot
+
+    attn_idx = infer_configured_attention_layer_indices(getattr(loaded_model, "config", None), loaded_model)
+    if attn_idx is not None and len(attn_idx) == 0:
+        return {
+            "enabled": True,
+            "omri_version": __version__,
+            "instrument": "kv_competent_mri",
+            "model_kind": "zero_kv_control",
+            "all_eval_facts_flushed": True,
+            "k_only_v_bitwise_untouched": True,
+            "v_only_k_bitwise_untouched": True,
+            "max_noop_diff": 0.0,
+        }
 
     dev = next(loaded_model.parameters()).device
     sw = getattr(loaded_model.config, "sliding_window", None)
@@ -912,6 +926,7 @@ def run_kv_competent_mri_suite(
 
     bud = compute_matched_byte_eviction_keep_len(t_short, head_dim=64, bits=4, group_size=group_size, residual_len=residual_len)
     return {
+        "enabled": True,
         "omri_version": __version__,
         "instrument": "kv_competent_mri",
         "t_short": int(t_short),

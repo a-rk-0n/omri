@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-Unified 8-Instrument Layer, KV-Cache, Task-Kernel, RAG/KAG, CoT, Agent & Quant Report Synthesis (`omri/report/fuse.py`, v1.1.2).
+Unified 21-Module Mechanistic Report Synthesis (`omri/report/fuse.py`, v1.2.4; Preprints #1–#18).
 
 Upgrades over v1.0.5 (`B21, B22, B25, B32`):
   - Never fabricates `"16.50 MiB"` when `state_memory_hierarchy` is absent;
@@ -153,9 +153,18 @@ def synthesize_unified_omri_report(
     cot_mri_report: Optional[Dict[str, Any]] = None,
     agent_mri_report: Optional[Dict[str, Any]] = None,
     quant_mri_report: Optional[Dict[str, Any]] = None,
+    quant_v2_report: Optional[Dict[str, Any]] = None,
+    multiturn_mri_report: Optional[Dict[str, Any]] = None,
+    abstention_mri_report: Optional[Dict[str, Any]] = None,
+    kv_fracture_mri_report: Optional[Dict[str, Any]] = None,
+    kv_competent_mri_report: Optional[Dict[str, Any]] = None,
+    kv_confirm_mri_report: Optional[Dict[str, Any]] = None,
+    evict_retention_mri_report: Optional[Dict[str, Any]] = None,
+    isolated_recent_mri_report: Optional[Dict[str, Any]] = None,
+    multilingual_mri_report: Optional[Dict[str, Any]] = None,
     allow_mismatch: bool = False,
 ) -> Dict[str, Any]:
-    """Fuses Layer MRI, Live KV-Cache MRI, Task Kernel, MLA/MoE, RAG/KAG, CoT, Agent, Quant, Multi-Turn, Abstention & KV-Fracture MRI into one v1.1.7 Unified Report."""
+    """Fuses all OMRI instruments (Preprints #1–#18) into one v1.2.4 Unified Report, Physical Passport & Binary CI Gate set."""
     if kv_report is None:
         kv_report = build_zero_kv_recurrent_report(layer_report)
     else:
@@ -437,6 +446,60 @@ def synthesize_unified_omri_report(
         unified_passport["quant_omri_top25_target_fracture_kl_nats"] = q_sum.get("omri_top25_target_fracture_kl_nats")
         unified_passport["quant_nf4_silent_fracture_ratio"] = q_sum.get("uniform_nf4_silent_fracture_ratio")
 
+    if isinstance(quant_v2_report, dict) and quant_v2_report.get("enabled"):
+        qv2_sh = quant_v2_report.get("shapley_operator_decomposition") or {}
+        qv2_mg = quant_v2_report.get("margin_and_calibration_diagnostics") or {}
+        unified_passport["quant_v2_attn_shapley_share_pct"] = qv2_sh.get("attn_shapley_share_pct")
+        unified_passport["quant_v2_ffn_shapley_share_pct"] = qv2_sh.get("ffn_shapley_share_pct")
+        unified_passport["quant_v2_ece_10bin"] = qv2_mg.get("ece_10bin", qv2_mg.get("ece_value"))
+        unified_passport["quant_v2_flip_rate_pct"] = qv2_mg.get("flip_rate_given_fp16_correct_pct")
+    if isinstance(multiturn_mri_report, dict) and multiturn_mri_report.get("enabled"):
+        mt_comp = multiturn_mri_report.get("competence_control") or {}
+        mt_lag = (multiturn_mri_report.get("lag_sweep_eval") or {}).get("long_lag") or {}
+        if mt_comp:
+            unified_passport["multiturn_competence_acc_pct"] = mt_comp.get("acc_pct")
+        if mt_lag:
+            unified_passport["multiturn_long_lag_stale_dominance_S"] = mt_lag.get("stale_dominance_S")
+            unified_passport["multiturn_long_lag_acc_updated_pct"] = mt_lag.get("acc_updated_pct")
+    if isinstance(abstention_mri_report, dict) and abstention_mri_report.get("enabled"):
+        ab_ev = abstention_mri_report.get("eval_summary") or {}
+        ab_pl = ab_ev.get("pooled_exact_counts") or {}
+        if ab_ev:
+            unified_passport["abstention_epistemic_auroc"] = ab_ev.get("epistemic_auroc")
+            unified_passport["abstention_ece_10bin"] = ab_ev.get("epistemic_ece_10bin")
+            unified_passport["abstention_absent_far_pct"] = ab_pl.get("absent_far_pct")
+            unified_passport["abstention_present_ret_acc_pct"] = ab_pl.get("present_ret_acc_pct")
+    if isinstance(kv_fracture_mri_report, dict) and kv_fracture_mri_report.get("enabled"):
+        if "delta_stale_dominance_S_kivi4_minus_kvfp16" in kv_fracture_mri_report:
+            unified_passport["kv_fracture_delta_stale_dominance_S"] = kv_fracture_mri_report.get("delta_stale_dominance_S_kivi4_minus_kvfp16")
+    if isinstance(kv_competent_mri_report, dict) and (kv_competent_mri_report.get("enabled") or kv_competent_mri_report.get("instrument") == "kv_competent_mri"):
+        kvc_q00 = kv_competent_mri_report.get("eval_q00_kivi4_short") or {}
+        kvc_q10 = kv_competent_mri_report.get("eval_q10_ktok_vtok_short") or {}
+        if kvc_q00:
+            unified_passport["kv_competent_q00_kl_nats"] = kvc_q00.get("mean_kl_full_vs_ref_nats")
+        if kvc_q10:
+            unified_passport["kv_competent_q10_kl_nats"] = kvc_q10.get("mean_kl_full_vs_ref_nats")
+    if isinstance(kv_confirm_mri_report, dict) and (kv_confirm_mri_report.get("enabled") or kv_confirm_mri_report.get("instrument") == "kv_confirm_7b_mri"):
+        kvcf_l = kv_confirm_mri_report.get("live_template_b_eval") or {}
+        if kvcf_l:
+            unified_passport["kv_confirm_q10_over_q00_kl_ratio"] = kvcf_l.get("q10_over_q00_kl_ratio")
+    if isinstance(evict_retention_mri_report, dict) and (evict_retention_mri_report.get("enabled") or evict_retention_mri_report.get("instrument") == "evict_retention_mri"):
+        if evict_retention_mri_report.get("cliff_did_kl_nats") is not None:
+            unified_passport["evict_retention_cliff_did_kl_nats"] = evict_retention_mri_report.get("cliff_did_kl_nats")
+    if isinstance(isolated_recent_mri_report, dict) and isolated_recent_mri_report.get("enabled"):
+        if isolated_recent_mri_report.get("H1_plus_B_on_between_dKL") is not None:
+            unified_passport["isolated_recent_H1_plus_B_dKL"] = isolated_recent_mri_report.get("H1_plus_B_on_between_dKL")
+            unified_passport["isolated_recent_H2_minus_Alo_dKL"] = isolated_recent_mri_report.get("H2_minus_Alo_dKL")
+    if isinstance(multilingual_mri_report, dict) and multilingual_mri_report.get("enabled"):
+        ml_f = ((multilingual_mri_report.get("fertility") or {}).get("expansion_ratio_F_vs_EN")) or {}
+        ml_c = multilingual_mri_report.get("live_contrasts") or {}
+        if ml_f:
+            unified_passport["multilingual_fertility_F_RU"] = ml_f.get("RU")
+            unified_passport["multilingual_fertility_F_ZH"] = ml_f.get("ZH")
+        if ml_c:
+            unified_passport["multilingual_H1_ZH_vs_EN_dKL"] = ml_c.get("H1_h2o_ZH_vs_EN_dKL")
+            unified_passport["multilingual_H2_RU_vs_EN_dKL"] = ml_c.get("H2_h2o_RU_vs_EN_dKL")
+
     slim_and_transplant_blueprint = {
         "kv_cache_schedule": {
             "keep_full_horizon_kv_layers": keep_full_kv_layers,
@@ -497,9 +560,41 @@ def synthesize_unified_omri_report(
         q_err = float(quant_mri_report.get("subspace_kl_chain_rule_max_abs_err") or 0.0)
         gates["quant_subspace_chain_rule_pass"] = bool(q_err <= 1e-9)
         gates["quant_zero_restore_drift_pass"] = bool(quant_mri_report.get("zero_weight_restore_drift_verified", False))
+    if isinstance(quant_v2_report, dict) and quant_v2_report.get("enabled"):
+        qv2_err = float(((quant_v2_report.get("shapley_operator_decomposition") or {}).get("shapley_conservation_max_abs_err")) or 0.0)
+        gates["quant_v2_shapley_conservation_pass"] = bool(qv2_err <= 1e-9)
+        gates["quant_v2_zero_restore_drift_pass"] = bool(quant_v2_report.get("zero_weight_restore_drift_verified", True))
+    if isinstance(multiturn_mri_report, dict) and multiturn_mri_report.get("enabled"):
+        mt_err = float(multiturn_mri_report.get("max_subspace_kl_chain_rule_err") or 0.0)
+        gates["multiturn_subspace_chain_rule_pass"] = bool(mt_err <= 1e-9)
+    if isinstance(abstention_mri_report, dict) and abstention_mri_report.get("enabled"):
+        ab_err = float(((abstention_mri_report.get("eval_summary") or {}).get("max_chain_rule_abs_err")) or 0.0)
+        gates["abstention_subspace_chain_rule_pass"] = bool(ab_err <= 1e-9)
+    if isinstance(kv_fracture_mri_report, dict) and kv_fracture_mri_report.get("enabled"):
+        kvf_fl = bool(kv_fracture_mri_report.get("all_eval_facts_flushed", True))
+        kvf_err = float(((kv_fracture_mri_report.get("eval_kivi4_short") or {}).get("max_chain_rule_abs_err")) or 0.0)
+        gates["kv_fracture_flush_and_chain_rule_pass"] = bool(kvf_fl and kvf_err <= 1e-9)
+    if isinstance(kv_competent_mri_report, dict) and (kv_competent_mri_report.get("enabled") or kv_competent_mri_report.get("instrument") == "kv_competent_mri"):
+        kvc_ok = bool(
+            kv_competent_mri_report.get("all_eval_facts_flushed", True)
+            and kv_competent_mri_report.get("k_only_v_bitwise_untouched", True)
+            and kv_competent_mri_report.get("v_only_k_bitwise_untouched", True)
+        )
+        gates["kv_competent_bitwise_isolation_pass"] = kvc_ok
+    if isinstance(kv_confirm_mri_report, dict) and (kv_confirm_mri_report.get("enabled") or kv_confirm_mri_report.get("instrument") == "kv_confirm_7b_mri"):
+        gates["kv_confirm_flush_conservation_pass"] = bool(
+            kv_confirm_mri_report.get("template_b_all_flushed", True)
+            and kv_confirm_mri_report.get("conservation_verified", True)
+        )
+    if isinstance(evict_retention_mri_report, dict) and (evict_retention_mri_report.get("enabled") or evict_retention_mri_report.get("instrument") == "evict_retention_mri"):
+        gates["evict_retention_conservation_pass"] = bool(evict_retention_mri_report.get("conservation_verified", True))
+    if isinstance(isolated_recent_mri_report, dict) and isolated_recent_mri_report.get("enabled"):
+        gates["isolated_recent_conservation_pass"] = bool(isolated_recent_mri_report.get("conservation_verified", True))
+    if isinstance(multilingual_mri_report, dict) and multilingual_mri_report.get("enabled"):
+        gates["multilingual_conservation_pass"] = bool(multilingual_mri_report.get("conservation_verified", True))
     gates["all_gates_passed"] = all(bool(v) for v in gates.values())
 
-    return {
+    out_unified: Dict[str, Any] = {
         "suite_module": "omri_unified_scanner",
         "suite_version": __version__,
         "schema_version": SCHEMA_VERSION,
@@ -520,3 +615,17 @@ def synthesize_unified_omri_report(
         "standalone_omri_layer_report": layer_report,
         "standalone_omri_kv_cache_report": kv_report,
     }
+    for opt_k, opt_v in (
+        ("quant_v2_mri", quant_v2_report),
+        ("multiturn_mri", multiturn_mri_report),
+        ("abstention_mri", abstention_mri_report),
+        ("kv_fracture_mri", kv_fracture_mri_report),
+        ("kv_competent_mri", kv_competent_mri_report),
+        ("kv_confirm_7b_mri", kv_confirm_mri_report),
+        ("evict_retention_mri", evict_retention_mri_report),
+        ("isolated_recent_mri", isolated_recent_mri_report),
+        ("multilingual_mri", multilingual_mri_report),
+    ):
+        if opt_v is not None:
+            out_unified[opt_k] = opt_v
+    return out_unified

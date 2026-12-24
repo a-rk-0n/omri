@@ -1583,6 +1583,20 @@ def evaluate_omri_ci_policy_gate(
         thr_pk = float(eff_pol["min_passkey_full_kv_acc_pct"])
         _record("min_passkey_full_kv_acc_pct", obs_pk >= thr_pk, obs_pk, thr_pk, "8-Key Passkey Full-KV accuracy gate")
 
+    # Optional v1.1.4..v1.2.4 extended instrument thresholds (#9..#18)
+    for pol_k, pass_k, is_min, desc_s in (
+        ("min_abstention_epistemic_auroc", "abstention_epistemic_auroc", True, "Abstention Epistemic AUROC gate"),
+        ("max_abstention_absent_far_pct", "abstention_absent_far_pct", False, "Abstention Absent-Key FAR gate"),
+        ("max_multiturn_stale_dominance_S", "multiturn_long_lag_stale_dominance_S", False, "Multi-Turn Long-Lag Stale Dominance gate"),
+        ("max_kv_competent_q00_kl_nats", "kv_competent_q00_kl_nats", False, "KV-Competent Q00 KIVI KL gate"),
+        ("max_multilingual_h2o_kl_gap_nats", "multilingual_H2_RU_vs_EN_dKL", False, "Multilingual H2O RU-vs-EN KL gap gate"),
+    ):
+        if eff_pol.get(pol_k) is not None and passport.get(pass_k) is not None:
+            obs_v = float(passport[pass_k])
+            thr_v = float(eff_pol[pol_k])
+            ok_v = (obs_v >= thr_v) if is_min else (obs_v <= thr_v)
+            _record(pol_k, ok_v, obs_v, thr_v, desc_s)
+
     # Optional Diff v2 regression checks
     if isinstance(diff_report, dict):
         if bool(eff_pol.get("block_on_silent_long_context_lobotomy", True)):

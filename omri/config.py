@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """
 Unified configuration, provenance metadata, atomic JSON serialization (`allow_nan=False`),
-and raw per-probe `.npz` sidecar writer for OMRI v1.1.2.
+and raw per-probe `.npz` sidecar writer for OMRI v1.2.4.
 """
 
 from __future__ import annotations
@@ -80,6 +80,23 @@ class ScanConfig:
     agent_jsonl: Optional[str] = None
     run_quant_mri: bool = False
     quant_lowbit_scheme: str = "w3_g64"
+    run_quant_v2: bool = False
+    run_multiturn_mri: bool = False
+    multiturn_jsonl: Optional[str] = None
+    run_abstention_mri: bool = False
+    abstention_jsonl: Optional[str] = None
+    run_kv_fracture_mri: bool = False
+    kv_fracture_jsonl: Optional[str] = None
+    run_kv_competent_mri: bool = False
+    kv_competent_jsonl: Optional[str] = None
+    run_kv_confirm_mri: bool = False
+    kv_confirm_jsonl: Optional[str] = None
+    run_evict_retention_mri: bool = False
+    evict_retention_jsonl: Optional[str] = None
+    run_isolated_recent_mri: bool = False
+    isolated_recent_jsonl: Optional[str] = None
+    run_multilingual_mri: bool = False
+    multilingual_jsonl: Optional[str] = None
     ci_policy_json: Optional[str] = None
     batch_size_lmin: int = 8
 
@@ -114,6 +131,14 @@ class ScanConfig:
             "rag_kag_jsonl",
             "cot_jsonl",
             "agent_jsonl",
+            "multiturn_jsonl",
+            "abstention_jsonl",
+            "kv_fracture_jsonl",
+            "kv_competent_jsonl",
+            "kv_confirm_jsonl",
+            "evict_retention_jsonl",
+            "isolated_recent_jsonl",
+            "multilingual_jsonl",
             "ci_policy_json",
         ):
             if d.get(path_key):

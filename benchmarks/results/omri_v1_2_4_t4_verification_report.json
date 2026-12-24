@@ -1,0 +1,62 @@
+{
+  "suite": "OMRI v1.2.4 Clean-Room Tesla T4 Full-Suite Verification (27/27 Tests + All 21 Instrument Modules + PackedInt4 Roundtrip + F1-F6 + SARIF + MCP)",
+  "omri_version": "1.2.4",
+  "schema_version": "1.2.4",
+  "gpu_environment": {
+    "gpu_name": "Tesla T4",
+    "sm_capability": "sm_75",
+    "total_vram_mib": 14913,
+    "torch_version": "2.14.1+cu130",
+    "triton_version": "3.8.0",
+    "orphan_vms_remaining": 0
+  },
+  "unit_test_suite_27_of_27_passed": true,
+  "triton_available": true,
+  "fertility_identity_err": 0.0,
+  "binary_ci_gates": {
+    "zero_snapshot_drift_pass": true,
+    "zero_split_leakage_pass": true,
+    "non_degenerate_eviction_masks_pass": true,
+    "b32_vs_b1_causal_invariance_pass": true,
+    "strict_rfc8259_finite_json_pass": true,
+    "rag_kag_subspace_chain_rule_pass": true,
+    "cot_subspace_chain_rule_pass": true,
+    "agent_subspace_chain_rule_pass": true,
+    "quant_subspace_chain_rule_pass": true,
+    "quant_zero_restore_drift_pass": true,
+    "quant_v2_shapley_conservation_pass": true,
+    "quant_v2_zero_restore_drift_pass": true,
+    "multiturn_subspace_chain_rule_pass": true,
+    "abstention_subspace_chain_rule_pass": true,
+    "kv_fracture_flush_and_chain_rule_pass": true,
+    "kv_competent_bitwise_isolation_pass": true,
+    "kv_confirm_flush_conservation_pass": true,
+    "evict_retention_conservation_pass": true,
+    "isolated_recent_conservation_pass": true,
+    "multilingual_conservation_pass": true,
+    "all_gates_passed": true
+  },
+  "n_binary_ci_gates": 20,
+  "multilingual_live_contrasts": {
+    "H1_h2o_ZH_vs_EN_dKL": 0.29265,
+    "H2_h2o_RU_vs_EN_dKL": -0.042177,
+    "H3_kivi4_RUZH_vs_EN_dKL": -0.100056
+  },
+  "isolated_recent_2x2_dkl": {
+    "H1_plus_B": 10.402259,
+    "H2_minus_Alo": -1.173998
+  },
+  "total_unified_elapsed_sec": 215.46,
+  "live_forensics": {
+    "customs_verdict": "SUSPICIOUS_ANOMALIES",
+    "trust_score": 70.0
+  },
+  "omri_ci_cli_sarif_exit_codes": {
+    "pass_deploy": 0,
+    "block_violation": 2
+  },
+  "mcp_tools_count": 7,
+  "mcp_instruments_count": 21,
+  "timestamp_utc": "2026-12-24T19:32:13Z",
+  "omri_source_bundle_sha256": "2430bea25fc04ea9bf601b2f8cbdc372154fb410de3b3acf2d82fe29ef4bae1a"
+}

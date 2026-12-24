@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-Exact frequentist & distribution-free statistical primitives for OMRI v1.1.2:
+Exact frequentist & distribution-free statistical primitives for OMRI v1.2.4:
   - Exact Binomial Intervals: Wilson Score & Clopper-Pearson (scipy-free exact log-beta inversion),
   - Exact Paired McNemar Two-Sided Test + Newcombe Paired Difference CI,
   - Holm-Bonferroni FWER & Benjamini-Hochberg FDR Multiplicity Controls,

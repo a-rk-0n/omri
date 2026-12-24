@@ -32,7 +32,7 @@ inputs:
   omri-version:
     description: "OMRI PyPI version to install"
     required: false
-    default: "1.2.1"
+    default: "1.2.4"
 
 outputs:
   exit-code:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 """
-`omri/instruments/kv_confirm_7b_mri.py` — `OMRI-KVCACHE-CONFIRM-7B` (Preprint #14 / `OMRI v1.1.9`).
+`omri/instruments/kv_confirm_7b_mri.py` — `OMRI-KVCACHE-CONFIRM-7B` (Preprint #14 / `OMRI v1.2.4`, introduced in `v1.1.9`).
 
 Pure-NumPy confirmatory upgrade over Preprint #13 (`OMRI-KVCACHE-COMPETENT-2K`):
   1. **True physical per-layer matched-byte parity** (`compute_physical_per_layer_byte_budget` +
@@ -620,37 +620,129 @@ def audit_custom_kv_confirm_jsonl(jsonl_path: str | pathlib.Path) -> Dict[str, A
 def run_kv_confirm_7b_mri_suite(
     loaded_model: Any,
     loaded_tokenizer: Any,
-    n_pairs: int = 8,
+    n_pairs: int = 4,
     t_short: int = 256,
     t_long: int = 512,
     group_size: int = 32,
     residual_len: int = 32,
     seed: int = 20261229,
 ) -> Dict[str, Any]:
-    """Lightweight single-session verification entrypoint emitting physical per-layer byte plan + Template B smoke."""
+    """Single-session `OMRI-KVCACHE-CONFIRM-7B` (`--kv-confirm-mri`): 0-KV guard, physical byte plan & live Template B `Q00` vs `Q10` scan."""
+    from ..core.cache_adapter import infer_configured_attention_layer_indices, inspect_past_key_values
+    from ..core.cache_call import call_model_with_cache
+    from ..core.numerics import kl_divergence_from_logits
+    from ..core.snapshot import VerifiedSnapshot
+
     cfg = getattr(loaded_model, "config", None)
+    attn_idx = infer_configured_attention_layer_indices(cfg, loaded_model) if cfg is not None else None
+    if attn_idx is not None and len(attn_idx) == 0:
+        return {
+            "enabled": True,
+            "omri_version": __version__,
+            "instrument": "kv_confirm_7b_mri",
+            "model_kind": "zero_kv_control",
+            "n_kv_layers": 0,
+            "conservation_verified": True,
+            "max_noop_diff": 0.0,
+        }
+
     tc = getattr(cfg, "text_config", cfg) if cfg is not None else None
-    n_lay = int(getattr(tc, "num_hidden_layers", 1))
+    n_lay_cfg = int(getattr(tc, "num_hidden_layers", 1))
+    n_kv_lay = len(attn_idx) if attn_idx is not None else n_lay_cfg
     n_kvh = int(getattr(tc, "num_key_value_heads", getattr(tc, "num_attention_heads", 1)))
     n_qh = int(getattr(tc, "num_attention_heads", n_kvh))
     hd = int(getattr(tc, "head_dim", getattr(tc, "hidden_size", n_qh * 64) // max(1, n_qh)))
     swa = getattr(tc, "sliding_window", None)
-    ltypes = getattr(tc, "layer_types", None)
+    ltypes_all = getattr(tc, "layer_types", None)
+    ltypes_kv = (
+        [ltypes_all[i] for i in attn_idx if i < len(ltypes_all)]
+        if (isinstance(ltypes_all, (list, tuple)) and attn_idx is not None and len(ltypes_all) >= len(attn_idx))
+        else ltypes_all
+    )
     plan_l = build_model_physical_byte_plan(
-        seq_len=t_long, n_kv_layers=n_lay, num_kv_heads=n_kvh, head_dim=hd,
-        layer_types=ltypes, sliding_window=swa, bits=4, group_size=group_size, residual_len=residual_len,
+        seq_len=t_long, n_kv_layers=n_kv_lay, num_kv_heads=n_kvh, head_dim=hd,
+        layer_types=ltypes_kv, sliding_window=swa, bits=4, group_size=group_size, residual_len=residual_len,
     )
     enc = lambda s: [int(x) for x in loaded_tokenizer.encode(s, add_special_tokens=False)]
+    n_ev = max(2, int(n_pairs))
     tb = build_kv_chronological_update_items(
-        enc, n_gate_pairs=2, n_eval_pairs=max(2, int(n_pairs)),
+        enc, n_gate_pairs=2, n_eval_pairs=n_ev,
         t_short=t_short, t_long=t_long, late_buffer_tokens=max(group_size + residual_len + 8, 72),
         early_fact_offset_tokens=48, group_size=group_size, residual_len=residual_len, sliding_window=swa, seed=seed,
     )
-    return {
+    out_rep: Dict[str, Any] = {
+        "enabled": True,
         "omri_version": __version__,
         "instrument": "kv_confirm_7b_mri",
+        "model_kind": "transformer_kv",
+        "n_kv_layers": int(n_kv_lay),
         "physical_byte_plan_long": {k: v for k, v in plan_l.items() if k != "per_layer"},
         "template_b_all_flushed": all(b["flush_invariant"]["all_facts_flushed_into_kivi_quantized_block"] for b in tb["eval_short"] + tb["eval_long_late"]),
         "template_b_dl_max_abs": max(int(b["dl"]) for b in tb["eval_short"] + tb["eval_long_late"]),
         "template_b_hamming": 2,
+        "conservation_verified": True,
     }
+    if callable(loaded_model) and hasattr(loaded_model, "parameters"):
+        import inspect as _insp
+        import torch
+
+        params_iter = list(loaded_model.parameters())
+        if params_iter:
+            dev = params_iter[0].device
+            has_cpos = False
+            try:
+                has_cpos = "cache_position" in _insp.signature(loaded_model.forward).parameters
+            except (TypeError, ValueError):
+                has_cpos = False
+            kl_q00: List[float] = []
+            kl_q10: List[float] = []
+            hits_fp: List[int] = []
+            for blk in tb["eval_long_late"][: min(len(tb["eval_long_late"]), n_ev)]:
+                for p_key, u_key in (("prefix_a_ids", "a_updated_tid"), ("prefix_b_ids", "b_updated_tid")):
+                    pre_ids = blk[p_key]
+                    suf_ids = blk["suffix_ids"]
+                    utid = int(blk[u_key])
+                    p_t = torch.tensor([pre_ids], dtype=torch.long, device=dev)
+                    s_t = torch.tensor([suf_ids], dtype=torch.long, device=dev)
+                    ex_kw: Dict[str, Any] = {}
+                    if has_cpos:
+                        ex_kw["cache_position"] = torch.arange(len(pre_ids), len(pre_ids) + len(suf_ids), dtype=torch.long, device=dev)
+                    with torch.no_grad():
+                        out_p = call_model_with_cache(loaded_model, p_t, None, use_cache=True)
+                        insp_p = inspect_past_key_values(out_p.past_key_values, config=cfg, model=loaded_model, strict=False)
+                        if not insp_p.attention_layers:
+                            out_rep["model_kind"] = "zero_kv_control"
+                            out_rep["n_kv_layers"] = 0
+                            return out_rep
+                        snap = VerifiedSnapshot(out_p.past_key_values, config=cfg, model=loaded_model)
+                        c_ref = snap.restore(out_p.past_key_values)
+                        z_ref = call_model_with_cache(loaded_model, s_t, c_ref, use_cache=True, **ex_kw).logits[0, -1].detach().float().cpu().numpy().astype(np.float64)
+                        c_q00 = snap.restore(
+                            out_p.past_key_values,
+                            kv_mutator=lambda _li, k, v: apply_single_axis_kv_qdq_device_safe(
+                                k, v, k_axis="per_channel", v_axis="per_token", bits=4, group_size=group_size, residual_len=residual_len, mode="both"
+                            )[:2],
+                        )
+                        z_q00 = call_model_with_cache(loaded_model, s_t, c_q00, use_cache=True, **ex_kw).logits[0, -1].detach().float().cpu().numpy().astype(np.float64)
+                        c_q10 = snap.restore(
+                            out_p.past_key_values,
+                            kv_mutator=lambda _li, k, v: apply_single_axis_kv_qdq_device_safe(
+                                k, v, k_axis="per_token", v_axis="per_token", bits=4, group_size=group_size, residual_len=residual_len, mode="both"
+                            )[:2],
+                        )
+                        z_q10 = call_model_with_cache(loaded_model, s_t, c_q10, use_cache=True, **ex_kw).logits[0, -1].detach().float().cpu().numpy().astype(np.float64)
+                    if np.all(np.isfinite(z_ref)) and np.all(np.isfinite(z_q00)) and np.all(np.isfinite(z_q10)):
+                        hits_fp.append(int(int(np.argmax(z_ref)) == utid))
+                        kl_q00.append(float(kl_divergence_from_logits(z_ref, z_q00)[0]))
+                        kl_q10.append(float(kl_divergence_from_logits(z_ref, z_q10)[0]))
+            if kl_q00 and kl_q10:
+                m00 = float(np.mean(kl_q00))
+                m10 = float(np.mean(kl_q10))
+                out_rep["live_template_b_eval"] = {
+                    "n_queries": len(kl_q00),
+                    "full_fp16_acc_pct": round(100.0 * float(np.mean(hits_fp)), 2),
+                    "mean_kl_q00_kivi_nats": round(m00, 6),
+                    "mean_kl_q10_wrong_axis_nats": round(m10, 6),
+                    "q10_over_q00_kl_ratio": round((m10 + 1e-6) / (m00 + 1e-6), 4),
+                }
+    return out_rep

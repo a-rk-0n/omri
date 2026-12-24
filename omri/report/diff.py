@@ -20,7 +20,7 @@ import numpy as np
 
 from .._version import SCHEMA_VERSION, __version__
 from ..config import IncompatibleReportsError
-from ..schema.upcast import upcast_report_to_v113
+from ..schema.upcast import upcast_report_to_v124
 
 
 def compare_unified_omri_reports(
@@ -29,8 +29,8 @@ def compare_unified_omri_reports(
     allow_layer_mismatch: bool = False,
 ) -> Dict[str, Any]:
     """Executes Forensic Diff v2 between two Unified OMRI reports."""
-    bef = upcast_report_to_v113(before_rep)
-    aft = upcast_report_to_v113(after_rep)
+    bef = upcast_report_to_v124(before_rep)
+    aft = upcast_report_to_v124(after_rep)
 
     p_bef = bef.get("unified_physical_passport") or {}
     p_aft = aft.get("unified_physical_passport") or {}
@@ -291,6 +291,32 @@ def compare_unified_omri_reports(
             }
         )
 
+    # 10. Multi-Turn Stale-Echo, Abstention Calibration, KV-Axis Fracture & Multilingual Eviction Regressions (`v1.1.5..v1.2.4`)
+    d_mt_s = _delta("multiturn_long_lag_stale_dominance_S")
+    d_ab_auroc = _delta("abstention_epistemic_auroc")
+    d_ab_far = _delta("abstention_absent_far_pct")
+    d_kvf_s = _delta("kv_fracture_delta_stale_dominance_S")
+    d_kvc_q00 = _delta("kv_competent_q00_kl_nats")
+    d_ml_h1 = _delta("multilingual_H1_ZH_vs_EN_dKL")
+    d_ml_h2 = _delta("multilingual_H2_RU_vs_EN_dKL")
+
+    if d_mt_s is not None and d_mt_s >= 0.75:
+        msg = f"MULTITURN_STALE_ECHO_INFLATION: Long-lag stale dominance S worsened by +{d_mt_s}"
+        alerts.append(msg)
+        structured_findings.append({"code": "MULTITURN_STALE_ECHO_INFLATION", "severity": "MEDIUM", "delta_S": d_mt_s})
+    if (d_ab_auroc is not None and d_ab_auroc <= -0.15) or (d_ab_far is not None and d_ab_far >= 20.0):
+        msg = f"ABSTENTION_CALIBRATION_COLLAPSE: Epistemic AUROC delta={d_ab_auroc}, absent FAR delta={d_ab_far} pp"
+        alerts.append(msg)
+        structured_findings.append({"code": "ABSTENTION_CALIBRATION_COLLAPSE", "severity": "HIGH", "delta_auroc": d_ab_auroc, "delta_far_pp": d_ab_far})
+    if (d_kvf_s is not None and d_kvf_s >= 0.50) or (d_kvc_q00 is not None and d_kvc_q00 >= 0.35):
+        msg = f"KV_CACHE_QUANT_FRACTURE_SPIKE: KV fracture delta_S={d_kvf_s}, Q00 KIVI KL delta={d_kvc_q00} nats"
+        alerts.append(msg)
+        structured_findings.append({"code": "KV_CACHE_QUANT_FRACTURE_SPIKE", "severity": "HIGH", "delta_kv_S": d_kvf_s, "delta_q00_kl": d_kvc_q00})
+    if (d_ml_h1 is not None and d_ml_h1 >= 1.0) or (d_ml_h2 is not None and d_ml_h2 >= 1.0):
+        msg = f"MULTILINGUAL_EVICTION_REGRESSION: H2O cross-lingual KL gap shifted (ZH-EN={d_ml_h1}, RU-EN={d_ml_h2} nats)"
+        alerts.append(msg)
+        structured_findings.append({"code": "MULTILINGUAL_EVICTION_REGRESSION", "severity": "MEDIUM", "delta_zh_en": d_ml_h1, "delta_ru_en": d_ml_h2})
+
     return {
         "suite_module": "omri_unified_diff",
         "suite_version": __version__,
@@ -325,6 +351,13 @@ def compare_unified_omri_reports(
             "quant_omri_top25_mixed_acc_pct": d_q_acc,
             "quant_nf4_2hop12_acc_pct": d_q_nf4,
             "quant_omri_top25_target_fracture_kl_nats": d_q_kl,
+            "multiturn_long_lag_stale_dominance_S": d_mt_s,
+            "abstention_epistemic_auroc": d_ab_auroc,
+            "abstention_absent_far_pct": d_ab_far,
+            "kv_fracture_delta_stale_dominance_S": d_kvf_s,
+            "kv_competent_q00_kl_nats": d_kvc_q00,
+            "multilingual_H1_ZH_vs_EN_dKL": d_ml_h1,
+            "multilingual_H2_RU_vs_EN_dKL": d_ml_h2,
         },
         "per_layer_drifts": layer_drifts,
     }

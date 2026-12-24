@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-High-precision FP32/FP64 numerical primitives for OMRI v1.1.2:
+High-precision FP32/FP64 numerical primitives for OMRI v1.2.4:
   - Deterministic PRNG & CUDA setup (zero interpreter global-flag mutations at import time),
   - FP64 spectral rank calculation with scale-relative singular-value cutoff (`rel_eps * s2_max`),
   - Exact FP64 log-softmax KL divergence with strict `isfinite` guards.

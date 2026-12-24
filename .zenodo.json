@@ -1,8 +1,8 @@
 {
-  "title": "OMRI (Open LLM MRI) v1.2.3 & Preprint #18 (OMRI-MULTILINGUAL): Cross-Lingual KV-Cache Eviction, Tokenizer-Fertility Decomposition & Exploratory Script-Associated Attention-Rank Differences on sm_75",
+  "title": "OMRI (Open LLM MRI) v1.2.4 & Preprint #18 v2 (OMRI-MULTILINGUAL): 21-Module Mechanistic MRI Suite, Cross-Lingual KV-Cache Eviction & Non-ASCII Tokenizer-Verified Fertility Decomposition on sm_75",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "publication_date": "2026-12-24",
   "creators": [
     {
@@ -10,5 +10,5 @@
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "v1.2.3 archival release of OMRI (54 Python modules + Rust CLI) with self-deposited Preprint #18 (OMRI-MULTILINGUAL: 19 models on 100% homogeneous Colab Tesla T4 sm_75, pip_freeze unique hashes=1, in-situ profiler=18/18, 0 transformer offload). Verified 26/26 unit tests."
+  "description": "v1.2.4 archival release of OMRI (54 Python modules, 21 instrument modules + Rust CLI) with Preprint #18 v2 (OMRI-MULTILINGUAL: 19 models on 100% homogeneous Colab Tesla T4 sm_75 with verified 5-language non-ASCII tokenizer integrity, shared pip_freeze hashes=1, in-situ profiler=18/18, 0 transformer offload) and full #9-#18 live single-session integration. Verified 27/27 canonical unit tests."
 }

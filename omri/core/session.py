@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-`ModelSession`: Single-load VRAM lifecycle manager for OMRI v1.1.2 (`B09–B12, B27, B38, B42`).
+`ModelSession`: Single-load VRAM lifecycle manager for OMRI v1.2.4 (`B09–B12, B27, B38, B42`).
 
 Key Engineering Guarantees:
   1. Loads `(model, tokenizer, config)` ONCE into GPU VRAM and shares the live instance across

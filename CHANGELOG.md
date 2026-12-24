@@ -1,7 +1,24 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4`).
+
+---
+
+## [`1.2.4`] — 2026-12-24
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending mint (previous `v1.2.3`: [`10.5281/zenodo.25592679`](https://doi.org/10.5281/zenodo.25592679))
+
+### Fixed & Upgraded (End-to-End `v0.1.0–v1.2.4` Suite Audit & Preprint #18 `v2` Recalculation — `54` Python Modules)
+- **Multilingual Non-ASCII Tokenizer Integrity Guard & `deepseek_7b` Recalculation (Preprint #18 `v2`):**
+  - Added `verify_multilingual_tokenizer_integrity` in `omri/instruments/multilingual_mri.py` (checking 5-language `EN/RU/ZH/DE/FR` non-ASCII/diacritic encode non-stripping and decode roundtrip before running cross-lingual evaluations) and fixed `build_native_script_control_items` `eff_d_off` clamping under tight `target_len`.
+  - Detected and eliminated silent non-ASCII stripping in `transformers 5.20.2` `LlamaTokenizerFast` on ByteLevel BPE `deepseek-ai/deepseek-llm-7b-chat` by falling back to `tokenizers.Tokenizer.from_file(tokenizer.json)` (`0` pip changes, preserving the exact shared `pip_freeze_sha256` across all `19` Colab `Tesla T4 sm_75` shards) and recalculated Preprint #18 (`OMRI-MULTILINGUAL` `v2`).
+- **Live Single-Session Execution Across All `21` Instrument Modules (`#9–#18` Integration):**
+  - Upgraded `run_quant_v2_mri_suite` (live 2-player Shapley `seq_mixer` vs `channel_mixer` operator decomposition with `max_restore_drift == 0.0`, greedy FP16 budget selector, and `gold - rival` margin/hazard/ECE-10), `run_kv_confirm_7b_mri_suite` (live 2-stage Template B `Q00` vs `Q10` suffix KL), `run_evict_retention_mri_suite` (`_reduce_attention_tensor_to_1d_h2o` supporting both 4D `[1, H, T, T]` and 3D `[B*H, T, T]` `BLOOM` tensors + live `h2o_50` vs `h2o_75` cliff `DiD`), `run_isolated_recent_mri_suite` (live `eager` H2O scores + 4-arm `A00/A10/A01/A11` disjoint `2x2` suffix KL), and `run_multilingual_mri_suite` (live 5-language `h2o`/`streaming`/`kivi_int4` KL & retention tomography), plus `0-KV` SSM (`Mamba-2`) guards across all attention-based suites.
+- **Unified Synthesis, `Diff v2`, `HTML5 Atlas`, `CLI`, `MCP` & `crates.io` Fixes:**
+  - Integrated `#9–#18` sub-reports into `ScanConfig` (`to_public_dict()` path sanitization), `synthesize_unified_omri_report` (`unified_physical_passport` + `binary_ci_gates`), `Diff v2` regression detectors (`MULTITURN_STALE_ECHO_INFLATION`, `ABSTENTION_CALIBRATION_COLLAPSE`, `KV_CACHE_QUANT_FRACTURE_SPIKE`, `MULTILINGUAL_EVICTION_REGRESSION`), `HTML5 Atlas` Section 8, `--quant-v2` CLI flag, `--mode merge`, `evaluate_omri_ci_policy_gate`, and `omri_version_info` (`21` instruments + `"arkon_pure_o1"` in `omri_compile_transplant_plan`).
+  - Fixed `crates.io` `open-llm-mri` binary/lib collision (`[lib] name = "open_llm_mri"`, `[[bin]] name = "open-llm-mri"`, eliminating collision when co-installed with `omri`).
+- **Upcaster & Canonical Test Suite (`27/27 OK` / `75/75` Full Repo):** Promoted `upcast_report_to_v124` to primary upcaster (retaining `v123..v106` aliases) and added `test_27_v1_2_4_audit_fixes_full_integration`.
 
 ---
 
