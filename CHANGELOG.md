@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.2.4`] — 2026-12-24
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending mint (previous `v1.2.3`: [`10.5281/zenodo.25592679`](https://doi.org/10.5281/zenodo.25592679))
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25613752`](https://doi.org/10.5281/zenodo.25613752) (`v1.2.4` minted & HTTP-200 verified; previous `v1.2.3`: [`10.5281/zenodo.25592679`](https://doi.org/10.5281/zenodo.25592679); standalone Preprint #18 `v2`: [`10.5281/zenodo.25613791`](https://doi.org/10.5281/zenodo.25613791))
 
 ### Fixed & Upgraded (End-to-End `v0.1.0–v1.2.4` Suite Audit & Preprint #18 `v2` Recalculation — `54` Python Modules)
 - **Multilingual Non-ASCII Tokenizer Integrity Guard & `deepseek_7b` Recalculation (Preprint #18 `v2`):**
