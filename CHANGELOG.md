@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.2.3`] — 2026-12-24
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending mint (previous `v1.2.2`: [`10.5281/zenodo.25584617`](https://doi.org/10.5281/zenodo.25584617))
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25592679`](https://doi.org/10.5281/zenodo.25592679) (`v1.2.3` minted & HTTP-200 verified; previous `v1.2.2`: [`10.5281/zenodo.25584617`](https://doi.org/10.5281/zenodo.25584617))
 
 ### Added (Preprint #18: `OMRI-MULTILINGUAL` — `54` Python Modules)
 - **`omri/instruments/multilingual_mri.py` (`--multilingual-mri`, `--multilingual-jsonl`):** Cross-lingual (`EN/RU/ZH/DE/FR`) KV-cache eviction, `KIVI-INT4` quantization, and tokenizer-fertility tomography separating: (a) **Regime A** token-matched conditional geometry (`T=1536, K=502 [32.68%: S=4, R=249, A=249], d_mid in {550, 650, 820} > 498` + `inside_rec d=100`), (b) **Regime B** parallel semantic corpus (`B1` fixed `K=round(0.33*T_EN)` vs `B2` proportional `K=round(0.33*T_L)`), and (c) mandatory **`EN_len_matched`** control yielding `Phi_total(L) = Lambda_len(L) + R_B(L)`. In-situ verified non-lexical ASCII single-token codes after `": "` across all 5 languages (+ secondary native-script multi-token teacher-forced `ΔNLL`), per-layer `fact_span` & `value_token` overlap + H2O rank telemetry, and clean two-sided per-contrast `Holm(3)`.
