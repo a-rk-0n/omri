@@ -1,42 +1,43 @@
-# `OMRI` (`Open LLM MRI`) v1.2.6 — Full 23-Module Mechanistic LLM MRI (`Preprints #1–#20`), `OMRI-EVICT-POLICY-X-SCRIPT`, `OMRI-SCRIPT-SALIENT-2X2`, Forensics, Auto-Slim, Transplant, Atlas, SARIF CI Gate & MCP Suite
+# `OMRI` (`Open LLM MRI`) v1.2.7 — Full 24-Module Mechanistic LLM MRI (`Preprints #1–#21`), `OMRI-PERHEAD-AND-SPAN-KV`, `OMRI-EVICT-POLICY-X-SCRIPT`, Forensics, Auto-Slim, Transplant, Atlas, SARIF CI Gate & MCP Suite
 
 [![CI](https://github.com/a-rk-on/omri/actions/workflows/ci.yml/badge.svg)](https://github.com/a-rk-on/omri/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.2.6-blue)](https://pypi.org/project/omri/1.2.6/)
-[![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.2.6-orange)](https://crates.io/crates/omri)
+[![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.2.7-blue)](https://pypi.org/project/omri/1.2.7/)
+[![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.2.7-orange)](https://crates.io/crates/omri)
 [![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25625989.svg)](https://doi.org/10.5281/zenodo.25625989)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 
 > **`Science ≈ Result(Criticism) | Honesty, Reproducibility, Openness`**  
-> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25625989`](https://doi.org/10.5281/zenodo.25625989) (`v1.2.6`)
+> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25625989`](https://doi.org/10.5281/zenodo.25625989) (`v1.2.6` pinned; `v1.2.7` minting)
 
 ---
 
-## What's New in `OMRI v1.2.6` (`56` Python Modules, `23` Instrument Modules, `22` Binary CI Gates, `29/29` Canonical Tests)
+## What's New in `OMRI v1.2.7` (`57` Python Modules, `24` Instrument Modules, `23` Binary CI Gates, `30/30` Canonical Tests)
 
-- **`OMRI-EVICT-POLICY-X-SCRIPT` (Preprint #20 — `omri.instruments.evict_policy_x_script_mri`, `--evict-policy-x-script-mri`, `--evict-policy-x-script-jsonl`):**
-  - Matched-budget `K=502` (`S=4, R=249, A=249`, identical `U=[4, 1287)`, uncompacted RoPE `position_ids`) eviction policy family × script-switch salience crossover across **`7` live-decoded policies** (`h2o_502`, `h2o_w32_502`, `snapkv_w32_502`, `tova_502`, `keyl2_min_502`, `keyl2_max_502`, `streaming_502` [`D_retain === 0.0` floor]) + **`4` zero-decode multi-window sweeps** (`W in {8, 64}`).
-  - Exact ordered algebraic telescoping (`D(snapkv_w32 - h2o) == [D(h2o_w32 - h2o)] + [D(snapkv_w32 - h2o_w32)]`, `max |err| <= 1e-12`), window-disjoint `inside_rec` (`96` queries/model, `64 < d_rec < 249`), and prerequisite `4`-policy Hook-vs-Native `eager` audit across `20` zero-offload Colab `Tesla T4 (sm_75)` models (`1` shared `pip_freeze_sha256`, `19/19` in-situ `torch.profiler`).
-- **Full Suite Integration:** `22` binary CI gates (`evict_policy_x_script_conservation_pass`), `Diff v2` (`EVICT_POLICY_SCRIPT_SENSITIVITY_DRIFT`), `HTML5 Atlas` (`#9–#20`), `OMRI-CI` (`max_evict_policy_snapkv_h2o_dret_abs`), `MCP` (`7` tools, `23` instruments), and `upcast_report_to_v126`.
+- **`OMRI-PERHEAD-AND-SPAN-KV` (Preprint #21 — `omri.instruments.perhead_span_kv_mri`, `--perhead-span-kv-mri`, `--perhead-span-kv-jsonl`):**
+  - Matched-byte `[1, H_kv, 502, D]` (`0` extra VRAM bytes, `S=4, R=249, A=249`, uncompacted post-RoPE rotation angles) native GQA/MHA per-KV-head vs. shared-layer granularity (`MQA H_kv=1` bit-exact `0.0` physical identity control) across `6` scored policies (`h2o_502`, `h2o_w32_502`, `snapkv_w32_avg5_502`, `snapkv_w32_max5_502`, `tova_502`, `keyl2_min_502`) + `streaming_502`.
+  - Matched-center `2×3` fact-span width (`w=1` isolated spike vs. contiguous `w=5` non-homoglyph code span, `dL == 0`, `Hamming == 1/5`, `Hamming_window(W=64) == 0`) × 1D pooling (`k=1` unpooled, `k=5 avg_pool1d`, `k=5 max_pool1d` with `-inf` pad parity), zero-heuristic `10`-arm Hook-vs-Native `eager` audit, and tautology-free downstream `FP64 KL_full` `Holm(3)` across `20` zero-offload Colab `Tesla T4 (sm_75)` models (`1` shared `pip_freeze_sha256`, `19/19` in-situ `torch.profiler`).
+- **Full Suite Integration:** `23` binary CI gates (`perhead_span_kv_conservation_pass`), `Diff v2` (`PERHEAD_SPAN_KV_EVICTION_DRIFT`), `HTML5 Atlas` (`#9–#21`), `OMRI-CI` (`max_perhead_vs_shared_snapkv_dkl_nats`), `MCP` (`7` tools, `24` instruments), and `upcast_report_to_v127`.
 
 ---
 
 ## Quickstart (`pip`, `cargo` & `MCP`)
 
 ```bash
-pip install "omri[scan]==1.2.6"
-omri --model Qwen/Qwen3-4B --dtype float16 --evict-policy-x-script-mri --out mri.json --out-html atlas.html
-cargo install omri --version "=1.2.6"
+pip install "omri[scan]==1.2.7"
+omri --model Qwen/Qwen3-4B --dtype float16 --perhead-span-kv-mri --out mri.json --out-html atlas.html
+cargo install omri --version "=1.2.7"
 ```
 
 ---
 
-## Standalone CERN Zenodo Preprint DOIs (`#1 – #20`, `CC-BY-4.0`)
+## Standalone CERN Zenodo Preprint DOIs (`#1 – #21`, `CC-BY-4.0`)
 
-> **Publication Status Disclosure:** All twenty papers below are **self-deposited scientific preprints** (`CC-BY-4.0` manuscripts/datasets, `Apache-2.0` software); they have **not** undergone external academic journal or conference peer review.
+> **Publication Status Disclosure:** All twenty-one papers below are **self-deposited scientific preprints** (`CC-BY-4.0` manuscripts/datasets, `Apache-2.0` software); they have **not** undergone external academic journal or conference peer review.
 
 | # | Code | Preprint DOI |
 | :---: | :--- | :---: |
-| **20** | `OMRI-EVICT-POLICY-X-SCRIPT` (`v1.2.6`) | [`10.5281/zenodo.25626007`](https://doi.org/10.5281/zenodo.25626007) (Concept [`10.5281/zenodo.25626006`](https://doi.org/10.5281/zenodo.25626006)) |
+| **21** | `OMRI-PERHEAD-AND-SPAN-KV` (`v1.2.7`) | Minting Preprint #21 (`v1.2.7`) |
+| **20** | `OMRI-EVICT-POLICY-X-SCRIPT (`v1.2.6`)` | [`10.5281/zenodo.25626007`](https://doi.org/10.5281/zenodo.25626007) |
 | **19** | `OMRI-SCRIPT-SALIENT-2X2 (`v1.2.5`)` | [`10.5281/zenodo.25618457`](https://doi.org/10.5281/zenodo.25618457) |
 | **18** | `OMRI-MULTILINGUAL (`v1.2.4/v2`)` | [`10.5281/zenodo.25613791`](https://doi.org/10.5281/zenodo.25613791) |
 | **17** | `OMRI-ISOLATED-RECENT-SWEEP (`v1.2.2`)` | [`10.5281/zenodo.25584636`](https://doi.org/10.5281/zenodo.25584636) |

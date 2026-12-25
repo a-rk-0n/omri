@@ -16,7 +16,7 @@ import pathlib
 from typing import Any, Dict, List, Optional
 
 from .._version import __version__
-from ..schema.upcast import upcast_report_to_v125
+from ..schema.upcast import upcast_report_to_v127
 
 
 def _esc(val: Any) -> str:
@@ -500,11 +500,19 @@ def _svg_extended_instruments_section(rep: Dict[str, Any]) -> str:
             f"H2 KeyL2Min-H2O D_ret = <code>{_esc(epc.get('H2_delta_retain_keyl2min_minus_h2o'))}</code> &middot; "
             f"H3 inside_rec SnapKV-H2O D_KL = <code>{_esc(epc.get('H3_delta_kl_inside_rec_snapkv_minus_h2o'))}</code></td></tr>"
         )
+    ps = rep.get("perhead_span_kv_mri")
+    if isinstance(ps, dict) and ps.get("enabled"):
+        psc = ps.get("perhead_span_contrasts") or {}
+        rows.append(
+            f"<tr><td><b>#21 OMRI-PERHEAD-AND-SPAN-KV</b></td><td>H1 PerHead-Shared dKL = <code>{_esc(psc.get('H1_kl_perhead_minus_shared_snapkv_w32'))}</code> &middot; "
+            f"H2 Span5xAvg5 dKL = <code>{_esc(psc.get('H2_kl_span5_vs_w1_x_avg5_vs_k1_perhead'))}</code> &middot; "
+            f"H3 Max5-Avg5 dKL = <code>{_esc(psc.get('H3_kl_max5_minus_avg5_w1_perhead'))}</code></td></tr>"
+        )
     if not rows:
         return ""
     return (
         "  <section>\n"
-        "    <h2>8. Extended Mechanistic Tomography Instruments (#9–#20)</h2>\n"
+        "    <h2>8. Extended Mechanistic Tomography Instruments (#9–#21)</h2>\n"
         "    <table><thead><tr><th>Instrument</th><th>Measured Summary</th></tr></thead><tbody>"
         + "".join(rows)
         + "</tbody></table>\n  </section>\n"
@@ -516,7 +524,7 @@ def render_html_atlas(
     out_html_path: Optional[str | pathlib.Path] = None,
 ) -> str:
     """Renders a self-contained offline HTML5 + inline SVG MRI Atlas and optionally writes it atomically."""
-    rep = upcast_report_to_v125(report)
+    rep = upcast_report_to_v127(report)
     # Support both unified reports and standalone Layer or KV reports
     if "unified_physical_passport" in rep:
         passport = rep["unified_physical_passport"] or {}

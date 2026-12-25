@@ -1,0 +1,22 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs,amsmath,amssymb,geometry}
+\geometry{margin=18mm}
+\title{OMRI Preprint \#21 (OMRI-PERHEAD-AND-SPAN-KV): Matched-Byte ([1, H\_kv, 502, D]) Per-KV-Head vs.\ Shared-Layer Granularity and 2x3 Fact-Span Width x 1D Pooling Tomography on Tesla T4 (sm\_75)}
+\author{Mike Mantush (ORCID 0009-0004-8539-6661), Arkon Research}
+\date{2026-12-25 (Self-Deposited Preprint, Non-Peer-Reviewed)}
+\begin{document}
+\maketitle
+\begin{abstract}
+We introduce omri.instruments.perhead\_span\_kv\_mri (OMRI v1.2.7, 57 Python modules, 24 instruments, 23 binary CI gates) and evaluate 20 open-weight models (16 primary + 4 controls) on homogeneous Colab Tesla T4 (sm\_75) containers (torch 2.14.1+cu130, triton 3.8.0, transformers 5.20.2, 1 shared pip\_freeze\_sha256, 0 parameter offload, 19/19 profiled in situ) at matched byte capacity [1, H\_kv, 502, D] (0 extra bytes between per\_kv\_head and shared\_layer, S=4, R=249, A=249). On prespecified EN x RU Holm(3) (downstream FP64 KL\_full, 1/3 confirmatory rejections): H1 (PerHead - Shared SnapKV\_w32 KL, G=10 RoPE H\_kv>1) mean=+2.929327 nats (p\_Holm3=0.005859, tier=CONFIRMATORY\_GE8); H2 (Span5 vs w1 x Avg5 vs k1 KL, G=0 strict G2\_w5) empty panel (0/16 passed 8-cell >=24/32; tier=DOWNGRADED\_DESCRIPTIVE\_LT8\_LINEAGES, conservative slot retained in Holm(3)); H3 (Max5 - Avg5 w=1 KL, G=11 G1\_w1) mean=+0.144150 nats (p\_Holm3=0.449219, tier=CONFIRMATORY\_GE8). MQA (gemma1\_2b, H\_kv=1) max |d\_logit| = 0.0. Prespec SHA-256: 3334943373916dc3. Empirical SHA-256: c5b26f529b190092. Self-deposited preprint; not peer-reviewed.
+\end{abstract}
+\section{Prespecified EN x RU Holm(3) Summary}
+\begin{tabular}{lccccccl}\toprule
+Hypothesis & $G_j$ & Mean & Median & pos/neg/tie & $p_{\text{raw}}$ & $p_{\text{Holm}(3)}$ & Tier \\\midrule
+H1 PerHead - Shared KL (SnapKV w=1) & 10 & +2.929327 & +2.742905 & 10/0/0 & 0.001953 & 0.005859 & CONFIRMATORY\_GE8 \\
+H2 Span5 vs w1 x Avg5 vs k1 KL & 0 & — & — & 0/0/0 & — & 1.000000 & DOWNGRADED\_DESCRIPTIVE\_LT8\_LINEAGES \\
+H3 Max5 - Avg5 KL (PerHead w=1) & 11 & +0.144150 & +0.163310 & 9/2/0 & 0.224609 & 0.449219 & CONFIRMATORY\_GE8 \\
+\bottomrule\end{tabular}
+\section{Exact Provenance}
+\noindent See Markdown manuscript and archived empirical JSON (\texttt{omri\_paper21\_perhead\_span\_empirical.json}) for Tables 1--7, Appendices A--B, full \texttt{pip freeze}, 10-arm Hook-vs-Eager audit metrics, and in-situ CUDA kernel traces.
+\end{document}

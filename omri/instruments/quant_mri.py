@@ -1592,6 +1592,7 @@ def evaluate_omri_ci_policy_gate(
         ("max_multilingual_h2o_kl_gap_nats", "multilingual_H2_RU_vs_EN_dKL", False, "Multilingual H2O RU-vs-EN KL gap gate"),
         ("min_script_salient_hook_jaccard", "script_salient_hook_eager_jaccard", True, "Script-Salient Hook-vs-Eager H2O keep-set Jaccard gate"),
         ("max_evict_policy_snapkv_h2o_dret_abs", "evict_policy_H1_snapkv_minus_h2o_Dret", False, "Policy x Script SnapKV-H2O D_ret delta gate"),
+        ("max_perhead_vs_shared_snapkv_dkl_nats", "perhead_span_H1_perhead_minus_shared_dKL", False, "Per-KV-Head vs Shared-Layer SnapKV KL delta gate"),
     ):
         if eff_pol.get(pol_k) is not None and passport.get(pass_k) is not None:
             obs_v = abs(float(passport[pass_k])) if pol_k.endswith("_abs") else float(passport[pass_k])

@@ -1,0 +1,165 @@
+{
+  "protocol_id": "OMRI_PAPER21_PERHEAD_AND_SPAN_KV_V127",
+  "omri_version": "1.2.7",
+  "preprint_number": 21,
+  "timestamp_utc_locked": "2026-12-25T10:40:24Z",
+  "registration_status": "LOCAL_SHA_PINNED_PRE_GPU_FORWARD_NOT_OSF",
+  "design_consilium_file": "omri_paper21_design_consilium.json",
+  "design_consilium_sha256": "1a80bcf4a2ed083f3b5e34eb0ae3449e379d397905a187e1e855a490e26c2f02",
+  "design_consilium_vote": "9/9 OK (9-0 unanimous Variant A: JOINT-PERHEAD-AND-SPAN5-2X3)",
+  "reused_outcome_blind_census_file": "omri_paper19_tokenizer_census.json",
+  "reused_outcome_blind_census_sha256": "e56d9c8c437a3b0660b179a0b21564b6792042798aad2da68d825d47665a9d73",
+  "parent_preprint_20_doi": "10.5281/zenodo.25626007",
+  "parent_preprint_20_sw_doi": "10.5281/zenodo.25625989",
+  "parent_preprint_20_prespec_sha256": "dac2b223f5acc42fd2ff763995c2994e075fa8f37452de72fa5ff2a19e3f2048",
+  "hardware_contract": {
+    "provider": "colab_1xt4",
+    "gpu": "Tesla T4 (sm_75)",
+    "vram_gib": 14.56,
+    "precision": "FP16",
+    "max_transformer_layers_offloaded": 0,
+    "max_model_parameter_bytes_offloaded": 0,
+    "transformers_pinned": "5.20.2",
+    "unique_pip_freeze_sha256_required": 1,
+    "in_situ_torch_profiler_required": true
+  },
+  "experimental_design": {
+    "primary_script_pair": "EN_x_RU",
+    "secondary_script_pair_outside_holm": "EN_x_ZH (overlapping checkpoint panel, Block 1 per-KV-head vs shared-layer replication)",
+    "prefix_len_T": 1536,
+    "keep_budget_K_tokens_per_kv_head": 502,
+    "physical_kv_tensor_shape": "[1, H_kv, 502, D] (0 extra VRAM bytes between shared_layer and per_kv_head)",
+    "protected_set_uniform_across_scored_policies": {
+      "sink_keep_S": 4,
+      "recent_keep_R": 249,
+      "scored_middle_A": 249,
+      "candidate_pool_U": "[4, 1287) (1283 tokens)"
+    },
+    "position_ids": "original_uncompacted_post_rope_keys_with_suffix_position_ids_from_1536",
+    "tie_breaking": "deterministic_lexicographic_score_then_ascending_original_index",
+    "snapkv_obs_window_W": 32,
+    "snapkv_pool_kernel_k": 5,
+    "block1_perhead_vs_shared_w1": {
+      "n_pairs_per_cell": 12,
+      "n_queries_per_cell": 24,
+      "n_queries_per_model_4cell": 96,
+      "d_mid_offsets": [
+        550,
+        650,
+        820
+      ],
+      "granularities": [
+        "shared_layer",
+        "per_kv_head"
+      ],
+      "policies_decoded_live": [
+        "full_fp16",
+        "h2o_502",
+        "h2o_w32_502",
+        "snapkv_w32_avg5_502",
+        "snapkv_w32_max5_502",
+        "tova_502",
+        "keyl2_min_502",
+        "streaming_502"
+      ],
+      "mqa_identity_control": "unsloth/gemma-2b-it (H_kv == 1): assert bit-exact keep_indices, Jaccard == 1.0, max |logits_perhead - logits_shared| == 0.0 (excluded from H1 non-MQA mean as structural zero)",
+      "alibi_positional_control": "bigscience/bloomz-3b (MHA_ALiBi): uses compacted slot-index slopes 0..501 in HuggingFace BLOOM; excluded from primary RoPE H1 non-MQA mean and reported in include_alibi_bloomz & drop_alibi sensitivities"
+    },
+    "block2_span5_vs_w1_x_pooling_perhead": {
+      "n_pairs_per_cell": 12,
+      "n_queries_per_cell_per_width": 24,
+      "n_queries_per_model_both_widths": 192,
+      "d_mid_offsets": [
+        550,
+        650,
+        820
+      ],
+      "span_widths": [
+        1,
+        5
+      ],
+      "pooling_operators_under_per_kv_head_w32": [
+        "k1",
+        "avg5",
+        "max5"
+      ],
+      "shared_layer_anchor_decoded": [
+        "shared_layer__avg5"
+      ],
+      "in_situ_contiguity_assertions": [
+        "dL == 0 (prefix_len == 1536 across w=1 and w=5)",
+        "identical center position p_center, query_ids, and center gold_tid across w=1 and w=5",
+        "cross-script Hamming == 1 at [p_center] for w=1 and Hamming == 5 at [p_center-2..p_center+2] for w=5",
+        "Hamming_window(W=64) == 0 across scripts AND across w=1 vs w=5"
+      ]
+    },
+    "zero_heuristic_perhead_hook_vs_eager_audit": {
+      "n_audit_prompts_per_model": 8,
+      "removed_v126_heuristic": "Removed param_gib >= 9.5 -> eager_h1 proxy; unmodified HuggingFace eager runs first on all 6B-7B models via want_kv=False + immediate out_list[w_pos]=None cleanup (and per-layer CPU-streamed KV cache if eager is selected for want_kv=True)",
+      "oom_fallback_rule": "eager_h1 reserved strictly for caught torch.OutOfMemoryError with logged exception",
+      "policies_audited_both_granularities": [
+        "h2o_502",
+        "h2o_w32_502",
+        "snapkv_w32_avg5_502",
+        "snapkv_w32_max5_502",
+        "tova_502"
+      ],
+      "certification_rule": "ALL 10 (granularity x policy) attention arms satisfy mean_keep_set_jaccard >= 0.99 AND mean_kl_eager_vs_hook <= 1e-3 nats; otherwise auto-switch to native eager (or FP32-attn audit on FP16 softmax overflow)"
+    }
+  },
+  "competence_gates_immutable": {
+    "G1_w1_gate": "disjoint 128-query full_fp16 w=1 gate (32 queries/cell, seed 20270107): all 4 EN x RU cells finite AND exact next-token accuracy >= 24/32 (75.0%) in ALL 4 cells",
+    "G2_w5_gate": "disjoint 256-query full_fp16 Block-2 gate (32 queries/cell x 2 widths w in {1, 5}, seed 20270121): all 8 (cell x width) strata finite AND exact center-slot accuracy >= 24/32 (75.0%) in ALL 4 w=1 cells AND ALL 4 w=5 cells",
+    "min_confirmatory_lineages_G": 8,
+    "downgrade_rule": "Per-hypothesis automatic fail-closed downgrade: if G_j < 8 -> DOWNGRADED_DESCRIPTIVE_LT8_LINEAGES (no confirmatory rejection)"
+  },
+  "primary_holm3_family_EN_x_RU": {
+    "alpha": 0.05,
+    "primary_endpoint_metric": "teacher-forced full-vocabulary FP64 D_KL(P_full || Q_arm) in nats (no epsilon; eliminates MaxPool 5-slot footprint retention tautology)",
+    "unit_of_inference": "independent passing lineage (equal weight per passing lineage; shape-clustered sensitivity G_shape reported alongside)",
+    "primary_test": "exact 2^G two-sided paired sign-flip permutation test on |mean(s * delta)|",
+    "descriptive_companions": [
+      "Bonferroni(3)",
+      "exact Wilcoxon signed-rank",
+      "10000 BCa 95% CI (family_id-sorted, PCG64 seed=20261231)"
+    ],
+    "hypotheses": {
+      "H1_kl_perhead_minus_shared_snapkv_w32": "mean_4cell[KL_full(per_kv_head, snapkv_w32_avg5, w=1) - KL_full(shared_layer, snapkv_w32_avg5, w=1)] across G1_w1-passing RoPE non-MQA (H_kv > 1) primary lineages",
+      "H2_kl_span5_vs_w1_x_avg5_vs_k1_perhead": "mean_4cell[(KL_full(w=5, avg5) - KL_full(w=5, k=1)) - (KL_full(w=1, avg5) - KL_full(w=1, k=1))] under native per_kv_head across G2_w5 jointly-passing primary lineages",
+      "H3_kl_max5_minus_avg5_w1_perhead": "mean_4cell[KL_full(per_kv_head, snapkv_w32_max5, w=1) - KL_full(per_kv_head, snapkv_w32_avg5, w=1)] across G1_w1-passing primary lineages"
+    }
+  },
+  "exploratory_sensitivities_outside_holm": [
+    "retain_frac_kvh (m_kept / H_kv), any_head_retained, all_heads_retained, flank_kept_count_mean_kvh, plateau_tie_count_mean_kvh, and head_diversity_pairwise_jaccard_mid across all policies",
+    "2x2 script-switch crossover D_retain and D_KL under per_kv_head vs shared_layer and max5 vs avg5 vs k1",
+    "pool-free H1 sensitivity: KL_full(per_kv_head, h2o_w32_k1) - KL_full(shared_layer, h2o_w32_k1) and H2O_502 / TOVA_502 / KeyL2Min_502 head-granularity contrasts",
+    "MQA H_kv=1 bit-exact 0.0 difference verification on gemma1_2b + include_mqa_and_alibi_all_G1 sensitivity",
+    "ALiBi bloomz_3b compacted-slope vs true-position ALiBi sensitivity",
+    "all_finite_primary (n=16), relaxed_20_of_32_w5, collapse_identical_shapes (G_shape), drop_nemotron4_4b, only_hook_certified, only_native_eager_certified, LOLO drop-one",
+    "secondary EN x ZH overlapping-cohort Block-1 per-KV-head vs shared-layer replication"
+  ],
+  "cohort_20_models": [
+    "Qwen/Qwen3-4B",
+    "unsloth/Llama-3.2-3B-Instruct",
+    "HuggingFaceTB/SmolLM3-3B",
+    "nvidia/Nemotron-Mini-4B-Instruct",
+    "microsoft/Phi-4-mini-instruct",
+    "ibm-granite/granite-3.3-2b-instruct",
+    "tiiuae/Falcon3-3B-Instruct",
+    "01-ai/Yi-1.5-6B-Chat",
+    "h2oai/h2o-danube3-4b-chat",
+    "unsloth/mistral-7b-instruct-v0.3",
+    "deepseek-ai/deepseek-llm-7b-chat",
+    "bigscience/bloomz-3b",
+    "allenai/OLMo-2-0425-1B-Instruct",
+    "stabilityai/stablelm-zephyr-3b",
+    "sbintuitions/sarashina2.2-3b-instruct-v0.1",
+    "unsloth/gemma-2b-it",
+    "unsloth/gemma-2-2b-it",
+    "bigcode/starcoder2-3b",
+    "unsloth/gemma-3-4b-it",
+    "AntonV/mamba2-2.7b-hf"
+  ],
+  "llm_as_a_judge": false,
+  "publication_status_disclosure": "Self-deposited CERN Zenodo scientific preprint (NOT peer-reviewed by an academic journal or conference); local SHA-pinned prespec (NOT OSF)."
+}

@@ -303,6 +303,8 @@ def compare_unified_omri_reports(
     d_ss_kl = _delta("script_salient_D_kl_h2o")
     d_ep_h1 = _delta("evict_policy_H1_snapkv_minus_h2o_Dret")
     d_ep_h2 = _delta("evict_policy_H2_keyl2min_minus_h2o_Dret")
+    d_ps_h1 = _delta("perhead_span_H1_perhead_minus_shared_dKL")
+    d_ps_h3 = _delta("perhead_span_H3_max5_minus_avg5_dKL")
 
     if d_mt_s is not None and d_mt_s >= 0.75:
         msg = f"MULTITURN_STALE_ECHO_INFLATION: Long-lag stale dominance S worsened by +{d_mt_s}"
@@ -328,6 +330,10 @@ def compare_unified_omri_reports(
         msg = f"EVICT_POLICY_SCRIPT_SENSITIVITY_DRIFT: SnapKV-H2O Dret delta={d_ep_h1}, KeyL2Min-H2O Dret delta={d_ep_h2}"
         alerts.append(msg)
         structured_findings.append({"code": "EVICT_POLICY_SCRIPT_SENSITIVITY_DRIFT", "severity": "MEDIUM", "delta_snapkv": d_ep_h1, "delta_keyl2": d_ep_h2})
+    if (d_ps_h1 is not None and d_ps_h1 >= 0.25) or (d_ps_h3 is not None and d_ps_h3 >= 0.25):
+        msg = f"PERHEAD_SPAN_KV_EVICTION_DRIFT: PerHead-Shared dKL shift={d_ps_h1}, Max5-Avg5 dKL shift={d_ps_h3} nats"
+        alerts.append(msg)
+        structured_findings.append({"code": "PERHEAD_SPAN_KV_EVICTION_DRIFT", "severity": "MEDIUM", "delta_perhead_kl": d_ps_h1, "delta_max5_kl": d_ps_h3})
 
     return {
         "suite_module": "omri_unified_diff",
@@ -374,6 +380,8 @@ def compare_unified_omri_reports(
             "script_salient_D_kl_h2o": d_ss_kl,
             "evict_policy_H1_snapkv_minus_h2o_Dret": d_ep_h1,
             "evict_policy_H2_keyl2min_minus_h2o_Dret": d_ep_h2,
+            "perhead_span_H1_perhead_minus_shared_dKL": d_ps_h1,
+            "perhead_span_H3_max5_minus_avg5_dKL": d_ps_h3,
         },
         "per_layer_drifts": layer_drifts,
     }

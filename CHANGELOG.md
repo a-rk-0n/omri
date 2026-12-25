@@ -1,7 +1,22 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7`).
+
+---
+
+## [`1.2.7`] — 2026-12-25
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) (previous `v1.2.6`: [`10.5281/zenodo.25625989`](https://doi.org/10.5281/zenodo.25625989); previous Preprint #20: [`10.5281/zenodo.25626007`](https://doi.org/10.5281/zenodo.25626007))
+
+### Added (Preprint #21: `OMRI-PERHEAD-AND-SPAN-KV` — `57` Python Modules, `24` Instrument Modules)
+- **`omri/instruments/perhead_span_kv_mri.py` (`--perhead-span-kv-mri`, `--perhead-span-kv-jsonl`):** Matched-byte (`[1, H_kv, 502, D]`, `0` extra VRAM bytes, uncompacted post-RoPE rotation angles) native GQA/MHA per-KV-head vs. shared-layer granularity & `2x3` fact-span width (`w=1` isolated spike vs. contiguous `w=5` non-homoglyph code span) × 1D pooling (`k=1` unpooled, `k=5 avg_pool1d`, `k=5 max_pool1d`) KV-cache eviction tomography accompanying self-deposited **Preprint #21 (`OMRI-PERHEAD-AND-SPAN-KV`)**:
+  - Native per-KV-head selection (`compute_perhead_or_shared_keep_and_telemetry`, `slice_per_kv_head_kv_tensors`) with `MQA (H_kv == 1)` bit-exact `0.0` physical identity verification (`verify_mqa_perhead_shared_identity`);
+  - Exact `F.max_pool1d` parity (`max_pool1d_pad_neginf_np` with `-inf` boundary padding) + in-situ verified contiguous `w=5` vs. matched-center `w=1` `2x2` evaluation bank (`verify_contiguous_span5_pools`, `build_span5_vs_w1_matched_2x2_items`, asserting `dL == 0`, `Hamming == 1/5`, and `Hamming_window(W=64) == 0`);
+  - Zero-heuristic unmodified HuggingFace `eager` per-KV-head `[H_kv, T]` & shared `[T]` fidelity audit (`compute_perhead_hook_vs_eager_fidelity`, removing `#20`'s `param_gib >= 9.5` `eager_h1` proxy and reserving `eager_h1` strictly for real `OutOfMemoryError`);
+  - Clean non-overlapping two-sided `Holm(3)` on downstream `FP64 KL(P_full || Q)` (`analyze_perhead_span_kv_holm3`: `H1_kl_perhead_minus_shared_snapkv_w32`, `H2_kl_span5_vs_w1_x_avg5_vs_k1_perhead`, `H3_kl_max5_minus_avg5_w1_perhead`).
+- **Full Suite Integration (`23` Binary CI Gates, `Diff v2`, `HTML5 Atlas #9–#21`, `MCP 24 Instruments`, `30/30` Canonical Tests):**
+  - Integrated `perhead_span_kv_mri` across `ScanConfig`, `cli.py`, `fuse.py` (`perhead_span_kv_conservation_pass`), `diff.py` (`PERHEAD_SPAN_KV_EVICTION_DRIFT`), `atlas.py` (`#9–#21`), `quant_mri.py` (`max_perhead_vs_shared_snapkv_dkl_nats`), `mcp_server.py` (`24` instruments), `upcast_report_to_v127`, and `test_30_v1_2_7_perhead_span_kv_and_maxpool`.
 
 ---
 
