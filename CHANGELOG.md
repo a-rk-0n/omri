@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.2.7`] — 2026-12-25
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) (previous `v1.2.6`: [`10.5281/zenodo.25625989`](https://doi.org/10.5281/zenodo.25625989); previous Preprint #20: [`10.5281/zenodo.25626007`](https://doi.org/10.5281/zenodo.25626007))
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25635676`](https://doi.org/10.5281/zenodo.25635676) (standalone Preprint #21: [`10.5281/zenodo.25635691`](https://doi.org/10.5281/zenodo.25635691); previous `v1.2.6`: [`10.5281/zenodo.25625989`](https://doi.org/10.5281/zenodo.25625989))
 
 ### Added (Preprint #21: `OMRI-PERHEAD-AND-SPAN-KV` — `57` Python Modules, `24` Instrument Modules)
 - **`omri/instruments/perhead_span_kv_mri.py` (`--perhead-span-kv-mri`, `--perhead-span-kv-jsonl`):** Matched-byte (`[1, H_kv, 502, D]`, `0` extra VRAM bytes, uncompacted post-RoPE rotation angles) native GQA/MHA per-KV-head vs. shared-layer granularity & `2x3` fact-span width (`w=1` isolated spike vs. contiguous `w=5` non-homoglyph code span) × 1D pooling (`k=1` unpooled, `k=5 avg_pool1d`, `k=5 max_pool1d`) KV-cache eviction tomography accompanying self-deposited **Preprint #21 (`OMRI-PERHEAD-AND-SPAN-KV`)**:
