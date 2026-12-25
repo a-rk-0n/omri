@@ -1,45 +1,46 @@
-# `OMRI` (`Open LLM MRI`) v1.2.4 — Full 21-Module Mechanistic LLM MRI (`Preprints #1–#18`), `OMRI-MULTILINGUAL` (`v2`), `OMRI-ISOLATED-RECENT-SWEEP`, `KVCACHE-PACKED-INT4`, Forensics, Auto-Slim, Transplant, Honest Atlas, SARIF CI Gate & MCP Suite
+# `OMRI` (`Open LLM MRI`) v1.2.5 — Full 22-Module Mechanistic LLM MRI (`Preprints #1–#19`), `OMRI-SCRIPT-SALIENT-2X2`, `OMRI-MULTILINGUAL` (`v2`), `OMRI-ISOLATED-RECENT-SWEEP`, `KVCACHE-PACKED-INT4`, Forensics, Auto-Slim, Transplant, Honest Atlas, SARIF CI Gate & MCP Suite
 
 [![CI](https://github.com/a-rk-on/omri/actions/workflows/ci.yml/badge.svg)](https://github.com/a-rk-on/omri/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.2.4-blue)](https://pypi.org/project/omri/1.2.4/)
-[![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.2.4-orange)](https://crates.io/crates/omri)
+[![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.2.5-blue)](https://pypi.org/project/omri/1.2.5/)
+[![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.2.5-orange)](https://crates.io/crates/omri)
 [![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25613752.svg)](https://doi.org/10.5281/zenodo.25613752)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 
 > **`Science ≈ Result(Criticism) | Honesty, Reproducibility, Openness`**  
-> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25613752`](https://doi.org/10.5281/zenodo.25613752) (`v1.2.4`)
+> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25613752`](https://doi.org/10.5281/zenodo.25613752) (`v1.2.4` pinned; `v1.2.5` Zenodo DOI minting)
 
 ---
 
-## What's New in `OMRI v1.2.4` (`54` Python Modules, `21` Instrument Modules, Pure `NumPy` Core)
+## What's New in `OMRI v1.2.5` (`55` Python Modules, `22` Instrument Modules, `21` Binary CI Gates, Pure `NumPy` Core)
 
-- **End-to-End Suite Audit & `OMRI-MULTILINGUAL` (`v2`, Preprint #18) Non-ASCII Tokenizer Integrity Recalculation:**
-  - Added `verify_multilingual_tokenizer_integrity` in `omri.instruments.multilingual_mri` (verifying 5-language `EN/RU/ZH/DE/FR` non-ASCII non-stripping & decode roundtrip) and recalculated `deepseek-ai/deepseek-llm-7b-chat` via pre-installed Rust `tokenizers.Tokenizer.from_file(tokenizer.json)` after detecting silent non-ASCII stripping in `transformers 5.20.2` `LlamaTokenizerFast` (`19` models on a **100% homogeneous Colab `Tesla T4 (sm_75)` fleet**, `1` shared `pip_freeze_sha256`, `18/18` in-situ `torch.profiler` traces, `0` transformer layers offloaded, `n=15` across all 5 languages in native-script controls, Regime B identity `max err = 4.441e-16`).
-- **Live Single-Session Execution Across All `21` Modules (`#1–#18` Unified):**
-  - Full live single-session scans in `run_quant_v2_mri_suite` (`--quant-v2` 2-player Shapley operator decomposition with `0.0` restore drift), `run_kv_confirm_7b_mri_suite`, `run_evict_retention_mri_suite` (3D `BLOOM` + 4D attention reduction), `run_isolated_recent_mri_suite` (4-arm disjoint `2x2`), and `run_multilingual_mri_suite`, integrated end-to-end into `ScanConfig`, `synthesize_unified_omri_report`, `Diff v2`, `HTML5 Atlas` Section 8, `evaluate_omri_ci_policy_gate`, and `stdio MCP` (`7` tools, `21` instruments).
-  - Fixed `crates.io` `open-llm-mri` binary/lib co-installation collision (`open_llm_mri` lib + `open-llm-mri` bin).
-- **Canonical Test Suite (`27/27 OK` / `75/75` Full Repo):** adds `test_27_v1_2_4_audit_fixes_full_integration` + `upcast_report_to_v124` (retaining `v123..v106` aliases).
+- **`OMRI-SCRIPT-SALIENT-2X2` (Preprint #19 — `omri.instruments.script_salient_mri`, `--script-salient-mri`, `--script-salient-jsonl`):**
+  - Resolves both open methodological gaps from Preprint #18: (1) visually non-homoglyph newline-isolated `n_tok == 1` pools (`LATIN_NON_HOMOGLYPH`, `CYRILLIC_NON_HOMOGLYPH`, `CJK_NON_HOMOGLYPH`, excluding 22 of 52 ASCII letters: 13 uppercase incl. Ukrainian/Belarusian `І` + 9 lowercase) with balanced 4-shot `[Lat_0, Nat_0, Lat_1, Nat_1]` ICL headers enforcing **exact cross-script `Hamming == 1` and `dL == 0`** within each context (`EN × RU` primary + `EN × ZH` overlapping-cohort secondary replication, 10/13 lineages), and (2) prerequisite non-inferential **Hook (`Q`-blocked `FP32`) vs Native `eager` H2O keep-set fidelity audit** across `18` finite KV models (`GQA`, `MHA`, `MQA`, `MHA_ALiBi`, `GQA_Softcap_SWA`, `GQA_SWA`) with automatic native-`eager`/`eager_h1` fallback.
+  - Evaluated across **`20` open-weight models** (`16` distinct primary full-KV lineages + `4` controls) on a **100% zero-offload single-provider Colab `Tesla T4 (sm_75)` fleet** (`1` shared `pip_freeze_sha256`, `0` transformer layers & `0` bytes offloaded to CPU, `19/19` in-situ `torch.profiler` traces), testing `H1_D_retain_h2o502`, `H2_D_kl_h2o502`, and `H3_D_kl_packed_int4` (real bit-packed `uint8` `PackedInt4LayerState`) alongside item-level OLS `context × (embed_l2_norm, key_proj_l0_norm, token_id_rank_norm)` residualization and shared L2-norm overlap matching.
+- **Full Suite Integration & Canonical Test Suite (`28/28 OK` / `77/77` Full Repo):**
+  - Integrated `script_salient_mri` across `ScanConfig`, `synthesize_unified_omri_report` (`21` binary CI gates), `Diff v2` (`SCRIPT_SALIENT_EVICTION_DRIFT`), `HTML5 Atlas` Section 8 (`#9–#19`), `evaluate_omri_ci_policy_gate` (`min_script_salient_hook_jaccard`), and `stdio MCP` (`7` tools, `22` instruments).
+  - Promoted `upcast_report_to_v125` (retaining `v124..v106` aliases) and added `test_28_v1_2_5_script_salient_2x2_and_hook_fidelity`.
 
 ---
 
 ## Quickstart (`pip`, `cargo`, `GitHub Action` & `MCP`)
 
 ```bash
-pip install "omri[scan]==1.2.4"
-omri --model Qwen/Qwen3-4B --dtype float16 --quant-v2 --multilingual-mri --out mri.json --out-html atlas.html
+pip install "omri[scan]==1.2.5"
+omri --model Qwen/Qwen3-4B --dtype float16 --quant-v2 --multilingual-mri --script-salient-mri --out mri.json --out-html atlas.html
 omri --mode check --after-json mri.json --policy examples/ci_policy_example.json --format sarif --out gate.sarif
-cargo install omri --version "=1.2.4"
+cargo install omri --version "=1.2.5"
 ```
 
 ---
 
-## Standalone CERN Zenodo Preprint DOIs (`#1 – #18`, `CC-BY-4.0`)
+## Standalone CERN Zenodo Preprint DOIs (`#1 – #19`, `CC-BY-4.0`)
 
-> **Publication Status Disclosure:** All eighteen papers below are **self-deposited scientific preprints** (`CC-BY-4.0` manuscripts/datasets, `Apache-2.0` software) audited by multi-model adversarial LLM Consilium rounds and reproducible binary CI gates; they have **not** undergone external academic journal or conference peer review.
+> **Publication Status Disclosure:** All nineteen papers below are **self-deposited scientific preprints** (`CC-BY-4.0` manuscripts/datasets, `Apache-2.0` software) audited by multi-model adversarial LLM Consilium rounds and reproducible binary CI gates; they have **not** undergone external academic journal or conference peer review.
 
 | # | Code | Preprint DOI | Software Archive DOI |
 | :---: | :--- | :---: | :---: |
-| **18** | `OMRI-MULTILINGUAL` (`v1.2.4` / `v2`) | [`10.5281/zenodo.25613791`](https://doi.org/10.5281/zenodo.25613791) (Concept [`10.5281/zenodo.25592761`](https://doi.org/10.5281/zenodo.25592761)) | [`10.5281/zenodo.25613752`](https://doi.org/10.5281/zenodo.25613752) |
+| **19** | `OMRI-SCRIPT-SALIENT-2X2` (`v1.2.5`) | Minting standalone Preprint #19 (`v1.2.5`) | [`10.5281/zenodo.25613752`](https://doi.org/10.5281/zenodo.25613752) |
+| **18** | `OMRI-MULTILINGUAL` (`v1.2.4` / `v2`) | [`10.5281/zenodo.25613791`](https://doi.org/10.5281/zenodo.25613791) | [`10.5281/zenodo.25613752`](https://doi.org/10.5281/zenodo.25613752) |
 | **17** | `OMRI-ISOLATED-RECENT-SWEEP` (`v1.2.2`) | [`10.5281/zenodo.25584636`](https://doi.org/10.5281/zenodo.25584636) | [`10.5281/zenodo.25584617`](https://doi.org/10.5281/zenodo.25584617) |
 | **16** | `OMRI-KVCACHE-PACKED-INT4` (`v1.2.1`) | [`10.5281/zenodo.25575563`](https://doi.org/10.5281/zenodo.25575563) | [`10.5281/zenodo.25572410`](https://doi.org/10.5281/zenodo.25572410) |
 | **15** | `OMRI-EVICT-RETENTION-LOG` (`v1.2.0`) | [`10.5281/zenodo.25577490`](https://doi.org/10.5281/zenodo.25577490) | [`10.5281/zenodo.25550992`](https://doi.org/10.5281/zenodo.25550992) |
@@ -58,4 +59,4 @@ cargo install omri --version "=1.2.4"
 | **2** | `OMRI-KV` (`v1.0.5`) | [`10.5281/zenodo.25321394`](https://doi.org/10.5281/zenodo.25321394) | [`10.5281/zenodo.25320885`](https://doi.org/10.5281/zenodo.25320885) |
 | **1** | `Layer MRI` (`v1.0.5`) | [`10.5281/zenodo.25321036`](https://doi.org/10.5281/zenodo.25321036) | [`10.5281/zenodo.25320885`](https://doi.org/10.5281/zenodo.25320885) |
 
-Released `2026-12-24 UTC` by **Mike Mantush** ([ORCID `0009-0004-8539-6661`](https://orcid.org/0009-0004-8539-6661)), **Arkon Research**.
+Released `2026-12-25 UTC` by **Mike Mantush** ([ORCID `0009-0004-8539-6661`](https://orcid.org/0009-0004-8539-6661)), **Arkon Research**.

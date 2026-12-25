@@ -1,0 +1,152 @@
+{
+  "prespec_id": "OMRI_PAPER19_SCRIPT_SALIENT_2X2_V125",
+  "omri_version": "1.2.5",
+  "schema_version": "1.2.5",
+  "locked_at_utc": "2026-12-24T21:55:00Z",
+  "design_consilium_file": "results/sprint3_live/omri_paper19_design_consilium.json",
+  "design_consilium_summary": "9/9 OK, 8-1 landslide vote for Candidate A (OMRI-SCRIPT-SALIENT-2X2: Gemini 3 Flash, GPT-OSS-120B, Claude Sonnet 5, Gemini 4 Hydrogen, Grok 4.7, GPT-6.3 Astra, Claude Opus 5.5, Gemma 4 31B voted A; Claude Sonnet 5.5 voted C). All mandatory Astra + Opus 5.5 + Hydrogen + Grok 4.7 revisions adopted verbatim: outcome-blind tokenizer & byte census before prespec, visually non-homoglyph newline-isolated n_tok==1 pools, balanced 2-Latin + 2-Non-Latin 4-shot ICL header yielding cross-script Hamming==1 and dL==0 within each context, prerequisite non-inferential Hook-vs-Native eager H2O fidelity audit outside Holm(3), EN x RU frozen as primary Holm(3) cohort with EN x ZH as independent secondary replication outside Holm(3), 4-cell >=24/32 full_fp16 competence gate, 3 non-overlapping Holm(3) channels (H1 binary H2O value survival, H2 H2O FP64 KL_full, H3 real bit-packed uint8 PackedInt4LayerState FP64 KL_full), and per-token embed_l2_norm / key_proj_l0_norm / token_id_rank_norm OLS & norm-matched sensitivity.",
+  "tokenizer_census_file": "results/sprint3_live/omri_paper19_tokenizer_census.json",
+  "governance": "LOCAL_INTERNAL_SHA_PINNED_NOT_EXTERNAL_OSF_REGISTRY",
+  "publication_status": "SELF_DEPOSITED_NON_PEER_REVIEWED_PREPRINT_CERN_ZENODO",
+  "hardware_baseline": {
+    "provider": "100% single-provider headless Google Colab Tesla T4 (sm_75, 14912 MiB VRAM)",
+    "dtype_primary": "float16 (native sm_75 Tensor Cores; explicit isfinite check on EVERY query)",
+    "transformers_version_pinned": "5.20.2",
+    "shared_environment_rule": "STRICT 1 shared pip_freeze_sha256 across ALL 20 shards (zero per-model pip installs)",
+    "offload_policy": "STRICT 0 transformer decoder layers AND 0 bytes offloaded to CPU across ALL 20 models (100% cuda:0 resident; layer-wise observer wraps native eager without 32-layer [1,H,T,T] VRAM accumulation)",
+    "mandatory_shard_provenance": [
+      "pip_freeze_full",
+      "pip_freeze_sha256",
+      "torch_version",
+      "torch_cuda_version",
+      "triton_version",
+      "transformers_version",
+      "nvidia_smi_csv",
+      "gpu_uuid",
+      "hf_device_map_unique",
+      "n_transformer_layers_offloaded",
+      "embed_head_on_cpu",
+      "peak_vram_allocated_mib",
+      "attn_implementation_used",
+      "in_situ_torch_profiler_prefill_and_decode_kernels"
+    ]
+  },
+  "prerequisite_hook_vs_eager_audit": {
+    "role": "NON_INFERENTIAL_PREREQUISITE_INSTRUMENT_AUDIT_OUTSIDE_HOLM3",
+    "n_audit_prompts_per_model": 8,
+    "prompt_balance": "4 EN (2 Lat1 + 2 Cyr1) + 4 RU (2 Lat1 + 2 Cyr1) at T=1536, K=502 (S=4, R=249, A=249), d_mid in {550, 650}",
+    "architectures_stratified": [
+      "GQA",
+      "MHA",
+      "MQA",
+      "MHA_ALiBi",
+      "GQA_Softcap_SWA",
+      "GQA_SWA"
+    ],
+    "metrics_logged": [
+      "max_abs_score_diff",
+      "rel_l1_score_diff",
+      "keep_set_jaccard_502",
+      "value_tok_survival_agreement",
+      "boundary_margin_eager",
+      "kl_eager_vs_hook_h2o502_nats",
+      "audit_abs_diff_D_retain_hook_vs_eager",
+      "audit_abs_diff_D_kl_hook_vs_eager"
+    ],
+    "fallback_rule": "If any lineage exhibits mean keep_set_jaccard_502 < 0.99 or mean kl_eager_vs_hook_h2o502_nats > 1e-3, log explicitly and execute its main 2x2 H2O evaluation via native eager scoring (never silently pool incompatible hooks)."
+  },
+  "crossover_2x2_design": {
+    "primary_script_pair": "EN_x_RU (English Latin context/values x Russian Cyrillic context/values)",
+    "secondary_replication_outside_holm3": "EN_x_ZH (English Latin context/values x Chinese CJK context/values)",
+    "non_homoglyph_pool_constraint": "All Latin/Cyrillic visual homoglyphs (A,B,C,E,H,I,K,M,O,P,T,X,Y,a,c,e,o,p,x,y) excluded a priori; newline-isolated delimiter ':\\n' + val + '\\n' verified IN SITU on full rendered strings across BOTH contexts (no left merge, no right merge, identical suffix token IDs, identical single token ID across contexts, lossless decode without U+FFFD or byte-fallback <0x..>, SHA-256 pool verification hash logged)",
+    "balanced_4shot_icl_header": "2 Latin + 2 Non-Latin demos in alternating order [Lat_d0, Nat_d0, Lat_d1, Nat_d1] on distinct demo keys BETA-1..EPSILON-4 (demo symbols strictly excluded from target pools; header, distractors, fact frame, and query suffix are 100% identical across value scripts within each context C, yielding cross-script Hamming==1 and dL==0!)",
+    "min_target_symbols_per_script": 12,
+    "max_paired_symbols_used": 16,
+    "T_tok": 1536,
+    "K_keep": 502,
+    "retention_pct": 32.68,
+    "budget_split": {
+      "sink": 4,
+      "recent": 249,
+      "attn_selected": 249
+    },
+    "d_mid_offsets": [
+      550,
+      650,
+      820
+    ],
+    "d_inside_rec_control": 100,
+    "pairs_mid_per_cell": 12,
+    "queries_mid_per_cell": 24,
+    "total_mid_queries_per_script_pair": 96,
+    "pairs_rec_per_cell": 3,
+    "queries_rec_per_cell": 6,
+    "total_rec_queries_per_script_pair": 24,
+    "arms_evaluated": [
+      "full_fp16",
+      "h2o_502",
+      "streaming_502",
+      "packed_int4_uint8_kivi_g32_r32"
+    ],
+    "packed_int4_spec": "Real bit-packed uint8 (2x4-bit nibbles/byte) PackedInt4LayerState (per-channel K / per-token V, g=32, res=32, t_quant=1504, r_keep=32, Triton/eager unpack, deduplicated untyped_storage physical byte ratio verified in situ, flushed-fact invariant asserted)",
+    "estimand_definition": "D_Y = 0.5 * ([Y(EN, NonLat1) - Y(EN, Lat1)] + [Y(NonLatCtx, Lat1) - Y(NonLatCtx, NonLat1)]) = mean(Y_switch=1) - mean(Y_switch=0); interaction DiD_Y = 2 * D_Y reported alongside. Cancels additive context-language difficulty and static token-identity priors/norms/frequencies; interpreted strictly as bidirectional script-switch crossover contrast (not pure script causality independent of multiplicative context x familiarity interactions)."
+  },
+  "competence_gate": {
+    "disjoint_seed": 20270107,
+    "disjoint_pairs_per_cell": 16,
+    "disjoint_queries_per_cell": 32,
+    "total_gate_queries_per_script_pair": 128,
+    "metric": "full_fp16 exact next-token top-1 accuracy ONLY (evaluated strictly BEFORE any eviction or quantization arm)",
+    "inclusion_rule": "Lineage m enters confirmatory EN x RU Holm(3) iff non_homoglyph n_tok==1 target pools have >=12 symbols per script, 0 layers/bytes offloaded, 100% finite FP16 logits, AND full_fp16 top-1 accuracy >= 24/32 (75.0%) in EVERY ONE of the 4 cells ((EN,Lat1), (EN,Cyr1), (RU,Lat1), (RU,Cyr1)). Same 4-cell >=24/32 rule governs secondary EN x ZH replication.",
+    "min_confirmatory_G": 8,
+    "auto_downgrade_label": "DOWNGRADED_DESCRIPTIVE_LT8_LINEAGES",
+    "relaxed_mean60_sensitivity_outside_holm": "Secondary sensitivity check admitting lineages with 4-cell mean full_fp16 accuracy >= 60.0% reported strictly outside Holm(3)"
+  },
+  "primary_holm3": {
+    "cohort_arm": "EN_x_RU mid_evict (d in {550, 650, 820})",
+    "alpha": 0.05,
+    "sidedness": "two-sided exact 2^G magnitude-weighted permutation sign-flip test of the lineage-level mean D_Y (identical p-value for DiD_Y = 2 * D_Y)",
+    "bonferroni_alongside": true,
+    "wilcoxon_and_bca10k_alongside": "exact paired Wilcoxon signed-rank + 10,000-resample BCa 95% CI (PCG64 seed=20261231, family_id-sorted, descriptive companion)",
+    "tests": {
+      "H1_D_retain_h2o502": "Bidirectional crossover D_ret of mean per-layer binary target value-token survival fraction inside h2o_502 (eviction selection channel; H2O normalized rank and prefix-only post-value attention salience kept descriptive outside Holm(3) to avoid thresholded-rank redundancy)",
+      "H2_D_kl_h2o502": "Bidirectional crossover D_KL of raw FP64 D_KL(P_full || Q_h2o502) in nats over full vocabulary (no epsilon) at the answer position (downstream eviction consequence channel)",
+      "H3_D_kl_packed_int4": "Bidirectional crossover D_KL of raw FP64 D_KL(P_full || Q_packed_int4) in nats over full vocabulary (no epsilon) under real bit-packed uint8 PackedInt4LayerState with 0 eviction (orthogonal quantization noise salience channel)"
+    }
+  },
+  "covariates_and_secondary_analyses_outside_holm3": [
+    "Per-token embed_l2_norm ||E[tid]||_2, Layer-0 key_proj_l0_norm ||W_K^(0) LN_0(E[tid])||_2, and normalized vocab rank token_id_rank_norm = tid / vocab_size",
+    "Within-lineage item-level OLS covariate-residualized D_Y_adj controlling for additive AND multiplicative context x (embed_l2_norm, key_proj_l0_norm, token_id_rank_norm) interactions",
+    "Overlapping L2-norm quantile-matched sub-pool D_Y_norm_matched sensitivity",
+    "Prefix-only post-value attention salience D_attn_post (excluding retrieval query) and H2O normalized rank D_rank_norm",
+    "streaming_502 negative-control crossover (100% mid-fact eviction) and inside_rec (d=100, 100% recent-window retention) negative control",
+    "Independent EN x ZH (Latin x CJK) 2x2 crossover replication",
+    "Forward (Delta_EN) vs reverse (Delta_NonLat) directional script-switch decomposition"
+  ],
+  "cohort": {
+    "primary_full_kv_16": [
+      {"model_id": "Qwen/Qwen3-4B", "family_id": "qwen3_4b", "arch_tag": "GQA", "kvh": 8, "hd": 128, "L": 36, "fp16_gib": 7.49},
+      {"model_id": "unsloth/Llama-3.2-3B-Instruct", "family_id": "llama32_3b", "arch_tag": "GQA", "kvh": 8, "hd": 128, "L": 28, "fp16_gib": 5.98},
+      {"model_id": "HuggingFaceTB/SmolLM3-3B", "family_id": "smollm3_3b", "arch_tag": "GQA", "kvh": 4, "hd": 128, "L": 36, "fp16_gib": 5.73},
+      {"model_id": "nvidia/Nemotron-Mini-4B-Instruct", "family_id": "nemotron4_4b", "arch_tag": "GQA", "kvh": 8, "hd": 128, "L": 32, "fp16_gib": 7.81},
+      {"model_id": "microsoft/Phi-4-mini-instruct", "family_id": "phi4_mini", "arch_tag": "GQA", "kvh": 8, "hd": 128, "L": 32, "fp16_gib": 7.15},
+      {"model_id": "ibm-granite/granite-3.3-2b-instruct", "family_id": "granite33_2b", "arch_tag": "GQA", "kvh": 8, "hd": 64, "L": 40, "fp16_gib": 4.72},
+      {"model_id": "tiiuae/Falcon3-3B-Instruct", "family_id": "falcon3_3b", "arch_tag": "GQA", "kvh": 4, "hd": 256, "L": 22, "fp16_gib": 6.01},
+      {"model_id": "01-ai/Yi-1.5-6B-Chat", "family_id": "yi15_6b", "arch_tag": "GQA", "kvh": 4, "hd": 128, "L": 32, "fp16_gib": 11.29},
+      {"model_id": "h2oai/h2o-danube3-4b-chat", "family_id": "danube3_4b", "arch_tag": "GQA", "kvh": 8, "hd": 120, "L": 24, "fp16_gib": 7.38},
+      {"model_id": "unsloth/mistral-7b-instruct-v0.3", "family_id": "mistral_7b", "arch_tag": "GQA", "kvh": 8, "hd": 128, "L": 32, "fp16_gib": 13.50},
+      {"model_id": "deepseek-ai/deepseek-llm-7b-chat", "family_id": "deepseek_7b", "arch_tag": "MHA", "kvh": 32, "hd": 128, "L": 30, "fp16_gib": 12.87},
+      {"model_id": "bigscience/bloomz-3b", "family_id": "bloomz_3b", "arch_tag": "MHA_ALiBi", "kvh": 32, "hd": 80, "L": 30, "fp16_gib": 5.59},
+      {"model_id": "allenai/OLMo-2-0425-1B-Instruct", "family_id": "olmo2_1b", "arch_tag": "MHA", "kvh": 16, "hd": 128, "L": 16, "fp16_gib": 2.77},
+      {"model_id": "stabilityai/stablelm-zephyr-3b", "family_id": "stablelm3_3b", "arch_tag": "MHA", "kvh": 32, "hd": 80, "L": 32, "fp16_gib": 5.21, "note": "cjk_EN_ZH=5 < 12 in census -> pre-excluded from EN x ZH"},
+      {"model_id": "sbintuitions/sarashina2.2-3b-instruct-v0.1", "family_id": "sarashina22_3b", "arch_tag": "GQA", "kvh": 8, "hd": 160, "L": 32, "fp16_gib": 6.25},
+      {"model_id": "unsloth/gemma-2b-it", "family_id": "gemma1_2b", "arch_tag": "MQA", "kvh": 1, "hd": 256, "L": 18, "fp16_gib": 4.67}
+    ],
+    "controls_4": [
+      {"model_id": "unsloth/gemma-2-2b-it", "family_id": "gemma2_2b_swa", "group": "swa_control", "arch_tag": "GQA_Softcap_SWA", "swa": 4096, "fp16_gib": 4.87},
+      {"model_id": "bigcode/starcoder2-3b", "family_id": "starcoder2_3b_swa", "group": "swa_control", "arch_tag": "GQA_SWA", "swa": 4096, "fp16_gib": 5.64},
+      {"model_id": "unsloth/gemma-3-4b-it", "family_id": "gemma3_4b_swa", "group": "nonfinite_fp16_control", "arch_tag": "GQA_Softcap_SWA", "swa": 1024, "fp16_gib": 8.01},
+      {"model_id": "AntonV/mamba2-2.7b-hf", "family_id": "mamba2_0kv", "group": "zero_kv_control", "arch_tag": "SSM_ZeroKV", "fp16_gib": 5.03}
+    ]
+  }
+}

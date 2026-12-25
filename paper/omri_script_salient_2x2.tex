@@ -1,0 +1,22 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs,amsmath,amssymb,geometry}
+\geometry{margin=18mm}
+\title{OMRI Preprint \#19 (OMRI-SCRIPT-SALIENT-2X2): Bidirectional 2x2 Single-Token Script-Switch Salience Crossover and Hook-vs-Native eager H2O Fidelity Tomography on Tesla T4 (sm\_75)}
+\author{Mike Mantush (ORCID 0009-0004-8539-6661), Arkon Research}
+\date{2026-12-24 (Self-Deposited Preprint, Non-Peer-Reviewed)}
+\begin{document}
+\maketitle
+\begin{abstract}
+We introduce omri.instruments.script\_salient\_mri (OMRI v1.2.5, 55 Python modules) and evaluate 20 open-weight models (16 distinct primary full-KV lineages + 4 controls) on uniform single-provider headless Colab Tesla T4 (sm\_75) containers (torch 2.14.1+cu130, triton 3.8.0, transformers 5.20.2, 1 shared pip\_freeze\_sha256, 0 transformer layers and 0 bytes offloaded to CPU, 19/19 attention models profiled in situ). First, in a prerequisite non-inferential Hook (Q-blocked FP32) vs Native eager H2O fidelity audit across 18 finite KV models (8 balanced T=1536 prompts/model, O(1)-VRAM observer max probe diff 3.81e-06 <= 1e-3), mean K=502 keep-set Jaccard is 0.97501 (min 0.49405), value survival agreement is 97.52\%, and mean D\_KL(Q\_eager || Q\_hook) is 1.10e-01 nats. Second, using visually non-homoglyph newline-isolated single-token (n\_tok=1) pools and balanced 4-shot ICL headers enforcing cross-script Hamming==1 and dL==0 at T=1536, K=502 (32.68\%), d\_mid in {550,650,820}, primary 4-cell gated EN x RU Holm(3) (G=11, CONFIRMATORY\_GE8) yields 1/3 rejections: H1 (D\_retain\_h2o502) mean=+0.224253 (p\_Holm3=0.002930), H2 (D\_kl\_h2o502) mean=-0.426773 nats (p\_Holm3=0.187500), H3 (D\_kl\_packed\_int4 real uint8 PackedInt4LayerState, primary G=11 mean 3.00x storage compression) mean=+0.000004 nats (p\_Holm3=0.994141). Item-level OLS controlling context x (embed\_l2\_norm, key\_proj\_l0\_norm, token\_id\_rank\_norm), L2-norm overlap matching, and overlapping-cohort EN x ZH replication (G=13 gated, 10/13 overlap) are reported outside Holm(3). Prespec SHA-256: 2d74781989c77d1f. Empirical SHA-256: 7ae49d44fa0aef9d. Self-deposited preprint; not peer-reviewed.
+\end{abstract}
+\section{Primary EN x RU Holm(3) Summary}
+\begin{tabular}{lccccccc}\toprule
+Hypothesis & $G$ & Mean $D$ & Median $D$ & pos/neg/tie & $p_{\text{raw}}$ & $p_{\text{Holm}(3)}$ & $p_{\text{Bonf}(3)}$ \\\midrule
+H1 D\_retain\_h2o502 & 11 & +0.224253 & +0.216797 & 11/0/0 & 0.000977 & 0.002930 & 0.002930 \\
+H2 D\_kl\_h2o502 (nats) & 11 & -0.426773 & -0.422100 & 2/9/0 & 0.093750 & 0.187500 & 0.281250 \\
+H3 D\_kl\_packed\_int4 (nats) & 11 & +0.000004 & +0.000027 & 6/5/0 & 0.994141 & 0.994141 & 1.000000 \\
+\bottomrule\end{tabular}
+\section{Exact Provenance}
+\noindent See Markdown manuscript and archived empirical JSON (\texttt{omri\_paper19\_script\_salient\_empirical.json}) for Tables 1--7, Appendices A--C, full \texttt{pip freeze}, Hook-vs-Eager audit metrics, and in-situ CUDA kernel traces.
+\end{document}

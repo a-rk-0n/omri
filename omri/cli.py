@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """
 Unified Orchestrator & CLI Entrypoints (`omri`, `open-llm-mri`, `omri-unified`, `omri-layer`, `omri-kv`)
-for OMRI v1.2.4 (`B01–B51`; Preprints `#1–#18`, 21 instrument modules).
+for OMRI v1.2.5 (`B01–B55`; Preprints `#1–#19`, 22 instrument modules).
 """
 
 from __future__ import annotations
@@ -35,6 +35,10 @@ from .instruments.isolated_recent_mri import (
 from .instruments.multilingual_mri import (
     audit_custom_multilingual_jsonl,
     run_multilingual_mri_suite,
+)
+from .instruments.script_salient_mri import (
+    audit_custom_script_salient_jsonl,
+    run_script_salient_mri_suite,
 )
 from .instruments.forensics import evaluate_forensic_customs_dossier, run_live_forensics_scan
 from .instruments.kv_competent_mri import (
@@ -125,6 +129,8 @@ def run_unified_omri_scan(
     isolated_recent_jsonl: Optional[str] = None,
     run_multilingual_mri: bool = False,
     multilingual_jsonl: Optional[str] = None,
+    run_script_salient_mri: bool = False,
+    script_salient_jsonl: Optional[str] = None,
     batch_size_lmin: int = 8,
     seed: int = 20261216,
     out_npz: Optional[str] = None,
@@ -132,7 +138,7 @@ def run_unified_omri_scan(
     loaded_tokenizer: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """
-    Executes the end-to-end 21-Module OMRI v1.2.4 Tomography Pipeline (Preprints #1–#18) using a SINGLE
+    Executes the end-to-end 22-Module OMRI v1.2.5 Tomography Pipeline (Preprints #1–#19) using a SINGLE
     `ModelSession` load in VRAM (`single_model_session_reused = True`), zero silent dtype downgrades,
     and zero fake Zero-KV fallbacks.
     """
@@ -191,6 +197,8 @@ def run_unified_omri_scan(
         isolated_recent_jsonl=isolated_recent_jsonl,
         run_multilingual_mri=run_multilingual_mri,
         multilingual_jsonl=multilingual_jsonl,
+        run_script_salient_mri=run_script_salient_mri,
+        script_salient_jsonl=script_salient_jsonl,
         batch_size_lmin=batch_size_lmin,
         seed=seed,
         out_npz=out_npz,
@@ -212,6 +220,7 @@ def run_unified_omri_scan(
     evict_retention_rep: Optional[Dict[str, Any]] = None
     isolated_recent_rep: Optional[Dict[str, Any]] = None
     multilingual_rep: Optional[Dict[str, Any]] = None
+    script_salient_rep: Optional[Dict[str, Any]] = None
 
     if arch == "rwkv7_pth":
         if not vocab_path:
@@ -245,6 +254,7 @@ def run_unified_omri_scan(
             ("run_evict_retention_mri", bool(run_evict_retention_mri or evict_retention_jsonl)),
             ("run_isolated_recent_mri", bool(run_isolated_recent_mri or isolated_recent_jsonl)),
             ("run_multilingual_mri", bool(run_multilingual_mri or multilingual_jsonl)),
+            ("run_script_salient_mri", bool(run_script_salient_mri or script_salient_jsonl)),
         ):
             if fl_val:
                 rwkv7_skipped_flags.append(fl_name)
@@ -602,6 +612,22 @@ def run_unified_omri_scan(
                         "custom_jsonl_trace_audit": audit_custom_multilingual_jsonl(multilingual_jsonl),
                     }
 
+            if run_script_salient_mri or script_salient_jsonl:
+                if run_script_salient_mri:
+                    script_salient_rep = run_script_salient_mri_suite(
+                        loaded_model=session.model,
+                        loaded_tokenizer=session.tokenizer,
+                        seed=seed,
+                    )
+                    if script_salient_jsonl:
+                        script_salient_rep["custom_jsonl_trace_audit"] = audit_custom_script_salient_jsonl(script_salient_jsonl)
+                else:
+                    script_salient_rep = {
+                        "enabled": True,
+                        "instrument_version": __version__,
+                        "custom_jsonl_trace_audit": audit_custom_script_salient_jsonl(script_salient_jsonl),
+                    }
+
             det_mm = detect_mla_and_moe_anatomy(session.model)
             if run_mla_moe or det_mm["has_mla"] or det_mm["has_moe"]:
                 with session.mamba_chunk_override(max_chunk=64):
@@ -631,6 +657,7 @@ def run_unified_omri_scan(
         evict_retention_mri_report=evict_retention_rep,
         isolated_recent_mri_report=isolated_recent_rep,
         multilingual_mri_report=multilingual_rep,
+        script_salient_mri_report=script_salient_rep,
     )
     unified["single_model_session_reused"] = single_load_flag
     unified["total_unified_elapsed_sec"] = round(time.time() - t0, 2)
@@ -718,6 +745,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--isolated-recent-jsonl", default=None, help="Audit custom isolated-recent JSONL logs (no-eps FP64 KL)")
     ap.add_argument("--multilingual-mri", "--run-multilingual-mri", dest="multilingual_mri", action="store_true", help="Run OMRI-MULTILINGUAL cross-lingual fertility, ASCII pool & live KV eviction tomography")
     ap.add_argument("--multilingual-jsonl", default=None, help="Audit custom multilingual JSONL logs (no-eps FP64 KL)")
+    ap.add_argument("--script-salient-mri", "--run-script-salient-mri", dest="script_salient_mri", action="store_true", help="Run OMRI-SCRIPT-SALIENT-2X2 bidirectional single-token script-switch crossover & Hook-vs-Eager H2O audit")
+    ap.add_argument("--script-salient-jsonl", default=None, help="Audit custom 2x2 script-salient JSONL logs (no-eps FP64 KL & survival DiD)")
     ap.add_argument("--policy", default=None, help="Optional JSON policy file for `--mode check` CI deployment gate")
     ap.add_argument("--batch-size-lmin", type=int, default=8, help="Batch size for zero-padding L_min forward accelerator")
     ap.add_argument("--layer-json", default=None, help="Existing Layer MRI JSON (`--mode merge` or `--mode atlas`)")
@@ -879,6 +908,7 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             evict_retention_mri_report=_pick_sub("evict_retention_mri"),
             isolated_recent_mri_report=_pick_sub("isolated_recent_mri"),
             multilingual_mri_report=_pick_sub("multilingual_mri"),
+            script_salient_mri_report=_pick_sub("script_salient_mri"),
             allow_mismatch=args.allow_mismatch,
         )
     else:
@@ -932,6 +962,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             isolated_recent_jsonl=args.isolated_recent_jsonl,
             run_multilingual_mri=args.multilingual_mri,
             multilingual_jsonl=args.multilingual_jsonl,
+            run_script_salient_mri=args.script_salient_mri,
+            script_salient_jsonl=args.script_salient_jsonl,
             batch_size_lmin=args.batch_size_lmin,
             seed=args.seed,
             out_npz=args.out_npz,

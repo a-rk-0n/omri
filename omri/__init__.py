@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-OMRI (`Open LLM MRI`) v1.2.4 — Unified 21-Module Mechanistic Layer, Live KV-Cache, Cross-Lingual Eviction & Fertility Decomposition (`OMRI-MULTILINGUAL`), Disjoint 2x2 Recency-vs-Attention (`OMRI-ISOLATED-RECENT-SWEEP`), Bit-Packed `uint8` INT4 KV-Cache (`OMRI-KVCACHE-PACKED-INT4`), Causal Eviction Retention Tomography (`OMRI-EVICT-RETENTION-LOG`), Confirmatory 7B+ Single-Axis KV Factorial, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite (Preprints #1–#18).
+OMRI (`Open LLM MRI`) v1.2.5 — Unified 22-Module Mechanistic Layer, Live KV-Cache, Bidirectional `2x2` Single-Token Script-Switch Salience & Hook Fidelity (`OMRI-SCRIPT-SALIENT-2X2`), Cross-Lingual Eviction & Fertility Decomposition (`OMRI-MULTILINGUAL`), Disjoint 2x2 Recency-vs-Attention (`OMRI-ISOLATED-RECENT-SWEEP`), Bit-Packed `uint8` INT4 KV-Cache (`OMRI-KVCACHE-PACKED-INT4`), Causal Eviction Retention Tomography (`OMRI-EVICT-RETENTION-LOG`), Confirmatory 7B+ Single-Axis KV Factorial, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite (Preprints #1–#19).
 
 Public API:
   - `run_unified_omri_scan`: Single-load 2-in-1 Layer + KV-Cache + Repair + Pareto + Task-Kernel + MLA/MoE scan
@@ -218,6 +218,7 @@ from .schema.upcast import (
     upcast_report_to_v122,
     upcast_report_to_v123,
     upcast_report_to_v124,
+    upcast_report_to_v125,
 )
 from .instruments.isolated_recent_mri import (
     analyze_isolated_recent_holm3,
@@ -257,6 +258,21 @@ from .instruments.kv_packed_int4_mri import (
     unpack_tensor_int4_eager,
     unpack_tensor_int4_triton,
     verify_packed_int4_roundtrip_boundaries,
+)
+from .instruments.script_salient_mri import (
+    CJK_NON_HOMOGLYPH,
+    CYRILLIC_NON_HOMOGLYPH,
+    LATIN_NON_HOMOGLYPH,
+    SCRIPT_SALIENT_TEMPLATES,
+    analyze_script_salient_holm3,
+    audit_custom_script_salient_jsonl,
+    build_script_salient_2x2_items,
+    build_script_salient_gate_items,
+    compute_crossover_2x2_did,
+    compute_hook_vs_eager_h2o_fidelity,
+    compute_ols_covariate_adjusted_crossover,
+    run_script_salient_mri_suite,
+    verify_non_homoglyph_single_token_pools,
 )
 
 __all__ = [
@@ -458,6 +474,20 @@ __all__ = [
     "run_quant_v2_mri_suite",
     "verify_multilingual_tokenizer_integrity",
     "upcast_report_to_v124",
+    "upcast_report_to_v125",
+    "CJK_NON_HOMOGLYPH",
+    "CYRILLIC_NON_HOMOGLYPH",
+    "LATIN_NON_HOMOGLYPH",
+    "SCRIPT_SALIENT_TEMPLATES",
+    "analyze_script_salient_holm3",
+    "audit_custom_script_salient_jsonl",
+    "build_script_salient_2x2_items",
+    "build_script_salient_gate_items",
+    "compute_crossover_2x2_did",
+    "compute_hook_vs_eager_h2o_fidelity",
+    "compute_ols_covariate_adjusted_crossover",
+    "run_script_salient_mri_suite",
+    "verify_non_homoglyph_single_token_pools",
     "analyze_isolated_recent_holm3",
     "audit_custom_isolated_recent_jsonl",
     "build_band_fact_items",

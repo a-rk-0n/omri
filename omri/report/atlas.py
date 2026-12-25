@@ -16,7 +16,7 @@ import pathlib
 from typing import Any, Dict, List, Optional
 
 from .._version import __version__
-from ..schema.upcast import upcast_report_to_v124
+from ..schema.upcast import upcast_report_to_v125
 
 
 def _esc(val: Any) -> str:
@@ -481,11 +481,22 @@ def _svg_extended_instruments_section(rep: Dict[str, Any]) -> str:
             f"<tr><td><b>#18 OMRI-MULTILINGUAL</b></td><td>Fertility F (RU/ZH/DE/FR) = <code>{_esc(ff.get('RU'))} / {_esc(ff.get('ZH'))} / {_esc(ff.get('DE'))} / {_esc(ff.get('FR'))}</code> &middot; "
             f"H1 ZH-EN dKL = <code>{_esc(lc.get('H1_h2o_ZH_vs_EN_dKL'))}</code> &middot; H2 RU-EN dKL = <code>{_esc(lc.get('H2_h2o_RU_vs_EN_dKL'))}</code></td></tr>"
         )
+    ss = rep.get("script_salient_mri")
+    if isinstance(ss, dict) and ss.get("enabled"):
+        ha = ss.get("hook_vs_eager_audit") or {}
+        cc = ss.get("crossover_contrasts") or {}
+        h1_d = (cc.get("H1_retain_h2o") or {}).get("D_switch")
+        h2_d = (cc.get("H2_kl_h2o") or {}).get("D_switch")
+        h3_d = (cc.get("H3_kl_packed_int4") or {}).get("D_switch")
+        rows.append(
+            f"<tr><td><b>#19 OMRI-SCRIPT-SALIENT-2X2</b></td><td>Hook-Eager Jaccard = <code>{_esc(ha.get('mean_keep_set_jaccard'))}</code> &middot; "
+            f"D_ret(H2O) = <code>{_esc(h1_d)}</code> &middot; D_KL(H2O) = <code>{_esc(h2_d)}</code> &middot; D_KL(PackedInt4) = <code>{_esc(h3_d)}</code></td></tr>"
+        )
     if not rows:
         return ""
     return (
         "  <section>\n"
-        "    <h2>8. Extended Mechanistic Tomography Instruments (#9–#18)</h2>\n"
+        "    <h2>8. Extended Mechanistic Tomography Instruments (#9–#19)</h2>\n"
         "    <table><thead><tr><th>Instrument</th><th>Measured Summary</th></tr></thead><tbody>"
         + "".join(rows)
         + "</tbody></table>\n  </section>\n"
@@ -497,7 +508,7 @@ def render_html_atlas(
     out_html_path: Optional[str | pathlib.Path] = None,
 ) -> str:
     """Renders a self-contained offline HTML5 + inline SVG MRI Atlas and optionally writes it atomically."""
-    rep = upcast_report_to_v124(report)
+    rep = upcast_report_to_v125(report)
     # Support both unified reports and standalone Layer or KV reports
     if "unified_physical_passport" in rep:
         passport = rep["unified_physical_passport"] or {}

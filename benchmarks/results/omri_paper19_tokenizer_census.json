@@ -1,0 +1,1198 @@
+{
+  "transformers": "5.20.2",
+  "models": [
+    {
+      "family_id": "qwen3_4b",
+      "model_id": "Qwen/Qwen3-4B",
+      "role": "primary_G_kv",
+      "has_safetensors": true,
+      "weights_file_gib": 7.49,
+      "params_b": 4.02,
+      "est_fp16_gib": 7.49,
+      "model_type": "qwen3",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        8,
+        128,
+        36
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 34,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 40,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Г",
+          "Д",
+          "Ж",
+          "З",
+          "И",
+          "Й",
+          "Л"
+        ],
+        "sample_cjk": [
+          "甲",
+          "乙",
+          "丙",
+          "丁",
+          "戊",
+          "己",
+          "庚",
+          "辛"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "llama32_3b",
+      "model_id": "unsloth/Llama-3.2-3B-Instruct",
+      "role": "primary_G_kv",
+      "has_safetensors": true,
+      "weights_file_gib": 5.98,
+      "params_b": 3.21,
+      "est_fp16_gib": 5.98,
+      "model_type": "llama",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        8,
+        128,
+        28
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 34,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 30,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Г",
+          "Д",
+          "Ж",
+          "З",
+          "И",
+          "Й",
+          "Л"
+        ],
+        "sample_cjk": [
+          "甲",
+          "乙",
+          "丁",
+          "己",
+          "辛",
+          "子",
+          "辰",
+          "午"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "smollm3_3b",
+      "model_id": "HuggingFaceTB/SmolLM3-3B",
+      "role": "primary_G_kv",
+      "has_safetensors": true,
+      "weights_file_gib": 5.73,
+      "params_b": 3.08,
+      "est_fp16_gib": 5.73,
+      "model_type": "smollm3",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        4,
+        128,
+        36
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 34,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 30,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Г",
+          "Д",
+          "Ж",
+          "З",
+          "И",
+          "Й",
+          "Л"
+        ],
+        "sample_cjk": [
+          "甲",
+          "乙",
+          "丁",
+          "己",
+          "辛",
+          "子",
+          "辰",
+          "午"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "nemotron4_4b",
+      "model_id": "nvidia/Nemotron-Mini-4B-Instruct",
+      "role": "primary_G_kv",
+      "has_safetensors": false,
+      "weights_file_gib": 7.81,
+      "params_b": null,
+      "est_fp16_gib": null,
+      "model_type": "nemotron",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        8,
+        128,
+        32
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 34,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 28,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Г",
+          "Д",
+          "Ж",
+          "З",
+          "И",
+          "Й",
+          "Л"
+        ],
+        "sample_cjk": [
+          "甲",
+          "丁",
+          "己",
+          "辛",
+          "子",
+          "午",
+          "未",
+          "申"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "phi4_mini",
+      "model_id": "microsoft/Phi-4-mini-instruct",
+      "role": "primary_G_kv",
+      "has_safetensors": true,
+      "weights_file_gib": 7.15,
+      "params_b": 3.84,
+      "est_fp16_gib": 7.15,
+      "model_type": "phi3",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        8,
+        128,
+        32
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 34,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 30,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Г",
+          "Д",
+          "Ж",
+          "З",
+          "И",
+          "Й",
+          "Л"
+        ],
+        "sample_cjk": [
+          "甲",
+          "乙",
+          "丁",
+          "己",
+          "辛",
+          "子",
+          "辰",
+          "午"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "granite33_2b",
+      "model_id": "ibm-granite/granite-3.3-2b-instruct",
+      "role": "primary_G_kv",
+      "has_safetensors": true,
+      "weights_file_gib": 4.72,
+      "params_b": 2.53,
+      "est_fp16_gib": 4.72,
+      "model_type": "granite",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        8,
+        64,
+        40
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 27,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 19,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Г",
+          "Д",
+          "З",
+          "И",
+          "Л",
+          "П",
+          "Ф"
+        ],
+        "sample_cjk": [
+          "己",
+          "子",
+          "午",
+          "未",
+          "申",
+          "金",
+          "木",
+          "水"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "falcon3_3b",
+      "model_id": "tiiuae/Falcon3-3B-Instruct",
+      "role": "primary_G_kv",
+      "has_safetensors": true,
+      "weights_file_gib": 6.01,
+      "params_b": 3.23,
+      "est_fp16_gib": 6.01,
+      "model_type": "llama",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        4,
+        256,
+        22
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 21,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 18,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Г",
+          "Д",
+          "И",
+          "Л",
+          "П",
+          "б",
+          "д"
+        ],
+        "sample_cjk": [
+          "己",
+          "子",
+          "午",
+          "未",
+          "金",
+          "木",
+          "水",
+          "火"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "yi15_6b",
+      "model_id": "01-ai/Yi-1.5-6B-Chat",
+      "role": "primary_G_kv",
+      "has_safetensors": true,
+      "weights_file_gib": 11.29,
+      "params_b": 6.06,
+      "est_fp16_gib": 11.29,
+      "model_type": "llama",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        4,
+        128,
+        32
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 33,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 36,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Г",
+          "Д",
+          "Ж",
+          "З",
+          "И",
+          "Й",
+          "Л"
+        ],
+        "sample_cjk": [
+          "甲",
+          "乙",
+          "丙",
+          "丁",
+          "戊",
+          "己",
+          "庚",
+          "辛"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "danube3_4b",
+      "model_id": "h2oai/h2o-danube3-4b-chat",
+      "role": "primary_G_kv",
+      "has_safetensors": true,
+      "weights_file_gib": 7.38,
+      "params_b": 3.96,
+      "est_fp16_gib": 7.38,
+      "model_type": "llama",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        8,
+        120,
+        24
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 34,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 26,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Г",
+          "Д",
+          "Ж",
+          "З",
+          "И",
+          "Й",
+          "Л"
+        ],
+        "sample_cjk": [
+          "甲",
+          "丁",
+          "己",
+          "子",
+          "午",
+          "未",
+          "申",
+          "金"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "mistral_7b",
+      "model_id": "unsloth/mistral-7b-instruct-v0.3",
+      "role": "primary_G_kv",
+      "has_safetensors": true,
+      "weights_file_gib": 13.5,
+      "params_b": 7.25,
+      "est_fp16_gib": 13.5,
+      "model_type": "mistral",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        8,
+        128,
+        32
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 34,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 26,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Г",
+          "Д",
+          "Ж",
+          "З",
+          "И",
+          "Й",
+          "Л"
+        ],
+        "sample_cjk": [
+          "甲",
+          "丁",
+          "己",
+          "子",
+          "午",
+          "未",
+          "申",
+          "金"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "deepseek_7b",
+      "model_id": "deepseek-ai/deepseek-llm-7b-chat",
+      "role": "primary_G_kv",
+      "has_safetensors": false,
+      "weights_file_gib": 12.87,
+      "params_b": null,
+      "est_fp16_gib": null,
+      "model_type": "llama",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        32,
+        128,
+        30
+      ],
+      "tok_backend": "rust_tokenizer_json",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 33,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 40,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Г",
+          "Д",
+          "Ж",
+          "З",
+          "И",
+          "Й",
+          "Л"
+        ],
+        "sample_cjk": [
+          "甲",
+          "乙",
+          "丙",
+          "丁",
+          "戊",
+          "己",
+          "庚",
+          "辛"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "bloomz_3b",
+      "model_id": "bigscience/bloomz-3b",
+      "role": "primary_G_kv",
+      "has_safetensors": true,
+      "weights_file_gib": 5.59,
+      "params_b": 3.0,
+      "est_fp16_gib": 5.59,
+      "model_type": "bloom",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        32,
+        80,
+        30
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 24,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 40,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Г",
+          "Д",
+          "З",
+          "И",
+          "Л",
+          "П",
+          "б"
+        ],
+        "sample_cjk": [
+          "甲",
+          "乙",
+          "丙",
+          "丁",
+          "戊",
+          "己",
+          "庚",
+          "辛"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "olmo2_1b",
+      "model_id": "allenai/OLMo-2-0425-1B-Instruct",
+      "role": "primary_G_kv",
+      "has_safetensors": true,
+      "weights_file_gib": 2.77,
+      "params_b": 1.48,
+      "est_fp16_gib": 2.77,
+      "model_type": "olmo2",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        16,
+        128,
+        16
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 29,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 15,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Г",
+          "Д",
+          "З",
+          "И",
+          "Л",
+          "П",
+          "Ф"
+        ],
+        "sample_cjk": [
+          "子",
+          "午",
+          "未",
+          "金",
+          "木",
+          "水",
+          "火",
+          "土"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "olmo2_7b",
+      "model_id": "allenai/OLMo-2-1124-7B-Instruct",
+      "role": "candidate_alt",
+      "has_safetensors": true,
+      "weights_file_gib": 13.59,
+      "params_b": 7.3,
+      "est_fp16_gib": 13.59,
+      "model_type": "olmo2",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        32,
+        128,
+        32
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 29,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 15,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Г",
+          "Д",
+          "З",
+          "И",
+          "Л",
+          "П",
+          "Ф"
+        ],
+        "sample_cjk": [
+          "子",
+          "午",
+          "未",
+          "金",
+          "木",
+          "水",
+          "火",
+          "土"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "stablelm3_3b",
+      "model_id": "stabilityai/stablelm-zephyr-3b",
+      "role": "primary_G_kv",
+      "has_safetensors": true,
+      "weights_file_gib": 5.21,
+      "params_b": 2.8,
+      "est_fp16_gib": 5.21,
+      "model_type": "stablelm",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        32,
+        80,
+        32
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 22,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 5,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Д",
+          "З",
+          "И",
+          "П",
+          "б",
+          "г",
+          "д"
+        ],
+        "sample_cjk": [
+          "子",
+          "金",
+          "水",
+          "月",
+          "日"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "sarashina22_3b",
+      "model_id": "sbintuitions/sarashina2.2-3b-instruct-v0.1",
+      "role": "primary_G_kv",
+      "has_safetensors": true,
+      "weights_file_gib": 6.25,
+      "params_b": 3.36,
+      "est_fp16_gib": 6.25,
+      "model_type": "llama",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        8,
+        160,
+        32
+      ],
+      "tok_backend": "sentencepiece_raw",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 31,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 31,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Г",
+          "Д",
+          "Ж",
+          "З",
+          "И",
+          "Л",
+          "П"
+        ],
+        "sample_cjk": [
+          "甲",
+          "乙",
+          "丁",
+          "己",
+          "辛",
+          "子",
+          "寅",
+          "卯"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "gemma1_2b",
+      "model_id": "unsloth/gemma-2b-it",
+      "role": "primary_G_kv",
+      "has_safetensors": true,
+      "weights_file_gib": 4.67,
+      "params_b": 2.51,
+      "est_fp16_gib": 4.67,
+      "model_type": "gemma",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        1,
+        256,
+        18
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 34,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 40,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Г",
+          "Д",
+          "Ж",
+          "З",
+          "И",
+          "Й",
+          "Л"
+        ],
+        "sample_cjk": [
+          "甲",
+          "乙",
+          "丙",
+          "丁",
+          "戊",
+          "己",
+          "庚",
+          "辛"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "xglm_2b9",
+      "model_id": "facebook/xglm-2.9B",
+      "role": "primary_G_kv",
+      "has_safetensors": false,
+      "weights_file_gib": 5.48,
+      "params_b": null,
+      "est_fp16_gib": null,
+      "model_type": "xglm",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        16,
+        128,
+        48
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 0,
+        "lat_EN_RU": 0,
+        "cyr_EN_RU": 0,
+        "lat_EN_ZH": 0,
+        "cjk_EN_ZH": 30,
+        "sample_lat": [],
+        "sample_cyr": [],
+        "sample_cjk": [
+          "甲",
+          "乙",
+          "丁",
+          "己",
+          "辛",
+          "子",
+          "丑",
+          "辰"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "mgpt_1b3",
+      "model_id": "ai-forever/mGPT-1.3B",
+      "role": "primary_G_kv",
+      "status": "ERR",
+      "error": "RepositoryNotFoundError('401 Client Error. (Request ID: Root=1-6b2d923b-6b47d3342113fb3841dec625;f0e4beb6-f819-4f3e-a689-894edb63b2b4)\\n\\nRepository Not Found for url: https://huggingface.co/api/models/ai-forever/mGPT-1."
+    },
+    {
+      "family_id": "gemma2_2b_swa",
+      "model_id": "unsloth/gemma-2-2b-it",
+      "role": "swa_control",
+      "has_safetensors": true,
+      "weights_file_gib": 4.87,
+      "params_b": 2.61,
+      "est_fp16_gib": 4.87,
+      "model_type": "gemma2",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        4,
+        256,
+        26
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 34,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 40,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Г",
+          "Д",
+          "Ж",
+          "З",
+          "И",
+          "Й",
+          "Л"
+        ],
+        "sample_cjk": [
+          "甲",
+          "乙",
+          "丙",
+          "丁",
+          "戊",
+          "己",
+          "庚",
+          "辛"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "starcoder2_3b_swa",
+      "model_id": "bigcode/starcoder2-3b",
+      "role": "swa_control",
+      "has_safetensors": true,
+      "weights_file_gib": 11.29,
+      "params_b": 3.03,
+      "est_fp16_gib": 5.64,
+      "model_type": "starcoder2",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        2,
+        128,
+        30
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 27,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 19,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Г",
+          "Д",
+          "З",
+          "И",
+          "Л",
+          "П",
+          "Ф"
+        ],
+        "sample_cjk": [
+          "己",
+          "子",
+          "午",
+          "未",
+          "申",
+          "金",
+          "木",
+          "水"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "gemma3_4b_swa",
+      "model_id": "unsloth/gemma-3-4b-it",
+      "role": "nonfinite_fp16_control",
+      "has_safetensors": true,
+      "weights_file_gib": 8.01,
+      "params_b": 4.3,
+      "est_fp16_gib": 8.01,
+      "model_type": "gemma3",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        4,
+        256,
+        34
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 34,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 40,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Г",
+          "Д",
+          "Ж",
+          "З",
+          "И",
+          "Й",
+          "Л"
+        ],
+        "sample_cjk": [
+          "甲",
+          "乙",
+          "丙",
+          "丁",
+          "戊",
+          "己",
+          "庚",
+          "辛"
+        ]
+      },
+      "status": "OK"
+    },
+    {
+      "family_id": "mamba2_0kv",
+      "model_id": "AntonV/mamba2-2.7b-hf",
+      "role": "zero_kv_control",
+      "has_safetensors": true,
+      "weights_file_gib": 5.03,
+      "params_b": 2.7,
+      "est_fp16_gib": 5.03,
+      "model_type": "mamba2",
+      "auto_causal_lm_supported": true,
+      "shape": [
+        null,
+        64,
+        64
+      ],
+      "tok_backend": "hf_auto",
+      "non_homoglyph_newline_pools": {
+        "lat_EN_RU_ZH": 30,
+        "lat_EN_RU": 30,
+        "cyr_EN_RU": 22,
+        "lat_EN_ZH": 30,
+        "cjk_EN_ZH": 5,
+        "sample_lat": [
+          "D",
+          "F",
+          "G",
+          "J",
+          "L",
+          "N",
+          "Q",
+          "R"
+        ],
+        "sample_cyr": [
+          "Б",
+          "Д",
+          "З",
+          "И",
+          "П",
+          "б",
+          "г",
+          "д"
+        ],
+        "sample_cjk": [
+          "子",
+          "金",
+          "水",
+          "月",
+          "日"
+        ]
+      },
+      "status": "OK"
+    }
+  ]
+}

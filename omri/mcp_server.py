@@ -154,6 +154,7 @@ def handle_mcp_tool_call(name: str, arguments: Optional[Mapping[str, Any]]) -> D
                 "kv_packed_int4_mri",
                 "isolated_recent_mri",
                 "multilingual_mri",
+                "script_salient_mri",
             ],
             "modes": ["full", "merge", "diff", "atlas", "atlas-multi", "check", "forensics", "slim", "transplant", "mcp"],
         }

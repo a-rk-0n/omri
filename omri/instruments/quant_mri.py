@@ -1590,6 +1590,7 @@ def evaluate_omri_ci_policy_gate(
         ("max_multiturn_stale_dominance_S", "multiturn_long_lag_stale_dominance_S", False, "Multi-Turn Long-Lag Stale Dominance gate"),
         ("max_kv_competent_q00_kl_nats", "kv_competent_q00_kl_nats", False, "KV-Competent Q00 KIVI KL gate"),
         ("max_multilingual_h2o_kl_gap_nats", "multilingual_H2_RU_vs_EN_dKL", False, "Multilingual H2O RU-vs-EN KL gap gate"),
+        ("min_script_salient_hook_jaccard", "script_salient_hook_eager_jaccard", True, "Script-Salient Hook-vs-Eager H2O keep-set Jaccard gate"),
     ):
         if eff_pol.get(pol_k) is not None and passport.get(pass_k) is not None:
             obs_v = float(passport[pass_k])

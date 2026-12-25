@@ -1,7 +1,24 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5`).
+
+---
+
+## [`1.2.5`] — 2026-12-24
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending mint (previous `v1.2.4`: [`10.5281/zenodo.25613752`](https://doi.org/10.5281/zenodo.25613752))
+
+### Added (Preprint #19: `OMRI-SCRIPT-SALIENT-2X2` — `55` Python Modules, `22` Instrument Modules)
+- **`omri/instruments/script_salient_mri.py` (`--script-salient-mri`, `--script-salient-jsonl`):** Pure-NumPy + lazy-PyTorch bidirectional `2x2` single-token script-switch salience crossover & Hook-vs-Native `eager` H2O fidelity tomography accompanying self-deposited **Preprint #19 (`OMRI-SCRIPT-SALIENT-2X2`)**:
+  - **Visually non-homoglyph newline-isolated `n_tok == 1` pools** (`LATIN_NON_HOMOGLYPH`, `CYRILLIC_NON_HOMOGLYPH`, `CJK_NON_HOMOGLYPH`, excluding all `19` Latin/Cyrillic homoglyphs `A,B,C,E,H,I,K,M,O,P,T,X,Y,a,c,e,o,p,x,y`) verified **in situ** inside `":\n" + val + "\n"` across both contexts (`EN × RU`, `EN × ZH`) with SHA-256 pool verification hash (`verify_non_homoglyph_single_token_pools`);
+  - **Balanced 4-shot ICL header** (`[Lat_d0, Nat_d0, Lat_d1, Nat_d1]` on disjoint demo keys `BETA-1..EPSILON-4`) enforcing exact **cross-script `Hamming == 1` and `dL == 0`** within each context language (`build_script_salient_2x2_items`, `build_script_salient_gate_items`);
+  - **Prerequisite Hook-vs-Native `eager` H2O keep-set fidelity audit** (`compute_hook_vs_eager_h2o_fidelity`: `max_abs_score_diff`, `mean_rel_l1_score_diff`, `mean_keep_set_jaccard`, `value_tok_survival_agreement`, `median_boundary_margin_eager`, downstream `FP64 D_KL(Q_eager || Q_hook)`, and automatic native-`eager` fallback);
+  - **Bidirectional `2x2` crossover & item-level OLS covariate residualization** (`compute_crossover_2x2_did`, `compute_ols_covariate_adjusted_crossover` controlling additive and multiplicative `context × (embed_l2_norm, key_proj_l0_norm, token_id_rank_norm)` interactions + shared `embed_l2_norm` overlap-matched sub-pools);
+  - **Clean non-overlapping two-sided `Holm(3)`** (`analyze_script_salient_holm3`: `H1_D_retain_h2o502`, `H2_D_kl_h2o502`, `H3_D_kl_packed_int4` using real bit-packed `uint8` `PackedInt4LayerState` with `deduplicated_storage_nbytes` verification, exact `2^G` sign-flip, `Bonferroni(3)`, exact Wilcoxon, `10k BCa`, `G < 8` auto-downgrade) + `audit_custom_script_salient_jsonl` & live single-session `run_script_salient_mri_suite`.
+- **Full Suite Integration (`21` Binary CI Gates, `Diff v2`, `HTML5 Atlas`, `OMRI-CI`, `MCP`):**
+  - Integrated `script_salient_mri` across `omri/config.py`, `omri/cli.py` (`--script-salient-mri`, `--script-salient-jsonl`, `--mode merge`), `omri/report/fuse.py` (`21` binary CI gates incl. `script_salient_conservation_pass` + passport fields), `omri/report/diff.py` (`SCRIPT_SALIENT_EVICTION_DRIFT`), `omri/report/atlas.py` (`#9–#19`), `omri/instruments/quant_mri.py` (`min_script_salient_hook_jaccard`), `omri/mcp_server.py` (`22` instruments), and `omri/core/cache_adapter.py` (`self_attention` + nested `language_model` inspection).
+- **Upcaster & Canonical Test Suite (`28/28 OK` / `77/77` Full Repo):** Promoted `upcast_report_to_v125` to primary upcaster (retaining `v124..v106` aliases) and added `test_28_v1_2_5_script_salient_2x2_and_hook_fidelity`.
 
 ---
 

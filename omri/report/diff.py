@@ -20,7 +20,7 @@ import numpy as np
 
 from .._version import SCHEMA_VERSION, __version__
 from ..config import IncompatibleReportsError
-from ..schema.upcast import upcast_report_to_v124
+from ..schema.upcast import upcast_report_to_v125
 
 
 def compare_unified_omri_reports(
@@ -29,8 +29,8 @@ def compare_unified_omri_reports(
     allow_layer_mismatch: bool = False,
 ) -> Dict[str, Any]:
     """Executes Forensic Diff v2 between two Unified OMRI reports."""
-    bef = upcast_report_to_v124(before_rep)
-    aft = upcast_report_to_v124(after_rep)
+    bef = upcast_report_to_v125(before_rep)
+    aft = upcast_report_to_v125(after_rep)
 
     p_bef = bef.get("unified_physical_passport") or {}
     p_aft = aft.get("unified_physical_passport") or {}
@@ -299,6 +299,8 @@ def compare_unified_omri_reports(
     d_kvc_q00 = _delta("kv_competent_q00_kl_nats")
     d_ml_h1 = _delta("multilingual_H1_ZH_vs_EN_dKL")
     d_ml_h2 = _delta("multilingual_H2_RU_vs_EN_dKL")
+    d_ss_jac = _delta("script_salient_hook_eager_jaccard")
+    d_ss_kl = _delta("script_salient_D_kl_h2o")
 
     if d_mt_s is not None and d_mt_s >= 0.75:
         msg = f"MULTITURN_STALE_ECHO_INFLATION: Long-lag stale dominance S worsened by +{d_mt_s}"
@@ -316,6 +318,10 @@ def compare_unified_omri_reports(
         msg = f"MULTILINGUAL_EVICTION_REGRESSION: H2O cross-lingual KL gap shifted (ZH-EN={d_ml_h1}, RU-EN={d_ml_h2} nats)"
         alerts.append(msg)
         structured_findings.append({"code": "MULTILINGUAL_EVICTION_REGRESSION", "severity": "MEDIUM", "delta_zh_en": d_ml_h1, "delta_ru_en": d_ml_h2})
+    if (d_ss_jac is not None and d_ss_jac <= -0.02) or (d_ss_kl is not None and abs(d_ss_kl) >= 0.75):
+        msg = f"SCRIPT_SALIENT_EVICTION_DRIFT: Hook-Eager Jaccard delta={d_ss_jac}, 2x2 script-switch D_KL delta={d_ss_kl} nats"
+        alerts.append(msg)
+        structured_findings.append({"code": "SCRIPT_SALIENT_EVICTION_DRIFT", "severity": "MEDIUM", "delta_jaccard": d_ss_jac, "delta_dkl": d_ss_kl})
 
     return {
         "suite_module": "omri_unified_diff",
@@ -358,6 +364,8 @@ def compare_unified_omri_reports(
             "kv_competent_q00_kl_nats": d_kvc_q00,
             "multilingual_H1_ZH_vs_EN_dKL": d_ml_h1,
             "multilingual_H2_RU_vs_EN_dKL": d_ml_h2,
+            "script_salient_hook_eager_jaccard": d_ss_jac,
+            "script_salient_D_kl_h2o": d_ss_kl,
         },
         "per_layer_drifts": layer_drifts,
     }

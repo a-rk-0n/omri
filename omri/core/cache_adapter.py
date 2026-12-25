@@ -90,7 +90,14 @@ def infer_configured_attention_layer_indices(config: Any = None, model: Any = No
 
     if model is not None:
         layers = None
-        for root_cand in (model, getattr(model, "model", None), getattr(model, "backbone", None), getattr(model, "transformer", None)):
+        for root_cand in (
+            model,
+            getattr(model, "model", None),
+            getattr(getattr(model, "model", None), "language_model", None),
+            getattr(model, "language_model", None),
+            getattr(model, "backbone", None),
+            getattr(model, "transformer", None),
+        ):
             if root_cand is None:
                 continue
             for l_attr in ("layers", "h", "blocks"):
@@ -103,7 +110,7 @@ def infer_configured_attention_layer_indices(config: Any = None, model: Any = No
         if layers is not None:
             found: List[int] = []
             for idx, blk in enumerate(layers):
-                if any(hasattr(blk, a) for a in ("self_attn", "attn", "attention")):
+                if any(hasattr(blk, a) for a in ("self_attn", "self_attention", "attn", "attention")):
                     found.append(idx)
             return found
     return None
