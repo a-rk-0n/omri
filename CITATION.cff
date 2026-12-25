@@ -3,7 +3,7 @@ message: "Cite OMRI and its CERN Zenodo preprints."
 title: "OMRI v1.2.6 & Preprint #20 (OMRI-EVICT-POLICY-X-SCRIPT)"
 version: "1.2.6"
 date-released: "2026-12-25"
-doi: "10.5281/zenodo.25618440"
+doi: "10.5281/zenodo.25625989"
 license: Apache-2.0
 url: "https://a-rk-on.github.io/#section-omri"
 repository-code: "https://github.com/a-rk-on/omri"

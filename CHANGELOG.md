@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.2.6`] — 2026-12-25
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending mint (previous `v1.2.5`: [`10.5281/zenodo.25618440`](https://doi.org/10.5281/zenodo.25618440))
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25625989`](https://doi.org/10.5281/zenodo.25625989) (standalone Preprint #20: [`10.5281/zenodo.25626007`](https://doi.org/10.5281/zenodo.25626007))
 
 ### Added (Preprint #20: `OMRI-EVICT-POLICY-X-SCRIPT` — `56` Python Modules, `23` Instrument Modules)
 - **`omri/instruments/evict_policy_x_script_mri.py` (`--evict-policy-x-script-mri`, `--evict-policy-x-script-jsonl`):** Matched-budget (`K=502`, identical `S=4, R=249, A=249` protected set across all scored policies, uncompacted RoPE `position_ids`) eviction policy family × script-switch salience crossover & window-vs-pooling telescoping tomography accompanying self-deposited **Preprint #20 (`OMRI-EVICT-POLICY-X-SCRIPT`)**:
