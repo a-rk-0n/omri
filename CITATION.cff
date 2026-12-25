@@ -3,7 +3,7 @@ message: "If you use OMRI in research or production, please cite this software a
 title: "OMRI (Open LLM MRI) v1.2.5 & Preprint #19 (OMRI-SCRIPT-SALIENT-2X2)"
 version: "1.2.5"
 date-released: "2026-12-25"
-doi: "10.5281/zenodo.25613752"
+doi: "10.5281/zenodo.25618440"
 license: Apache-2.0
 url: "https://a-rk-on.github.io/#section-omri"
 repository-code: "https://github.com/a-rk-on/omri"

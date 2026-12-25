@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.2.5`] — 2026-12-24
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending mint (previous `v1.2.4`: [`10.5281/zenodo.25613752`](https://doi.org/10.5281/zenodo.25613752))
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25618440`](https://doi.org/10.5281/zenodo.25618440) (`v1.2.5` minted & HTTP-200 verified; previous `v1.2.4`: [`10.5281/zenodo.25613752`](https://doi.org/10.5281/zenodo.25613752); standalone Preprint #19: [`10.5281/zenodo.25618457`](https://doi.org/10.5281/zenodo.25618457))
 
 ### Added (Preprint #19: `OMRI-SCRIPT-SALIENT-2X2` — `55` Python Modules, `22` Instrument Modules)
 - **`omri/instruments/script_salient_mri.py` (`--script-salient-mri`, `--script-salient-jsonl`):** Pure-NumPy + lazy-PyTorch bidirectional `2x2` single-token script-switch salience crossover & Hook-vs-Native `eager` H2O fidelity tomography accompanying self-deposited **Preprint #19 (`OMRI-SCRIPT-SALIENT-2X2`)**:
