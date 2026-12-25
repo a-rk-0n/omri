@@ -1,8 +1,8 @@
 {
-  "title": "OMRI (Open LLM MRI) v1.2.5 & Preprint #19 (OMRI-SCRIPT-SALIENT-2X2): 22-Module Mechanistic MRI Suite, Bidirectional 2x2 Single-Token Script-Switch Salience Crossover & Hook-vs-Native eager H2O Fidelity on sm_75",
+  "title": "OMRI (Open LLM MRI) v1.2.6 & Preprint #20 (OMRI-EVICT-POLICY-X-SCRIPT): 23-Module Mechanistic MRI Suite & Matched-K=502 Eviction Policy Family",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "publication_date": "2026-12-25",
   "creators": [
     {
@@ -10,5 +10,5 @@
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "v1.2.5 archival release of OMRI (55 Python modules, 22 instrument modules, 21 binary CI gates + Rust CLI) with Preprint #19 (OMRI-SCRIPT-SALIENT-2X2: 20 models on 100% zero-offload Colab Tesla T4 sm_75, Hook-vs-Eager H2O fidelity audit across 18 finite KV models, shared pip_freeze hashes=1, in-situ profiler=19/19, 0 transformer & 0 byte offload). Verified 28/28 canonical unit tests."
+  "description": "v1.2.6 archival release of OMRI (56 Python modules, 23 instrument modules, 22 binary CI gates, 29/29 tests) with Preprint #20."
 }

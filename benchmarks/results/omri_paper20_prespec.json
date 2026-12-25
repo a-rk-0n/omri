@@ -1,0 +1,127 @@
+{
+  "protocol_id": "OMRI_PAPER20_EVICT_POLICY_X_SCRIPT_V126",
+  "omri_version": "1.2.6",
+  "preprint_number": 20,
+  "timestamp_utc_locked": "2026-12-25T06:20:00Z",
+  "registration_status": "LOCAL_SHA_PINNED_PRE_GPU_FORWARD_NOT_OSF",
+  "design_consilium_file": "omri_paper20_design_consilium.json",
+  "design_consilium_sha256": "8a9157e26464b6be8c2909de9fe5901df239258475b6a3e474804e066dc94ee9",
+  "design_consilium_vote": "9/9 OK (8-1 Candidate A: OMRI-EVICT-POLICY-X-SCRIPT)",
+  "reused_outcome_blind_census_file": "omri_paper19_tokenizer_census.json",
+  "reused_outcome_blind_census_sha256": "e56d9c8c437a3b0660b179a0b21564b6792042798aad2da68d825d47665a9d73",
+  "parent_preprint_19_doi": "10.5281/zenodo.25618457",
+  "parent_preprint_19_prespec_sha256": "2d74781989c77d1f7b3e8f7fd609d6be474dcd536e118a4d77ec220dd4a9b2ff",
+  "hardware_contract": {
+    "provider": "colab_1xt4",
+    "gpu": "Tesla T4 (sm_75)",
+    "vram_gib": 14.56,
+    "precision": "FP16",
+    "max_transformer_layers_offloaded": 0,
+    "max_cpu_bytes_offloaded": 0,
+    "transformers_pinned": "5.20.2",
+    "unique_pip_freeze_sha256_required": 1,
+    "in_situ_torch_profiler_required": true
+  },
+  "experimental_design": {
+    "primary_script_pair": "EN_x_RU",
+    "secondary_script_pair_outside_holm": "EN_x_ZH (overlapping checkpoint panel, 10/13 overlap with EN_x_RU)",
+    "prefix_len_T": 1536,
+    "keep_budget_K_tokens": 502,
+    "protected_set_uniform_across_scored_policies": {
+      "sink_keep_S": 4,
+      "recent_keep_R": 249,
+      "scored_middle_A": 249,
+      "candidate_pool_U": "[4, 1287) (1283 tokens)"
+    },
+    "position_ids": "original_uncompacted",
+    "selection_granularity": "uniform_per_layer_shared_kv_indices_index_ascending_ties",
+    "snapkv_obs_window_W": 32,
+    "snapkv_pool_kernel_k": 5,
+    "mid_evict": {
+      "n_pairs_per_cell": 12,
+      "n_queries_per_cell": 24,
+      "d_mid_offsets": [550, 650, 820],
+      "assert_outside_recent": "d_mid > 249"
+    },
+    "inside_rec": {
+      "n_pairs_per_cell": 12,
+      "n_queries_per_cell": 24,
+      "d_rec_offsets": [100, 140, 180],
+      "assert_disjoint_from_obs_window": "64 < d_rec < 249 (D_retain === 0 AND Hamming_window == 0 across all 4 cells)"
+    },
+    "policies_decoded_live": [
+      "full_fp16",
+      "h2o_502",
+      "h2o_w32_502",
+      "snapkv_w32_502",
+      "tova_502",
+      "keyl2_min_502",
+      "keyl2_max_502",
+      "streaming_502"
+    ],
+    "keyl2_primary_direction": "keep_smallest_mean_L2_norm (Devoto et al., 2024)",
+    "keyl2_opposite_direction_sensitivity": "keyl2_max_502 (keep_largest_mean_L2_norm, exploratory)",
+    "zero_decode_window_sweep": ["h2o_w8_502", "snapkv_w8_502", "h2o_w64_502", "snapkv_w64_502"],
+    "exact_telescoping_identity": "D(snapkv_w32 - h2o) == [D(h2o_w32 - h2o)] + [D(snapkv_w32 - h2o_w32)]",
+    "per_policy_hook_vs_eager_audit": {
+      "n_audit_prompts_per_model": 8,
+      "policies_audited": ["h2o_502", "h2o_w32_502", "snapkv_w32_502", "tova_502"],
+      "certification_rule_model_mean": "ALL 4 attention policies satisfy mean_keep_set_jaccard >= 0.99 AND mean_kl_eager_vs_hook <= 1e-3 nats",
+      "fallback_rule": "If any finite-eager policy fails, auto-switch that model to native eager (or eager_h1 for >=6B); if native FP16 eager overflows, retain FP32 Q-blocked hook and audit against causal-masked FP32-attention eager"
+    }
+  },
+  "competence_gate_immutable": {
+    "split": "disjoint 128-query full_fp16 gate (32 queries/cell, seed 20270107)",
+    "pass_criterion": "all 4 cells finite AND exact next-token accuracy >= 24/32 (75.0%) in ALL 4 cells",
+    "min_confirmatory_lineages_G": 8,
+    "downgrade_rule": "If G < 8 -> DOWNGRADED_DESCRIPTIVE_LT8_LINEAGES (no confirmatory rejection)"
+  },
+  "primary_holm3_family_EN_x_RU": {
+    "alpha": 0.05,
+    "unit_of_inference": "lineage (equal weight per passing lineage; shape-clustered sensitivity G_shape reported alongside)",
+    "primary_test": "exact 2^G two-sided paired sign-flip permutation test on |mean(s * delta)|",
+    "descriptive_companions": ["Bonferroni(3)", "exact Wilcoxon signed-rank", "10000 BCa 95% CI (family_id-sorted, PCG64 seed=20261231)"],
+    "hypotheses": {
+      "H1_delta_retain_snapkv_minus_h2o": "D_retain(snapkv_w32_502) - D_retain(h2o_502) on EN x RU mid_evict (query-aware W=32+pool vs cumulative global)",
+      "H2_delta_retain_keyl2min_minus_h2o": "D_retain(keyl2_min_502) - D_retain(h2o_502) on EN x RU mid_evict (attention-free geometric rule vs cumulative attention)",
+      "H3_delta_kl_inside_rec_snapkv_minus_h2o": "D_KL(snapkv_w32_502, inside_rec) - D_KL(h2o_502, inside_rec) on EN x RU inside_rec (non-target context-eviction shift; D_retain === 0 identically)"
+    }
+  },
+  "exploratory_sensitivities_outside_holm": [
+    "telescoping_window_vs_pool (h2o_w32 - h2o, snapkv_w32 - h2o_w32)",
+    "tova_502_vs_h2o_502 and tova_502_vs_h2o_w32_502",
+    "keyl2_max_502 opposite direction and raw/z-scored D_key_l2_norm",
+    "mid_evict D_KL_full policy contrasts (snapkv, h2o_w32, tova, keyl2_min, keyl2_max, streaming)",
+    "zero_decode multi-window sweep W in {1, 8, 32, 64}",
+    "streaming_502 floor verification (D_retain === 0.0 exact on mid_evict)",
+    "all_finite_primary (n=16), relaxed_mean60_primary",
+    "collapse_identical_shapes (G_shape), drop_shape_8x128x32",
+    "drop_alibi_bloomz, drop_nemotron4_4b, drop_eager_h1_audited_3_models, only_hook_certified_primary, only_native_eager_certified_primary",
+    "LOLO drop-one across all gated EN x RU lineages",
+    "secondary EN x ZH overlapping-cohort replication (all 7 policies)"
+  ],
+  "cohort_20_models": [
+    "Qwen/Qwen3-4B",
+    "unsloth/Llama-3.2-3B-Instruct",
+    "HuggingFaceTB/SmolLM3-3B",
+    "nvidia/Nemotron-Mini-4B-Instruct",
+    "microsoft/Phi-4-mini-instruct",
+    "ibm-granite/granite-3.3-2b-instruct",
+    "tiiuae/Falcon3-3B-Instruct",
+    "01-ai/Yi-1.5-6B-Chat",
+    "h2oai/h2o-danube3-4b-chat",
+    "unsloth/mistral-7b-instruct-v0.3",
+    "deepseek-ai/deepseek-llm-7b-chat",
+    "bigscience/bloomz-3b",
+    "allenai/OLMo-2-0425-1B-Instruct",
+    "stabilityai/stablelm-zephyr-3b",
+    "sbintuitions/sarashina2.2-3b-instruct-v0.1",
+    "unsloth/gemma-2b-it",
+    "unsloth/gemma-2-2b-it",
+    "bigcode/starcoder2-3b",
+    "unsloth/gemma-3-4b-it",
+    "AntonV/mamba2-2.7b-hf"
+  ],
+  "llm_as_a_judge": false,
+  "publication_status_disclosure": "Self-deposited CERN Zenodo scientific preprint (NOT peer-reviewed by an academic journal or conference); local SHA-pinned prespec (NOT OSF)."
+}

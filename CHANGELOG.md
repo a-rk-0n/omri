@@ -1,7 +1,23 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6`).
+
+---
+
+## [`1.2.6`] — 2026-12-25
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending mint (previous `v1.2.5`: [`10.5281/zenodo.25618440`](https://doi.org/10.5281/zenodo.25618440))
+
+### Added (Preprint #20: `OMRI-EVICT-POLICY-X-SCRIPT` — `56` Python Modules, `23` Instrument Modules)
+- **`omri/instruments/evict_policy_x_script_mri.py` (`--evict-policy-x-script-mri`, `--evict-policy-x-script-jsonl`):** Matched-budget (`K=502`, identical `S=4, R=249, A=249` protected set across all scored policies, uncompacted RoPE `position_ids`) eviction policy family × script-switch salience crossover & window-vs-pooling telescoping tomography accompanying self-deposited **Preprint #20 (`OMRI-EVICT-POLICY-X-SCRIPT`)**:
+  - `7` live-decoded policies (`h2o_502`, `h2o_w32_502`, `snapkv_w32_502`, `tova_502`, `keyl2_min_502` [Devoto et al. 2024], `keyl2_max_502`, `streaming_502` [`D_retain === 0.0` floor]) + `4` zero-decode multi-window sweeps (`W in {8, 64}` unpooled & `k=5` pooled);
+  - Exact algebraic telescoping (`D(snapkv_w32 - h2o) == [D(h2o_w32 - h2o)] + [D(snapkv_w32 - h2o_w32)]`, `max |err| <= 1e-12`);
+  - Window-disjoint `inside_rec` (`96` queries/model, `64 < d_rec < 249`, `Hamming_window == 0`, `D_retain === 0` across all policies);
+  - Per-policy `4`-policy Hook-vs-Native `eager` audit (`h2o_502`, `h2o_w32_502`, `snapkv_w32_502`, `tova_502`, incl. in-shard causal-masked `FP32`-attention eager check when native `FP16` overflows);
+  - Clean two-sided `Holm(3)` (`H1_delta_retain_snapkv_minus_h2o`, `H2_delta_retain_keyl2min_minus_h2o`, `H3_delta_kl_inside_rec_snapkv_minus_h2o`).
+- **Full Suite Integration (`22` Binary CI Gates, `Diff v2`, `HTML5 Atlas #9–#20`, `MCP 23 Instruments`, `29/29` Canonical Tests):**
+  - Integrated `evict_policy_x_script_mri` across `ScanConfig`, `cli.py`, `fuse.py` (`evict_policy_x_script_conservation_pass`), `diff.py` (`EVICT_POLICY_SCRIPT_SENSITIVITY_DRIFT`), `atlas.py` (`#9–#20`), `quant_mri.py` (`max_evict_policy_snapkv_h2o_dret_abs` with `abs()` comparison), `mcp_server.py` (`23` instruments), `upcast_report_to_v126`, and `test_29_v1_2_6_evict_policy_x_script_and_telescoping`.
 
 ---
 

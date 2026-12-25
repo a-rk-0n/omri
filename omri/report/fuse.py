@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-Unified 22-Module Mechanistic Report Synthesis (`omri/report/fuse.py`, v1.2.5; Preprints #1–#19).
+Unified 23-Module Mechanistic Report Synthesis (`omri/report/fuse.py`, v1.2.6; Preprints #1–#20).
 
 Upgrades over v1.0.5 (`B21, B22, B25, B32`):
   - Never fabricates `"16.50 MiB"` when `state_memory_hierarchy` is absent;
@@ -163,9 +163,10 @@ def synthesize_unified_omri_report(
     isolated_recent_mri_report: Optional[Dict[str, Any]] = None,
     multilingual_mri_report: Optional[Dict[str, Any]] = None,
     script_salient_mri_report: Optional[Dict[str, Any]] = None,
+    evict_policy_x_script_mri_report: Optional[Dict[str, Any]] = None,
     allow_mismatch: bool = False,
 ) -> Dict[str, Any]:
-    """Fuses all OMRI instruments (Preprints #1–#19) into one v1.2.5 Unified Report, Physical Passport & Binary CI Gate set."""
+    """Fuses all OMRI instruments (Preprints #1–#20) into one v1.2.6 Unified Report, Physical Passport & Binary CI Gate set."""
     if kv_report is None:
         kv_report = build_zero_kv_recurrent_report(layer_report)
     else:
@@ -511,6 +512,14 @@ def synthesize_unified_omri_report(
             unified_passport["script_salient_D_kl_h2o"] = ss_c["H2_kl_h2o"].get("D_switch")
         if isinstance(ss_c.get("H3_kl_packed_int4"), dict):
             unified_passport["script_salient_D_kl_packed_int4"] = ss_c["H3_kl_packed_int4"].get("D_switch")
+    if isinstance(evict_policy_x_script_mri_report, dict) and evict_policy_x_script_mri_report.get("enabled"):
+        ep_c = evict_policy_x_script_mri_report.get("policy_contrasts") or {}
+        if ep_c.get("H1_delta_retain_snapkv_minus_h2o") is not None:
+            unified_passport["evict_policy_H1_snapkv_minus_h2o_Dret"] = ep_c.get("H1_delta_retain_snapkv_minus_h2o")
+        if ep_c.get("H2_delta_retain_keyl2min_minus_h2o") is not None:
+            unified_passport["evict_policy_H2_keyl2min_minus_h2o_Dret"] = ep_c.get("H2_delta_retain_keyl2min_minus_h2o")
+        if ep_c.get("H3_delta_kl_inside_rec_snapkv_minus_h2o") is not None:
+            unified_passport["evict_policy_H3_inside_rec_snapkv_minus_h2o_DKL"] = ep_c.get("H3_delta_kl_inside_rec_snapkv_minus_h2o")
 
     slim_and_transplant_blueprint = {
         "kv_cache_schedule": {
@@ -606,6 +615,8 @@ def synthesize_unified_omri_report(
         gates["multilingual_conservation_pass"] = bool(multilingual_mri_report.get("conservation_verified", True))
     if isinstance(script_salient_mri_report, dict) and script_salient_mri_report.get("enabled"):
         gates["script_salient_conservation_pass"] = bool(script_salient_mri_report.get("conservation_verified", True))
+    if isinstance(evict_policy_x_script_mri_report, dict) and evict_policy_x_script_mri_report.get("enabled"):
+        gates["evict_policy_x_script_conservation_pass"] = bool(evict_policy_x_script_mri_report.get("conservation_verified", True))
     gates["all_gates_passed"] = all(bool(v) for v in gates.values())
 
     out_unified: Dict[str, Any] = {
@@ -640,6 +651,7 @@ def synthesize_unified_omri_report(
         ("isolated_recent_mri", isolated_recent_mri_report),
         ("multilingual_mri", multilingual_mri_report),
         ("script_salient_mri", script_salient_mri_report),
+        ("evict_policy_x_script_mri", evict_policy_x_script_mri_report),
     ):
         if opt_v is not None:
             out_unified[opt_k] = opt_v

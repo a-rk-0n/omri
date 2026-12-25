@@ -1,0 +1,90 @@
+{
+  "suite": "OMRI v1.2.6 Clean-Room Tesla T4 Full-Suite Verification (29/29 Tests + All 23 Instrument Modules + 22/22 Binary CI Gates + PackedInt4 Triton Roundtrip + F1-F6 + SARIF + MCP)",
+  "omri_version": "1.2.6",
+  "schema_version": "1.2.6",
+  "gpu_environment": {
+    "gpu_name": "Tesla T4",
+    "sm_capability": "sm_75",
+    "total_vram_mib": 14913,
+    "torch_version": "2.14.1+cu130",
+    "triton_version": "3.8.0",
+    "orphan_vms_remaining": 0
+  },
+  "unit_test_suite_29_of_29_passed": true,
+  "triton_available": true,
+  "packed_int4_cuda_triton_roundtrip_passed": true,
+  "binary_ci_gates": {
+    "zero_snapshot_drift_pass": true,
+    "zero_split_leakage_pass": true,
+    "non_degenerate_eviction_masks_pass": true,
+    "b32_vs_b1_causal_invariance_pass": true,
+    "strict_rfc8259_finite_json_pass": true,
+    "rag_kag_subspace_chain_rule_pass": true,
+    "cot_subspace_chain_rule_pass": true,
+    "agent_subspace_chain_rule_pass": true,
+    "quant_subspace_chain_rule_pass": true,
+    "quant_zero_restore_drift_pass": true,
+    "quant_v2_shapley_conservation_pass": true,
+    "quant_v2_zero_restore_drift_pass": true,
+    "multiturn_subspace_chain_rule_pass": true,
+    "abstention_subspace_chain_rule_pass": true,
+    "kv_fracture_flush_and_chain_rule_pass": true,
+    "kv_competent_bitwise_isolation_pass": true,
+    "kv_confirm_flush_conservation_pass": true,
+    "evict_retention_conservation_pass": true,
+    "isolated_recent_conservation_pass": true,
+    "multilingual_conservation_pass": true,
+    "script_salient_conservation_pass": true,
+    "evict_policy_x_script_conservation_pass": true,
+    "all_gates_passed": true
+  },
+  "n_binary_ci_gates": 22,
+  "evict_policy_x_script_live_summary": {
+    "conservation_verified": true,
+    "max_telescoping_abs_err": 0.0,
+    "streaming_floor_zero_verified": true,
+    "inside_rec_full_survival_verified": true,
+    "policy_contrasts": {
+      "H1_delta_retain_snapkv_minus_h2o": -0.26041666666666674,
+      "H2_delta_retain_keyl2min_minus_h2o": -0.17708333333333343,
+      "H3_delta_kl_inside_rec_snapkv_minus_h2o": 0.29369154604586906,
+      "telescoping_snapkv": {
+        "delta_snapkv_minus_h2o": -0.26041666666666674,
+        "delta_window_h2ow32_minus_h2o": -0.1875,
+        "delta_pool_snapkv_minus_h2ow32": -0.07291666666666674,
+        "telescoping_abs_err": 0.0
+      },
+      "D_retain_by_policy_mid": {
+        "h2o_502": 0.2604166666666667,
+        "h2o_w32_502": 0.07291666666666669,
+        "snapkv_w32_502": -5.551115123125783e-17,
+        "tova_502": 0.05208333333333337,
+        "keyl2_min_502": 0.08333333333333326,
+        "keyl2_max_502": -0.03125,
+        "streaming_502": 0.0
+      },
+      "D_kl_by_policy_inside_rec": {
+        "h2o_502": 0.04857638818939491,
+        "h2o_w32_502": -0.09745573460457733,
+        "snapkv_w32_502": 0.34226793423526397,
+        "tova_502": -0.04889316903443436,
+        "keyl2_min_502": -0.09086154898785105,
+        "keyl2_max_502": 0.23018541429507824,
+        "streaming_502": 0.23607009997818246
+      }
+    }
+  },
+  "total_unified_elapsed_sec": 308.12,
+  "live_forensics": {
+    "customs_verdict": "SUSPICIOUS_ANOMALIES",
+    "trust_score": 70.0
+  },
+  "omri_ci_cli_sarif_exit_codes": {
+    "pass_deploy": 0,
+    "block_violation": 2
+  },
+  "mcp_tools_count": 7,
+  "mcp_instruments_count": 23,
+  "timestamp_utc": "2026-12-25T06:40:04Z",
+  "omri_source_bundle_sha256": "a0173b33eb3b2d1c9ab4d83969678c0fa4cc0c6a84561166072165cca4350a9a"
+}

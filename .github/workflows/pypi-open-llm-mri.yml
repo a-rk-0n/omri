@@ -28,7 +28,7 @@ jobs:
           p = pathlib.Path("pyproject.toml")
           t = p.read_text("utf-8")
           t = re.sub(r'^name\s*=.*', 'name = "open-llm-mri"', t, count=1, flags=re.M)
-          t = re.sub(r'^description\s*=.*', 'description = "OMRI (Open LLM MRI) v1.2.5 — Compatibility package for omri (22-Module Mechanistic MRI across Preprints #1-#19, OMRI-SCRIPT-SALIENT-2X2, Forensics, Auto-Slim, Transplant, Atlas, SARIF 2.1.0 & MCP). Prefer: pip install omri."', t, count=1, flags=re.M)
+          t = re.sub(r'^description\s*=.*', 'description = "OMRI (Open LLM MRI) v1.2.6 — Compatibility package for omri (23-Module Mechanistic MRI across Preprints #1-#20, OMRI-EVICT-POLICY-X-SCRIPT, Forensics, Auto-Slim, Transplant, Atlas, SARIF 2.1.0 & MCP). Prefer: pip install omri."', t, count=1, flags=re.M)
           p.write_text(t, "utf-8")
           PY
           python -m build

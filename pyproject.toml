@@ -4,22 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omri"
-version = "1.2.5"
-description = "OMRI (Open LLM MRI) v1.2.5 — 22-Module Mechanistic MRI (Preprints #1-#19), OMRI-SCRIPT-SALIENT-2X2 (bidirectional 2x2 single-token script-switch crossover, Hook-vs-Eager H2O fidelity & PackedInt4), Forensics, Auto-Slim, Transplant, Atlas, SARIF 2.1.0 & MCP Server."
+version = "1.2.6"
+description = "OMRI (Open LLM MRI) v1.2.6 — 23-Module Mechanistic MRI (Preprints #1-#20), OMRI-EVICT-POLICY-X-SCRIPT (matched-K=502 policy family & telescoping), Forensics, Auto-Slim, Transplant, Atlas, SARIF 2.1.0 & MCP Server."
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.10"
 authors = [{name = "Mike Mantush (Arkon Research)"}]
-keywords = ["llm", "interpretability", "mechanistic-interpretability", "mri", "multilingual", "script-salience", "kv-cache", "h2o", "eviction", "sdpa", "quantization", "forensics", "sarif", "mcp", "omri"]
-classifiers = [
-  "Development Status :: 5 - Production/Stable",
-  "License :: OSI Approved :: Apache Software License",
-  "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.10",
-  "Programming Language :: Python :: 3.11",
-  "Programming Language :: Python :: 3.12",
-  "Programming Language :: Python :: 3.13",
-]
+keywords = ["llm", "interpretability", "mri", "kv-cache", "h2o", "snapkv", "tova", "keyl2", "eviction", "sarif", "mcp", "omri"]
 dependencies = ["numpy>=1.24.0"]
 
 [project.optional-dependencies]

@@ -301,6 +301,8 @@ def compare_unified_omri_reports(
     d_ml_h2 = _delta("multilingual_H2_RU_vs_EN_dKL")
     d_ss_jac = _delta("script_salient_hook_eager_jaccard")
     d_ss_kl = _delta("script_salient_D_kl_h2o")
+    d_ep_h1 = _delta("evict_policy_H1_snapkv_minus_h2o_Dret")
+    d_ep_h2 = _delta("evict_policy_H2_keyl2min_minus_h2o_Dret")
 
     if d_mt_s is not None and d_mt_s >= 0.75:
         msg = f"MULTITURN_STALE_ECHO_INFLATION: Long-lag stale dominance S worsened by +{d_mt_s}"
@@ -322,6 +324,10 @@ def compare_unified_omri_reports(
         msg = f"SCRIPT_SALIENT_EVICTION_DRIFT: Hook-Eager Jaccard delta={d_ss_jac}, 2x2 script-switch D_KL delta={d_ss_kl} nats"
         alerts.append(msg)
         structured_findings.append({"code": "SCRIPT_SALIENT_EVICTION_DRIFT", "severity": "MEDIUM", "delta_jaccard": d_ss_jac, "delta_dkl": d_ss_kl})
+    if (d_ep_h1 is not None and abs(d_ep_h1) >= 0.15) or (d_ep_h2 is not None and abs(d_ep_h2) >= 0.15):
+        msg = f"EVICT_POLICY_SCRIPT_SENSITIVITY_DRIFT: SnapKV-H2O Dret delta={d_ep_h1}, KeyL2Min-H2O Dret delta={d_ep_h2}"
+        alerts.append(msg)
+        structured_findings.append({"code": "EVICT_POLICY_SCRIPT_SENSITIVITY_DRIFT", "severity": "MEDIUM", "delta_snapkv": d_ep_h1, "delta_keyl2": d_ep_h2})
 
     return {
         "suite_module": "omri_unified_diff",
@@ -366,6 +372,8 @@ def compare_unified_omri_reports(
             "multilingual_H2_RU_vs_EN_dKL": d_ml_h2,
             "script_salient_hook_eager_jaccard": d_ss_jac,
             "script_salient_D_kl_h2o": d_ss_kl,
+            "evict_policy_H1_snapkv_minus_h2o_Dret": d_ep_h1,
+            "evict_policy_H2_keyl2min_minus_h2o_Dret": d_ep_h2,
         },
         "per_layer_drifts": layer_drifts,
     }

@@ -1583,7 +1583,7 @@ def evaluate_omri_ci_policy_gate(
         thr_pk = float(eff_pol["min_passkey_full_kv_acc_pct"])
         _record("min_passkey_full_kv_acc_pct", obs_pk >= thr_pk, obs_pk, thr_pk, "8-Key Passkey Full-KV accuracy gate")
 
-    # Optional v1.1.4..v1.2.4 extended instrument thresholds (#9..#18)
+    # Optional v1.1.4..v1.2.6 extended instrument thresholds (#9..#20)
     for pol_k, pass_k, is_min, desc_s in (
         ("min_abstention_epistemic_auroc", "abstention_epistemic_auroc", True, "Abstention Epistemic AUROC gate"),
         ("max_abstention_absent_far_pct", "abstention_absent_far_pct", False, "Abstention Absent-Key FAR gate"),
@@ -1591,9 +1591,10 @@ def evaluate_omri_ci_policy_gate(
         ("max_kv_competent_q00_kl_nats", "kv_competent_q00_kl_nats", False, "KV-Competent Q00 KIVI KL gate"),
         ("max_multilingual_h2o_kl_gap_nats", "multilingual_H2_RU_vs_EN_dKL", False, "Multilingual H2O RU-vs-EN KL gap gate"),
         ("min_script_salient_hook_jaccard", "script_salient_hook_eager_jaccard", True, "Script-Salient Hook-vs-Eager H2O keep-set Jaccard gate"),
+        ("max_evict_policy_snapkv_h2o_dret_abs", "evict_policy_H1_snapkv_minus_h2o_Dret", False, "Policy x Script SnapKV-H2O D_ret delta gate"),
     ):
         if eff_pol.get(pol_k) is not None and passport.get(pass_k) is not None:
-            obs_v = float(passport[pass_k])
+            obs_v = abs(float(passport[pass_k])) if pol_k.endswith("_abs") else float(passport[pass_k])
             thr_v = float(eff_pol[pol_k])
             ok_v = (obs_v >= thr_v) if is_min else (obs_v <= thr_v)
             _record(pol_k, ok_v, obs_v, thr_v, desc_s)

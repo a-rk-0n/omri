@@ -492,11 +492,19 @@ def _svg_extended_instruments_section(rep: Dict[str, Any]) -> str:
             f"<tr><td><b>#19 OMRI-SCRIPT-SALIENT-2X2</b></td><td>Hook-Eager Jaccard = <code>{_esc(ha.get('mean_keep_set_jaccard'))}</code> &middot; "
             f"D_ret(H2O) = <code>{_esc(h1_d)}</code> &middot; D_KL(H2O) = <code>{_esc(h2_d)}</code> &middot; D_KL(PackedInt4) = <code>{_esc(h3_d)}</code></td></tr>"
         )
+    ep = rep.get("evict_policy_x_script_mri")
+    if isinstance(ep, dict) and ep.get("enabled"):
+        epc = ep.get("policy_contrasts") or {}
+        rows.append(
+            f"<tr><td><b>#20 OMRI-EVICT-POLICY-X-SCRIPT</b></td><td>H1 SnapKV-H2O D_ret = <code>{_esc(epc.get('H1_delta_retain_snapkv_minus_h2o'))}</code> &middot; "
+            f"H2 KeyL2Min-H2O D_ret = <code>{_esc(epc.get('H2_delta_retain_keyl2min_minus_h2o'))}</code> &middot; "
+            f"H3 inside_rec SnapKV-H2O D_KL = <code>{_esc(epc.get('H3_delta_kl_inside_rec_snapkv_minus_h2o'))}</code></td></tr>"
+        )
     if not rows:
         return ""
     return (
         "  <section>\n"
-        "    <h2>8. Extended Mechanistic Tomography Instruments (#9–#19)</h2>\n"
+        "    <h2>8. Extended Mechanistic Tomography Instruments (#9–#20)</h2>\n"
         "    <table><thead><tr><th>Instrument</th><th>Measured Summary</th></tr></thead><tbody>"
         + "".join(rows)
         + "</tbody></table>\n  </section>\n"

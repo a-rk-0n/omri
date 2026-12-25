@@ -1,0 +1,22 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs,amsmath,amssymb,geometry}
+\geometry{margin=18mm}
+\title{OMRI Preprint \#20 (OMRI-EVICT-POLICY-X-SCRIPT): Matched-Budget (K=502) Eviction Policy Family x Script-Switch Salience Crossover and Telescoping Tomography on Tesla T4 (sm\_75)}
+\author{Mike Mantush (ORCID 0009-0004-8539-6661), Arkon Research}
+\date{2026-12-25 (Self-Deposited Preprint, Non-Peer-Reviewed)}
+\begin{document}
+\maketitle
+\begin{abstract}
+We introduce omri.instruments.evict\_policy\_x\_script\_mri (OMRI v1.2.6, 56 Python modules) and evaluate 20 open-weight models (16 primary + 4 controls) on homogeneous Colab Tesla T4 (sm\_75) containers (torch 2.14.1+cu130, triton 3.8.0, transformers 5.20.2, 1 shared pip\_freeze\_sha256, 0 offload, 19/19 profiled in situ) across matched-budget K=502 (S=4, R=249, A=249) eviction policies (h2o\_502, h2o\_w32\_502, snapkv\_w32\_502, tova\_502, keyl2\_min\_502, keyl2\_max\_502, streaming\_502) plus 4 zero-decode multi-window sweeps. On primary 4-cell gated EN x RU Holm(3) (G=11, 2/3 rejections): H1 mean=-0.207498 (p\_Holm3=0.002930), H2 mean=-0.140713 (p\_Holm3=0.002930), H3 mean=+0.281951 nats (p\_Holm3=0.190430). Max telescoping error=2.22e-16. Prespec SHA-256: dac2b223f5acc42f. Empirical SHA-256: 4c37115820cfe6a9. Self-deposited preprint; not peer-reviewed.
+\end{abstract}
+\section{Primary EN x RU Holm(3) Summary}
+\begin{tabular}{lccccccc}\toprule
+Hypothesis & $G$ & Mean & Median & pos/neg/tie & $p_{\text{raw}}$ & $p_{\text{Holm}(3)}$ & $p_{\text{Bonf}(3)}$ \\\midrule
+H1 snapkv\_w32 - h2o (D\_ret) & 11 & -0.207498 & -0.201389 & 0/11/0 & 0.000977 & 0.002930 & 0.002930 \\
+H2 keyl2\_min - h2o (D\_ret) & 11 & -0.140713 & -0.148611 & 0/11/0 & 0.000977 & 0.002930 & 0.002930 \\
+H3 snapkv\_w32 - h2o (rec D\_KL) & 11 & +0.281951 & +0.078567 & 8/3/0 & 0.190430 & 0.190430 & 0.571289 \\
+\bottomrule\end{tabular}
+\section{Exact Provenance}
+\noindent See Markdown manuscript and archived empirical JSON (\texttt{omri\_paper20\_evict\_policy\_empirical.json}) for Tables 1--7, Appendices A--B, full \texttt{pip freeze}, 4-policy Hook-vs-Eager audit metrics, and in-situ CUDA kernel traces.
+\end{document}

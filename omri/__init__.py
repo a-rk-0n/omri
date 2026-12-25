@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-OMRI (`Open LLM MRI`) v1.2.5 — Unified 22-Module Mechanistic Layer, Live KV-Cache, Bidirectional `2x2` Single-Token Script-Switch Salience & Hook Fidelity (`OMRI-SCRIPT-SALIENT-2X2`), Cross-Lingual Eviction & Fertility Decomposition (`OMRI-MULTILINGUAL`), Disjoint 2x2 Recency-vs-Attention (`OMRI-ISOLATED-RECENT-SWEEP`), Bit-Packed `uint8` INT4 KV-Cache (`OMRI-KVCACHE-PACKED-INT4`), Causal Eviction Retention Tomography (`OMRI-EVICT-RETENTION-LOG`), Confirmatory 7B+ Single-Axis KV Factorial, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite (Preprints #1–#19).
+OMRI (`Open LLM MRI`) v1.2.6 — Unified 23-Module Mechanistic Layer, Live KV-Cache, Matched-Budget Eviction Policy × Script-Switch (`OMRI-EVICT-POLICY-X-SCRIPT`), Bidirectional `2x2` Single-Token Script-Switch Salience & Hook Fidelity (`OMRI-SCRIPT-SALIENT-2X2`), Cross-Lingual Eviction & Fertility Decomposition (`OMRI-MULTILINGUAL`), Disjoint 2x2 Recency-vs-Attention (`OMRI-ISOLATED-RECENT-SWEEP`), Bit-Packed `uint8` INT4 KV-Cache (`OMRI-KVCACHE-PACKED-INT4`), Causal Eviction Retention Tomography (`OMRI-EVICT-RETENTION-LOG`), Confirmatory 7B+ Single-Axis KV Factorial, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite (Preprints #1–#20).
 
 Public API:
   - `run_unified_omri_scan`: Single-load 2-in-1 Layer + KV-Cache + Repair + Pareto + Task-Kernel + MLA/MoE scan
@@ -219,6 +219,7 @@ from .schema.upcast import (
     upcast_report_to_v123,
     upcast_report_to_v124,
     upcast_report_to_v125,
+    upcast_report_to_v126,
 )
 from .instruments.isolated_recent_mri import (
     analyze_isolated_recent_holm3,
@@ -273,6 +274,19 @@ from .instruments.script_salient_mri import (
     compute_ols_covariate_adjusted_crossover,
     run_script_salient_mri_suite,
     verify_non_homoglyph_single_token_pools,
+)
+from .instruments.evict_policy_x_script_mri import (
+    ATTENTION_SCORED_POLICIES,
+    EVICT_POLICY_NAMES,
+    ZERO_DECODE_WINDOW_POLICIES,
+    analyze_evict_policy_x_script_holm3,
+    audit_custom_evict_policy_x_script_jsonl,
+    avg_pool1d_zero_pad_np,
+    build_evict_policy_2x2_items,
+    compute_policy_hook_vs_eager_fidelity,
+    compute_policy_keep_and_telemetry,
+    compute_snapkv_policy_telescoping,
+    run_evict_policy_x_script_mri_suite,
 )
 
 __all__ = [
@@ -475,6 +489,18 @@ __all__ = [
     "verify_multilingual_tokenizer_integrity",
     "upcast_report_to_v124",
     "upcast_report_to_v125",
+    "upcast_report_to_v126",
+    "ATTENTION_SCORED_POLICIES",
+    "EVICT_POLICY_NAMES",
+    "ZERO_DECODE_WINDOW_POLICIES",
+    "analyze_evict_policy_x_script_holm3",
+    "audit_custom_evict_policy_x_script_jsonl",
+    "avg_pool1d_zero_pad_np",
+    "build_evict_policy_2x2_items",
+    "compute_policy_hook_vs_eager_fidelity",
+    "compute_policy_keep_and_telemetry",
+    "compute_snapkv_policy_telescoping",
+    "run_evict_policy_x_script_mri_suite",
     "CJK_NON_HOMOGLYPH",
     "CYRILLIC_NON_HOMOGLYPH",
     "LATIN_NON_HOMOGLYPH",
