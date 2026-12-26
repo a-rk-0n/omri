@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omri"
-version = "1.2.8"
-description = "OMRI (Open LLM MRI) v1.2.8 — 25-Module Mechanistic MRI (Preprints #1-#22), OMRI-HEAD-SYNC-VS-ADAKV (target-pinned 2x2 mediation & matched-active-byte Ada-KV vs consensus), Forensics, Auto-Slim, Transplant, Atlas, SARIF 2.1.0 & MCP Server."
+version = "1.2.9"
+description = "OMRI (Open LLM MRI) v1.2.9 — 26-Module Mechanistic MRI (Preprints #1-#23), OMRI-CONSENSUS-PYRAMID-PHYSMEM (consensus vs PyramidKV funnel vs physical-byte-matched Ada-KV), Forensics, Auto-Slim, Transplant, Atlas, SARIF 2.1.0 & MCP Server."
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.10"
 authors = [{name = "Mike Mantush (Arkon Research)"}]
-keywords = ["llm", "interpretability", "mri", "kv-cache", "adakv", "gqa", "snapkv", "h2o", "eviction", "sarif", "mcp", "omri"]
+keywords = ["llm", "interpretability", "mri", "kv-cache", "pyramidkv", "adakv", "gqa", "snapkv", "eviction", "sarif", "mcp", "omri"]
 dependencies = ["numpy>=1.24.0"]
 
 [project.optional-dependencies]

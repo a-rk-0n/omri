@@ -1,8 +1,8 @@
 {
-  "title": "OMRI (Open LLM MRI) v1.2.8 & Preprint #22 (OMRI-HEAD-SYNC-VS-ADAKV): 25-Module Mechanistic MRI Suite, Target-Pinned 2x2 Head-Sync Mediation & Ada-KV Tomography",
+  "title": "OMRI (Open LLM MRI) v1.2.9 & Preprint #23 (OMRI-CONSENSUS-PYRAMID-PHYSMEM): 26-Module Mechanistic MRI Suite, Deployable Consensus vs PyramidKV Funnel & Physical-Byte-Matched Ada-KV Tomography",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.2.8",
+  "version": "1.2.9",
   "publication_date": "2026-12-26",
   "creators": [
     {
@@ -10,5 +10,5 @@
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "v1.2.8 archival release of OMRI (58 Python modules, 25 instrument modules, 24 binary CI gates, 31/31 tests) with Preprint #22."
+  "description": "v1.2.9 archival release of OMRI (59 Python modules, 26 instrument modules, 25 binary CI gates, 32/32 tests) with Preprint #23."
 }

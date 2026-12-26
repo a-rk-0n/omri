@@ -1,0 +1,22 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs,amsmath,amssymb,geometry}
+\geometry{margin=18mm}
+\title{OMRI Preprint \#23 (OMRI-CONSENSUS-PYRAMID-PHYSMEM): Deployable Zero-Oracle Head-Layer Consensus vs.\ PyramidKV-Inspired Funnel vs.\ Physical-Byte-Matched Ada-KV and Stratum-Matched Coupling Tomography on Tesla T4 (sm\_75)}
+\author{Mike Mantush (ORCID 0009-0004-8539-6661), Arkon Research}
+\date{2026-12-26 (Prepared for Self-Deposit on CERN Zenodo, Non-Peer-Reviewed)}
+\begin{document}
+\maketitle
+\begin{abstract}
+We introduce omri.instruments.consensus\_pyramid\_mri (OMRI v1.2.9, 59 Python modules, 26 instruments, 25 binary CI gates, 32/32 tests) and evaluate 23 open-weight models (18 continuity + 1 expansion pythia\_2p8b + 4 controls) on homogeneous Colab Tesla T4 (sm\_75) containers (torch 2.14.1+cu130, triton 3.8.0, transformers 5.20.2, 1 shared pip\_freeze\_sha256, 0 parameter offload, 22/22 profiled in situ, fresh held-out seed 20270123). On 100\% deployable EN x RU Holm(3) (0 oracle arms, downstream FP64 KL\_full, G=10 RoPE H\_kv>1, 2/3 rejections): H1 (consensus\_lam05 - adakv\_a25) mean=-0.687366 nats (p\_Holm3=0.349609); H2 (adakv\_a25 - shared\_layer\_padded\_matched) mean=+3.703285 nats (p\_Holm3=0.005859); H3 (pyramid\_kv\_shared - shared\_layer\_502) mean=+1.453351 nats (p\_Holm3=0.005859). Prespec SHA-256: 6bc89f4e9d39d82a. Empirical SHA-256: f43c57a30ba1f685. Prepared for self-deposit on CERN Zenodo; not peer-reviewed.
+\end{abstract}
+\section{100\% Deployable Prespecified EN x RU Holm(3) Summary}
+\begin{tabular}{lccccccl}\toprule
+Hypothesis & $G$ & Mean & Median & pos/neg/tie & $p_{\text{raw}}$ & $p_{\text{Holm}(3)}$ & Tier \\\midrule
+H1 Consensus05 - Ada-KV a=0.25 & 10 & -0.687366 & +0.074129 & 5/5/0 & 0.349609 & 0.349609 & CONFIRMATORY\_GE10 \\
+H2 Ada-KV a=0.25 - SharedPaddedMatched & 10 & +3.703285 & +2.585269 & 10/0/0 & 0.001953 & 0.005859 & CONFIRMATORY\_GE10 \\
+H3 PyramidKVShared - Shared502 & 10 & +1.453351 & +1.565120 & 10/0/0 & 0.001953 & 0.005859 & CONFIRMATORY\_GE10 \\
+\bottomrule\end{tabular}
+\section{Exact Provenance}
+\noindent See Markdown manuscript and archived empirical JSON (\texttt{omri\_paper23\_consensus\_pyramid\_empirical.json}) for Tables 1--8, Appendix A, Block-2 cordoned diagnostics, exploratory DynamicCache latency timings, and in-situ CUDA kernel traces.
+\end{document}

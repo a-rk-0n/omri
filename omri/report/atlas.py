@@ -16,7 +16,7 @@ import pathlib
 from typing import Any, Dict, List, Optional
 
 from .._version import __version__
-from ..schema.upcast import upcast_report_to_v128
+from ..schema.upcast import upcast_report_to_v129
 
 
 def _esc(val: Any) -> str:
@@ -516,11 +516,19 @@ def _svg_extended_instruments_section(rep: Dict[str, Any]) -> str:
             f"H2 AdaKV25-PerHead dKL = <code>{_esc(hsc.get('H2_kl_adakv_a25_minus_perhead'))}</code> &middot; "
             f"H3 AdaKV25-Shared dKL = <code>{_esc(hsc.get('H3_kl_adakv_a25_minus_shared'))}</code></td></tr>"
         )
+    cp = rep.get("consensus_pyramid_mri")
+    if isinstance(cp, dict) and cp.get("enabled"):
+        cpc = cp.get("consensus_pyramid_contrasts") or {}
+        rows.append(
+            f"<tr><td><b>#23 OMRI-CONSENSUS-PYRAMID-PHYSMEM</b></td><td>H1 Cons05-AdaKV25 dKL = <code>{_esc(cpc.get('H1_kl_consensus05_minus_adakv_a25'))}</code> &middot; "
+            f"H2 AdaKV25-PaddedMatched dKL = <code>{_esc(cpc.get('H2_kl_adakv_a25_minus_shared_padded_matched'))}</code> &middot; "
+            f"H3 Pyramid-Shared dKL = <code>{_esc(cpc.get('H3_kl_pyramid_shared_minus_shared_502'))}</code></td></tr>"
+        )
     if not rows:
         return ""
     return (
         "  <section>\n"
-        "    <h2>8. Extended Mechanistic Tomography Instruments (#9–#22)</h2>\n"
+        "    <h2>8. Extended Mechanistic Tomography Instruments (#9–#23)</h2>\n"
         "    <table><thead><tr><th>Instrument</th><th>Measured Summary</th></tr></thead><tbody>"
         + "".join(rows)
         + "</tbody></table>\n  </section>\n"
@@ -532,7 +540,7 @@ def render_html_atlas(
     out_html_path: Optional[str | pathlib.Path] = None,
 ) -> str:
     """Renders a self-contained offline HTML5 + inline SVG MRI Atlas and optionally writes it atomically."""
-    rep = upcast_report_to_v128(report)
+    rep = upcast_report_to_v129(report)
     # Support both unified reports and standalone Layer or KV reports
     if "unified_physical_passport" in rep:
         passport = rep["unified_physical_passport"] or {}

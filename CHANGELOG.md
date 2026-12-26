@@ -1,7 +1,21 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7 -> 1.2.8`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7 -> 1.2.8 -> 1.2.9`).
+
+---
+
+## [`1.2.9`] — 2026-12-26
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI _pending release minting_ (standalone Preprint #23: _pending release minting_; previous `v1.2.8`: [`10.5281/zenodo.25650157`](https://doi.org/10.5281/zenodo.25650157))
+
+### Added (Preprint #23: `OMRI-CONSENSUS-PYRAMID-PHYSMEM` — `59` Python Modules, `26` Instrument Modules)
+- **`omri/instruments/consensus_pyramid_mri.py` (`--consensus-pyramid-mri`, `--consensus-pyramid-jsonl`):** Deployable zero-oracle head-consensus bridge vs. PyramidKV-inspired symmetric integer linear funnel vs. physical-rectangular-byte-matched `Ada-KV` & cordoned stratum-matched cross-head coupling tomography accompanying self-deposited **Preprint #23 (`OMRI-CONSENSUS-PYRAMID-PHYSMEM`)**:
+  - **Block 1 (`role = "deployable_zero_oracle"`, `0` access to `i*_q`, `10` arms):** `consensus_lam{025,05,075}_w32_avg5_502`, `pyramid_kv_{shared,perhead}_502` (`K_l = 502 + trunc_0(249 * (L - 1 - 2*l) / (L - 1))`, exact zero-repair sum `502 * L` and mirror sum `1004`), `adakv_w32_avg5_a25_502`, and `shared_layer_padded_matched` (`M_l = max_m K^{Ada}_{l,m}`, exact physical rectangular KV-byte parity `4 * sum_l H_{kv,l} * D_l * M_l`);
+  - **Block 2 (Strictly Cordoned `role = "mechanistic_oracle_diagnostic"`, excluded from `Holm(3)`):** `5x5` `(shared s_tilde_S quantile x query-distance quantile)` stratum-matched proportional-quota `sync_stratum_rand_bg_502` vs `desync_stratum_rand_bg_502` (`0.0` target-retention diff) + observational per-layer `Delta log Z_l` & post-`W_O` cross-head coherence `R_coh` (excluding `o_proj` bias);
+  - **100% Deployable-Only Confirmatory `Holm(3)` (`0` oracle arms, `G_min = 10`):** `H1_kl_consensus05_minus_adakv_a25`, `H2_kl_adakv_a25_minus_shared_padded_matched`, `H3_kl_pyramid_shared_minus_shared_502`.
+- **Full Suite Integration (`25` Binary CI Gates, `Diff v2`, `HTML5 Atlas #9–#23`, `MCP 26 Instruments`, `32/32` Canonical Tests):**
+  - Integrated `consensus_pyramid_mri` across `ScanConfig`, `cli.py`, `fuse.py` (`consensus_pyramid_conservation_pass`), `diff.py` (`CONSENSUS_PYRAMID_EVICTION_DRIFT`), `atlas.py` (`#9–#23`), `quant_mri.py` (`max_consensus_vs_adakv_dkl_nats`), `mcp_server.py` (`26` instruments), `upcast_report_to_v129`, and `test_32_v1_2_9_consensus_pyramid_physmem_and_strata`.
 
 ---
 

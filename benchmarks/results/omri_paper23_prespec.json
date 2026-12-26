@@ -1,0 +1,239 @@
+{
+  "protocol_id": "OMRI_PAPER23_CONSENSUS_PYRAMID_PHYSMEM_V129",
+  "omri_version": "1.2.9",
+  "preprint_number": 23,
+  "timestamp_utc_locked": "2026-12-26T10:42:28Z",
+  "registration_status": "LOCAL_SHA_PINNED_PRE_GPU_FORWARD_NOT_OSF",
+  "design_consilium_file": "omri_paper23_design_consilium.json",
+  "design_consilium_sha256": "f3700522e99620658757a57bf00f0dc79b1aa77dcb6cf58f4ee37e80f5f96303",
+  "design_consilium_vote": "9/9 OK ({'A': 9} unanimous Variant A: OMRI-CONSENSUS-PYRAMID-PHYSMEM)",
+  "parent_preprint_22_doi": "10.5281/zenodo.25650166",
+  "parent_preprint_22_sw_doi": "10.5281/zenodo.25650157",
+  "parent_preprint_22_prespec_sha256": "88200f933742f4e1a26af94b0682752382357c0b836e95c4a4db55854a40560b",
+  "parent_preprint_22_empirical_sha256": "ed9e149b4e4a091ed1fcfaf344db089a6c12e1ac316e4d3903bba0a0dcd31e13",
+  "holdout_prompt_bank_contract": {
+    "fresh_held_out_seed": 20270123,
+    "parent_p22_seed": 20261231,
+    "rationale": "Zero post-selection peeking for H1 (consensus_lam05 selected exploratorily from #22); independent prompt sampling seed on T=1536, d_mid in {550, 650, 820} (i*_q in {716, 886, 986} < 1038).",
+    "n_gate_prompts_per_cell": 32,
+    "gate_G1_w1_threshold_per_cell": 24,
+    "n_eval_prompts_per_cell": 24,
+    "n_eval_prompts_per_panel": 96,
+    "d_mid_offsets": [
+      550,
+      650,
+      820
+    ],
+    "target_len": 1536,
+    "middle_pool_U": [
+      4,
+      1287
+    ]
+  },
+  "hardware_contract": {
+    "provider": "colab_1xt4",
+    "gpu": "Tesla T4 (sm_75)",
+    "vram_gib": 14.56,
+    "precision": "FP16",
+    "max_transformer_layers_offloaded": 0,
+    "max_model_parameter_bytes_offloaded": 0,
+    "transformers_pinned": "5.20.2",
+    "trust_remote_code": false,
+    "unique_pip_freeze_sha256_required": 1,
+    "in_situ_torch_profiler_required": true,
+    "scorer_backend_priority": [
+      "unmodified_fp16_eager_zero_retention",
+      "eager_fp32_attn_only_if_fp16_overflow"
+    ]
+  },
+  "cohort_22_primary_continuity": [
+    "Qwen/Qwen3-4B",
+    "unsloth/Llama-3.2-3B-Instruct",
+    "HuggingFaceTB/SmolLM3-3B",
+    "nvidia/Nemotron-Mini-4B-Instruct",
+    "microsoft/Phi-4-mini-instruct",
+    "ibm-granite/granite-3.3-2b-instruct",
+    "tiiuae/Falcon3-3B-Instruct",
+    "01-ai/Yi-1.5-6B-Chat",
+    "h2oai/h2o-danube3-4b-chat",
+    "unsloth/mistral-7b-instruct-v0.3",
+    "deepseek-ai/deepseek-llm-7b-chat",
+    "bigscience/bloomz-3b",
+    "allenai/OLMo-2-0425-1B-Instruct",
+    "stabilityai/stablelm-zephyr-3b",
+    "sbintuitions/sarashina2.2-3b-instruct-v0.1",
+    "unsloth/gemma-2b-it",
+    "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "togethercomputer/RedPajama-INCITE-Instruct-3B-v1",
+    "unsloth/gemma-2-2b-it",
+    "bigcode/starcoder2-3b",
+    "unsloth/gemma-3-4b-it",
+    "AntonV/mamba2-2.7b-hf"
+  ],
+  "sensitivity_expansion_screening": {
+    "model_id": "EleutherAI/pythia-2.8b-deduped",
+    "family_id": "pythia_2p8b",
+    "org_provenance": "EleutherAI",
+    "pretraining_provenance": "Pretrained from scratch on The Pile (deduped), GPT-NeoX RoPE MHA",
+    "role_in_p23": "sensitivity_expansion_lineage_outside_primary_p22_continuity",
+    "eligible": true,
+    "reject_reason": null,
+    "revision_screened": "7d977fed8c4ce9649816af8cd5fe36a639cbe5b2",
+    "architecture_class": "GPTNeoXForCausalLM",
+    "model_type": "gpt_neox",
+    "h_q": 32,
+    "kvh": 32,
+    "head_dim": 80,
+    "n_layers": 32,
+    "vocab_size": 50304,
+    "arch_tag": "MHA",
+    "est_fp16_gib": 5.95,
+    "tokenizer_integrity_ok": true,
+    "sample_two_word_tokens_by_lang": {
+      "EN": 3,
+      "RU": 7,
+      "ZH": 11
+    },
+    "pool_EN_x_RU_eligible": true,
+    "pool_EN_x_RU_paired_targets": 16,
+    "pool_EN_x_ZH_eligible": false,
+    "pool_EN_x_ZH_paired_targets": 3
+  },
+  "cohort_23_models": [
+    "Qwen/Qwen3-4B",
+    "unsloth/Llama-3.2-3B-Instruct",
+    "HuggingFaceTB/SmolLM3-3B",
+    "nvidia/Nemotron-Mini-4B-Instruct",
+    "microsoft/Phi-4-mini-instruct",
+    "ibm-granite/granite-3.3-2b-instruct",
+    "tiiuae/Falcon3-3B-Instruct",
+    "01-ai/Yi-1.5-6B-Chat",
+    "h2oai/h2o-danube3-4b-chat",
+    "unsloth/mistral-7b-instruct-v0.3",
+    "deepseek-ai/deepseek-llm-7b-chat",
+    "bigscience/bloomz-3b",
+    "allenai/OLMo-2-0425-1B-Instruct",
+    "stabilityai/stablelm-zephyr-3b",
+    "sbintuitions/sarashina2.2-3b-instruct-v0.1",
+    "unsloth/gemma-2b-it",
+    "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "togethercomputer/RedPajama-INCITE-Instruct-3B-v1",
+    "EleutherAI/pythia-2.8b-deduped",
+    "unsloth/gemma-2-2b-it",
+    "bigcode/starcoder2-3b",
+    "unsloth/gemma-3-4b-it",
+    "AntonV/mamba2-2.7b-hf"
+  ],
+  "n_primary_continuity": 18,
+  "n_primary_with_expansion": 19,
+  "n_controls": 4,
+  "block1_deployable_zero_oracle_arms": [
+    "shared_layer_502",
+    "per_kv_head_502",
+    "consensus_lam025_w32_avg5_502",
+    "consensus_lam05_w32_avg5_502",
+    "consensus_lam075_w32_avg5_502",
+    "pyramid_kv_shared_502",
+    "pyramid_kv_perhead_502",
+    "adakv_w32_avg5_a25_502",
+    "shared_layer_padded_matched",
+    "streaming_502"
+  ],
+  "pyramid_kv_schedule": {
+    "name": "PyramidKV-inspired symmetric integer linear funnel (Cai et al. 2024 style, not claimed exact reproduction)",
+    "formula": "K_l = 502 + trunc_0(249 * (L - 1 - 2*l) / (L - 1)) for L > 1 (502 if L == 1); S = 4, R_l = 249, A_l = K_l - 253",
+    "properties": "253 <= K_l <= 751 < 1536; 0 <= A_l <= 498; K_l + K_{L-1-l} == 1004; sum_l K_l == 502 * L identically with zero rounding repair"
+  },
+  "shared_layer_padded_matched_spec": {
+    "rule": "Per prompt and layer l, take M_l = max_m K^{Ada}_{l,m} solely from zero-oracle Ada-KV alpha=0.25 allocation (0 access to i*_q); select S=4, R=249, A=M_l-253 using layer-shared s_tilde^{(l,S)}.",
+    "physical_byte_identity": "4 * sum_l H_{kv,l} * D_l * M_l == padded_dense_bytes(adakv_w32_avg5_a25_502)",
+    "bias_direction": "Conservative against Ada-KV because shared_layer_padded_matched holds >= active tokens at identical rectangular DynamicCache tensor footprint."
+  },
+  "block2_cordoned_mechanistic_diagnostic": {
+    "role": "mechanistic_oracle_diagnostic",
+    "excluded_from_holm3": true,
+    "excluded_from_deployable_rankings": true,
+    "stratification": "5x5 shared-salience s_tilde_S quantile x query-distance quantile strata over U \\ {i*_q}; sequential proportional-quota length-249 draw sequence; head m consumes first b_{l,m} = 249 - z^{(P)}_{l,m} draws then restores i*_q iff z^{(P)}_{l,m} == 1.",
+    "arms": [
+      "sync_stratum_rand_bg_502",
+      "desync_stratum_rand_bg_502"
+    ],
+    "seeds_averaged_within_query": [
+      42,
+      1337,
+      2027
+    ],
+    "n_diagnostic_prompts_per_cell": 6,
+    "n_diagnostic_prompts_total": 24,
+    "observational_telemetry_arms": [
+      "shared_layer_502",
+      "per_kv_head_502",
+      "sync_bg_perhead_target_502",
+      "sync_stratum_rand_bg_502",
+      "desync_stratum_rand_bg_502"
+    ],
+    "observational_metrics": [
+      "signed_and_abs_delta_log_Z_per_layer",
+      "post_wo_cross_head_coherence_R_coh_per_layer"
+    ],
+    "estimand_scope": "Randomized cross-head selection coupling conditional on shared (s_tilde_S, distance) strata; |Delta log Z| and R_coh are strictly observational, not causal mediation."
+  },
+  "cuda_decode_latency_benchmark": {
+    "scope": "HuggingFace DynamicCache eager/SDPA on Tesla T4 sm_75 (NOT paged FlashInfer/vLLM kernels); exploratory outside Holm(3).",
+    "arms": [
+      "shared_layer_502",
+      "consensus_lam05_w32_avg5_502",
+      "pyramid_kv_shared_502",
+      "adakv_w32_avg5_a25_502",
+      "shared_layer_padded_matched"
+    ],
+    "suffix_len_tokens": 32,
+    "warmup_replays": 10,
+    "timed_replays": 30,
+    "hooks_detached": true,
+    "randomized_interleaved_order": true,
+    "empty_cache_inside_timing": false,
+    "reported_metrics": [
+      "median_ms_per_step",
+      "iqr_ms_per_step",
+      "median_ms_per_token",
+      "peak_memory_allocated_mib"
+    ]
+  },
+  "primary_confirmatory_holm3_100pct_deployable": {
+    "oracle_arms_in_holm3": 0,
+    "panel": "EN_x_RU",
+    "metric": "mean4_FP64_D_KL_full_vs_P_full_no_eps_logits_last",
+    "sign_convention": "negative favors first-listed arm",
+    "cohort_primary": "gate_G1_w1_rope_non_mqa_from_p22_22_models",
+    "G_min_confirmatory": 10,
+    "G_eager_only_min": 8,
+    "test": "exact_two_sided_2powG_paired_sign_flip_on_abs_mean",
+    "fwer": "Holm(3) alpha=0.05 (Bonferroni(3) reported side-by-side)",
+    "contrast_matrix_row_rank": 3,
+    "hypotheses": {
+      "H1_kl_consensus05_minus_adakv_a25": "KL(consensus_lam05_w32_avg5_502) - KL(adakv_w32_avg5_a25_502) [dense 1.000x vs ragged 1.000x active / ~1.70x padded-dense]",
+      "H2_kl_adakv_a25_minus_shared_padded_matched": "KL(adakv_w32_avg5_a25_502) - KL(shared_layer_padded_matched) [ragged head-adaptive vs synchronized at EXACT equal physical rectangular KV bytes M_l]",
+      "H3_kl_pyramid_shared_minus_shared_502": "KL(pyramid_kv_shared_502) - KL(shared_layer_502) [layerwise symmetric funnel vs uniform-layer at EXACT equal 1.000x active & padded bytes]"
+    },
+    "descriptive_tost_margin_nats_note": 0.15,
+    "descriptive_not_inferential": [
+      "wilcoxon_signed_rank_exact_zero_drop",
+      "bca_95_ci_10k_pcg64"
+    ]
+  },
+  "secondary_exploratory_analyses_outside_holm": [
+    "consensus_lam05_minus_per_kv_head",
+    "consensus_lam_sweep_025_050_075",
+    "pyramid_kv_perhead_minus_shared",
+    "EN_x_ZH_overlapping_panel",
+    "cohort_with_pythia_2p8b_sensitivity",
+    "only_unmodified_eager_G1_rope",
+    "include_alibi_bloomz_G1_non_mqa",
+    "collapse_identical_shapes_G1_rope",
+    "lolo_drop_one_lineage",
+    "block2_sync_minus_desync_stratum_rand_bg",
+    "block2_abs_delta_logZ_and_R_coh_observational",
+    "cuda_decode_latency_ms_per_step"
+  ]
+}

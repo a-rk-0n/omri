@@ -20,7 +20,7 @@ import numpy as np
 
 from .._version import SCHEMA_VERSION, __version__
 from ..config import IncompatibleReportsError
-from ..schema.upcast import upcast_report_to_v128
+from ..schema.upcast import upcast_report_to_v129
 
 
 def compare_unified_omri_reports(
@@ -29,8 +29,8 @@ def compare_unified_omri_reports(
     allow_layer_mismatch: bool = False,
 ) -> Dict[str, Any]:
     """Executes Forensic Diff v2 between two Unified OMRI reports."""
-    bef = upcast_report_to_v128(before_rep)
-    aft = upcast_report_to_v128(after_rep)
+    bef = upcast_report_to_v129(before_rep)
+    aft = upcast_report_to_v129(after_rep)
 
     p_bef = bef.get("unified_physical_passport") or {}
     p_aft = aft.get("unified_physical_passport") or {}
@@ -307,6 +307,8 @@ def compare_unified_omri_reports(
     d_ps_h3 = _delta("perhead_span_H3_max5_minus_avg5_dKL")
     d_hs_h1 = _delta("head_sync_H1_bg_desync_dKL")
     d_hs_h3 = _delta("head_sync_H3_adakv_vs_shared_dKL")
+    d_cp_h1 = _delta("consensus_pyramid_H1_cons05_vs_adakv_dKL")
+    d_cp_h3 = _delta("consensus_pyramid_H3_pyramid_vs_shared_dKL")
 
     if d_mt_s is not None and d_mt_s >= 0.75:
         msg = f"MULTITURN_STALE_ECHO_INFLATION: Long-lag stale dominance S worsened by +{d_mt_s}"
@@ -340,6 +342,10 @@ def compare_unified_omri_reports(
         msg = f"HEAD_SYNC_ADAKV_EVICTION_DRIFT: BgDesync H1 dKL shift={d_hs_h1}, AdaKV-Shared H3 dKL shift={d_hs_h3} nats"
         alerts.append(msg)
         structured_findings.append({"code": "HEAD_SYNC_ADAKV_EVICTION_DRIFT", "severity": "MEDIUM", "delta_bg_desync_kl": d_hs_h1, "delta_adakv_shared_kl": d_hs_h3})
+    if (d_cp_h1 is not None and d_cp_h1 >= 0.25) or (d_cp_h3 is not None and d_cp_h3 >= 0.25):
+        msg = f"CONSENSUS_PYRAMID_EVICTION_DRIFT: Cons05-AdaKV H1 dKL shift={d_cp_h1}, Pyramid-Shared H3 dKL shift={d_cp_h3} nats"
+        alerts.append(msg)
+        structured_findings.append({"code": "CONSENSUS_PYRAMID_EVICTION_DRIFT", "severity": "MEDIUM", "delta_cons_adakv_kl": d_cp_h1, "delta_pyramid_shared_kl": d_cp_h3})
 
     return {
         "suite_module": "omri_unified_diff",
@@ -388,6 +394,8 @@ def compare_unified_omri_reports(
             "evict_policy_H2_keyl2min_minus_h2o_Dret": d_ep_h2,
             "perhead_span_H1_perhead_minus_shared_dKL": d_ps_h1,
             "perhead_span_H3_max5_minus_avg5_dKL": d_ps_h3,
+            "consensus_pyramid_H1_cons05_vs_adakv_dKL": d_cp_h1,
+            "consensus_pyramid_H3_pyramid_vs_shared_dKL": d_cp_h3,
         },
         "per_layer_drifts": layer_drifts,
     }

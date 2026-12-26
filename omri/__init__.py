@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-OMRI (`Open LLM MRI`) v1.2.8 — Unified 25-Module Mechanistic Layer, Live KV-Cache, Target-Pinned `2x2` Head-Sync Causal Mediation & Matched-Active-Byte `Ada-KV` (`OMRI-HEAD-SYNC-VS-ADAKV`), Matched-Byte Per-KV-Head & Span×Pooling (`OMRI-PERHEAD-AND-SPAN-KV`), Matched-Budget Eviction Policy × Script-Switch (`OMRI-EVICT-POLICY-X-SCRIPT`), Bidirectional `2x2` Single-Token Script-Switch Salience & Hook Fidelity (`OMRI-SCRIPT-SALIENT-2X2`), Cross-Lingual Eviction & Fertility Decomposition (`OMRI-MULTILINGUAL`), Disjoint 2x2 Recency-vs-Attention (`OMRI-ISOLATED-RECENT-SWEEP`), Bit-Packed `uint8` INT4 KV-Cache (`OMRI-KVCACHE-PACKED-INT4`), Causal Eviction Retention Tomography (`OMRI-EVICT-RETENTION-LOG`), Confirmatory 7B+ Single-Axis KV Factorial, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite (Preprints #1–#22).
+OMRI (`Open LLM MRI`) v1.2.9 — Unified 26-Module Mechanistic Layer, Live KV-Cache, Deployable Zero-Oracle Consensus vs. PyramidKV Funnel & Physical-Byte-Matched `Ada-KV` (`OMRI-CONSENSUS-PYRAMID-PHYSMEM`), Target-Pinned `2x2` Head-Sync Causal Mediation & Matched-Active-Byte `Ada-KV` (`OMRI-HEAD-SYNC-VS-ADAKV`), Matched-Byte Per-KV-Head & Span×Pooling (`OMRI-PERHEAD-AND-SPAN-KV`), Matched-Budget Eviction Policy × Script-Switch (`OMRI-EVICT-POLICY-X-SCRIPT`), Bidirectional `2x2` Single-Token Script-Switch Salience & Hook Fidelity (`OMRI-SCRIPT-SALIENT-2X2`), Cross-Lingual Eviction & Fertility Decomposition (`OMRI-MULTILINGUAL`), Disjoint 2x2 Recency-vs-Attention (`OMRI-ISOLATED-RECENT-SWEEP`), Bit-Packed `uint8` INT4 KV-Cache (`OMRI-KVCACHE-PACKED-INT4`), Causal Eviction Retention Tomography (`OMRI-EVICT-RETENTION-LOG`), Confirmatory 7B+ Single-Axis KV Factorial, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite (Preprints #1–#23).
 
 Public API:
   - `run_unified_omri_scan`: Single-load 2-in-1 Layer + KV-Cache + Repair + Pareto + Task-Kernel + MLA/MoE scan
@@ -222,6 +222,7 @@ from .schema.upcast import (
     upcast_report_to_v126,
     upcast_report_to_v127,
     upcast_report_to_v128,
+    upcast_report_to_v129,
 )
 from .instruments.isolated_recent_mri import (
     analyze_isolated_recent_holm3,
@@ -327,6 +328,27 @@ from .instruments.head_sync_adakv_mri import (
     run_head_sync_adakv_mri_suite,
     verify_mqa_7arm_identity,
     verify_ragged_gqa_attention_vs_unpadded_torch,
+)
+from .instruments.consensus_pyramid_mri import (
+    CONSENSUS_PYRAMID_ALL_12_ARMS,
+    CONSENSUS_PYRAMID_ARM_ROLES,
+    CONSENSUS_PYRAMID_BLOCK1_ARMS,
+    CONSENSUS_PYRAMID_BLOCK2_ORACLE_ARMS,
+    CONSENSUS_PYRAMID_HOLM3_KEYS,
+    CONSENSUS_PYRAMID_LATENCY_ARMS,
+    CONSENSUS_PYRAMID_OBS_TELEMETRY_ARMS,
+    analyze_consensus_pyramid_holm3,
+    audit_custom_consensus_pyramid_jsonl,
+    compute_coherence_ratio_np,
+    compute_consensus_bridge_arm,
+    compute_delta_logz_stats,
+    compute_post_wo_coherence_torch,
+    compute_pyramid_kv_keep_sets,
+    compute_pyramid_kv_schedule,
+    compute_shared_padded_matched_keep_sets,
+    compute_stratum_matched_sync_desync_keep_sets,
+    format_consensus_arm_name,
+    run_consensus_pyramid_mri_suite,
 )
 
 __all__ = [
@@ -532,6 +554,26 @@ __all__ = [
     "upcast_report_to_v126",
     "upcast_report_to_v127",
     "upcast_report_to_v128",
+    "upcast_report_to_v129",
+    "CONSENSUS_PYRAMID_ALL_12_ARMS",
+    "CONSENSUS_PYRAMID_ARM_ROLES",
+    "CONSENSUS_PYRAMID_BLOCK1_ARMS",
+    "CONSENSUS_PYRAMID_BLOCK2_ORACLE_ARMS",
+    "CONSENSUS_PYRAMID_HOLM3_KEYS",
+    "CONSENSUS_PYRAMID_LATENCY_ARMS",
+    "CONSENSUS_PYRAMID_OBS_TELEMETRY_ARMS",
+    "analyze_consensus_pyramid_holm3",
+    "audit_custom_consensus_pyramid_jsonl",
+    "compute_coherence_ratio_np",
+    "compute_consensus_bridge_arm",
+    "compute_delta_logz_stats",
+    "compute_post_wo_coherence_torch",
+    "compute_pyramid_kv_keep_sets",
+    "compute_pyramid_kv_schedule",
+    "compute_shared_padded_matched_keep_sets",
+    "compute_stratum_matched_sync_desync_keep_sets",
+    "format_consensus_arm_name",
+    "run_consensus_pyramid_mri_suite",
     "HEAD_SYNC_ALL_8_ARMS",
     "HEAD_SYNC_ARM_ROLES",
     "HEAD_SYNC_BLOCK1_ORACLE_ARMS",
