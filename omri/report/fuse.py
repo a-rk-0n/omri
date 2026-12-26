@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-Unified 26-Module Mechanistic Report Synthesis (`omri/report/fuse.py`, v1.2.9; Preprints #1–#23).
+Unified 27-Module Mechanistic Report Synthesis (`omri/report/fuse.py`, v1.3.0; Preprints #1–#24).
 
 Upgrades over v1.0.5 (`B21, B22, B25, B32`):
   - Never fabricates `"16.50 MiB"` when `state_memory_hierarchy` is absent;
@@ -167,9 +167,10 @@ def synthesize_unified_omri_report(
     perhead_span_kv_mri_report: Optional[Dict[str, Any]] = None,
     head_sync_adakv_mri_report: Optional[Dict[str, Any]] = None,
     consensus_pyramid_mri_report: Optional[Dict[str, Any]] = None,
+    packed_ragged_pyrrev_mri_report: Optional[Dict[str, Any]] = None,
     allow_mismatch: bool = False,
 ) -> Dict[str, Any]:
-    """Fuses all OMRI instruments (Preprints #1–#23) into one v1.2.9 Unified Report, Physical Passport & Binary CI Gate set."""
+    """Fuses all OMRI instruments (Preprints #1–#24) into one v1.3.0 Unified Report, Physical Passport & Binary CI Gate set."""
     if kv_report is None:
         kv_report = build_zero_kv_recurrent_report(layer_report)
     else:
@@ -547,6 +548,14 @@ def synthesize_unified_omri_report(
             unified_passport["consensus_pyramid_H2_adakv_vs_matched_dKL"] = cp_c.get("H2_kl_adakv_a25_minus_shared_padded_matched")
         if cp_c.get("H3_kl_pyramid_shared_minus_shared_502") is not None:
             unified_passport["consensus_pyramid_H3_pyramid_vs_shared_dKL"] = cp_c.get("H3_kl_pyramid_shared_minus_shared_502")
+    if isinstance(packed_ragged_pyrrev_mri_report, dict) and packed_ragged_pyrrev_mri_report.get("enabled"):
+        pr_c = packed_ragged_pyrrev_mri_report.get("packed_ragged_pyrrev_contrasts") or {}
+        if pr_c.get("H1_kl_consensus05_minus_adakv_a25") is not None:
+            unified_passport["packed_ragged_H1_cons05_vs_adakv_dKL"] = pr_c.get("H1_kl_consensus05_minus_adakv_a25")
+        if pr_c.get("H2_kl_inv_pyramid_minus_pyramid_502") is not None:
+            unified_passport["packed_ragged_H2_inv_vs_pyramid_dKL"] = pr_c.get("H2_kl_inv_pyramid_minus_pyramid_502")
+        if pr_c.get("H3_kl_pyramid_propR_minus_pyramid_502") is not None:
+            unified_passport["packed_ragged_H3_propR_vs_pyramid_dKL"] = pr_c.get("H3_kl_pyramid_propR_minus_pyramid_502")
 
     slim_and_transplant_blueprint = {
         "kv_cache_schedule": {
@@ -650,6 +659,8 @@ def synthesize_unified_omri_report(
         gates["head_sync_adakv_conservation_pass"] = bool(head_sync_adakv_mri_report.get("conservation_verified", True))
     if isinstance(consensus_pyramid_mri_report, dict) and consensus_pyramid_mri_report.get("enabled"):
         gates["consensus_pyramid_conservation_pass"] = bool(consensus_pyramid_mri_report.get("conservation_verified", True))
+    if isinstance(packed_ragged_pyrrev_mri_report, dict) and packed_ragged_pyrrev_mri_report.get("enabled"):
+        gates["packed_ragged_pyrrev_conservation_pass"] = bool(packed_ragged_pyrrev_mri_report.get("conservation_verified", True))
     gates["all_gates_passed"] = all(bool(v) for v in gates.values())
 
     out_unified: Dict[str, Any] = {
@@ -688,6 +699,7 @@ def synthesize_unified_omri_report(
         ("perhead_span_kv_mri", perhead_span_kv_mri_report),
         ("head_sync_adakv_mri", head_sync_adakv_mri_report),
         ("consensus_pyramid_mri", consensus_pyramid_mri_report),
+        ("packed_ragged_pyrrev_mri", packed_ragged_pyrrev_mri_report),
     ):
         if opt_v is not None:
             out_unified[opt_k] = opt_v

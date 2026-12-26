@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """
 Unified Orchestrator & CLI Entrypoints (`omri`, `open-llm-mri`, `omri-unified`, `omri-layer`, `omri-kv`)
-for OMRI v1.2.9 (`B01–B59`; Preprints `#1–#23`, 26 instrument modules).
+for OMRI v1.3.0 (`B01–B60`; Preprints `#1–#24`, 27 instrument modules).
 """
 
 from __future__ import annotations
@@ -55,6 +55,10 @@ from .instruments.head_sync_adakv_mri import (
 from .instruments.consensus_pyramid_mri import (
     audit_custom_consensus_pyramid_jsonl,
     run_consensus_pyramid_mri_suite,
+)
+from .instruments.packed_ragged_pyrrev_mri import (
+    audit_custom_packed_ragged_pyrrev_jsonl,
+    run_packed_ragged_pyrrev_mri_suite,
 )
 from .instruments.forensics import evaluate_forensic_customs_dossier, run_live_forensics_scan
 from .instruments.kv_competent_mri import (
@@ -155,6 +159,8 @@ def run_unified_omri_scan(
     head_sync_adakv_jsonl: Optional[str] = None,
     run_consensus_pyramid_mri: bool = False,
     consensus_pyramid_jsonl: Optional[str] = None,
+    run_packed_ragged_pyrrev_mri: bool = False,
+    packed_ragged_pyrrev_jsonl: Optional[str] = None,
     batch_size_lmin: int = 8,
     seed: int = 20261216,
     out_npz: Optional[str] = None,
@@ -231,6 +237,8 @@ def run_unified_omri_scan(
         head_sync_adakv_jsonl=head_sync_adakv_jsonl,
         run_consensus_pyramid_mri=run_consensus_pyramid_mri,
         consensus_pyramid_jsonl=consensus_pyramid_jsonl,
+        run_packed_ragged_pyrrev_mri=run_packed_ragged_pyrrev_mri,
+        packed_ragged_pyrrev_jsonl=packed_ragged_pyrrev_jsonl,
         batch_size_lmin=batch_size_lmin,
         seed=seed,
         out_npz=out_npz,
@@ -257,6 +265,7 @@ def run_unified_omri_scan(
     perhead_span_kv_rep: Optional[Dict[str, Any]] = None
     head_sync_adakv_rep: Optional[Dict[str, Any]] = None
     consensus_pyramid_rep: Optional[Dict[str, Any]] = None
+    packed_ragged_pyrrev_rep: Optional[Dict[str, Any]] = None
 
     if arch == "rwkv7_pth":
         if not vocab_path:
@@ -295,6 +304,7 @@ def run_unified_omri_scan(
             ("run_perhead_span_kv_mri", bool(run_perhead_span_kv_mri or perhead_span_kv_jsonl)),
             ("run_head_sync_adakv_mri", bool(run_head_sync_adakv_mri or head_sync_adakv_jsonl)),
             ("run_consensus_pyramid_mri", bool(run_consensus_pyramid_mri or consensus_pyramid_jsonl)),
+            ("run_packed_ragged_pyrrev_mri", bool(run_packed_ragged_pyrrev_mri or packed_ragged_pyrrev_jsonl)),
         ):
             if fl_val:
                 rwkv7_skipped_flags.append(fl_name)
@@ -732,6 +742,22 @@ def run_unified_omri_scan(
                         "custom_jsonl_trace_audit": audit_custom_consensus_pyramid_jsonl(consensus_pyramid_jsonl),
                     }
 
+            if run_packed_ragged_pyrrev_mri or packed_ragged_pyrrev_jsonl:
+                if run_packed_ragged_pyrrev_mri:
+                    packed_ragged_pyrrev_rep = run_packed_ragged_pyrrev_mri_suite(
+                        model=session.model,
+                        tokenizer=session.tokenizer,
+                        seed=seed,
+                    )
+                    if packed_ragged_pyrrev_jsonl:
+                        packed_ragged_pyrrev_rep["custom_jsonl_trace_audit"] = audit_custom_packed_ragged_pyrrev_jsonl(packed_ragged_pyrrev_jsonl)
+                else:
+                    packed_ragged_pyrrev_rep = {
+                        "enabled": True,
+                        "instrument_version": __version__,
+                        "custom_jsonl_trace_audit": audit_custom_packed_ragged_pyrrev_jsonl(packed_ragged_pyrrev_jsonl),
+                    }
+
             det_mm = detect_mla_and_moe_anatomy(session.model)
             if run_mla_moe or det_mm["has_mla"] or det_mm["has_moe"]:
                 with session.mamba_chunk_override(max_chunk=64):
@@ -766,6 +792,7 @@ def run_unified_omri_scan(
         perhead_span_kv_mri_report=perhead_span_kv_rep,
         head_sync_adakv_mri_report=head_sync_adakv_rep,
         consensus_pyramid_mri_report=consensus_pyramid_rep,
+        packed_ragged_pyrrev_mri_report=packed_ragged_pyrrev_rep,
     )
     unified["single_model_session_reused"] = single_load_flag
     unified["total_unified_elapsed_sec"] = round(time.time() - t0, 2)
@@ -863,6 +890,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--head-sync-adakv-jsonl", default=None, help="Audit custom 2x2 head-sync mediation & Ada-KV active-byte conservation JSONL logs")
     ap.add_argument("--consensus-pyramid-mri", "--run-consensus-pyramid-mri", dest="consensus_pyramid_mri", action="store_true", help="Run OMRI-CONSENSUS-PYRAMID-PHYSMEM deployable zero-oracle consensus vs PyramidKV funnel vs physical-byte-matched Ada-KV & stratum-matched coupling tomography")
     ap.add_argument("--consensus-pyramid-jsonl", default=None, help="Audit custom PyramidKV schedule, padded-matched parity & stratum JSONL logs")
+    ap.add_argument("--packed-ragged-pyrrev-mri", "--run-packed-ragged-pyrrev-mri", dest="packed_ragged_pyrrev_mri", action="store_true", help="Run OMRI-PACKED-RAGGED-PYRREV-POWER flat-packed ragged Triton KV compaction & PyramidKV mirror/propR causal dissection")
+    ap.add_argument("--packed-ragged-pyrrev-jsonl", default=None, help="Audit custom packed-ragged payload & PyramidKV schedule conservation JSONL logs")
     ap.add_argument("--policy", default=None, help="Optional JSON policy file for `--mode check` CI deployment gate")
     ap.add_argument("--batch-size-lmin", type=int, default=8, help="Batch size for zero-padding L_min forward accelerator")
     ap.add_argument("--layer-json", default=None, help="Existing Layer MRI JSON (`--mode merge` or `--mode atlas`)")
@@ -1029,6 +1058,7 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             perhead_span_kv_mri_report=_pick_sub("perhead_span_kv_mri"),
             head_sync_adakv_mri_report=_pick_sub("head_sync_adakv_mri"),
             consensus_pyramid_mri_report=_pick_sub("consensus_pyramid_mri"),
+            packed_ragged_pyrrev_mri_report=_pick_sub("packed_ragged_pyrrev_mri"),
             allow_mismatch=args.allow_mismatch,
         )
     else:
@@ -1092,6 +1122,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             head_sync_adakv_jsonl=args.head_sync_adakv_jsonl,
             run_consensus_pyramid_mri=args.consensus_pyramid_mri,
             consensus_pyramid_jsonl=args.consensus_pyramid_jsonl,
+            run_packed_ragged_pyrrev_mri=args.packed_ragged_pyrrev_mri,
+            packed_ragged_pyrrev_jsonl=args.packed_ragged_pyrrev_jsonl,
             batch_size_lmin=args.batch_size_lmin,
             seed=args.seed,
             out_npz=args.out_npz,

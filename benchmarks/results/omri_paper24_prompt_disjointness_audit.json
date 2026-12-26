@@ -1,0 +1,317 @@
+{
+  "suite": "OMRI Preprint #24 Prompt-Bank SHA-256 Zero-Collision Audit vs #22 (20261231) & #23 (20270123)",
+  "omri_version": "1.3.0",
+  "prespec_sha256": "21f352236274a5aa9ea0d1602583a0ec70711fe59aaa3ebb7e8813d3b565503c",
+  "hash_definition": "SHA-256(cell_id || NUL || NFC(tokenizer_rendered_prompt_text)) over 96 (cell_id, prompt_text) items per checkpoint; checkpoints sharing identical BPE/SentencePiece vocabularies & single-token pools deterministically share identical bank_sorted_hashes_sha256.",
+  "n_models_audited": 22,
+  "n_unique_tokenizer_rendered_banks": 17,
+  "shared_tokenizer_bank_groups": {
+    "48b0a3947f588713": [
+      "kanana15_2b",
+      "smollm3_3b"
+    ],
+    "a034dd9f26524927": [
+      "amd_olmo_1b",
+      "olmo1_7b",
+      "pythia_2p8b",
+      "stablelm3_3b"
+    ],
+    "d629b5382390e431": [
+      "gemma1_2b",
+      "gemma2_2b_swa"
+    ]
+  },
+  "total_collisions_across_all_models": 0,
+  "all_zero_collisions_verified": true,
+  "seeds_used": [
+    20270224
+  ],
+  "by_family": {
+    "amd_olmo_1b": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "a034dd9f26524927639051b1865cf671251c3b27d0df4cfd43e6f69e43412b5a",
+      "per_checkpoint_audit_sha256": "324ef4d351768a0f89b039e3d978edd797d267e0fc3663566db376df9934b14e"
+    },
+    "bloomz_3b": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "06ba0e149208dd097e36facfb9fa905580f6262dd91d53fed2c299dd0b883ee2",
+      "per_checkpoint_audit_sha256": "c5a2932c74d51d3c32adc29c54366dfa84e3c3f1c09208ba56e1333b153804d5"
+    },
+    "danube3_4b": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "4cc0c6e457b577a1bf0ba9b7fb37c6a74b31f4bc55eb8cd31a0e7b7a512d9823",
+      "per_checkpoint_audit_sha256": "c91ff5faf26823db8202ee56d0283ee16581918af8738d94ca4a8ac3c689f3b6"
+    },
+    "deepseek_7b": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "18a641f3c27e7341b7ab84d0e72f0aaebc2dc32de1f4efeb1a7b3f85c473f6bd",
+      "per_checkpoint_audit_sha256": "59bd8b1d4b24025ea4d67fbee1f642b934583dff4b9ac604348420d19ffb07c2"
+    },
+    "gemma1_2b": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "d629b5382390e43131dd75c640852f88cb2b1e6639c8b459aa99f34960947de8",
+      "per_checkpoint_audit_sha256": "16c86dde89f1c700f70dea8bdcbfda1ea3caefce23d7cfe9df99600bbef5b20a"
+    },
+    "gemma2_2b_swa": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "d629b5382390e43131dd75c640852f88cb2b1e6639c8b459aa99f34960947de8",
+      "per_checkpoint_audit_sha256": "6ac1f5d03c9c64065bebb5052aa6d49305959437f6e2d4475a9079aa2ef676d7"
+    },
+    "granite33_2b": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "f3abf20d4b2fdf117e5a668d8a5c4bee4322351b419c91e61402e76896cf6548",
+      "per_checkpoint_audit_sha256": "62afa8fa57d5f7b73a71900e2e23ced7bcd0dedc1c378965da6b530d221d50ac"
+    },
+    "kanana15_2b": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "48b0a3947f5887131343150c4639eeb9a19ac828e5416a30e0c7a95baac9102c",
+      "per_checkpoint_audit_sha256": "c13119ca72148c763710119e7a64e5607d64b8fbadd49ce41c6a4bdda76680f2"
+    },
+    "llama2_7b": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "1cd433f11e03d88a08c838f91d95da17f3287e25ae036a54759de1190769b4c8",
+      "per_checkpoint_audit_sha256": "d6c048c556458bbddb6294c5f4ea759127b2cb8ccd3864c8b833c8e83ed658d2"
+    },
+    "mistral_7b": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "48f7cc4038d223b86309f29381f4b328f172743e2e17c5919d8e198efbcf0cf6",
+      "per_checkpoint_audit_sha256": "e3c8408ddafabb6ce8e08ff6520800df5725810de9d38e98f8fcc5e0a0056ef2"
+    },
+    "nemotron4_4b": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "2419002edde458c6ac9322a2a7bd5d6f3693ef30edae7fdfe83a5c1f69e68459",
+      "per_checkpoint_audit_sha256": "54fcec2e6969de3eca9c804f0f566e27d1ac0d484cab0db4b49fa10686300123"
+    },
+    "olmo1_7b": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "a034dd9f26524927639051b1865cf671251c3b27d0df4cfd43e6f69e43412b5a",
+      "per_checkpoint_audit_sha256": "f55ae36ba038c05a6180741059ffafb5e54d85f477142d5d151daee34a711de7"
+    },
+    "phi4_mini": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "9e256c9e129324348558e4048d15f7a09d98f94aa4a292f66d54329983ca837b",
+      "per_checkpoint_audit_sha256": "cc088125494b4ba0ee86750db6d46285893e8e93fac4dd75f2b1e99506c74f64"
+    },
+    "pleias_3b": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "2171cc32468ee8d40e24f716f26dba2bcdee377f58548497626c75c092de4cf8",
+      "per_checkpoint_audit_sha256": "70a685790ceb1537b98dee156c60a6bc49180551555452f1b4903e45c59fb346"
+    },
+    "pythia_2p8b": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "a034dd9f26524927639051b1865cf671251c3b27d0df4cfd43e6f69e43412b5a",
+      "per_checkpoint_audit_sha256": "267dd1e030de377e0b80f15c4fbfac82c50251f61809f334b2cf16c94f997f30"
+    },
+    "qwen25_3b": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "ad60c5740a1766e00b9d596e9e0c24c2adaacf319fe326894872e4e7760baed1",
+      "per_checkpoint_audit_sha256": "e52b18cf604ee623c354ac4363425c40e80c0cceab49e47db2db07cb15c781a7"
+    },
+    "salamandra_2b": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "c11a2a77da9833418fcad60cdc8948f00820c223e3f911187645a1b22a1fc442",
+      "per_checkpoint_audit_sha256": "5dee2fea013b83f4bf783869760d000404206b3d23f9629b844ccf8d47d817fb"
+    },
+    "sarashina22_3b": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "31e8704eda15c353457df84b0c13791a66c7c318a735d4fde4c8c1b891233d6f",
+      "per_checkpoint_audit_sha256": "0689b93dd32b4ba27306e8afe36dd2469d13940fcc74b6798e5263519f6a7adb"
+    },
+    "smollm3_3b": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "48b0a3947f5887131343150c4639eeb9a19ac828e5416a30e0c7a95baac9102c",
+      "per_checkpoint_audit_sha256": "2240fcedf4236c135628d7588dfca3a8974b1f501f66196b346b44e91aef6181"
+    },
+    "stablelm3_3b": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "a034dd9f26524927639051b1865cf671251c3b27d0df4cfd43e6f69e43412b5a",
+      "per_checkpoint_audit_sha256": "6d3b9abafbdfd55b31760ca0692bdab944f71b36b58f015f35dcd175bdd0739a"
+    },
+    "starcoder2_3b_swa": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "8de09c0887821de98c8dbbe4e0f6f56f9f60eb9885d3874033ae4e657d243a6a",
+      "per_checkpoint_audit_sha256": "551ebf2f4523e4e67f8dddd94928efe34c7c95d44567ede5053e6cd25470096b"
+    },
+    "yi15_6b": {
+      "seed_used": 20270224,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "bank_sorted_hashes_sha256": "eae24881241ed7e304168e6238ad579e9591ec135c2ce5bd5faa762e1f2d39e5",
+      "per_checkpoint_audit_sha256": "90bc31b3ccae62c48854e09c21b3044d3c88aa020d0428724bc641be0011191d"
+    }
+  }
+}

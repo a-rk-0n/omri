@@ -309,6 +309,8 @@ def compare_unified_omri_reports(
     d_hs_h3 = _delta("head_sync_H3_adakv_vs_shared_dKL")
     d_cp_h1 = _delta("consensus_pyramid_H1_cons05_vs_adakv_dKL")
     d_cp_h3 = _delta("consensus_pyramid_H3_pyramid_vs_shared_dKL")
+    d_pr_h2 = _delta("packed_ragged_H2_inv_vs_pyramid_dKL")
+    d_pr_h3 = _delta("packed_ragged_H3_propR_vs_pyramid_dKL")
 
     if d_mt_s is not None and d_mt_s >= 0.75:
         msg = f"MULTITURN_STALE_ECHO_INFLATION: Long-lag stale dominance S worsened by +{d_mt_s}"
@@ -346,6 +348,10 @@ def compare_unified_omri_reports(
         msg = f"CONSENSUS_PYRAMID_EVICTION_DRIFT: Cons05-AdaKV H1 dKL shift={d_cp_h1}, Pyramid-Shared H3 dKL shift={d_cp_h3} nats"
         alerts.append(msg)
         structured_findings.append({"code": "CONSENSUS_PYRAMID_EVICTION_DRIFT", "severity": "MEDIUM", "delta_cons_adakv_kl": d_cp_h1, "delta_pyramid_shared_kl": d_cp_h3})
+    if (d_pr_h2 is not None and abs(d_pr_h2) >= 0.25) or (d_pr_h3 is not None and abs(d_pr_h3) >= 0.25):
+        msg = f"PACKED_RAGGED_PYRREV_DRIFT: InvPyr-Pyr H2 dKL shift={d_pr_h2}, PropR-Pyr H3 dKL shift={d_pr_h3} nats"
+        alerts.append(msg)
+        structured_findings.append({"code": "PACKED_RAGGED_PYRREV_DRIFT", "severity": "MEDIUM", "delta_inv_pyr_kl": d_pr_h2, "delta_propr_pyr_kl": d_pr_h3})
 
     return {
         "suite_module": "omri_unified_diff",
@@ -396,6 +402,8 @@ def compare_unified_omri_reports(
             "perhead_span_H3_max5_minus_avg5_dKL": d_ps_h3,
             "consensus_pyramid_H1_cons05_vs_adakv_dKL": d_cp_h1,
             "consensus_pyramid_H3_pyramid_vs_shared_dKL": d_cp_h3,
+            "packed_ragged_H2_inv_vs_pyramid_dKL": d_pr_h2,
+            "packed_ragged_H3_propR_vs_pyramid_dKL": d_pr_h3,
         },
         "per_layer_drifts": layer_drifts,
     }

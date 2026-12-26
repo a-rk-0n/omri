@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Cite OMRI and its CERN Zenodo preprints."
-title: "OMRI v1.2.9 & Preprint #23 (OMRI-CONSENSUS-PYRAMID-PHYSMEM)"
-version: "1.2.9"
+title: "OMRI v1.3.0 & Preprint #24 (OMRI-PACKED-RAGGED-PYRREV-POWER)"
+version: "1.3.0"
 date-released: "2026-12-26"
 doi: "10.5281/zenodo.25657326"
 license: Apache-2.0

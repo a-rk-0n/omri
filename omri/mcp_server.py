@@ -159,6 +159,7 @@ def handle_mcp_tool_call(name: str, arguments: Optional[Mapping[str, Any]]) -> D
                 "perhead_span_kv_mri",
                 "head_sync_adakv_mri",
                 "consensus_pyramid_mri",
+                "packed_ragged_pyrrev_mri",
             ],
             "modes": ["full", "merge", "diff", "atlas", "atlas-multi", "check", "forensics", "slim", "transplant", "mcp"],
         }

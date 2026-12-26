@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-OMRI (`Open LLM MRI`) v1.2.9 — Unified 26-Module Mechanistic Layer, Live KV-Cache, Deployable Zero-Oracle Consensus vs. PyramidKV Funnel & Physical-Byte-Matched `Ada-KV` (`OMRI-CONSENSUS-PYRAMID-PHYSMEM`), Target-Pinned `2x2` Head-Sync Causal Mediation & Matched-Active-Byte `Ada-KV` (`OMRI-HEAD-SYNC-VS-ADAKV`), Matched-Byte Per-KV-Head & Span×Pooling (`OMRI-PERHEAD-AND-SPAN-KV`), Matched-Budget Eviction Policy × Script-Switch (`OMRI-EVICT-POLICY-X-SCRIPT`), Bidirectional `2x2` Single-Token Script-Switch Salience & Hook Fidelity (`OMRI-SCRIPT-SALIENT-2X2`), Cross-Lingual Eviction & Fertility Decomposition (`OMRI-MULTILINGUAL`), Disjoint 2x2 Recency-vs-Attention (`OMRI-ISOLATED-RECENT-SWEEP`), Bit-Packed `uint8` INT4 KV-Cache (`OMRI-KVCACHE-PACKED-INT4`), Causal Eviction Retention Tomography (`OMRI-EVICT-RETENTION-LOG`), Confirmatory 7B+ Single-Axis KV Factorial, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite (Preprints #1–#23).
+OMRI (`Open LLM MRI`) v1.3.0 — Unified 27-Module Mechanistic Layer, Live KV-Cache, Flat-Packed Ragged Triton KV Compaction & PyramidKV Mirror/Proportional-R/A Dissection (`OMRI-PACKED-RAGGED-PYRREV-POWER`), Deployable Zero-Oracle Consensus vs. PyramidKV Funnel & Physical-Byte-Matched `Ada-KV` (`OMRI-CONSENSUS-PYRAMID-PHYSMEM`), Target-Pinned `2x2` Head-Sync Causal Mediation & Matched-Active-Byte `Ada-KV` (`OMRI-HEAD-SYNC-VS-ADAKV`), Matched-Byte Per-KV-Head & Span×Pooling (`OMRI-PERHEAD-AND-SPAN-KV`), Matched-Budget Eviction Policy × Script-Switch (`OMRI-EVICT-POLICY-X-SCRIPT`), Bidirectional `2x2` Single-Token Script-Switch Salience & Hook Fidelity (`OMRI-SCRIPT-SALIENT-2X2`), Cross-Lingual Eviction & Fertility Decomposition (`OMRI-MULTILINGUAL`), Disjoint 2x2 Recency-vs-Attention (`OMRI-ISOLATED-RECENT-SWEEP`), Bit-Packed `uint8` INT4 KV-Cache (`OMRI-KVCACHE-PACKED-INT4`), Causal Eviction Retention Tomography (`OMRI-EVICT-RETENTION-LOG`), Confirmatory 7B+ Single-Axis KV Factorial, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite (Preprints #1–#24).
 
 Public API:
   - `run_unified_omri_scan`: Single-load 2-in-1 Layer + KV-Cache + Repair + Pareto + Task-Kernel + MLA/MoE scan
@@ -223,6 +223,7 @@ from .schema.upcast import (
     upcast_report_to_v127,
     upcast_report_to_v128,
     upcast_report_to_v129,
+    upcast_report_to_v130,
 )
 from .instruments.isolated_recent_mri import (
     analyze_isolated_recent_holm3,
@@ -349,6 +350,24 @@ from .instruments.consensus_pyramid_mri import (
     compute_stratum_matched_sync_desync_keep_sets,
     format_consensus_arm_name,
     run_consensus_pyramid_mri_suite,
+)
+from .instruments.packed_ragged_pyrrev_mri import (
+    EXPLORATORY_FLAG_LABEL,
+    PACKED_RAGGED_BLOCK1_ARMS_11,
+    PACKED_RAGGED_HOLM3_KEYS,
+    PACKED_RAGGED_TIMING_ARMS_5,
+    PackedRaggedKVCache,
+    analyze_packed_ragged_pyrrev_holm3,
+    audit_custom_packed_ragged_pyrrev_jsonl,
+    audit_prompt_bank_disjointness,
+    compute_pyramid_variant_keep_sets,
+    compute_pyramid_variants_schedules,
+    deduplicate_same_org_clusters,
+    get_triton_ragged_gqa_decode_kernel,
+    hash_prompt_record,
+    ragged_gqa_decode_eager_ref,
+    run_packed_ragged_pyrrev_mri_suite,
+    verify_packed_ragged_triton_vs_eager,
 )
 
 __all__ = [
@@ -555,6 +574,7 @@ __all__ = [
     "upcast_report_to_v127",
     "upcast_report_to_v128",
     "upcast_report_to_v129",
+    "upcast_report_to_v130",
     "CONSENSUS_PYRAMID_ALL_12_ARMS",
     "CONSENSUS_PYRAMID_ARM_ROLES",
     "CONSENSUS_PYRAMID_BLOCK1_ARMS",
@@ -574,6 +594,22 @@ __all__ = [
     "compute_stratum_matched_sync_desync_keep_sets",
     "format_consensus_arm_name",
     "run_consensus_pyramid_mri_suite",
+    "EXPLORATORY_FLAG_LABEL",
+    "PACKED_RAGGED_BLOCK1_ARMS_11",
+    "PACKED_RAGGED_HOLM3_KEYS",
+    "PACKED_RAGGED_TIMING_ARMS_5",
+    "PackedRaggedKVCache",
+    "analyze_packed_ragged_pyrrev_holm3",
+    "audit_custom_packed_ragged_pyrrev_jsonl",
+    "audit_prompt_bank_disjointness",
+    "compute_pyramid_variant_keep_sets",
+    "compute_pyramid_variants_schedules",
+    "deduplicate_same_org_clusters",
+    "get_triton_ragged_gqa_decode_kernel",
+    "hash_prompt_record",
+    "ragged_gqa_decode_eager_ref",
+    "run_packed_ragged_pyrrev_mri_suite",
+    "verify_packed_ragged_triton_vs_eager",
     "HEAD_SYNC_ALL_8_ARMS",
     "HEAD_SYNC_ARM_ROLES",
     "HEAD_SYNC_BLOCK1_ORACLE_ARMS",

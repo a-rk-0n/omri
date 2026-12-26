@@ -1,7 +1,21 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7 -> 1.2.8 -> 1.2.9`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7 -> 1.2.8 -> 1.2.9 -> 1.3.0`).
+
+---
+
+## [`1.3.0`] — 2026-12-26
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI *pending deposit* (standalone Preprint #24 *pending deposit*; previous `v1.2.9`: [`10.5281/zenodo.25657326`](https://doi.org/10.5281/zenodo.25657326))
+
+### Added (Preprint #24: `OMRI-PACKED-RAGGED-PYRREV-POWER` — `60` Python Modules, `27` Instrument Modules)
+- **`omri/instruments/packed_ragged_pyrrev_mri.py` (`--packed-ragged-pyrrev-mri`, `--packed-ragged-pyrrev-jsonl`):** True flat-packed ragged `@triton.jit` KV-cache compaction (`1.000x` live FP16 payload bytes), PyramidKV mirror directionality & proportional-`R/A` causal dissection, sequential `16`-token decode timing, and `SHA-256` prompt-bank disjointness auditing accompanying self-deposited **Preprint #24 (`OMRI-PACKED-RAGGED-PYRREV-POWER`)**:
+  - **`PackedRaggedKVCache` + `sm_75`-safe `@triton.jit` ragged GQA `L=1` decode kernel:** contiguous `[sum_m (K_m + slack), D]` flat K/V buffers, `cu_seqlens_k`, `cur_lens`, `kv_pos`, `NaN`-poisoned `+16`-token append slack (`0` `torch.cat` in timed loop), alias-deduplicated `untyped_storage().nbytes()` breakdown (`live_kv_payload_bytes`, `metadata_bytes`, `append_slack_bytes`);
+  - **Exact-sum-conserving PyramidKV causal schedule family (`L=16..40`):** `pyramid_kv_shared_502` (bottom-heavy `R=249`), `inv_pyramid_kv_shared_502` (top-heavy exact mirror `K^inv_l = K_{L-1-l}`), `pyramid_kv_shared_propR_502` (`R_l = ceil((K_l-4)/2), A_l = floor((K_l-4)/2) >= 124`), and exploratory `pyramid_kv_shared_fixA_502` (`A_l=124`);
+  - **Expanded `100%` deployable zero-oracle `Holm(3)` (`0` oracle arms, `G_min = 14`, neutral `EXPL-UNCORR-LT05` flag, descriptive `NOT INFERENTIAL` Wilcoxon / exact sign / Hodges-Lehmann / BCa CI):** `H1_kl_consensus05_minus_adakv_a25`, `H2_kl_inv_pyramid_minus_pyramid_502`, `H3_kl_pyramid_propR_minus_pyramid_502`.
+- **Full Suite Integration (`26` Binary CI Gates, `Diff v2`, `HTML5 Atlas #9–#24`, `MCP 27 Instruments`, `33/33` Canonical Tests):**
+  - Integrated `packed_ragged_pyrrev_mri` across `ScanConfig`, `cli.py`, `fuse.py` (`packed_ragged_pyrrev_conservation_pass`), `diff.py` (`PACKED_RAGGED_PYRREV_DRIFT`), `atlas.py` (`#9–#24`), `quant_mri.py` (`max_inv_pyramid_vs_pyramid_dkl_nats`), `mcp_server.py` (`27` instruments), `upcast_report_to_v130`, and `test_33_v1_3_0_packed_ragged_pyrrev_and_disjoint_audit`.
 
 ---
 

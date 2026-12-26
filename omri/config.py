@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """
 Unified configuration, provenance metadata, atomic JSON serialization (`allow_nan=False`),
-and raw per-probe `.npz` sidecar writer for OMRI v1.2.9.
+and raw per-probe `.npz` sidecar writer for OMRI v1.3.0.
 """
 
 from __future__ import annotations
@@ -107,6 +107,8 @@ class ScanConfig:
     head_sync_adakv_jsonl: Optional[str] = None
     run_consensus_pyramid_mri: bool = False
     consensus_pyramid_jsonl: Optional[str] = None
+    run_packed_ragged_pyrrev_mri: bool = False
+    packed_ragged_pyrrev_jsonl: Optional[str] = None
     ci_policy_json: Optional[str] = None
     batch_size_lmin: int = 8
 
@@ -154,6 +156,7 @@ class ScanConfig:
             "perhead_span_kv_jsonl",
             "head_sync_adakv_jsonl",
             "consensus_pyramid_jsonl",
+            "packed_ragged_pyrrev_jsonl",
             "ci_policy_json",
         ):
             if d.get(path_key):
