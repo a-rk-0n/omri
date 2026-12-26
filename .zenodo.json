@@ -1,14 +1,14 @@
 {
-  "title": "OMRI (Open LLM MRI) v1.2.7 & Preprint #21 (OMRI-PERHEAD-AND-SPAN-KV): 24-Module Mechanistic MRI Suite & Per-KV-Head / Span-Pooling Tomography",
+  "title": "OMRI (Open LLM MRI) v1.2.8 & Preprint #22 (OMRI-HEAD-SYNC-VS-ADAKV): 25-Module Mechanistic MRI Suite, Target-Pinned 2x2 Head-Sync Mediation & Ada-KV Tomography",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.2.7",
-  "publication_date": "2026-12-25",
+  "version": "1.2.8",
+  "publication_date": "2026-12-26",
   "creators": [
     {
       "name": "Mantush, Mike",
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "v1.2.7 archival release of OMRI (57 Python modules, 24 instrument modules, 23 binary CI gates, 30/30 tests) with Preprint #21."
+  "description": "v1.2.8 archival release of OMRI (58 Python modules, 25 instrument modules, 24 binary CI gates, 31/31 tests) with Preprint #22."
 }

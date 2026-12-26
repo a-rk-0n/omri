@@ -1,0 +1,328 @@
+{
+  "protocol_id": "OMRI_PAPER22_HEAD_SYNC_VS_ADAKV_V128",
+  "omri_version": "1.2.8",
+  "preprint_number": 22,
+  "timestamp_utc_locked": "2026-12-25T18:23:14Z",
+  "registration_status": "LOCAL_SHA_PINNED_PRE_GPU_FORWARD_NOT_OSF",
+  "design_consilium_file": "omri_paper22_design_consilium.json",
+  "design_consilium_sha256": "b54817d56d7d94c44e1177653831e05f90cba8edfefcd3a3220dc4d1dbcaa139",
+  "design_consilium_vote": "9/9 OK (9-0 unanimous Variant A: CAUSAL-SYNC-MEDIATION-AND-ADAKV)",
+  "reused_outcome_blind_census_file": "omri_paper19_tokenizer_census.json",
+  "reused_outcome_blind_census_sha256": "e56d9c8c437a3b0660b179a0b21564b6792042798aad2da68d825d47665a9d73",
+  "parent_preprint_21_doi": "10.5281/zenodo.25635691",
+  "parent_preprint_21_sw_doi": "10.5281/zenodo.25635676",
+  "parent_preprint_21_prespec_sha256": "3334943373916dc37fe27945c5da46590f0083c133e98ec5d7ecb866e62bfe9d",
+  "hardware_contract": {
+    "provider": "colab_1xt4",
+    "gpu": "Tesla T4 (sm_75)",
+    "vram_gib": 14.56,
+    "precision": "FP16",
+    "max_transformer_layers_offloaded": 0,
+    "max_model_parameter_bytes_offloaded": 0,
+    "transformers_pinned": "5.20.2",
+    "trust_remote_code": false,
+    "unique_pip_freeze_sha256_required": 1,
+    "in_situ_torch_profiler_required": true,
+    "unmodified_eager_scoring_fix": "Call unmodified HuggingFace eager_attention_forward with output_attentions=False + logits_to_keep=1 so [1, H_q, 1536, 1536] attention weights (144 MiB/layer) are reduced per layer instead of retained across all layers by transformers 5.x @capture_outputs, verified to 0.0 ULP / <=1e-6 on 72-token output_attentions=True probe"
+  },
+  "prospective_lineage_expansion_screening": {
+    "selection_rule": "First 2 candidates in deterministic pre-GPU queue with independent organization & from-scratch pretraining provenance, native transformers==5.20.2 architecture (trust_remote_code=False), RoPE non-SWA H_kv >= 2, est_fp16_gib <= 8.0, and passing ENxRU single-token non-homoglyph pool (M >= 12)",
+    "candidates_screened": [
+      {
+        "model_id": "utter-project/EuroLLM-1.7B-Instruct",
+        "family_id": "eurollm_1p7b",
+        "org_provenance": "UTTER EU Consortium (Unbabel / IST / Univ. Edinburgh / Paris-Saclay)",
+        "pretraining_provenance": "Pretrained from scratch on 4T tokens across 35 European & global languages (incl. EN, RU, ZH)",
+        "eligible": false,
+        "reject_reason": "Gated or private repo: gated=auto"
+      },
+      {
+        "model_id": "LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct",
+        "family_id": "exaone35_2p4b",
+        "org_provenance": "LG AI Research",
+        "pretraining_provenance": "Pretrained from scratch on 6.5T tokens by LG AI Research",
+        "eligible": false,
+        "reject_reason": "Requires custom remote code auto_map=['AutoConfig', 'AutoModelForCausalLM', 'AutoModelForSequenceClassification'] for ExaoneForCausalLM",
+        "revision_screened": "ccce25bd39c141fe053e0bc75818a8f5fe962802",
+        "architecture_class": "ExaoneForCausalLM",
+        "model_type": "exaone"
+      },
+      {
+        "model_id": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+        "family_id": "tinyllama_1p1b",
+        "org_provenance": "StatNLP Research Group (SUTD)",
+        "pretraining_provenance": "Pretrained from scratch on 3T tokens (SlimPajama + StarCoderData) by SUTD StatNLP",
+        "eligible": true,
+        "reject_reason": null,
+        "revision_screened": "fe8a4ea1ffedaf415f4da2f062534de366a451e6",
+        "architecture_class": "LlamaForCausalLM",
+        "model_type": "llama",
+        "h_q": 32,
+        "kvh": 4,
+        "head_dim": 64,
+        "n_layers": 22,
+        "vocab_size": 32000,
+        "arch_tag": "GQA",
+        "est_fp16_gib": 2.01,
+        "tokenizer_integrity_ok": true,
+        "sample_two_word_tokens_by_lang": {
+          "EN": 3,
+          "RU": 3,
+          "ZH": 13
+        },
+        "pool_EN_x_RU_eligible": true,
+        "pool_EN_x_RU_paired_targets": 16,
+        "pool_EN_x_ZH_eligible": true,
+        "pool_EN_x_ZH_paired_targets": 16
+      },
+      {
+        "model_id": "togethercomputer/RedPajama-INCITE-Instruct-3B-v1",
+        "family_id": "redpajama_3b",
+        "org_provenance": "Together Computer / ETH DS3Lab / Mila / Stanford CRFM",
+        "pretraining_provenance": "Pretrained from scratch on 800B tokens of RedPajama-Data-1T (GPT-NeoX RoPE MHA)",
+        "eligible": true,
+        "reject_reason": null,
+        "revision_screened": "0c66778ee09a036886741707733620b91057909a",
+        "architecture_class": "GPTNeoXForCausalLM",
+        "model_type": "gpt_neox",
+        "h_q": 32,
+        "kvh": 32,
+        "head_dim": 80,
+        "n_layers": 32,
+        "vocab_size": 50432,
+        "arch_tag": "MHA",
+        "est_fp16_gib": 5.95,
+        "tokenizer_integrity_ok": true,
+        "sample_two_word_tokens_by_lang": {
+          "EN": 3,
+          "RU": 7,
+          "ZH": 11
+        },
+        "pool_EN_x_RU_eligible": true,
+        "pool_EN_x_RU_paired_targets": 16,
+        "pool_EN_x_ZH_eligible": false,
+        "pool_EN_x_ZH_paired_targets": 3
+      },
+      {
+        "model_id": "EleutherAI/pythia-2.8b-deduped",
+        "family_id": "pythia_2p8b",
+        "org_provenance": "EleutherAI",
+        "pretraining_provenance": "Pretrained from scratch on The Pile (deduped) by EleutherAI (GPT-NeoX RoPE MHA)",
+        "eligible": true,
+        "reject_reason": null,
+        "revision_screened": "7d977fed8c4ce9649816af8cd5fe36a639cbe5b2",
+        "architecture_class": "GPTNeoXForCausalLM",
+        "model_type": "gpt_neox",
+        "h_q": 32,
+        "kvh": 32,
+        "head_dim": 80,
+        "n_layers": 32,
+        "vocab_size": 50304,
+        "arch_tag": "MHA",
+        "est_fp16_gib": 5.95,
+        "tokenizer_integrity_ok": true,
+        "sample_two_word_tokens_by_lang": {
+          "EN": 3,
+          "RU": 7,
+          "ZH": 11
+        },
+        "pool_EN_x_RU_eligible": true,
+        "pool_EN_x_RU_paired_targets": 16,
+        "pool_EN_x_ZH_eligible": false,
+        "pool_EN_x_ZH_paired_targets": 3
+      },
+      {
+        "model_id": "PleIAs/Pleias-1.2b-Preview",
+        "family_id": "pleias_1p2b",
+        "org_provenance": "PleIAs (Open-Data European AI Lab)",
+        "pretraining_provenance": "Pretrained from scratch on Common Corpus multilingual open data",
+        "eligible": true,
+        "reject_reason": null,
+        "revision_screened": "6556074d10a57b04bdd46c8a34c97bca67f830ab",
+        "architecture_class": "LlamaForCausalLM",
+        "model_type": "llama",
+        "h_q": 32,
+        "kvh": 8,
+        "head_dim": 64,
+        "n_layers": 22,
+        "vocab_size": 65536,
+        "arch_tag": "GQA",
+        "est_fp16_gib": 2.39,
+        "tokenizer_integrity_ok": true,
+        "sample_two_word_tokens_by_lang": {
+          "EN": 3,
+          "RU": 6,
+          "ZH": 8
+        },
+        "pool_EN_x_RU_eligible": true,
+        "pool_EN_x_RU_paired_targets": 16,
+        "pool_EN_x_ZH_eligible": true,
+        "pool_EN_x_ZH_paired_targets": 14
+      }
+    ],
+    "selected_2_new_primary_lineages": [
+      {
+        "model_id": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+        "family_id": "tinyllama_1p1b",
+        "org_provenance": "StatNLP Research Group (SUTD)",
+        "pretraining_provenance": "Pretrained from scratch on 3T tokens (SlimPajama + StarCoderData) by SUTD StatNLP",
+        "eligible": true,
+        "reject_reason": null,
+        "revision_screened": "fe8a4ea1ffedaf415f4da2f062534de366a451e6",
+        "architecture_class": "LlamaForCausalLM",
+        "model_type": "llama",
+        "h_q": 32,
+        "kvh": 4,
+        "head_dim": 64,
+        "n_layers": 22,
+        "vocab_size": 32000,
+        "arch_tag": "GQA",
+        "est_fp16_gib": 2.01,
+        "tokenizer_integrity_ok": true,
+        "sample_two_word_tokens_by_lang": {
+          "EN": 3,
+          "RU": 3,
+          "ZH": 13
+        },
+        "pool_EN_x_RU_eligible": true,
+        "pool_EN_x_RU_paired_targets": 16,
+        "pool_EN_x_ZH_eligible": true,
+        "pool_EN_x_ZH_paired_targets": 16
+      },
+      {
+        "model_id": "togethercomputer/RedPajama-INCITE-Instruct-3B-v1",
+        "family_id": "redpajama_3b",
+        "org_provenance": "Together Computer / ETH DS3Lab / Mila / Stanford CRFM",
+        "pretraining_provenance": "Pretrained from scratch on 800B tokens of RedPajama-Data-1T (GPT-NeoX RoPE MHA)",
+        "eligible": true,
+        "reject_reason": null,
+        "revision_screened": "0c66778ee09a036886741707733620b91057909a",
+        "architecture_class": "GPTNeoXForCausalLM",
+        "model_type": "gpt_neox",
+        "h_q": 32,
+        "kvh": 32,
+        "head_dim": 80,
+        "n_layers": 32,
+        "vocab_size": 50432,
+        "arch_tag": "MHA",
+        "est_fp16_gib": 5.95,
+        "tokenizer_integrity_ok": true,
+        "sample_two_word_tokens_by_lang": {
+          "EN": 3,
+          "RU": 7,
+          "ZH": 11
+        },
+        "pool_EN_x_RU_eligible": true,
+        "pool_EN_x_RU_paired_targets": 16,
+        "pool_EN_x_ZH_eligible": false,
+        "pool_EN_x_ZH_paired_targets": 3
+      }
+    ]
+  },
+  "experimental_design": {
+    "primary_script_pair": "EN_x_RU",
+    "secondary_script_pair_outside_holm": "EN_x_ZH (overlapping checkpoint panel, full 7-arm + streaming_502 replication)",
+    "prefix_len_T": 1536,
+    "active_keep_budget_K_mean_per_kv_head": 502,
+    "active_kv_payload_bytes_invariant": "4 * L * H_kv * 502 * D bytes (FP16 K+V) across ALL 7 scored arms + streaming_502 (0 active-byte delta; padded_dense_bytes = 4 * H_kv * D * sum_l K_{max,l} explicitly disclosed alongside active_payload_bytes for ragged Ada-KV arms)",
+    "protected_set_uniform_across_scored_arms": {
+      "sink_keep_S": 4,
+      "recent_keep_R": 249,
+      "mean_scored_middle_A": 249,
+      "candidate_pool_U": "[4, 1287) (1283 tokens; runtime assert 4 <= i*_q < 1287 -> 0 collisions with S_protect)"
+    },
+    "position_ids": "original_uncompacted_post_rope_keys_with_suffix_position_ids_from_1536",
+    "tie_breaking": "deterministic_lexicographic_descending_score_then_ascending_head_then_ascending_original_index",
+    "base_salience_scorer": "SnapKV W=32 observation window [1504, 1536) + 1D k=5 zero-padded AvgPool over middle pool U=[4, 1287)",
+    "n_pairs_per_cell": 12,
+    "n_queries_per_cell": 24,
+    "n_queries_per_model_4cell": 96,
+    "d_mid_offsets": [
+      550,
+      650,
+      820
+    ],
+    "block1_mechanistic_2x2_mediation_counterfactuals": {
+      "role": "mechanistic_oracle (uses target index i*_q strictly post-prefill to pin binary survival z_{l,m}; NEVER ranked as a deployable inference policy)",
+      "unified_formula": "M^{(b,t)}_{l,m} = Top_{249 - z^{(t)}_{l,m}}(U \\ {i*_q}; s_tilde^{(b)}_{l,m}) U {i*_q : z^{(t)}_{l,m} == 1}, J^{(b,t)}_{l,m} = sort(S_protect U M^{(b,t)}_{l,m})",
+      "arms_4_dense_502": [
+        "shared_layer_502 (b=S, t=S; bit-identical to #21 shared_layer__snapkv_w32_avg5_502)",
+        "sync_bg_perhead_target_502 (b=S, t=P; 0.0 target-retention diff vs per_kv_head_502, >=248/249 shared background)",
+        "perhead_bg_shared_target_502 (b=P, t=S; 0.0 target-retention diff vs shared_layer_502, per-head background)",
+        "per_kv_head_502 (b=P, t=P; bit-identical to #21 per_kv_head__snapkv_w32_avg5_502)"
+      ],
+      "exact_2x2_decomposition": "Total (Y_PP - Y_SS) == T_c (Y_SP - Y_SS) + B_c (Y_PS - Y_SS) + I (Y_PP - Y_PS - Y_SP + Y_SS); primary H1 = Y_PP - Y_SP = B_c + I (target-survival-pinned background selection/desynchronization contrast, asserting own_head_mid_mass(PP) >= own_head_mid_mass(SP))"
+    },
+    "block2_deployable_zero_oracle_remedies": {
+      "role": "deployable_zero_oracle (0 access to i*_q or gold labels)",
+      "arms_zero_oracle": [
+        "adakv_w32_avg5_a25_502 (Feng et al. 2024 style matched-active-byte adaptive cross-head allocation on raw post-AvgPool middle scores; alpha=0.25 -> per-head floor A_min=62, remaining H_kv*187 middle slots allocated globally across (m, u), sum_m K_{l,m} == H_kv*502; PRIMARY zero-oracle remedy in H2 & H3)",
+        "adakv_w32_avg5_a50_502 (secondary descriptive alpha=0.50 -> per-head floor A_min=124, sum_m K_{l,m} == H_kv*502)",
+        "consensus_lam05_w32_avg5_502 (secondary zero-oracle dense [1, H_kv, 502, D] head-layer consensus bridge: 0.5*N(s_m) + 0.5*N(mean_m N(s_m)) where N(x)=x/mean_U(x), 0 padding, 0 custom mask, exact fixed-point on MQA H_kv=1)",
+        "streaming_502 (recency+sink floor: S=4 + last 498 tokens, 0 middle tokens)"
+      ],
+      "ragged_gqa_4d_mask_verification": "Per-layer [1, H_kv, K_{max,l}, D] tensor with explicit per-layer 4D additive mask M_l[1, H_q, L_suf, K_{max,l} + L_suf] mapping h -> m = h // n_rep, masking padded prefix columns [K_{l,m} .. K_{max,l}) with finfo(dtype).min and enforcing causal triangle on suffix [K_{max,l} .. K_{max,l} + L_suf). Verified in situ on every attention model against an unpadded head-by-head reference forward pass across all L layers (max |Delta logits| <= 1e-3 in FP16 / <= 1e-4 in FP32)."
+    },
+    "sdpa_vs_unmodified_eager_baseline_audit": "On 8 balanced T=1536 audit prompts per model (2 per ENxRU cell), evaluate full-cache teacher-forced logits under default SDPA vs unmodified eager, recording mean_kl_full_sdpa_vs_eager_nats and max_abs_logit_diff_sdpa_vs_eager.",
+    "mqa_identity_control": "unsloth/gemma-2b-it (H_kv == 1): assert ALL 7 scored arms (shared_layer_502, sync_bg_perhead_target_502, perhead_bg_shared_target_502, per_kv_head_502, adakv_a25_502, adakv_a50_502, consensus_lam05_502) produce bit-identical keep_indices (Jaccard == 1.0, K_{l,0} == 502) and 0.0 logit difference across uniform-path forwards (excluded from primary non-MQA Holm(3) as structural zero).",
+    "alibi_positional_control": "bigscience/bloomz-3b (MHA_ALiBi): evaluated as non-RoPE positional control and reported in include_alibi_bloomz sensitivity."
+  },
+  "competence_gates_immutable": {
+    "G1_w1_gate": "identical to Preprint #21: disjoint 128-query full_fp16 w=1 gate (32 queries/cell, seed 20270107): all 4 EN x RU cells finite AND exact next-token accuracy >= 24/32 (75.0%) in ALL 4 cells",
+    "min_confirmatory_lineages_G": 8,
+    "target_homogeneous_unmodified_eager_lineages_G_eager": 8,
+    "downgrade_rule": "Per-hypothesis automatic fail-closed downgrade: if G_j < 8 -> DOWNGRADED_DESCRIPTIVE_LT8_LINEAGES (no confirmatory rejection); if homogeneous G_eager_only < 8, no homogeneous unmodified-eager confirmatory claim is made."
+  },
+  "primary_holm3_family_EN_x_RU": {
+    "alpha": 0.05,
+    "primary_endpoint_metric": "teacher-forced full-vocabulary FP64 D_KL(P_full || Q_arm) in nats (no epsilon)",
+    "unit_of_inference": "independent G1_w1-passing RoPE non-MQA (H_kv > 1) primary lineage (equal weight across 4 EN x RU cells per lineage; homogeneous unmodified-eager stratum G_eager_only reported immediately alongside)",
+    "primary_test": "exact 2^G two-sided paired sign-flip permutation test on |mean(s * delta)|",
+    "contrast_matrix_rank": "3 across 4 arms (Y_SS, Y_SP, Y_PP, Y_Ada25): rows (0,-1,+1,0), (0,0,-1,+1), (-1,0,0,+1) are linearly independent (non-rejection of H3 does NOT imply equivalence)",
+    "descriptive_companions": [
+      "Bonferroni(3)",
+      "exact Wilcoxon signed-rank (NOT INFERENTIAL)",
+      "10000 BCa 95% CI (family_id-sorted, PCG64 seed=20261231, NOT INFERENTIAL)"
+    ],
+    "hypotheses": {
+      "H1_kl_bg_desync_perhead_minus_sync_bg_phtgt": "mean_4cell[KL_full(per_kv_head_502) - KL_full(sync_bg_perhead_target_502)] across G1_w1-passing RoPE non-MQA (H_kv > 1) primary lineages (tests target-pinned background selection/desynchronization effect at exact 0.0 target-retention difference)",
+      "H2_kl_adakv_a25_minus_perhead": "mean_4cell[KL_full(adakv_w32_avg5_a25_502) - KL_full(per_kv_head_502)] across G1_w1-passing RoPE non-MQA (H_kv > 1) primary lineages (tests whether matched-active-byte Ada-KV alpha=0.25 rescues uniform per-KV-head eviction)",
+      "H3_kl_adakv_a25_minus_shared": "mean_4cell[KL_full(adakv_w32_avg5_a25_502) - KL_full(shared_layer_502)] across G1_w1-passing RoPE non-MQA (H_kv > 1) primary lineages (tests whether matched-active-byte Ada-KV alpha=0.25 outperforms or still trails synchronized shared-layer eviction)"
+    }
+  },
+  "exploratory_sensitivities_outside_holm": [
+    "only_unmodified_eager_G1_rope homogeneous stratum (G_eager_only >= 8 target; excludes nemotron4_4b hook & any eager_h1 fallback)",
+    "full 2x2 causal mediation decomposition: T_c = Y_SP - Y_SS, B_c = Y_PS - Y_SS, Interaction I = Y_PP - Y_PS - Y_SP + Y_SS, Shapley T_bar & B_bar, and own-head middle salience mass retention (own_head_mid_mass(PP) >= own_head_mid_mass(SP))",
+    "consensus_lam05_w32_avg5_502 vs per_kv_head_502 and vs shared_layer_502 (dense [1, H_kv, 502, D], 0 padding, 0 custom mask)",
+    "adakv_w32_avg5_a50_502 (alpha=0.50, A_min=124) vs alpha=0.25, per_kv_head_502, and shared_layer_502, plus active_payload_bytes vs padded_dense_bytes overhead ratio & per-head budget Gini",
+    "SDPA vs unmodified eager full-cache baseline consistency (D_KL(P_full_sdpa || P_full_eager) & max |Delta logits|)",
+    "MQA H_kv=1 7-arm bit-exact identity verification on gemma1_2b + include_alibi_bloomz, all_finite_primary_rope_non_mqa, original_p21_16_primary_cohort (excluding the 2 newly added lineages), collapse_identical_shapes (G_shape), relaxed_20_of_32_G1, LOLO drop-one",
+    "secondary EN x ZH overlapping-cohort full 7-arm + streaming_502 replication"
+  ],
+  "cohort_22_models": [
+    "Qwen/Qwen3-4B",
+    "unsloth/Llama-3.2-3B-Instruct",
+    "HuggingFaceTB/SmolLM3-3B",
+    "nvidia/Nemotron-Mini-4B-Instruct",
+    "microsoft/Phi-4-mini-instruct",
+    "ibm-granite/granite-3.3-2b-instruct",
+    "tiiuae/Falcon3-3B-Instruct",
+    "01-ai/Yi-1.5-6B-Chat",
+    "h2oai/h2o-danube3-4b-chat",
+    "unsloth/mistral-7b-instruct-v0.3",
+    "deepseek-ai/deepseek-llm-7b-chat",
+    "bigscience/bloomz-3b",
+    "allenai/OLMo-2-0425-1B-Instruct",
+    "stabilityai/stablelm-zephyr-3b",
+    "sbintuitions/sarashina2.2-3b-instruct-v0.1",
+    "unsloth/gemma-2b-it",
+    "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "togethercomputer/RedPajama-INCITE-Instruct-3B-v1",
+    "unsloth/gemma-2-2b-it",
+    "bigcode/starcoder2-3b",
+    "unsloth/gemma-3-4b-it",
+    "AntonV/mamba2-2.7b-hf"
+  ],
+  "llm_as_a_judge": false,
+  "publication_status_disclosure": "Prepared for self-deposit on CERN Zenodo as a scientific preprint (NOT peer-reviewed by an academic journal or conference); local SHA-pinned prespec (NOT OSF)."
+}

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """
 Unified Orchestrator & CLI Entrypoints (`omri`, `open-llm-mri`, `omri-unified`, `omri-layer`, `omri-kv`)
-for OMRI v1.2.7 (`B01–B57`; Preprints `#1–#21`, 24 instrument modules).
+for OMRI v1.2.8 (`B01–B58`; Preprints `#1–#22`, 25 instrument modules).
 """
 
 from __future__ import annotations
@@ -47,6 +47,10 @@ from .instruments.evict_policy_x_script_mri import (
 from .instruments.perhead_span_kv_mri import (
     audit_custom_perhead_span_kv_jsonl,
     run_perhead_span_kv_mri_suite,
+)
+from .instruments.head_sync_adakv_mri import (
+    audit_custom_head_sync_adakv_jsonl,
+    run_head_sync_adakv_mri_suite,
 )
 from .instruments.forensics import evaluate_forensic_customs_dossier, run_live_forensics_scan
 from .instruments.kv_competent_mri import (
@@ -143,6 +147,8 @@ def run_unified_omri_scan(
     evict_policy_x_script_jsonl: Optional[str] = None,
     run_perhead_span_kv_mri: bool = False,
     perhead_span_kv_jsonl: Optional[str] = None,
+    run_head_sync_adakv_mri: bool = False,
+    head_sync_adakv_jsonl: Optional[str] = None,
     batch_size_lmin: int = 8,
     seed: int = 20261216,
     out_npz: Optional[str] = None,
@@ -215,6 +221,8 @@ def run_unified_omri_scan(
         evict_policy_x_script_jsonl=evict_policy_x_script_jsonl,
         run_perhead_span_kv_mri=run_perhead_span_kv_mri,
         perhead_span_kv_jsonl=perhead_span_kv_jsonl,
+        run_head_sync_adakv_mri=run_head_sync_adakv_mri,
+        head_sync_adakv_jsonl=head_sync_adakv_jsonl,
         batch_size_lmin=batch_size_lmin,
         seed=seed,
         out_npz=out_npz,
@@ -239,6 +247,7 @@ def run_unified_omri_scan(
     script_salient_rep: Optional[Dict[str, Any]] = None
     evict_policy_x_script_rep: Optional[Dict[str, Any]] = None
     perhead_span_kv_rep: Optional[Dict[str, Any]] = None
+    head_sync_adakv_rep: Optional[Dict[str, Any]] = None
 
     if arch == "rwkv7_pth":
         if not vocab_path:
@@ -275,6 +284,7 @@ def run_unified_omri_scan(
             ("run_script_salient_mri", bool(run_script_salient_mri or script_salient_jsonl)),
             ("run_evict_policy_x_script_mri", bool(run_evict_policy_x_script_mri or evict_policy_x_script_jsonl)),
             ("run_perhead_span_kv_mri", bool(run_perhead_span_kv_mri or perhead_span_kv_jsonl)),
+            ("run_head_sync_adakv_mri", bool(run_head_sync_adakv_mri or head_sync_adakv_jsonl)),
         ):
             if fl_val:
                 rwkv7_skipped_flags.append(fl_name)
@@ -680,6 +690,22 @@ def run_unified_omri_scan(
                         "custom_jsonl_trace_audit": audit_custom_perhead_span_kv_jsonl(perhead_span_kv_jsonl),
                     }
 
+            if run_head_sync_adakv_mri or head_sync_adakv_jsonl:
+                if run_head_sync_adakv_mri:
+                    head_sync_adakv_rep = run_head_sync_adakv_mri_suite(
+                        loaded_model=session.model,
+                        loaded_tokenizer=session.tokenizer,
+                        seed=seed,
+                    )
+                    if head_sync_adakv_jsonl:
+                        head_sync_adakv_rep["custom_jsonl_trace_audit"] = audit_custom_head_sync_adakv_jsonl(head_sync_adakv_jsonl)
+                else:
+                    head_sync_adakv_rep = {
+                        "enabled": True,
+                        "instrument_version": __version__,
+                        "custom_jsonl_trace_audit": audit_custom_head_sync_adakv_jsonl(head_sync_adakv_jsonl),
+                    }
+
             det_mm = detect_mla_and_moe_anatomy(session.model)
             if run_mla_moe or det_mm["has_mla"] or det_mm["has_moe"]:
                 with session.mamba_chunk_override(max_chunk=64):
@@ -712,6 +738,7 @@ def run_unified_omri_scan(
         script_salient_mri_report=script_salient_rep,
         evict_policy_x_script_mri_report=evict_policy_x_script_rep,
         perhead_span_kv_mri_report=perhead_span_kv_rep,
+        head_sync_adakv_mri_report=head_sync_adakv_rep,
     )
     unified["single_model_session_reused"] = single_load_flag
     unified["total_unified_elapsed_sec"] = round(time.time() - t0, 2)
@@ -805,6 +832,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--evict-policy-x-script-jsonl", default=None, help="Audit custom policy x script crossover JSONL logs (telescoping & DiD conservation)")
     ap.add_argument("--perhead-span-kv-mri", "--run-perhead-span-kv-mri", dest="perhead_span_kv_mri", action="store_true", help="Run OMRI-PERHEAD-AND-SPAN-KV matched-byte [1, H_kv, 502, D] per-KV-head vs shared-layer & 2x3 span-width (w=1 vs w=5) x pooling (k=1, avg5, max5) tomography")
     ap.add_argument("--perhead-span-kv-jsonl", default=None, help="Audit custom per-head & span x pooling JSONL logs (2x2 interaction & MQA 0.0 conservation)")
+    ap.add_argument("--head-sync-adakv-mri", "--run-head-sync-adakv-mri", dest="head_sync_adakv_mri", action="store_true", help="Run OMRI-HEAD-SYNC-VS-ADAKV target-pinned 2x2 causal mediation & matched-active-byte Ada-KV / consensus bridge tomography")
+    ap.add_argument("--head-sync-adakv-jsonl", default=None, help="Audit custom 2x2 head-sync mediation & Ada-KV active-byte conservation JSONL logs")
     ap.add_argument("--policy", default=None, help="Optional JSON policy file for `--mode check` CI deployment gate")
     ap.add_argument("--batch-size-lmin", type=int, default=8, help="Batch size for zero-padding L_min forward accelerator")
     ap.add_argument("--layer-json", default=None, help="Existing Layer MRI JSON (`--mode merge` or `--mode atlas`)")
@@ -969,6 +998,7 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             script_salient_mri_report=_pick_sub("script_salient_mri"),
             evict_policy_x_script_mri_report=_pick_sub("evict_policy_x_script_mri"),
             perhead_span_kv_mri_report=_pick_sub("perhead_span_kv_mri"),
+            head_sync_adakv_mri_report=_pick_sub("head_sync_adakv_mri"),
             allow_mismatch=args.allow_mismatch,
         )
     else:
@@ -1028,6 +1058,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             evict_policy_x_script_jsonl=args.evict_policy_x_script_jsonl,
             run_perhead_span_kv_mri=args.perhead_span_kv_mri,
             perhead_span_kv_jsonl=args.perhead_span_kv_jsonl,
+            run_head_sync_adakv_mri=args.head_sync_adakv_mri,
+            head_sync_adakv_jsonl=args.head_sync_adakv_jsonl,
             batch_size_lmin=args.batch_size_lmin,
             seed=args.seed,
             out_npz=args.out_npz,

@@ -1,7 +1,21 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7 -> 1.2.8`).
+
+---
+
+## [`1.2.8`] — 2026-12-25
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Previous `v1.2.7`: [`10.5281/zenodo.25635676`](https://doi.org/10.5281/zenodo.25635676) (Preprint #21: [`10.5281/zenodo.25635691`](https://doi.org/10.5281/zenodo.25635691))
+
+### Added (Preprint #22: `OMRI-HEAD-SYNC-VS-ADAKV` — `58` Python Modules, `25` Instrument Modules)
+- **`omri/instruments/head_sync_adakv_mri.py` (`--head-sync-adakv-mri`, `--head-sync-adakv-jsonl`):** Target-pinned `2x2` causal-mediation tomography of the per-KV-head eviction penalty & matched-active-byte zero-oracle remedies (`Ada-KV` adaptive cross-head budget allocation + head-layer consensus bridge) accompanying self-deposited **Preprint #22 (`OMRI-HEAD-SYNC-VS-ADAKV`)**:
+  - **Block 1 (`role = "mechanistic_oracle"`, dense `[1, H_kv, 502, D]`, `0` byte delta):** Target-pinned `2x2` `[Background in {Shared, PerHead} x Target in {Shared, PerHead}]` counterfactuals (`compute_target_pinned_2x2_mediation_keep_sets`, `compute_2x2_mediation_decomposition`) holding per-head binary target survival identical (`0.0` target-retention difference between `per_kv_head_502` and `sync_bg_perhead_target_502`, while verifying `own_head_mid_mass(PP) >= own_head_mid_mass(SP)` in every layer and head);
+  - **Block 2 (`role = "deployable_zero_oracle"`, `0` access to `i*_q`, `sum_m K_{l,m} == H_kv * 502`):** Matched-active-byte `Ada-KV` (`compute_adakv_matched_active_keep_sets` at `alpha in {0.25, 0.50}`, raw post-`AvgPool` cross-head ranking, explicit 4D additive GQA mask `pack_ragged_perhead_kv_and_4d_mask` verified against unpadded per-head attention `verify_ragged_gqa_attention_vs_unpadded_torch`, disclosing both `active_payload_bytes` and `padded_dense_bytes`) and scale-invariant dense `[1, H_kv, 502, D]` `consensus_lam05_w32_avg5_502` (`compute_consensus_bridge_keep_sets`);
+  - **Methodological & Statistical Suite:** `compute_sdpa_vs_eager_baseline_consistency`, `verify_mqa_7arm_identity`, and clean non-overlapping two-sided `Holm(3)` (`analyze_head_sync_adakv_holm3`: `H1_kl_bg_desync_perhead_minus_sync_bg_phtgt`, `H2_kl_adakv_a25_minus_perhead`, `H3_kl_adakv_a25_minus_shared`).
+- **Full Suite Integration (`24` Binary CI Gates, `Diff v2`, `HTML5 Atlas #9–#22`, `MCP 25 Instruments`, `31/31` Canonical Tests):**
+  - Integrated `head_sync_adakv_mri` across `ScanConfig`, `cli.py`, `fuse.py` (`head_sync_adakv_conservation_pass`), `diff.py` (`HEAD_SYNC_ADAKV_EVICTION_DRIFT`), `atlas.py` (`#9–#22`), `quant_mri.py` (`max_head_sync_adakv_vs_shared_dkl_nats`), `mcp_server.py` (`25` instruments), `upcast_report_to_v128`, and `test_31_v1_2_8_head_sync_mediation_and_adakv_ragged_mask`.
 
 ---
 

@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "Cite OMRI and its CERN Zenodo preprints."
-title: "OMRI v1.2.7 & Preprint #21 (OMRI-PERHEAD-AND-SPAN-KV)"
-version: "1.2.7"
-date-released: "2026-12-25"
+title: "OMRI v1.2.8 & Preprint #22 (OMRI-HEAD-SYNC-VS-ADAKV)"
+version: "1.2.8"
+date-released: "2026-12-26"
 doi: "10.5281/zenodo.25635676"
 license: Apache-2.0
 url: "https://a-rk-on.github.io/#section-omri"

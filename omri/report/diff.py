@@ -20,7 +20,7 @@ import numpy as np
 
 from .._version import SCHEMA_VERSION, __version__
 from ..config import IncompatibleReportsError
-from ..schema.upcast import upcast_report_to_v125
+from ..schema.upcast import upcast_report_to_v128
 
 
 def compare_unified_omri_reports(
@@ -29,8 +29,8 @@ def compare_unified_omri_reports(
     allow_layer_mismatch: bool = False,
 ) -> Dict[str, Any]:
     """Executes Forensic Diff v2 between two Unified OMRI reports."""
-    bef = upcast_report_to_v125(before_rep)
-    aft = upcast_report_to_v125(after_rep)
+    bef = upcast_report_to_v128(before_rep)
+    aft = upcast_report_to_v128(after_rep)
 
     p_bef = bef.get("unified_physical_passport") or {}
     p_aft = aft.get("unified_physical_passport") or {}
@@ -305,6 +305,8 @@ def compare_unified_omri_reports(
     d_ep_h2 = _delta("evict_policy_H2_keyl2min_minus_h2o_Dret")
     d_ps_h1 = _delta("perhead_span_H1_perhead_minus_shared_dKL")
     d_ps_h3 = _delta("perhead_span_H3_max5_minus_avg5_dKL")
+    d_hs_h1 = _delta("head_sync_H1_bg_desync_dKL")
+    d_hs_h3 = _delta("head_sync_H3_adakv_vs_shared_dKL")
 
     if d_mt_s is not None and d_mt_s >= 0.75:
         msg = f"MULTITURN_STALE_ECHO_INFLATION: Long-lag stale dominance S worsened by +{d_mt_s}"
@@ -334,6 +336,10 @@ def compare_unified_omri_reports(
         msg = f"PERHEAD_SPAN_KV_EVICTION_DRIFT: PerHead-Shared dKL shift={d_ps_h1}, Max5-Avg5 dKL shift={d_ps_h3} nats"
         alerts.append(msg)
         structured_findings.append({"code": "PERHEAD_SPAN_KV_EVICTION_DRIFT", "severity": "MEDIUM", "delta_perhead_kl": d_ps_h1, "delta_max5_kl": d_ps_h3})
+    if (d_hs_h1 is not None and d_hs_h1 >= 0.25) or (d_hs_h3 is not None and d_hs_h3 >= 0.25):
+        msg = f"HEAD_SYNC_ADAKV_EVICTION_DRIFT: BgDesync H1 dKL shift={d_hs_h1}, AdaKV-Shared H3 dKL shift={d_hs_h3} nats"
+        alerts.append(msg)
+        structured_findings.append({"code": "HEAD_SYNC_ADAKV_EVICTION_DRIFT", "severity": "MEDIUM", "delta_bg_desync_kl": d_hs_h1, "delta_adakv_shared_kl": d_hs_h3})
 
     return {
         "suite_module": "omri_unified_diff",

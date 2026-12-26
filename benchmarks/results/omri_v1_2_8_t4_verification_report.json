@@ -1,0 +1,85 @@
+{
+  "suite": "OMRI v1.2.8 Clean-Room Tesla T4 Full-Suite Verification (31/31 Tests + All 25 Instrument Modules + 24/24 Binary CI Gates + PackedInt4 Triton Roundtrip + F1-F6 + SARIF + MCP)",
+  "omri_version": "1.2.8",
+  "schema_version": "1.2.8",
+  "gpu_environment": {
+    "gpu_name": "Tesla T4",
+    "sm_capability": "sm_75",
+    "total_vram_mib": 14913,
+    "torch_version": "2.14.1+cu130",
+    "triton_version": "3.8.0",
+    "orphan_vms_remaining": 0
+  },
+  "unit_test_suite_31_of_31_passed": true,
+  "triton_available": true,
+  "packed_int4_cuda_triton_roundtrip_passed": true,
+  "binary_ci_gates": {
+    "zero_snapshot_drift_pass": true,
+    "zero_split_leakage_pass": true,
+    "non_degenerate_eviction_masks_pass": true,
+    "b32_vs_b1_causal_invariance_pass": true,
+    "strict_rfc8259_finite_json_pass": true,
+    "rag_kag_subspace_chain_rule_pass": true,
+    "cot_subspace_chain_rule_pass": true,
+    "agent_subspace_chain_rule_pass": true,
+    "quant_subspace_chain_rule_pass": true,
+    "quant_zero_restore_drift_pass": true,
+    "quant_v2_shapley_conservation_pass": true,
+    "quant_v2_zero_restore_drift_pass": true,
+    "multiturn_subspace_chain_rule_pass": true,
+    "abstention_subspace_chain_rule_pass": true,
+    "kv_fracture_flush_and_chain_rule_pass": true,
+    "kv_competent_bitwise_isolation_pass": true,
+    "kv_confirm_flush_conservation_pass": true,
+    "evict_retention_conservation_pass": true,
+    "isolated_recent_conservation_pass": true,
+    "multilingual_conservation_pass": true,
+    "script_salient_conservation_pass": true,
+    "evict_policy_x_script_conservation_pass": true,
+    "perhead_span_kv_conservation_pass": true,
+    "head_sync_adakv_conservation_pass": true,
+    "all_gates_passed": true
+  },
+  "n_binary_ci_gates": 24,
+  "head_sync_adakv_live_summary": {
+    "conservation_verified": true,
+    "active_byte_parity_verified": true,
+    "target_pinning_zero_delta_verified": true,
+    "max_mediation_identity_abs_err": 0.0,
+    "ragged_4d_mask_verification": {
+      "verified": true,
+      "max_abs_diff_fp32_exact_vs_unpadded": 9.5367431640625e-07,
+      "max_abs_diff_sdpa_vs_unpadded": 0.0009765625,
+      "max_abs_diff_eager_vs_unpadded": 1.52587890625e-05,
+      "tolerance": 0.035537109375,
+      "k_min": 325,
+      "k_max": 679,
+      "active_tokens_sum": 1004,
+      "active_payload_layer_bytes": 257024,
+      "padded_dense_layer_bytes": 347648
+    },
+    "head_sync_adakv_contrasts": {
+      "H1_kl_bg_desync_perhead_minus_sync_bg_phtgt": 0.161998859249618,
+      "H2_kl_adakv_a25_minus_perhead": -0.41542088452937453,
+      "H3_kl_adakv_a25_minus_shared": 0.25330699446338656,
+      "consensus_lam05_minus_perhead_dKL": 0.22239481390595905,
+      "consensus_lam05_minus_shared_dKL": 0.8911226928987201,
+      "adakv_a50_minus_perhead_dKL": -0.31401400076144537,
+      "mean_adakv_a25_head_budget_gini": 0.17766900937081662,
+      "mean_adakv_a25_padded_over_active_byte_ratio": 1.1762533200531209
+    }
+  },
+  "total_unified_elapsed_sec": 352.03,
+  "live_forensics": {
+    "customs_verdict": "SUSPICIOUS_ANOMALIES",
+    "trust_score": 70.0
+  },
+  "omri_ci_cli_sarif_exit_codes": {
+    "pass_deploy": 0,
+    "block_violation": 2
+  },
+  "mcp_tools_count": 7,
+  "mcp_instruments_count": 25,
+  "timestamp_utc": "2026-12-25T20:37:46Z",
+  "omri_source_bundle_sha256": "361070e2eb95bf4471129af3e5e8fb9c9cd68b8524bf5824a087cbf4fdc24ee5"
+}

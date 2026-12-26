@@ -1,0 +1,22 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs,amsmath,amssymb,geometry}
+\geometry{margin=18mm}
+\title{OMRI Preprint \#22 (OMRI-HEAD-SYNC-VS-ADAKV): Target-Pinned 2x2 Controlled Background-Policy Decomposition of the Per-KV-Head Eviction Penalty and Matched-Active-Byte Zero-Oracle Ada-KV vs.\ Head-Layer Consensus Tomography on Tesla T4 (sm\_75)}
+\author{Mike Mantush (ORCID 0009-0004-8539-6661), Arkon Research}
+\date{2026-12-25 (Prepared for Self-Deposit on CERN Zenodo, Non-Peer-Reviewed)}
+\begin{document}
+\maketitle
+\begin{abstract}
+We introduce omri.instruments.head\_sync\_adakv\_mri (OMRI v1.2.8, 58 Python modules, 25 instruments, 24 binary CI gates, 31/31 tests) and evaluate 22 open-weight models (18 primary + 4 controls) on homogeneous Colab Tesla T4 (sm\_75) containers (torch 2.14.1+cu130, triton 3.8.0, transformers 5.20.2, 1 shared pip\_freeze\_sha256, 0 parameter offload, 21/21 profiled in situ) at matched logical active KV payload bytes 4*L*H\_kv*502*D (0 active-byte delta across all 8 arms; Ada-KV a=0.25 rectangular DynamicCache padded/active ratio = 1.700x). Zero-retention unmodified eager eliminated 100\% of CUDA OOMs (19/20 unmodified FP16 eager, G\_eager\_only=9; nemotron4\_4b scored via eager\_fp32\_attn; SDPA-vs-Eager mean KL = 2.20e-05 nats across 19 finite-FP16-eager models / 2.46e-05 across 17 cross-backend models). On prespecified EN x RU full-row-rank-3 Holm(3) (downstream FP64 KL\_full, G=10 RoPE H\_kv>1, 3/3 confirmatory rejections): H1 (controlled background-policy contrast PP - SP at 0.0 by-construction target-retention diff and +5.93 pp higher own-head mid mass) mean=+2.160913 nats (p\_Holm3=0.005859, reject=True); H2 (Ada-KV a=0.25 - PerHead) mean=-1.499726 nats (p\_Holm3=0.007812, reject=True); H3 (Ada-KV a=0.25 - Shared, positive = Ada-KV worse than Shared) mean=+1.430442 nats (p\_Holm3=0.023438, p\_Bonf3=0.070312, reject=True). MQA (gemma1\_2b, H\_kv=1) max uniform abs(d\_logit) = 0.0. Prespec SHA-256: 88200f933742f4e1. Empirical SHA-256: ed9e149b4e4a091e. Prepared for self-deposit on CERN Zenodo; not peer-reviewed.
+\end{abstract}
+\section{Prespecified EN x RU Holm(3) Summary}
+\begin{tabular}{lccccccl}\toprule
+Hypothesis & $G$ & Mean & Median & pos/neg/tie & $p_{\text{raw}}$ & $p_{\text{Holm}(3)}$ & Tier \\\midrule
+H1 BgContrast (PerHead - SyncBgPhTgt) & 10 & +2.160913 & +1.808114 & 10/0/0 & 0.001953 & 0.005859 & CONFIRMATORY\_GE8 \\
+H2 Ada-KV a=0.25 - PerHead & 10 & -1.499726 & -1.237985 & 1/9/0 & 0.003906 & 0.007812 & CONFIRMATORY\_GE8 \\
+H3 Ada-KV a=0.25 - Shared & 10 & +1.430442 & +0.845290 & 8/2/0 & 0.023438 & 0.023438 & CONFIRMATORY\_GE8 \\
+\bottomrule\end{tabular}
+\section{Exact Provenance}
+\noindent See Markdown manuscript and archived empirical JSON (\texttt{omri\_paper22\_head\_sync\_adakv\_empirical.json}) for Tables 1--7, Appendices A--C, full \texttt{pip freeze}, 3-way 4D ragged GQA mask checks, SDPA-vs-Eager audit, and in-situ CUDA kernel traces.
+\end{document}

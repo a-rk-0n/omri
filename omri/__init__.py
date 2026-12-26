@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-OMRI (`Open LLM MRI`) v1.2.7 — Unified 24-Module Mechanistic Layer, Live KV-Cache, Matched-Byte Per-KV-Head & Span×Pooling (`OMRI-PERHEAD-AND-SPAN-KV`), Matched-Budget Eviction Policy × Script-Switch (`OMRI-EVICT-POLICY-X-SCRIPT`), Bidirectional `2x2` Single-Token Script-Switch Salience & Hook Fidelity (`OMRI-SCRIPT-SALIENT-2X2`), Cross-Lingual Eviction & Fertility Decomposition (`OMRI-MULTILINGUAL`), Disjoint 2x2 Recency-vs-Attention (`OMRI-ISOLATED-RECENT-SWEEP`), Bit-Packed `uint8` INT4 KV-Cache (`OMRI-KVCACHE-PACKED-INT4`), Causal Eviction Retention Tomography (`OMRI-EVICT-RETENTION-LOG`), Confirmatory 7B+ Single-Axis KV Factorial, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite (Preprints #1–#21).
+OMRI (`Open LLM MRI`) v1.2.8 — Unified 25-Module Mechanistic Layer, Live KV-Cache, Target-Pinned `2x2` Head-Sync Causal Mediation & Matched-Active-Byte `Ada-KV` (`OMRI-HEAD-SYNC-VS-ADAKV`), Matched-Byte Per-KV-Head & Span×Pooling (`OMRI-PERHEAD-AND-SPAN-KV`), Matched-Budget Eviction Policy × Script-Switch (`OMRI-EVICT-POLICY-X-SCRIPT`), Bidirectional `2x2` Single-Token Script-Switch Salience & Hook Fidelity (`OMRI-SCRIPT-SALIENT-2X2`), Cross-Lingual Eviction & Fertility Decomposition (`OMRI-MULTILINGUAL`), Disjoint 2x2 Recency-vs-Attention (`OMRI-ISOLATED-RECENT-SWEEP`), Bit-Packed `uint8` INT4 KV-Cache (`OMRI-KVCACHE-PACKED-INT4`), Causal Eviction Retention Tomography (`OMRI-EVICT-RETENTION-LOG`), Confirmatory 7B+ Single-Axis KV Factorial, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite (Preprints #1–#22).
 
 Public API:
   - `run_unified_omri_scan`: Single-load 2-in-1 Layer + KV-Cache + Repair + Pareto + Task-Kernel + MLA/MoE scan
@@ -221,6 +221,7 @@ from .schema.upcast import (
     upcast_report_to_v125,
     upcast_report_to_v126,
     upcast_report_to_v127,
+    upcast_report_to_v128,
 )
 from .instruments.isolated_recent_mri import (
     analyze_isolated_recent_holm3,
@@ -305,6 +306,27 @@ from .instruments.perhead_span_kv_mri import (
     slice_per_kv_head_kv_tensors,
     verify_contiguous_span5_pools,
     verify_mqa_perhead_shared_identity,
+)
+from .instruments.head_sync_adakv_mri import (
+    HEAD_SYNC_ALL_8_ARMS,
+    HEAD_SYNC_ARM_ROLES,
+    HEAD_SYNC_BLOCK1_ORACLE_ARMS,
+    HEAD_SYNC_BLOCK2_ZERO_ORACLE_ARMS,
+    HEAD_SYNC_HOLM3_KEYS,
+    HEAD_SYNC_SCORED_7_ARMS,
+    analyze_head_sync_adakv_holm3,
+    audit_custom_head_sync_adakv_jsonl,
+    build_ragged_gqa_4d_additive_mask_np,
+    compute_2x2_mediation_decomposition,
+    compute_adakv_matched_active_keep_sets,
+    compute_consensus_bridge_keep_sets,
+    compute_gini_coefficient,
+    compute_sdpa_vs_eager_baseline_consistency,
+    compute_target_pinned_2x2_mediation_keep_sets,
+    pack_ragged_perhead_kv_and_4d_mask,
+    run_head_sync_adakv_mri_suite,
+    verify_mqa_7arm_identity,
+    verify_ragged_gqa_attention_vs_unpadded_torch,
 )
 
 __all__ = [
@@ -509,6 +531,26 @@ __all__ = [
     "upcast_report_to_v125",
     "upcast_report_to_v126",
     "upcast_report_to_v127",
+    "upcast_report_to_v128",
+    "HEAD_SYNC_ALL_8_ARMS",
+    "HEAD_SYNC_ARM_ROLES",
+    "HEAD_SYNC_BLOCK1_ORACLE_ARMS",
+    "HEAD_SYNC_BLOCK2_ZERO_ORACLE_ARMS",
+    "HEAD_SYNC_HOLM3_KEYS",
+    "HEAD_SYNC_SCORED_7_ARMS",
+    "analyze_head_sync_adakv_holm3",
+    "audit_custom_head_sync_adakv_jsonl",
+    "build_ragged_gqa_4d_additive_mask_np",
+    "compute_2x2_mediation_decomposition",
+    "compute_adakv_matched_active_keep_sets",
+    "compute_consensus_bridge_keep_sets",
+    "compute_gini_coefficient",
+    "compute_sdpa_vs_eager_baseline_consistency",
+    "compute_target_pinned_2x2_mediation_keep_sets",
+    "pack_ragged_perhead_kv_and_4d_mask",
+    "run_head_sync_adakv_mri_suite",
+    "verify_mqa_7arm_identity",
+    "verify_ragged_gqa_attention_vs_unpadded_torch",
     "GRANULARITY_MODES",
     "PERHEAD_ATTN_POLICIES",
     "PERHEAD_BLOCK1_POLICIES",

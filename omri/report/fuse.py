@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-Unified 24-Module Mechanistic Report Synthesis (`omri/report/fuse.py`, v1.2.7; Preprints #1–#21).
+Unified 25-Module Mechanistic Report Synthesis (`omri/report/fuse.py`, v1.2.8; Preprints #1–#22).
 
 Upgrades over v1.0.5 (`B21, B22, B25, B32`):
   - Never fabricates `"16.50 MiB"` when `state_memory_hierarchy` is absent;
@@ -165,9 +165,10 @@ def synthesize_unified_omri_report(
     script_salient_mri_report: Optional[Dict[str, Any]] = None,
     evict_policy_x_script_mri_report: Optional[Dict[str, Any]] = None,
     perhead_span_kv_mri_report: Optional[Dict[str, Any]] = None,
+    head_sync_adakv_mri_report: Optional[Dict[str, Any]] = None,
     allow_mismatch: bool = False,
 ) -> Dict[str, Any]:
-    """Fuses all OMRI instruments (Preprints #1–#21) into one v1.2.7 Unified Report, Physical Passport & Binary CI Gate set."""
+    """Fuses all OMRI instruments (Preprints #1–#22) into one v1.2.8 Unified Report, Physical Passport & Binary CI Gate set."""
     if kv_report is None:
         kv_report = build_zero_kv_recurrent_report(layer_report)
     else:
@@ -529,6 +530,14 @@ def synthesize_unified_omri_report(
             unified_passport["perhead_span_H2_span_x_avgpool_dKL"] = ps_c.get("H2_kl_span5_vs_w1_x_avg5_vs_k1_perhead")
         if ps_c.get("H3_kl_max5_minus_avg5_w1_perhead") is not None:
             unified_passport["perhead_span_H3_max5_minus_avg5_dKL"] = ps_c.get("H3_kl_max5_minus_avg5_w1_perhead")
+    if isinstance(head_sync_adakv_mri_report, dict) and head_sync_adakv_mri_report.get("enabled"):
+        hs_c = head_sync_adakv_mri_report.get("head_sync_adakv_contrasts") or {}
+        if hs_c.get("H1_kl_bg_desync_perhead_minus_sync_bg_phtgt") is not None:
+            unified_passport["head_sync_H1_bg_desync_dKL"] = hs_c.get("H1_kl_bg_desync_perhead_minus_sync_bg_phtgt")
+        if hs_c.get("H2_kl_adakv_a25_minus_perhead") is not None:
+            unified_passport["head_sync_H2_adakv_vs_perhead_dKL"] = hs_c.get("H2_kl_adakv_a25_minus_perhead")
+        if hs_c.get("H3_kl_adakv_a25_minus_shared") is not None:
+            unified_passport["head_sync_H3_adakv_vs_shared_dKL"] = hs_c.get("H3_kl_adakv_a25_minus_shared")
 
     slim_and_transplant_blueprint = {
         "kv_cache_schedule": {
@@ -628,6 +637,8 @@ def synthesize_unified_omri_report(
         gates["evict_policy_x_script_conservation_pass"] = bool(evict_policy_x_script_mri_report.get("conservation_verified", True))
     if isinstance(perhead_span_kv_mri_report, dict) and perhead_span_kv_mri_report.get("enabled"):
         gates["perhead_span_kv_conservation_pass"] = bool(perhead_span_kv_mri_report.get("conservation_verified", True))
+    if isinstance(head_sync_adakv_mri_report, dict) and head_sync_adakv_mri_report.get("enabled"):
+        gates["head_sync_adakv_conservation_pass"] = bool(head_sync_adakv_mri_report.get("conservation_verified", True))
     gates["all_gates_passed"] = all(bool(v) for v in gates.values())
 
     out_unified: Dict[str, Any] = {
@@ -664,6 +675,7 @@ def synthesize_unified_omri_report(
         ("script_salient_mri", script_salient_mri_report),
         ("evict_policy_x_script_mri", evict_policy_x_script_mri_report),
         ("perhead_span_kv_mri", perhead_span_kv_mri_report),
+        ("head_sync_adakv_mri", head_sync_adakv_mri_report),
     ):
         if opt_v is not None:
             out_unified[opt_k] = opt_v

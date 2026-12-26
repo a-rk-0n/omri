@@ -16,7 +16,7 @@ import pathlib
 from typing import Any, Dict, List, Optional
 
 from .._version import __version__
-from ..schema.upcast import upcast_report_to_v127
+from ..schema.upcast import upcast_report_to_v128
 
 
 def _esc(val: Any) -> str:
@@ -508,11 +508,19 @@ def _svg_extended_instruments_section(rep: Dict[str, Any]) -> str:
             f"H2 Span5xAvg5 dKL = <code>{_esc(psc.get('H2_kl_span5_vs_w1_x_avg5_vs_k1_perhead'))}</code> &middot; "
             f"H3 Max5-Avg5 dKL = <code>{_esc(psc.get('H3_kl_max5_minus_avg5_w1_perhead'))}</code></td></tr>"
         )
+    hs = rep.get("head_sync_adakv_mri")
+    if isinstance(hs, dict) and hs.get("enabled"):
+        hsc = hs.get("head_sync_adakv_contrasts") or {}
+        rows.append(
+            f"<tr><td><b>#22 OMRI-HEAD-SYNC-VS-ADAKV</b></td><td>H1 BgDesync dKL = <code>{_esc(hsc.get('H1_kl_bg_desync_perhead_minus_sync_bg_phtgt'))}</code> &middot; "
+            f"H2 AdaKV25-PerHead dKL = <code>{_esc(hsc.get('H2_kl_adakv_a25_minus_perhead'))}</code> &middot; "
+            f"H3 AdaKV25-Shared dKL = <code>{_esc(hsc.get('H3_kl_adakv_a25_minus_shared'))}</code></td></tr>"
+        )
     if not rows:
         return ""
     return (
         "  <section>\n"
-        "    <h2>8. Extended Mechanistic Tomography Instruments (#9–#21)</h2>\n"
+        "    <h2>8. Extended Mechanistic Tomography Instruments (#9–#22)</h2>\n"
         "    <table><thead><tr><th>Instrument</th><th>Measured Summary</th></tr></thead><tbody>"
         + "".join(rows)
         + "</tbody></table>\n  </section>\n"
@@ -524,7 +532,7 @@ def render_html_atlas(
     out_html_path: Optional[str | pathlib.Path] = None,
 ) -> str:
     """Renders a self-contained offline HTML5 + inline SVG MRI Atlas and optionally writes it atomically."""
-    rep = upcast_report_to_v127(report)
+    rep = upcast_report_to_v128(report)
     # Support both unified reports and standalone Layer or KV reports
     if "unified_physical_passport" in rep:
         passport = rep["unified_physical_passport"] or {}

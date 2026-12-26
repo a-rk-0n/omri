@@ -157,6 +157,7 @@ def handle_mcp_tool_call(name: str, arguments: Optional[Mapping[str, Any]]) -> D
                 "script_salient_mri",
                 "evict_policy_x_script_mri",
                 "perhead_span_kv_mri",
+                "head_sync_adakv_mri",
             ],
             "modes": ["full", "merge", "diff", "atlas", "atlas-multi", "check", "forensics", "slim", "transplant", "mcp"],
         }

@@ -97,6 +97,7 @@ def infer_configured_attention_layer_indices(config: Any = None, model: Any = No
             getattr(model, "language_model", None),
             getattr(model, "backbone", None),
             getattr(model, "transformer", None),
+            getattr(model, "gpt_neox", None),
         ):
             if root_cand is None:
                 continue
