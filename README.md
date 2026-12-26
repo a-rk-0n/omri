@@ -3,11 +3,11 @@
 [![CI](https://github.com/a-rk-on/omri/actions/workflows/ci.yml/badge.svg)](https://github.com/a-rk-on/omri/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.2.9-blue)](https://pypi.org/project/omri/1.2.9/)
 [![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.2.9-orange)](https://crates.io/crates/omri)
-[![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25650157.svg)](https://doi.org/10.5281/zenodo.25650157)
+[![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25657326.svg)](https://doi.org/10.5281/zenodo.25657326)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 
 > **`Science ≈ Result(Criticism) | Honesty, Reproducibility, Openness`**  
-> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25650157`](https://doi.org/10.5281/zenodo.25650157) (`v1.2.8` pinned; `v1.2.9` minting)
+> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25657326`](https://doi.org/10.5281/zenodo.25657326) (`v1.2.9`)
 
 ---
 
@@ -36,7 +36,7 @@ cargo install omri --version "=1.2.9"
 
 | # | Code | Preprint DOI |
 | :---: | :--- | :---: |
-| **23** | `OMRI-CONSENSUS-PYRAMID-PHYSMEM` (`v1.2.9`) | Minting Preprint #23 (`v1.2.9`) |
+| **23** | `OMRI-CONSENSUS-PYRAMID-PHYSMEM` (`v1.2.9`) | [`10.5281/zenodo.25657351`](https://doi.org/10.5281/zenodo.25657351) (Concept [`10.5281/zenodo.25657350`](https://doi.org/10.5281/zenodo.25657350)) |
 | **22** | `OMRI-HEAD-SYNC-VS-ADAKV (`v1.2.8`)` | [`10.5281/zenodo.25650166`](https://doi.org/10.5281/zenodo.25650166) |
 | **21** | `OMRI-PERHEAD-AND-SPAN-KV (`v1.2.7`)` | [`10.5281/zenodo.25635691`](https://doi.org/10.5281/zenodo.25635691) |
 | **20** | `OMRI-EVICT-POLICY-X-SCRIPT (`v1.2.6`)` | [`10.5281/zenodo.25626007`](https://doi.org/10.5281/zenodo.25626007) |

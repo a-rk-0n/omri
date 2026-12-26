@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.2.9`] — 2026-12-26
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI _pending release minting_ (standalone Preprint #23: _pending release minting_; previous `v1.2.8`: [`10.5281/zenodo.25650157`](https://doi.org/10.5281/zenodo.25650157))
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25657326`](https://doi.org/10.5281/zenodo.25657326) (standalone Preprint #23: [`10.5281/zenodo.25657351`](https://doi.org/10.5281/zenodo.25657351); previous `v1.2.8`: [`10.5281/zenodo.25650157`](https://doi.org/10.5281/zenodo.25650157))
 
 ### Added (Preprint #23: `OMRI-CONSENSUS-PYRAMID-PHYSMEM` — `59` Python Modules, `26` Instrument Modules)
 - **`omri/instruments/consensus_pyramid_mri.py` (`--consensus-pyramid-mri`, `--consensus-pyramid-jsonl`):** Deployable zero-oracle head-consensus bridge vs. PyramidKV-inspired symmetric integer linear funnel vs. physical-rectangular-byte-matched `Ada-KV` & cordoned stratum-matched cross-head coupling tomography accompanying self-deposited **Preprint #23 (`OMRI-CONSENSUS-PYRAMID-PHYSMEM`)**:
