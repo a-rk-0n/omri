@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.3.0`] — 2026-12-26
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI *pending deposit* (standalone Preprint #24 *pending deposit*; previous `v1.2.9`: [`10.5281/zenodo.25657326`](https://doi.org/10.5281/zenodo.25657326))
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25665785`](https://doi.org/10.5281/zenodo.25665785) (standalone Preprint #24: [`10.5281/zenodo.25665814`](https://doi.org/10.5281/zenodo.25665814); previous `v1.2.9`: [`10.5281/zenodo.25657326`](https://doi.org/10.5281/zenodo.25657326))
 
 ### Added (Preprint #24: `OMRI-PACKED-RAGGED-PYRREV-POWER` — `60` Python Modules, `27` Instrument Modules)
 - **`omri/instruments/packed_ragged_pyrrev_mri.py` (`--packed-ragged-pyrrev-mri`, `--packed-ragged-pyrrev-jsonl`):** True flat-packed ragged `@triton.jit` KV-cache compaction (`1.000x` live FP16 payload bytes), PyramidKV mirror directionality & proportional-`R/A` causal dissection, sequential `16`-token decode timing, and `SHA-256` prompt-bank disjointness auditing accompanying self-deposited **Preprint #24 (`OMRI-PACKED-RAGGED-PYRREV-POWER`)**:
