@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.2.8`] — 2026-12-25
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Previous `v1.2.7`: [`10.5281/zenodo.25635676`](https://doi.org/10.5281/zenodo.25635676) (Preprint #21: [`10.5281/zenodo.25635691`](https://doi.org/10.5281/zenodo.25635691))
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25650157`](https://doi.org/10.5281/zenodo.25650157) (standalone Preprint #22: [`10.5281/zenodo.25650166`](https://doi.org/10.5281/zenodo.25650166); previous `v1.2.7`: [`10.5281/zenodo.25635676`](https://doi.org/10.5281/zenodo.25635676))
 
 ### Added (Preprint #22: `OMRI-HEAD-SYNC-VS-ADAKV` — `58` Python Modules, `25` Instrument Modules)
 - **`omri/instruments/head_sync_adakv_mri.py` (`--head-sync-adakv-mri`, `--head-sync-adakv-jsonl`):** Target-pinned `2x2` causal-mediation tomography of the per-KV-head eviction penalty & matched-active-byte zero-oracle remedies (`Ada-KV` adaptive cross-head budget allocation + head-layer consensus bridge) accompanying self-deposited **Preprint #22 (`OMRI-HEAD-SYNC-VS-ADAKV`)**:
