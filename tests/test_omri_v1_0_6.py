@@ -4585,29 +4585,26 @@ class TestOMRIv106Suite(unittest.TestCase):
             self.assertFalse(audit_custom_packed_ragged_pyrrev_jsonl(jp)["passed"])
 
         # 7. CPU zero-KV guard + tiny GQA/MQA PackedRaggedKVCache NaN-poison roundtrip
-        class _MambaCfg:
-            model_type = "mamba2"
-            num_hidden_layers = 4
-            num_attention_heads = 0
-            num_key_value_heads = 0
-            hidden_size = 64
-
-        class _Mamba0KV:
-            config = _MambaCfg()
-
-        self.assertEqual(run_packed_ragged_pyrrev_mri_suite(_Mamba0KV(), None)["model_kind"], "zero_kv_control")
-        try:
-            import torch
+        if _HAS_TORCH:
             from omri.instruments.packed_ragged_pyrrev_mri import verify_packed_ragged_triton_vs_eager
 
+            class _MambaCfg:
+                model_type = "mamba2"
+                num_hidden_layers = 4
+                num_attention_heads = 0
+                num_key_value_heads = 0
+                hidden_size = 64
+
+            class _Mamba0KV:
+                config = _MambaCfg()
+
+            self.assertEqual(run_packed_ragged_pyrrev_mri_suite(_Mamba0KV(), None)["model_kind"], "zero_kv_control")
             rt_cpu = verify_packed_ragged_triton_vs_eager(
                 lengths=(19, 37, 25, 41), head_dim=32, h_q=8, h_kv=4, slack_per_head=16,
                 device="cpu", dtype_name="float32", check_triton=False, max_abs_tol=1e-5, max_kl_tol=1e-6,
             )
             self.assertTrue(rt_cpu["verified"])
             self.assertTrue(rt_cpu["nan_poison_zero_leak"])
-        except ImportError:
-            pass
 
         # 8. Fuse gate (26th gate), Atlas #24, Diff v2, CI policy gate, upcast v130 & MCP 27 instruments
         layer_p = {"model_id": "synth/v130", "revision": "main", "n_layers": 4, "total_parameters": 100_000}
