@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.3.1`] — 2026-12-26
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) (previous `v1.3.0`: [`10.5281/zenodo.25665785`](https://doi.org/10.5281/zenodo.25665785); previous Preprint #24: [`10.5281/zenodo.25665814`](https://doi.org/10.5281/zenodo.25665814))
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25673285`](https://doi.org/10.5281/zenodo.25673285) (standalone Preprint #25: [`10.5281/zenodo.25673298`](https://doi.org/10.5281/zenodo.25673298); previous `v1.3.0`: [`10.5281/zenodo.25665785`](https://doi.org/10.5281/zenodo.25665785))
 
 ### Added (Preprint #25: `OMRI-SPLITK-2X2PYR-ROLLOUT` — `61` Python Modules, `28` Instrument Modules)
 - **`omri/instruments/splitk_rollout_ragged_mri.py` (`--splitk-rollout-ragged-mri`, `--splitk-rollout-ragged-jsonl`):** Two-stage `@triton.jit` Split-K ragged Flash-Decoding, fused `O(1)`-launch scatter-append, complete `2x2` PyramidKV `(Direction x Split)` causal cube, support-aligned `16`-step teacher-forced rollout tomography, and `SHA-256` + `13`-gram prompt-bank disjointness auditing accompanying self-deposited **Preprint #25 (`OMRI-SPLITK-2X2PYR-ROLLOUT`)**:
