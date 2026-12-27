@@ -3,11 +3,11 @@
 [![CI](https://github.com/a-rk-on/omri/actions/workflows/ci.yml/badge.svg)](https://github.com/a-rk-on/omri/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.3.2-blue)](https://pypi.org/project/omri/1.3.2/)
 [![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.3.2-orange)](https://crates.io/crates/omri)
-[![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25673285.svg)](https://doi.org/10.5281/zenodo.25673285)
+[![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25680366.svg)](https://doi.org/10.5281/zenodo.25680366)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 
 > **`Science ≈ Result(Criticism) | Honesty, Reproducibility, Openness`**  
-> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25673285`](https://doi.org/10.5281/zenodo.25673285) (`v1.3.1` pinned; `v1.3.2` minting) · **Preprint #26 External Pre-Registration DOI:** [`10.5281/zenodo.25675222`](https://doi.org/10.5281/zenodo.25675222)
+> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25680366`](https://doi.org/10.5281/zenodo.25680366) (`v1.3.2`) · **Preprint #26 External Pre-Registration DOI:** [`10.5281/zenodo.25675222`](https://doi.org/10.5281/zenodo.25675222)
 
 ---
 
@@ -36,7 +36,7 @@ cargo install omri --version "=1.3.2"
 
 | # | Code | Preprint DOI |
 | :---: | :--- | :---: |
-| **26** | `OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER` (`v1.3.2`, prereg [`10.5281/zenodo.25675222`](https://doi.org/10.5281/zenodo.25675222)) | Minting Preprint #26 (`v1.3.2`) |
+| **26** | `OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER` (`v1.3.2`, prereg [`10.5281/zenodo.25675222`](https://doi.org/10.5281/zenodo.25675222)) | [`10.5281/zenodo.25680401`](https://doi.org/10.5281/zenodo.25680401) (Concept [`10.5281/zenodo.25680400`](https://doi.org/10.5281/zenodo.25680400)) |
 | **25** | `OMRI-SPLITK-2X2PYR-ROLLOUT (`v1.3.1`)` | [`10.5281/zenodo.25673298`](https://doi.org/10.5281/zenodo.25673298) |
 | **24** | `OMRI-PACKED-RAGGED-PYRREV-POWER (`v1.3.0`)` | [`10.5281/zenodo.25665814`](https://doi.org/10.5281/zenodo.25665814) |
 | **23** | `OMRI-CONSENSUS-PYRAMID-PHYSMEM (`v1.2.9`)` | [`10.5281/zenodo.25657351`](https://doi.org/10.5281/zenodo.25657351) |
