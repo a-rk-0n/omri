@@ -16,7 +16,7 @@ import pathlib
 from typing import Any, Dict, List, Optional
 
 from .._version import __version__
-from ..schema.upcast import upcast_report_to_v130
+from ..schema.upcast import upcast_report_to_v131
 
 
 def _esc(val: Any) -> str:
@@ -532,11 +532,19 @@ def _svg_extended_instruments_section(rep: Dict[str, Any]) -> str:
             f"H2 InvPyr-Pyr dKL = <code>{_esc(prc.get('H2_kl_inv_pyramid_minus_pyramid_502'))}</code> &middot; "
             f"H3 PropR-Pyr dKL = <code>{_esc(prc.get('H3_kl_pyramid_propR_minus_pyramid_502'))}</code></td></tr>"
         )
+    sr = rep.get("splitk_rollout_ragged_mri")
+    if isinstance(sr, dict) and sr.get("enabled"):
+        src_c = sr.get("splitk_rollout_ragged_contrasts") or {}
+        rows.append(
+            f"<tr><td><b>#25 OMRI-SPLITK-2X2PYR-ROLLOUT</b></td><td>H1 Pyr2x2-DiD dKL = <code>{_esc(src_c.get('H1_kl_pyr_2x2_dir_x_split_did'))}</code> &middot; "
+            f"H2 InvPropR-PyrPropR dKL = <code>{_esc(src_c.get('H2_kl_inv_propR_minus_pyr_propR'))}</code> &middot; "
+            f"H3 Roll16-Cons05-AdaKV25 dKL = <code>{_esc(src_c.get('H3_roll16_kl_consensus05_minus_adakv_a25'))}</code></td></tr>"
+        )
     if not rows:
         return ""
     return (
         "  <section>\n"
-        "    <h2>8. Extended Mechanistic Tomography Instruments (#9–#24)</h2>\n"
+        "    <h2>8. Extended Mechanistic Tomography Instruments (#9–#25)</h2>\n"
         "    <table><thead><tr><th>Instrument</th><th>Measured Summary</th></tr></thead><tbody>"
         + "".join(rows)
         + "</tbody></table>\n  </section>\n"
@@ -548,7 +556,7 @@ def render_html_atlas(
     out_html_path: Optional[str | pathlib.Path] = None,
 ) -> str:
     """Renders a self-contained offline HTML5 + inline SVG MRI Atlas and optionally writes it atomically."""
-    rep = upcast_report_to_v130(report)
+    rep = upcast_report_to_v131(report)
     # Support both unified reports and standalone Layer or KV reports
     if "unified_physical_passport" in rep:
         passport = rep["unified_physical_passport"] or {}

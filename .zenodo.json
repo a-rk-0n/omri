@@ -1,14 +1,14 @@
 {
-  "title": "OMRI (Open LLM MRI) v1.3.0 & Preprint #24 (OMRI-PACKED-RAGGED-PYRREV-POWER): 27-Module Mechanistic MRI Suite, Flat-Packed Ragged Triton KV Compaction & PyramidKV Mirror/Proportional-R/A Causal Dissection",
+  "title": "OMRI (Open LLM MRI) v1.3.1 & Preprint #25 (OMRI-SPLITK-2X2PYR-ROLLOUT): 28-Module Mechanistic MRI Suite, Split-K Triton Ragged Flash-Decoding, Fused Scatter-Append, 2x2 PyramidKV Cube & 16-Step Rollout Tomography",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.3.0",
-  "publication_date": "2026-12-26",
+  "version": "1.3.1",
+  "publication_date": "2026-12-27",
   "creators": [
     {
       "name": "Mantush, Mike",
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "v1.3.0 archival release of OMRI (60 Python modules, 27 instrument modules, 26 binary CI gates, 33/33 tests) with Preprint #24."
+  "description": "v1.3.1 archival release of OMRI (61 Python modules, 28 instrument modules, 27 binary CI gates, 34/34 tests) with Preprint #25."
 }

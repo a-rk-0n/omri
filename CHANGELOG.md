@@ -1,7 +1,21 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7 -> 1.2.8 -> 1.2.9 -> 1.3.0`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7 -> 1.2.8 -> 1.2.9 -> 1.3.0 -> 1.3.1`).
+
+---
+
+## [`1.3.1`] — 2026-12-26
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) (previous `v1.3.0`: [`10.5281/zenodo.25665785`](https://doi.org/10.5281/zenodo.25665785); previous Preprint #24: [`10.5281/zenodo.25665814`](https://doi.org/10.5281/zenodo.25665814))
+
+### Added (Preprint #25: `OMRI-SPLITK-2X2PYR-ROLLOUT` — `61` Python Modules, `28` Instrument Modules)
+- **`omri/instruments/splitk_rollout_ragged_mri.py` (`--splitk-rollout-ragged-mri`, `--splitk-rollout-ragged-jsonl`):** Two-stage `@triton.jit` Split-K ragged Flash-Decoding, fused `O(1)`-launch scatter-append, complete `2x2` PyramidKV `(Direction x Split)` causal cube, support-aligned `16`-step teacher-forced rollout tomography, and `SHA-256` + `13`-gram prompt-bank disjointness auditing accompanying self-deposited **Preprint #25 (`OMRI-SPLITK-2X2PYR-ROLLOUT`)**:
+  - **`SplitKRaggedKVCache` + 3 Turing (`sm_75`)-safe `@triton.jit` kernels:** fused `O(1)`-launch scatter-append (`grid=(H_KV,)`, `1` launch/layer, `0` `.item()` D2H syncs, `0` Python head loops, `0` `torch.cat`), Stage-1 Split-K ragged GQA partial online softmax (`grid=(H_Q, NUM_SPLITS)`), Stage-2 associative FP32 log-sum-exp combine (`grid=(H_Q,)`, `valid_s`-guarded against `(-inf) - (-inf)` NaNs and globally empty `k_len == 0` rows), and 5-way alias-deduplicated `storage_audit()` (`live_kv_payload_bytes`, `append_slack_bytes`, `metadata_bytes`, `splitk_workspace_bytes`, `total_backing_storage_bytes`);
+  - **Complete `2x2` PyramidKV `(Direction x Split)` causal cube (`L=16..40`):** adds `inv_pyramid_kv_shared_propR_502` (`K^inv_l = K_{L-1-l}`, `R_l >= 125, A_l >= 124`, `0` blackout layers) alongside `pyramid_kv_shared_502`, `inv_pyramid_kv_shared_502`, `pyramid_kv_shared_propR_502`, and exploratory `pyramid_kv_shared_fixA_502` (`compute_pyramid_2x2_schedules`, `compute_pyramid_2x2_did_decomposition`);
+  - **Support-aligned `16`-step teacher-forced autoregressive rollout & rank-3 `100%` deployable zero-oracle `Holm(3)` (`0` oracle arms, `G_min = 14`, neutral `EXPL-UNCORR-LT05` flag):** `H1_kl_pyr_2x2_dir_x_split_did`, `H2_kl_inv_propR_minus_pyr_propR`, `H3_roll16_kl_consensus05_minus_adakv_a25` (`summarize_teacher_forced_rollout_16`, `verify_holm3_contrast_matrix_rank`, `audit_prompt_bank_disjointness_and_shingles`).
+- **Full Suite Integration (`27` Binary CI Gates, `Diff v2`, `HTML5 Atlas #9–#25`, `MCP 28 Instruments`, `34/34` Canonical Tests):**
+  - Integrated `splitk_rollout_ragged_mri` across `ScanConfig`, `cli.py`, `fuse.py` (`splitk_rollout_ragged_conservation_pass`), `diff.py` (`SPLITK_ROLLOUT_RAGGED_DRIFT`), `atlas.py` (`#9–#25`), `quant_mri.py` (`max_splitk_roll16_cons05_vs_adakv_dkl_nats`), `mcp_server.py` (`28` instruments), `upcast_report_to_v131`, and `test_34_v1_3_1_splitk_rollout_2x2_pyramid_and_shingle_audit`.
 
 ---
 

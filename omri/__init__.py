@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-OMRI (`Open LLM MRI`) v1.3.0 — Unified 27-Module Mechanistic Layer, Live KV-Cache, Flat-Packed Ragged Triton KV Compaction & PyramidKV Mirror/Proportional-R/A Dissection (`OMRI-PACKED-RAGGED-PYRREV-POWER`), Deployable Zero-Oracle Consensus vs. PyramidKV Funnel & Physical-Byte-Matched `Ada-KV` (`OMRI-CONSENSUS-PYRAMID-PHYSMEM`), Target-Pinned `2x2` Head-Sync Causal Mediation & Matched-Active-Byte `Ada-KV` (`OMRI-HEAD-SYNC-VS-ADAKV`), Matched-Byte Per-KV-Head & Span×Pooling (`OMRI-PERHEAD-AND-SPAN-KV`), Matched-Budget Eviction Policy × Script-Switch (`OMRI-EVICT-POLICY-X-SCRIPT`), Bidirectional `2x2` Single-Token Script-Switch Salience & Hook Fidelity (`OMRI-SCRIPT-SALIENT-2X2`), Cross-Lingual Eviction & Fertility Decomposition (`OMRI-MULTILINGUAL`), Disjoint 2x2 Recency-vs-Attention (`OMRI-ISOLATED-RECENT-SWEEP`), Bit-Packed `uint8` INT4 KV-Cache (`OMRI-KVCACHE-PACKED-INT4`), Causal Eviction Retention Tomography (`OMRI-EVICT-RETENTION-LOG`), Confirmatory 7B+ Single-Axis KV Factorial, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite (Preprints #1–#24).
+OMRI (`Open LLM MRI`) v1.3.1 — Unified 28-Module Mechanistic Layer, Live KV-Cache, Two-Stage Split-K Triton Ragged Flash-Decoding, Fused Scatter-Append, Complete `2x2` PyramidKV Cube & Support-Aligned `16`-Step Rollout Tomography (`OMRI-SPLITK-2X2PYR-ROLLOUT`), Flat-Packed Ragged Triton KV Compaction & PyramidKV Mirror/Proportional-R/A Dissection (`OMRI-PACKED-RAGGED-PYRREV-POWER`), Deployable Zero-Oracle Consensus vs. PyramidKV Funnel & Physical-Byte-Matched `Ada-KV` (`OMRI-CONSENSUS-PYRAMID-PHYSMEM`), Target-Pinned `2x2` Head-Sync Causal Mediation & Matched-Active-Byte `Ada-KV` (`OMRI-HEAD-SYNC-VS-ADAKV`), Matched-Byte Per-KV-Head & Span×Pooling (`OMRI-PERHEAD-AND-SPAN-KV`), Matched-Budget Eviction Policy × Script-Switch (`OMRI-EVICT-POLICY-X-SCRIPT`), Bidirectional `2x2` Single-Token Script-Switch Salience & Hook Fidelity (`OMRI-SCRIPT-SALIENT-2X2`), Cross-Lingual Eviction & Fertility Decomposition (`OMRI-MULTILINGUAL`), Disjoint 2x2 Recency-vs-Attention (`OMRI-ISOLATED-RECENT-SWEEP`), Bit-Packed `uint8` INT4 KV-Cache (`OMRI-KVCACHE-PACKED-INT4`), Causal Eviction Retention Tomography (`OMRI-EVICT-RETENTION-LOG`), Confirmatory 7B+ Single-Axis KV Factorial, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite (Preprints #1–#25).
 
 Public API:
   - `run_unified_omri_scan`: Single-load 2-in-1 Layer + KV-Cache + Repair + Pareto + Task-Kernel + MLA/MoE scan
@@ -224,6 +224,7 @@ from .schema.upcast import (
     upcast_report_to_v128,
     upcast_report_to_v129,
     upcast_report_to_v130,
+    upcast_report_to_v131,
 )
 from .instruments.isolated_recent_mri import (
     analyze_isolated_recent_holm3,
@@ -368,6 +369,26 @@ from .instruments.packed_ragged_pyrrev_mri import (
     ragged_gqa_decode_eager_ref,
     run_packed_ragged_pyrrev_mri_suite,
     verify_packed_ragged_triton_vs_eager,
+)
+from .instruments.splitk_rollout_ragged_mri import (
+    SPLITK_ROLLOUT_ARMS_8,
+    SPLITK_ROLLOUT_BLOCK1_ARMS_12,
+    SPLITK_ROLLOUT_HOLM3_KEYS,
+    SPLITK_TIMING_MODES_5,
+    SplitKRaggedKVCache,
+    analyze_splitk_rollout_holm3,
+    audit_custom_splitk_rollout_ragged_jsonl,
+    audit_prompt_bank_disjointness_and_shingles,
+    compute_pyramid_2x2_did_decomposition,
+    compute_pyramid_2x2_schedules,
+    get_triton_fused_scatter_append_kernel,
+    get_triton_splitk_ragged_gqa_kernels,
+    run_splitk_rollout_ragged_mri_suite,
+    select_balanced_rollout_indices,
+    splitk_ragged_gqa_eager_ref,
+    summarize_teacher_forced_rollout_16,
+    verify_holm3_contrast_matrix_rank,
+    verify_splitk_ragged_triton_vs_eager,
 )
 
 __all__ = [
@@ -575,6 +596,25 @@ __all__ = [
     "upcast_report_to_v128",
     "upcast_report_to_v129",
     "upcast_report_to_v130",
+    "upcast_report_to_v131",
+    "SPLITK_ROLLOUT_ARMS_8",
+    "SPLITK_ROLLOUT_BLOCK1_ARMS_12",
+    "SPLITK_ROLLOUT_HOLM3_KEYS",
+    "SPLITK_TIMING_MODES_5",
+    "SplitKRaggedKVCache",
+    "analyze_splitk_rollout_holm3",
+    "audit_custom_splitk_rollout_ragged_jsonl",
+    "audit_prompt_bank_disjointness_and_shingles",
+    "compute_pyramid_2x2_did_decomposition",
+    "compute_pyramid_2x2_schedules",
+    "get_triton_fused_scatter_append_kernel",
+    "get_triton_splitk_ragged_gqa_kernels",
+    "run_splitk_rollout_ragged_mri_suite",
+    "select_balanced_rollout_indices",
+    "splitk_ragged_gqa_eager_ref",
+    "summarize_teacher_forced_rollout_16",
+    "verify_holm3_contrast_matrix_rank",
+    "verify_splitk_ragged_triton_vs_eager",
     "CONSENSUS_PYRAMID_ALL_12_ARMS",
     "CONSENSUS_PYRAMID_ARM_ROLES",
     "CONSENSUS_PYRAMID_BLOCK1_ARMS",

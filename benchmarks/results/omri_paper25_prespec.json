@@ -1,0 +1,554 @@
+{
+  "protocol_id": "OMRI_PAPER25_SPLITK_2X2PYR_ROLLOUT_V131",
+  "omri_version": "1.3.1",
+  "semver_note": "Strict sequential SemVer step 1.3.0 -> 1.3.1 under OMRI project governance (100% backward-compatible additive instrumentation & internal @triton.jit Split-K ragged decode engine upgrade; zero breaking changes to 1.0.5..1.3.0 public APIs).",
+  "preprint_number": 25,
+  "timestamp_utc_locked": "2026-12-26T20:25:04Z",
+  "registration_status": "LOCAL_SHA_PINNED_PRE_GPU_FORWARD_NOT_OSF",
+  "external_arkon_repos_touched": false,
+  "design_consilium_file": "omri_paper25_design_consilium.json",
+  "design_consilium_sha256": "00cdf92e528bc87aed665fbd395814c6aeb83b3f729e59fcc060f3440b70c2c8",
+  "design_consilium_vote": "9/9 OK ({'A': 9} unanimous Variant A: OMRI-SPLITK-2X2PYR-ROLLOUT)",
+  "parent_preprint_24_doi": "10.5281/zenodo.25665814",
+  "parent_preprint_24_concept_doi": "10.5281/zenodo.25665813",
+  "parent_preprint_24_sw_doi": "10.5281/zenodo.25665785",
+  "parent_preprint_24_prespec_sha256": "21f352236274a5aa9ea0d1602583a0ec70711fe59aaa3ebb7e8813d3b565503c",
+  "parent_preprint_24_empirical_sha256": "92f76bb7a3b103d6648515f3025e968689ea44c9503ec411a386e138b0c51a22",
+  "parent_preprint_23_prespec_sha256": "6bc89f4e9d39d82ad11f264c67c739ed077159669c47dbd90487d446c4d331ed",
+  "parent_preprint_22_prespec_sha256": "88200f933742f4e1a26af94b0682752382357c0b836e95c4a4db55854a40560b",
+  "holdout_prompt_bank_contract": {
+    "fresh_held_out_seed": 20270325,
+    "historical_seeds_checked_for_zero_collision": [
+      20261231,
+      20270123,
+      20270224
+    ],
+    "collision_and_shingle_audit_rule": "Per model shard, compute exact SHA-256(lang + '\\x00' + NFC(text)) and canonical task-payload SHA-256 for seed 20270325 against seeds 20261231 (#22), 20270123 (#23), and 20270224 (#24), asserting 0 historical intersections AND 0 within-bank duplicates (96/96 unique), plus report 13-word shingle Jaccard similarity across ledger bodies before any compressed evaluation.",
+    "n_gate_prompts_per_cell": 32,
+    "gate_G1_w1_threshold_per_cell": 24,
+    "n_eval_prompts_per_cell": 24,
+    "n_eval_prompts_per_panel": 96,
+    "rollout_balanced_indices_per_cell": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20
+    ],
+    "n_rollout_prompts_per_cell": 6,
+    "n_rollout_prompts_per_model": 24,
+    "n_rollout_steps_per_prompt": 16,
+    "n_rollout_scored_steps_per_arm_per_model": 384,
+    "d_mid_offsets": [
+      550,
+      650,
+      820
+    ],
+    "target_len": 1536,
+    "middle_pool_U_fixedR": [
+      4,
+      1287
+    ]
+  },
+  "hardware_contract": {
+    "provider": "colab_1xt4",
+    "gpu": "Tesla T4 (sm_75, NO FlashAttention-2)",
+    "vram_gib": 14.56,
+    "subscription_tier_verified": "SUBSCRIPTION_TIER_FREE (32/32 idle Colab tokens)",
+    "precision": "FP16",
+    "max_transformer_layers_offloaded": 0,
+    "max_model_parameter_bytes_offloaded": 0,
+    "transformers_pinned": "5.20.2",
+    "trust_remote_code": false,
+    "unique_pip_freeze_sha256_required": 1,
+    "archive_verbatim_pip_freeze_txt": true,
+    "in_situ_torch_profiler_required": true,
+    "oom_exclusion_policy": "Pre-outcome dry-run forward at T=1536; any checkpoint exceeding T4 headroom or OOMing during dense baseline is logged EXCL-OOM and never replaced post hoc.",
+    "scorer_backend_priority": [
+      "unmodified_fp16_eager_zero_retention",
+      "eager_fp32_attn_only_if_fp16_overflow"
+    ]
+  },
+  "cohort_22_models": [
+    {
+      "model_id": "h2oai/h2o-danube3-4b-chat",
+      "family_id": "danube3_4b",
+      "org_cluster": "H2O",
+      "group": "primary_G_kv",
+      "arch_tag": "GQA",
+      "revision_pinned": "1e5c6fa6620f8bf078958069ab4581cd88e0202c"
+    },
+    {
+      "model_id": "deepseek-ai/deepseek-llm-7b-chat",
+      "family_id": "deepseek_7b",
+      "org_cluster": "DeepSeek",
+      "group": "primary_G_kv",
+      "arch_tag": "MHA",
+      "revision_pinned": "afbda8b347ec881666061fa67447046fc5164ec8"
+    },
+    {
+      "model_id": "ibm-granite/granite-3.3-2b-instruct",
+      "family_id": "granite33_2b",
+      "org_cluster": "IBM",
+      "group": "primary_G_kv",
+      "arch_tag": "GQA",
+      "revision_pinned": "707f574c62054322f6b5b04b6d075f0a8f05e0f0"
+    },
+    {
+      "model_id": "unsloth/mistral-7b-instruct-v0.3",
+      "family_id": "mistral_7b",
+      "org_cluster": "Mistral",
+      "group": "primary_G_kv",
+      "arch_tag": "GQA",
+      "revision_pinned": "60b99dcbc7f853b7cd18472a607e8d045b96f03e"
+    },
+    {
+      "model_id": "nvidia/Nemotron-Mini-4B-Instruct",
+      "family_id": "nemotron4_4b",
+      "org_cluster": "NVIDIA",
+      "group": "primary_G_kv",
+      "arch_tag": "GQA",
+      "revision_pinned": "791833e92ebddb0bc2c1007f6d2b6764f886a2ae"
+    },
+    {
+      "model_id": "microsoft/Phi-4-mini-instruct",
+      "family_id": "phi4_mini",
+      "org_cluster": "Microsoft",
+      "group": "primary_G_kv",
+      "arch_tag": "GQA",
+      "revision_pinned": "cfbefacb99257ffa30c83adab238a50856ac3083"
+    },
+    {
+      "model_id": "sbintuitions/sarashina2.2-3b-instruct-v0.1",
+      "family_id": "sarashina22_3b",
+      "org_cluster": "SBIntuitions",
+      "group": "primary_G_kv",
+      "arch_tag": "GQA",
+      "revision_pinned": "4f3626fb1b64b3e97c908e67f27b2d627ba2a999"
+    },
+    {
+      "model_id": "HuggingFaceTB/SmolLM3-3B",
+      "family_id": "smollm3_3b",
+      "org_cluster": "HuggingFaceTB",
+      "group": "primary_G_kv",
+      "arch_tag": "GQA",
+      "revision_pinned": "fcdab600285a1a9288ed2b08a38e2499bb9cca79"
+    },
+    {
+      "model_id": "stabilityai/stablelm-zephyr-3b",
+      "family_id": "stablelm3_3b",
+      "org_cluster": "StabilityAI",
+      "group": "primary_G_kv",
+      "arch_tag": "MHA",
+      "revision_pinned": "fe1fd5e36ccb8cb2cb1dc225ab6d2962692b9837"
+    },
+    {
+      "model_id": "01-ai/Yi-1.5-6B-Chat",
+      "family_id": "yi15_6b",
+      "org_cluster": "01-AI",
+      "group": "primary_G_kv",
+      "arch_tag": "GQA",
+      "revision_pinned": "771924d1c83d67527d665913415d7086f11ea9c0"
+    },
+    {
+      "model_id": "EleutherAI/pythia-2.8b-deduped",
+      "family_id": "pythia_2p8b",
+      "org_cluster": "EleutherAI",
+      "group": "primary_G_kv",
+      "arch_tag": "MHA_GPTNeoX",
+      "revision_pinned": "7d977fed8c4ce9649816af8cd5fe36a639cbe5b2"
+    },
+    {
+      "model_id": "kakaocorp/kanana-1.5-2.1b-instruct-2505",
+      "family_id": "kanana15_2b",
+      "org_cluster": "Kakao",
+      "group": "primary_new_p24",
+      "arch_tag": "GQA",
+      "revision_pinned": "7df4bc35ccd610e451809d7106e1c3cf82bfd44c",
+      "architecture_class": "LlamaForCausalLM",
+      "model_type": "llama",
+      "h_q": 24,
+      "kvh": 8,
+      "hd": 128,
+      "L": 32,
+      "vocab_size": 128259,
+      "sliding_window": null,
+      "est_params_b": 2.09,
+      "est_fp16_gib": 3.89,
+      "tokenizer_integrity_ok": true,
+      "en_ru_paired_targets": 16,
+      "en_zh_eligible": true,
+      "en_zh_paired_targets": 16
+    },
+    {
+      "model_id": "BSC-LT/salamandra-2b-instruct",
+      "family_id": "salamandra_2b",
+      "org_cluster": "BSC-LT",
+      "group": "primary_new_p24",
+      "arch_tag": "MHA",
+      "revision_pinned": "66b2be1e98fca5764696c1538f240a78f4b15433",
+      "architecture_class": "LlamaForCausalLM",
+      "model_type": "llama",
+      "h_q": 16,
+      "kvh": 16,
+      "hd": 128,
+      "L": 24,
+      "vocab_size": 256000,
+      "sliding_window": null,
+      "est_params_b": 2.25,
+      "est_fp16_gib": 4.2,
+      "tokenizer_integrity_ok": true,
+      "en_ru_paired_targets": 16,
+      "en_zh_eligible": false,
+      "en_zh_paired_targets": 0
+    },
+    {
+      "model_id": "PleIAs/Pleias-3b-Preview",
+      "family_id": "pleias_3b",
+      "org_cluster": "PleIAs",
+      "group": "primary_new_p24",
+      "arch_tag": "GQA",
+      "revision_pinned": "aa2e23ecb6d251d668edb257e210f5e8a6701e07",
+      "architecture_class": "LlamaForCausalLM",
+      "model_type": "llama",
+      "h_q": 32,
+      "kvh": 8,
+      "hd": 96,
+      "L": 22,
+      "vocab_size": 65536,
+      "sliding_window": null,
+      "est_params_b": 3.21,
+      "est_fp16_gib": 5.98,
+      "tokenizer_integrity_ok": true,
+      "en_ru_paired_targets": 16,
+      "en_zh_eligible": true,
+      "en_zh_paired_targets": 14
+    },
+    {
+      "model_id": "allenai/OLMo-7B-0724-Instruct-hf",
+      "family_id": "olmo1_7b",
+      "org_cluster": "AI2-OLMo",
+      "group": "primary_new_p24",
+      "arch_tag": "MHA",
+      "revision_pinned": "aba3d33d766a33a44677e3a163f0fe2d1010d90a",
+      "architecture_class": "OlmoForCausalLM",
+      "model_type": "olmo",
+      "h_q": 32,
+      "kvh": 32,
+      "hd": 128,
+      "L": 32,
+      "vocab_size": 50304,
+      "sliding_window": null,
+      "est_params_b": 6.89,
+      "est_fp16_gib": 12.83,
+      "tokenizer_integrity_ok": true,
+      "en_ru_paired_targets": 16,
+      "en_zh_eligible": false,
+      "en_zh_paired_targets": 3
+    },
+    {
+      "model_id": "NousResearch/Llama-2-7b-chat-hf",
+      "family_id": "llama2_7b",
+      "org_cluster": "Meta-Llama2",
+      "group": "primary_new_p24",
+      "arch_tag": "MHA",
+      "revision_pinned": "351844e75ed0bcbbe3f10671b3c808d2b83894ee",
+      "architecture_class": "LlamaForCausalLM",
+      "model_type": "llama",
+      "h_q": 32,
+      "kvh": 32,
+      "hd": 128,
+      "L": 32,
+      "vocab_size": 32000,
+      "sliding_window": null,
+      "est_params_b": 6.74,
+      "est_fp16_gib": 12.55,
+      "tokenizer_integrity_ok": true,
+      "en_ru_paired_targets": 16,
+      "en_zh_eligible": true,
+      "en_zh_paired_targets": 16
+    },
+    {
+      "model_id": "amd/AMD-OLMo-1B-SFT-DPO",
+      "family_id": "amd_olmo_1b",
+      "org_cluster": "AI2-OLMo",
+      "group": "primary_new_p24",
+      "arch_tag": "MHA",
+      "cluster_note": "Shares OLMo/Dolma pretraining lineage with olmo1_7b; deduplicated in zero_same_org_dedup sensitivity.",
+      "revision_pinned": "cdb72aeda3190a10d0bb73645fb138d0e99bfbef",
+      "architecture_class": "OlmoForCausalLM",
+      "model_type": "olmo",
+      "h_q": 16,
+      "kvh": 16,
+      "hd": 128,
+      "L": 16,
+      "vocab_size": 50304,
+      "sliding_window": null,
+      "est_params_b": 1.18,
+      "est_fp16_gib": 2.19,
+      "tokenizer_integrity_ok": true,
+      "en_ru_paired_targets": 16,
+      "en_zh_eligible": false,
+      "en_zh_paired_targets": 3
+    },
+    {
+      "model_id": "Qwen/Qwen2.5-3B-Instruct",
+      "family_id": "qwen25_3b",
+      "org_cluster": "Qwen",
+      "group": "primary_new_p24",
+      "arch_tag": "GQA",
+      "cluster_note": "No other Qwen survives in #24 cohort (Qwen3-4B dropped as non-G1 in #23).",
+      "revision_pinned": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "architecture_class": "Qwen2ForCausalLM",
+      "model_type": "qwen2",
+      "h_q": 16,
+      "kvh": 2,
+      "hd": 128,
+      "L": 36,
+      "vocab_size": 151936,
+      "sliding_window": 32768,
+      "est_params_b": 3.09,
+      "est_fp16_gib": 5.75,
+      "tokenizer_integrity_ok": true,
+      "en_ru_paired_targets": 16,
+      "en_zh_eligible": true,
+      "en_zh_paired_targets": 16
+    },
+    {
+      "model_id": "bigscience/bloomz-3b",
+      "family_id": "bloomz_3b",
+      "org_cluster": "BigScience",
+      "group": "alibi_control",
+      "arch_tag": "MHA_ALiBi",
+      "is_alibi": true,
+      "revision_pinned": "31eefcb2bcd69632925adf07e090debafe95436d"
+    },
+    {
+      "model_id": "unsloth/gemma-2b-it",
+      "family_id": "gemma1_2b",
+      "org_cluster": "Google-Gemma1",
+      "group": "mqa_control",
+      "arch_tag": "MQA",
+      "revision_pinned": "5ae754dee0b5cbf7f7fb39a7731aefa6b7987c2d"
+    },
+    {
+      "model_id": "unsloth/gemma-2-2b-it",
+      "family_id": "gemma2_2b_swa",
+      "org_cluster": "Google-Gemma2",
+      "group": "swa_control",
+      "arch_tag": "GQA_Softcap_SWA",
+      "swa": 4096,
+      "revision_pinned": "457f2e15bf550c227ce6ad86e2ec108d3e42c106"
+    },
+    {
+      "model_id": "bigcode/starcoder2-3b",
+      "family_id": "starcoder2_3b_swa",
+      "org_cluster": "BigCode",
+      "group": "swa_control",
+      "arch_tag": "GQA_SWA",
+      "swa": 4096,
+      "revision_pinned": "733247c55e3f73af49ce8e9c7949bf14af205928"
+    }
+  ],
+  "n_continuity_primary": 11,
+  "n_new_p24_continuity": 7,
+  "n_controls": 4,
+  "same_org_clusters": {
+    "AI2-OLMo": [
+      "olmo1_7b",
+      "amd_olmo_1b"
+    ]
+  },
+  "same_org_dedup_priority": "1) existing eligible representative, 2) lowest est_fp16_gib, 3) lexical family_id",
+  "block1_deployable_zero_oracle_arms_12": [
+    "shared_layer_502",
+    "per_kv_head_502",
+    "consensus_lam025_w32_avg5_502",
+    "consensus_lam05_w32_avg5_502",
+    "consensus_lam075_w32_avg5_502",
+    "pyramid_kv_shared_502",
+    "inv_pyramid_kv_shared_502",
+    "pyramid_kv_shared_propR_502",
+    "inv_pyramid_kv_shared_propR_502",
+    "pyramid_kv_shared_fixA_502",
+    "adakv_w32_avg5_a25_502",
+    "streaming_502"
+  ],
+  "rollout_16step_arms_8": [
+    "shared_layer_502",
+    "consensus_lam05_w32_avg5_502",
+    "adakv_w32_avg5_a25_502",
+    "consensus_lam075_w32_avg5_502",
+    "pyramid_kv_shared_502",
+    "inv_pyramid_kv_shared_502",
+    "pyramid_kv_shared_propR_502",
+    "inv_pyramid_kv_shared_propR_502"
+  ],
+  "pyramid_2x2_conservation_laws": {
+    "pyramid_kv_shared_502": "K_l = 502 + trunc_0(249 * (L - 1 - 2*l) / (L - 1)); S=4, R_l=249, A_l=K_l-253 (bottom-heavy fixed-R)",
+    "inv_pyramid_kv_shared_502": "K^inv_l = K_{L-1-l}; S=4, R_l=249, A_l=K^inv_l-253 (top-mirror fixed-R)",
+    "pyramid_kv_shared_propR_502": "Same K_l as pyramid_kv_shared_502; S=4, R_l=ceil((K_l-4)/2) >= 125, A_l=floor((K_l-4)/2) >= 124 (0 blackout layers)",
+    "inv_pyramid_kv_shared_propR_502": "NEW 4th corner completing 2x2 cube: K^inv_l = K_{L-1-l}; S=4, R_l=ceil((K^inv_l-4)/2) >= 125, A_l=floor((K^inv_l-4)/2) >= 124 (0 blackout layers)",
+    "pyramid_kv_shared_fixA_502": "EXPLORATORY triangulation: same K_l; S=4, A_l=124, R_l=K_l-128 >= 125",
+    "invariants_L16_to_40": "sum_l K_l == 502*L; K_l + K^inv_l == 1004; S + R_l + A_l == K_l; propR arms have R_l >= 125 and A_l >= 124 in every layer",
+    "causal_scope_disclosure": "H1 (2x2 DiD) identifies direction-by-split moderation: proportional splitting modifies (R_l, A_l) across all non-midpoint layers while eliminating A_l -> 0 starvation at opposite network ends, not solely endpoint blackout mediation."
+  },
+  "splitk_ragged_triton_spec": {
+    "class_name": "SplitKRaggedKVCache",
+    "default_num_splits": 8,
+    "stage1_kernel": "@triton.jit _splitk_ragged_gqa_stage1_kernel (grid=(H_Q, NUM_SPLITS), FP32 (m_s, l_s, acc_s) unnormalized weighted sum, empty splits emit (-inf, 0.0, 0.0))",
+    "stage2_kernel": "@triton.jit _splitk_ragged_gqa_stage2_kernel (grid=(H_Q,), associative FP32 log-sum-exp combine with valid_s=(l_s>0)&(m_s>-1e30) guard so (-inf)-(-inf) never produces NaN; k_len==0 emits 0.0)",
+    "fused_append_kernel": "@triton.jit _fused_ragged_scatter_append_kernel (grid=(H_KV,), 1 launch/layer, O(1) launch count, O(H_kv*D) parallel work, 0 .item() D2H sync, 0 Python head loop, 0 torch.cat, capacity-guarded)",
+    "storage_audit_5way": "1.000x claim applies strictly to live_kv_payload_bytes (4 * sum_{l,m} K_{l,m} * D == 4 * 502 * L * H_kv * D). append_slack_bytes, metadata_bytes (cu_seqlens_k, cur_lens, kv_pos), and splitk_workspace_bytes (shared static FP32 [max_H_Q, NUM_SPLITS, D+2] workspace) are accounted separately via alias-deduplicated untyped_storage().nbytes() with exact_total_backing_decomposition == 1.",
+    "verification_gate": "Across head_dims {64,80,96,120,128,160,256} and num_splits {1,2,4,8,16} with NaN-poisoned slack AND NaN-prefilled Split-K workspace + k_len==0 empty-row check: max_abs_diff <= 2e-2, KL <= 1e-4 nats, fused_append_bit_exact_vs_pyloop == True, nan_poison_zero_leak == True."
+  },
+  "rollout_16step_protocol": {
+    "zero_oracle_prefix_boundary": "Prefix [0..1535] (T=1536) is compressed strictly zero-oracle (before query suffix q_ids of length L_suf arrives) into SplitKRaggedKVCache with slack_per_head = L_suf + 16. Query tokens q_ids[:-1] are ingested sequentially (L=1 steps at pos = 1536 .. 1536 + L_suf - 2); rollout step s=0 feeds q_ids[-1] at pos = 1536 + L_suf - 1 (predicting retrieved symbol y_0), and steps s=1..15 feed teacher-forced full-cache greedy tokens y^full_{0..14} at pos = 1536 + L_suf .. 1536 + L_suf + 14 (fixed 16 steps, no early EOS truncation, deterministic lowest-ID argmax).",
+    "primary_rollout_estimand": "KL_roll16 = (1/16) * sum_{s=0}^{15} D_KL_FP64(P_full^(s) || P_arm^(s)) [full-vocab log-softmax, no eps]",
+    "secondary_drift_estimand": "KL_drift_late_minus_early = mean(KL_{8:15}) - mean(KL_{0:7}) [half-trajectory difference, NOT an OLS slope]",
+    "descriptive_freerun_telemetry": "free_run_exact_prefix_match_len in {0..16} (right-censored at 16), algebraically equal under deterministic greedy decoding to min { s : argmax P_TF,arm^(s) != y^full_s } and machine-verified on prompt 0 of every shard via an independent explicit free-running 16-step rollout.",
+    "non_triton_controls_note": "All 20/22 standard RoPE models (100% of primary G=17 lineages) execute rollout through SplitKRaggedKVCache (rollout_backend='splitk_triton_ragged'); ALiBi control bloomz_3b and attention-logit-softcap control gemma2_2b_swa execute rollout through native ALiBi/Softcap DynamicCache + 4D mask and are tagged 'dynamic_cache_control_alibi_or_softcap'."
+  },
+  "timing_namespaces": {
+    "seq_decode_16tok_interleaved_5mode": {
+      "modes": [
+        "v130_triton_1cta_pyappend_shared",
+        "v131_triton_1cta_fused_append_shared",
+        "v131_splitk_fused_append_shared",
+        "v131_splitk_fused_append_adakv",
+        "native_dynamic_cache_sdpa_shared"
+      ],
+      "protocol": "16 sequential L=1 decode steps (prior kv_len 502->517, attended 503->518, slack_per_head=16, 5 warmups + 20 seeded-permuted randomized interleaved CUDA-Event replays within a single loop, 0 torch.cat, 0 empty_cache() inside timing, median/IQR ms/tok + paired ratios + peak allocated MiB). Includes component ablation v131_triton_1cta_fused_append_shared isolating fused scatter-append from Split-K. No speedup is presupposed; timing remains strictly outside Holm(3)."
+    },
+    "suffix_forward_timing_dynamic_cache": "Continuity parallel 32-token suffix forward on HuggingFace DynamicCache (5 warmups + 20 replays)."
+  },
+  "primary_confirmatory_holm3_100pct_deployable": {
+    "oracle_arms_in_holm3": 0,
+    "panel": "EN_x_RU",
+    "sign_convention": "negative favors first-listed arm (or interaction attenuation in H1)",
+    "G_min_confirmatory": 14,
+    "unit_of_inference": "per-model lineage mean across prompts (steps within prompts are never treated as i.i.d.)",
+    "test": "exact_two_sided_2powG_paired_sign_flip_on_abs_mean",
+    "fwer": "Holm(3) alpha=0.05 (Bonferroni(3) reported side-by-side)",
+    "contrast_matrix_row_rank": 3,
+    "contrast_matrix_audit": {
+      "columns": [
+        "static_kl:pyramid_kv_shared_502",
+        "static_kl:inv_pyramid_kv_shared_502",
+        "static_kl:pyramid_kv_shared_propR_502",
+        "static_kl:inv_pyramid_kv_shared_propR_502",
+        "roll16_kl:consensus_lam05_w32_avg5_502",
+        "roll16_kl:adakv_w32_avg5_a25_502"
+      ],
+      "rows": [
+        "H1_kl_pyr_2x2_dir_x_split_did",
+        "H2_kl_inv_propR_minus_pyr_propR",
+        "H3_roll16_kl_consensus05_minus_adakv_a25"
+      ],
+      "matrix": [
+        [
+          1.0,
+          -1.0,
+          -1.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          -1.0
+        ]
+      ],
+      "row_rank": 3,
+      "full_rank_verified": true
+    },
+    "hypotheses": {
+      "H1_kl_pyr_2x2_dir_x_split_did": "[(KL(inv_pyramid_kv_shared_propR_502) - KL(pyramid_kv_shared_propR_502)) - (KL(inv_pyramid_kv_shared_502) - KL(pyramid_kv_shared_502))] on 96-prompt EN x RU static KL_full [tests whether proportional (R_l,A_l) allocation attenuates/moderates #24's top-vs-bottom funnel asymmetry]",
+      "H2_kl_inv_propR_minus_pyr_propR": "KL(inv_pyramid_kv_shared_propR_502) - KL(pyramid_kv_shared_propR_502) on 96-prompt EN x RU static KL_full [pure top-mirror vs bottom-heavy funnel directionality under zero discretionary blackout (R_l>=125, A_l>=124)]",
+      "H3_roll16_kl_consensus05_minus_adakv_a25": "KL_roll16(consensus_lam05_w32_avg5_502) - KL_roll16(adakv_w32_avg5_a25_502) on 24 balanced EN x RU prompts x 16 teacher-forced steps (384 steps/arm) over SplitKRaggedKVCache [pre-registered midpoint lam=0.50 locked per 5/9 Design Consilium reviewers to prevent post-hoc lam=0.75 hyperparameter-peeking; does not retroactively alter #23/#24 s=0 static null]"
+    },
+    "descriptive_not_inferential": [
+      "wilcoxon_signed_rank_exact_zero_drop",
+      "exact_binomial_sign_test",
+      "hodges_lehmann_median_shift",
+      "bca_95_ci_10k_pcg64"
+    ],
+    "honest_sign_test_power_table": [
+      {
+        "G_nontied": 10,
+        "sign_test_min_wins_for_bonf_alpha": 10,
+        "exact_sign_test_power_at_p080": 0.1074,
+        "exact_sign_test_power_at_p090": 0.3487
+      },
+      {
+        "G_nontied": 12,
+        "sign_test_min_wins_for_bonf_alpha": 11,
+        "exact_sign_test_power_at_p080": 0.2749,
+        "exact_sign_test_power_at_p090": 0.659
+      },
+      {
+        "G_nontied": 14,
+        "sign_test_min_wins_for_bonf_alpha": 12,
+        "exact_sign_test_power_at_p080": 0.4481,
+        "exact_sign_test_power_at_p090": 0.8416
+      },
+      {
+        "G_nontied": 15,
+        "sign_test_min_wins_for_bonf_alpha": 13,
+        "exact_sign_test_power_at_p080": 0.398,
+        "exact_sign_test_power_at_p090": 0.8159
+      },
+      {
+        "G_nontied": 16,
+        "sign_test_min_wins_for_bonf_alpha": 14,
+        "exact_sign_test_power_at_p080": 0.3518,
+        "exact_sign_test_power_at_p090": 0.7892
+      },
+      {
+        "G_nontied": 17,
+        "sign_test_min_wins_for_bonf_alpha": 14,
+        "exact_sign_test_power_at_p080": 0.5489,
+        "exact_sign_test_power_at_p090": 0.9174
+      },
+      {
+        "G_nontied": 18,
+        "sign_test_min_wins_for_bonf_alpha": 15,
+        "exact_sign_test_power_at_p080": 0.501,
+        "exact_sign_test_power_at_p090": 0.9018
+      }
+    ],
+    "exploratory_flag_label": "EXPL-UNCORR-LT05"
+  },
+  "secondary_exploratory_analyses_outside_holm": [
+    "roll16_kl_consensus075_minus_adakv_a25_with_p23_p24_exploratory_provenance_disclosure",
+    "roll16_kl_pyr_propR_minus_pyr_fixedR",
+    "roll16_kl_inv_propR_minus_pyr_propR",
+    "roll16_kl_pyr_2x2_dir_x_split_did",
+    "roll16_drift_late_minus_early_by_arm",
+    "free_run_exact_prefix_match_len_by_arm_censored16",
+    "static_s0_replication_of_p24_H1_H2_H3",
+    "static_s0_consensus_lam075_minus_adakv_a25",
+    "pyramid_kv_shared_fixA_triangulation",
+    "zero_same_org_dedup_sensitivity_G16",
+    "only_unmodified_fp16_eager_sensitivity",
+    "new_lineages_only_descriptive",
+    "include_alibi_bloomz_G1",
+    "EN_x_ZH_secondary_panel",
+    "lolo_drop_one_lineage",
+    "seq_decode_16tok_interleaved_5mode_component_ablation",
+    "splitk_5way_storage_audit_vs_rectangular_padded"
+  ]
+}
