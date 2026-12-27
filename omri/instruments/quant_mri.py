@@ -1597,6 +1597,7 @@ def evaluate_omri_ci_policy_gate(
         ("max_consensus_vs_adakv_dkl_nats", "consensus_pyramid_H1_cons05_vs_adakv_dKL", False, "Consensus-0.5 vs Ada-KV-0.25 deployable KL delta gate"),
         ("max_inv_pyramid_vs_pyramid_dkl_nats", "packed_ragged_H2_inv_vs_pyramid_dKL", False, "Inverted vs Bottom-Heavy PyramidKV directionality KL delta gate"),
         ("max_splitk_roll16_cons05_vs_adakv_dkl_nats", "splitk_rollout_H3_roll16_cons05_vs_adakv_dKL", False, "Split-K 16-step rollout Consensus-0.5 vs Ada-KV-0.25 KL delta gate"),
+        ("max_longctx_roll32_cons075_vs_adakv_dkl_nats", "longctx_H1_roll32_cons075_vs_adakv_dKL", False, "Long-Context 32-step rollout Consensus-0.75 vs Ada-KV-0.25 KL delta gate"),
     ):
         if eff_pol.get(pol_k) is not None and passport.get(pass_k) is not None:
             obs_v = abs(float(passport[pass_k])) if pol_k.endswith("_abs") else float(passport[pass_k])

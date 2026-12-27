@@ -440,7 +440,8 @@ def get_triton_splitk_ragged_gqa_kernels() -> Optional[Tuple[Any, Any]]:
             acc_clean = tl.where(valid_s[:, None], acc_s, 0.0)
             acc_tot = tl.sum(acc_clean * w_s[:, None], axis=0)
 
-            out = tl.where(l_tot > 0.0, acc_tot / l_tot, 0.0)
+            den_safe = tl.where(l_tot > 0.0, l_tot, 1.0)
+            out = tl.where(l_tot > 0.0, acc_tot / den_safe, 0.0)
             tl.store(out_ptr + hq * stride_oh + offs_d * stride_od, out.to(out_ptr.dtype.element_ty), mask=mask_d)
 
         pair = (_splitk_ragged_gqa_stage1_kernel, _splitk_ragged_gqa_stage2_kernel)

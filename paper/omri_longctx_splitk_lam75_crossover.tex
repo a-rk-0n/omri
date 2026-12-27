@@ -1,0 +1,16 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs,amsmath,amssymb,geometry}
+\geometry{margin=18mm}
+\title{OMRI Preprint \#26 (OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER): Externally Pre-Registered 2D Long-Context Split-K Crossover, Prospective Consensus lam=0.75 32-Step Rollout \& PyramidKV 2x2 DiD Replication}
+\author{Mike Mantush (ORCID 0009-0004-8539-6661), Arkon Research}
+\date{2026-12-27 (Self-Deposited Preprint, Non-Peer-Reviewed)}
+\begin{document}\maketitle\begin{abstract}
+Externally pre-registered on CERN Zenodo (DOI 10.5281/zenodo.25675222, 2026-12-27T03:49:15Z, 0 GPU shards before publication). OMRI v1.3.2 (62 Python modules, 29 instruments, 28 binary CI gates, 35/35 tests) evaluated 22/22 pinned checkpoints uniformly on EN x RU (Colab Tesla T4 sm\_75, 0 offload, 1 pip\_freeze\_sha256). Rank-3 zero-oracle Holm(3) (G=17, 2/3 reject): H1=-0.074218 nats (p\_Holm=0.080017); H2=+0.704137 nats (p\_Holm=0.006348); H3=-0.485839 log\_latency\_ratio [gm=0.615x] (p\_Holm=0.000046).
+\end{abstract}\section{Primary Rank-3 Holm(3) Summary}
+\begin{tabular}{llccccccl}\toprule
+Hypothesis & Unit & $G$ & Mean & Median & pos/neg/tie & $p_{\text{raw}}$ & $p_{\text{Holm}(3)}$ & Decision \\\midrule
+H1 Roll32 Cons075 - Ada-KV a=0.25 & nats & 17 & -0.074218 & -0.097447 & 6/11/0 & 0.080017 & 0.080017 & FAIL TO REJECT H0 \\
+H2 Static Pyr 2x2 Dir x Split DiD & nats & 17 & +0.704137 & +0.407687 & 13/4/0 & 0.003174 & 0.006348 & REJECT H0 \\
+H3 K=4096 log(SplitK S8 / 1CTA) & log\_latency\_ratio & 17 & -0.485839 & -0.493299 & 0/17/0 & 0.000015 & 0.000046 & REJECT H0 \\
+\bottomrule\end{tabular}\end{document}

@@ -20,7 +20,7 @@ import numpy as np
 
 from .._version import SCHEMA_VERSION, __version__
 from ..config import IncompatibleReportsError
-from ..schema.upcast import upcast_report_to_v131
+from ..schema.upcast import upcast_report_to_v132
 
 
 def compare_unified_omri_reports(
@@ -29,8 +29,8 @@ def compare_unified_omri_reports(
     allow_layer_mismatch: bool = False,
 ) -> Dict[str, Any]:
     """Executes Forensic Diff v2 between two Unified OMRI reports."""
-    bef = upcast_report_to_v131(before_rep)
-    aft = upcast_report_to_v131(after_rep)
+    bef = upcast_report_to_v132(before_rep)
+    aft = upcast_report_to_v132(after_rep)
 
     p_bef = bef.get("unified_physical_passport") or {}
     p_aft = aft.get("unified_physical_passport") or {}
@@ -313,6 +313,8 @@ def compare_unified_omri_reports(
     d_pr_h3 = _delta("packed_ragged_H3_propR_vs_pyramid_dKL")
     d_sr_h1 = _delta("splitk_rollout_H1_pyr_2x2_did_dKL")
     d_sr_h3 = _delta("splitk_rollout_H3_roll16_cons05_vs_adakv_dKL")
+    d_lc_h1 = _delta("longctx_H1_roll32_cons075_vs_adakv_dKL")
+    d_lc_h3 = _delta("longctx_H3_k4096_log_splitk_s8_vs_1cta")
 
     if d_mt_s is not None and d_mt_s >= 0.75:
         msg = f"MULTITURN_STALE_ECHO_INFLATION: Long-lag stale dominance S worsened by +{d_mt_s}"
@@ -358,6 +360,10 @@ def compare_unified_omri_reports(
         msg = f"SPLITK_ROLLOUT_RAGGED_DRIFT: Pyr2x2-DiD H1 dKL shift={d_sr_h1}, Roll16-Cons05-AdaKV H3 dKL shift={d_sr_h3} nats"
         alerts.append(msg)
         structured_findings.append({"code": "SPLITK_ROLLOUT_RAGGED_DRIFT", "severity": "MEDIUM", "delta_pyr_2x2_did_kl": d_sr_h1, "delta_roll16_cons_adakv_kl": d_sr_h3})
+    if (d_lc_h1 is not None and abs(d_lc_h1) >= 0.25) or (d_lc_h3 is not None and abs(d_lc_h3) >= 0.25):
+        msg = f"LONGCTX_SPLITK_DRIFT: Roll32-Cons075-AdaKV H1 dKL shift={d_lc_h1} nats, K4096-LogLat S8/1CTA H3 shift={d_lc_h3}"
+        alerts.append(msg)
+        structured_findings.append({"code": "LONGCTX_SPLITK_DRIFT", "severity": "MEDIUM", "delta_roll32_cons075_adakv_kl": d_lc_h1, "delta_k4096_log_splitk_ratio": d_lc_h3})
 
     return {
         "suite_module": "omri_unified_diff",
@@ -412,6 +418,8 @@ def compare_unified_omri_reports(
             "packed_ragged_H3_propR_vs_pyramid_dKL": d_pr_h3,
             "splitk_rollout_H1_pyr_2x2_did_dKL": d_sr_h1,
             "splitk_rollout_H3_roll16_cons05_vs_adakv_dKL": d_sr_h3,
+            "longctx_H1_roll32_cons075_vs_adakv_dKL": d_lc_h1,
+            "longctx_H3_k4096_log_splitk_s8_vs_1cta": d_lc_h3,
         },
         "per_layer_drifts": layer_drifts,
     }

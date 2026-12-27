@@ -16,7 +16,7 @@ import pathlib
 from typing import Any, Dict, List, Optional
 
 from .._version import __version__
-from ..schema.upcast import upcast_report_to_v131
+from ..schema.upcast import upcast_report_to_v132
 
 
 def _esc(val: Any) -> str:
@@ -540,11 +540,19 @@ def _svg_extended_instruments_section(rep: Dict[str, Any]) -> str:
             f"H2 InvPropR-PyrPropR dKL = <code>{_esc(src_c.get('H2_kl_inv_propR_minus_pyr_propR'))}</code> &middot; "
             f"H3 Roll16-Cons05-AdaKV25 dKL = <code>{_esc(src_c.get('H3_roll16_kl_consensus05_minus_adakv_a25'))}</code></td></tr>"
         )
+    lc = rep.get("longctx_splitk_mri")
+    if isinstance(lc, dict) and lc.get("enabled"):
+        lcc = lc.get("longctx_splitk_contrasts") or {}
+        rows.append(
+            f"<tr><td><b>#26 OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER</b></td><td>H1 Roll32-Cons075-AdaKV25 dKL = <code>{_esc(lcc.get('H1_roll32_kl_consensus075_minus_adakv_a25'))}</code> &middot; "
+            f"H2 Pyr2x2-DiD dKL = <code>{_esc(lcc.get('H2_static_kl_pyr_2x2_dir_x_split_did'))}</code> &middot; "
+            f"H3 K4096 log(S8/1CTA) = <code>{_esc(lcc.get('H3_k4096_log_splitk_s8_over_1cta_fused'))}</code></td></tr>"
+        )
     if not rows:
         return ""
     return (
         "  <section>\n"
-        "    <h2>8. Extended Mechanistic Tomography Instruments (#9–#25)</h2>\n"
+        "    <h2>8. Extended Mechanistic Tomography Instruments (#9–#26)</h2>\n"
         "    <table><thead><tr><th>Instrument</th><th>Measured Summary</th></tr></thead><tbody>"
         + "".join(rows)
         + "</tbody></table>\n  </section>\n"
@@ -556,7 +564,7 @@ def render_html_atlas(
     out_html_path: Optional[str | pathlib.Path] = None,
 ) -> str:
     """Renders a self-contained offline HTML5 + inline SVG MRI Atlas and optionally writes it atomically."""
-    rep = upcast_report_to_v131(report)
+    rep = upcast_report_to_v132(report)
     # Support both unified reports and standalone Layer or KV reports
     if "unified_physical_passport" in rep:
         passport = rep["unified_physical_passport"] or {}

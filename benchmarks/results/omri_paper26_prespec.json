@@ -1,0 +1,593 @@
+{
+  "protocol_id": "OMRI_PAPER26_LONGCTX_SPLITK_LAM75_CROSSOVER_V132",
+  "omri_version": "1.3.2",
+  "semver_note": "Sequential project release numbering 1.3.1 -> 1.3.2 under OMRI project governance (100% backward-compatible additive instrumentation & Stage-2 den_safe kernel hardening; conventional SemVer 2.0.0 would alternatively classify the new instrument as 1.4.0).",
+  "preprint_number": 26,
+  "timestamp_utc_locked": "2026-12-27T03:44:43Z",
+  "registration_status": "PENDING_EXTERNAL_CERN_ZENODO_PREREG_DOI_PRE_GPU_FORWARD",
+  "external_arkon_repos_touched": false,
+  "design_consilium_file": "omri_paper26_design_consilium.json",
+  "design_consilium_sha256": "aefa136dcdde63044e488ef3eb5f7c2dc354a4a2338aeea8b16c371ca82c3681",
+  "design_consilium_vote": "9/9 OK ({'A': 9} unanimous Variant A: OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER)",
+  "frozen_source_sha256": {
+    "omri/instruments/longctx_splitk_mri.py": "62c0ebc54fe8a9b30afb4bd9f6ce1141eebc6a8e8dbf0e086ac85a16be5854c2",
+    "omri/instruments/splitk_rollout_ragged_mri.py": "ca2a42ac8c0d35d2ccb084a8a091512ccf3988ada57d8d6c2fc2c6a05fc82ccf",
+    "omri/instruments/consensus_pyramid_mri.py": "761bc4c184f0d51efa37cad51a95a5a853a6d9f633cbef8f364f7f641566fd89",
+    "omri/instruments/head_sync_adakv_mri.py": "12ff69b67020c5d97337b9a4d9d72a80a22507626a29d066d544c449f1c8db72"
+  },
+  "exact_reconstruction_equations": {
+    "pyramid_kv_schedule": "For L > 1, k_mean=502, S=4, R_base=249, A_mean=k_mean-S-R_base=249: K_l = 502 + trunc_0(249 * (L - 1 - 2*l) / (L - 1)) [signed integer truncation toward zero]; K^inv_l = K_{L-1-l}. fixed_R: R_l = 249, A_l = K_l - 253. propR: R_l = ceil((K_l - 4) / 2) = ((K_l - 4) + 1) // 2 >= 125, A_l = floor((K_l - 4) / 2) = (K_l - 4) // 2 >= 124 (0 blackout layers). fixA (exploratory): A_l = floor((min(K) - 4) / 2) = 124, R_l = K_l - 128 >= 125. Tie-break for middle top-A_l: (-avg_pool1d_zero_pad_5(sum_m s_{m, S:T-R_l})[u], +u).",
+    "consensus_lam075_w32_avg5_502": "Given raw w32 attention-mass matrix s_kvh in R^{H_kv x T} on middle pool U=[4, T-249): s_tilde_m = AvgPool1D(kernel=5, zero_pad, s_kvh[m, 4:T-249]); N(x) = max(x, 0) / mean_U(max(x, 0)) if mean_U(max(x, 0)) > 1e-15 else 0; s_hat_m = N(s_tilde_m); s_bar = N(mean_m s_hat_m); c_m = (1 - lam) * s_hat_m + lam * s_bar with lam = 0.75 (exact shortcut c_0 = s_hat_0 on H_kv == 1); select top A=249 middle slots per head by (-c_m[u], +u), union S={0..3} and R={T-249..T-1}.",
+    "adakv_w32_avg5_a25_502": "Given raw w32 attention-mass matrix s_kvh in R^{H_kv x T} on U=[4, T-249), A=249, alpha=0.25: s_tilde_m = AvgPool1D(kernel=5, zero_pad, s_kvh[m, 4:T-249]) [RAW, NO mean-normalization]; A_min = min(A, floor(alpha * A)) = floor(0.25 * 249) = 62; reserve each head m's top A_min slots by (-s_tilde_m[u], +u), then allocate remaining H_kv * (A - A_min) slots globally over all leftover (m, u) pairs by (-s_tilde_m[u], +m, +u); exact active-token sum sum_m K_{l,m} == H_kv * 502.",
+    "stage2_den_safe_fix": "den_safe = tl.where(l_tot > 0.0, l_tot, 1.0); out = tl.where(l_tot > 0.0, acc_tot / den_safe, 0.0) [eliminates eager 0/0 evaluation before tl.where selection].",
+    "rollout_32step_estimands": "KL_roll32 = (1/32) * sum_{s=0}^{31} D_KL_FP64(P_full^(s) || P_arm^(s)) [full-vocab log-softmax, no eps]; KL_drift_late_minus_early = mean(KL_{16:31}) - mean(KL_{0:15}); tau = min{s in 0..31 : argmax P_TF,arm^(s) != y_full_s}, right-censored at 32.",
+    "splitk_crossover_H3": "log_r(m) = mean_{rep=1..30} log(T_splitk_S8(m, K=4096, rep) / T_1cta_fused(m, K=4096, rep)) on each model's isolated (H_q, H_kv, D) FP16 CUDA geometry [kernel-level scope, NOT E2E]; negative favors Split-K S=8 over 1-CTA fused-append."
+  },
+  "parent_preprint_25_doi": "10.5281/zenodo.25673298",
+  "parent_preprint_25_concept_doi": "10.5281/zenodo.25673297",
+  "parent_preprint_25_sw_doi": "10.5281/zenodo.25673285",
+  "parent_preprint_25_prespec_sha256": "a37357f22edc736dcfd5642219c327db2511bb43d83152ffe2a042c5c44c1fab",
+  "parent_preprint_25_empirical_sha256": "848fa1d2b3412b2f5e803c0a2b7715f157f0d172a4d576daf576903070e8a306",
+  "parent_preprint_24_prespec_sha256": "21f352236274a5aa9ea0d1602583a0ec70711fe59aaa3ebb7e8813d3b565503c",
+  "parent_preprint_23_prespec_sha256": "6bc89f4e9d39d82ad11f264c67c739ed077159669c47dbd90487d446c4d331ed",
+  "parent_preprint_22_prespec_sha256": "88200f933742f4e1a26af94b0682752382357c0b836e95c4a4db55854a40560b",
+  "language_scope": {
+    "primary_panel": "EN_x_RU",
+    "en_x_zh_policy": "OMITTED_UNIFORMLY_ACROSS_ALL_22_MODELS_TO_AVOID_HARDWARE_SELECTION_BIAS_AND_KEEP_7B_SHARDS_WITHIN_COLAB_LIFETIME"
+  },
+  "holdout_prompt_bank_contract": {
+    "fresh_held_out_seed": 20270426,
+    "historical_seeds_checked_for_zero_collision": [
+      20261231,
+      20270123,
+      20270224,
+      20270325
+    ],
+    "collision_and_dual_shingle_audit_rule": "Per model shard, compute exact SHA-256(lang + '\\x00' + NFC(text)) for seed 20270426 against seeds 20261231 (#22), 20270123 (#23), 20270224 (#24), and 20270325 (#25), asserting 0 historical intersections AND 0 within-bank duplicates (96/96 unique), plus dual 13-gram Jaccard overlap (word-level AND tokenizer-ID-level) reported for both full prompt and ledger body.",
+    "n_gate_prompts_per_cell": 32,
+    "gate_G1_w1_threshold_per_cell": 24,
+    "n_eval_prompts_per_cell": 24,
+    "n_eval_prompts_per_panel": 96,
+    "rollout_balanced_indices_per_cell": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20
+    ],
+    "n_rollout_prompts_per_cell": 6,
+    "n_rollout_prompts_per_model": 24,
+    "n_rollout_steps_per_prompt": 32,
+    "n_rollout_scored_steps_per_arm_per_model": 768,
+    "d_mid_offsets": [
+      550,
+      650,
+      820
+    ],
+    "target_len": 1536,
+    "middle_pool_U_fixedR": [
+      4,
+      1287
+    ]
+  },
+  "hardware_contract": {
+    "provider": "colab_1xt4",
+    "gpu": "Tesla T4 (sm_75, NO FlashAttention-2)",
+    "vram_gib": 14.56,
+    "dirty_gpu_preflight_min_free_vram_gib": 13.2,
+    "precision": "FP16",
+    "max_transformer_layers_offloaded": 0,
+    "max_model_parameter_bytes_offloaded": 0,
+    "transformers_pinned": "5.20.2",
+    "trust_remote_code": false,
+    "unique_pip_freeze_sha256_required": 1,
+    "archive_verbatim_pip_freeze_txt": true,
+    "separate_pass_custom_triton_profiler_required": true,
+    "soft_shard_runtime_watchdog_min": 75,
+    "oom_exclusion_policy": "Pre-outcome dry-run forward at T=1536; any checkpoint exceeding T4 headroom or OOMing during dense baseline is logged EXCL-OOM and never replaced post hoc.",
+    "scorer_backend_priority": [
+      "unmodified_fp16_eager_zero_retention",
+      "eager_fp32_attn_only_if_fp16_overflow"
+    ]
+  },
+  "cohort_22_models": [
+    {
+      "model_id": "h2oai/h2o-danube3-4b-chat",
+      "family_id": "danube3_4b",
+      "org_cluster": "H2O",
+      "group": "primary_G_kv",
+      "arch_tag": "GQA",
+      "revision_pinned": "1e5c6fa6620f8bf078958069ab4581cd88e0202c"
+    },
+    {
+      "model_id": "deepseek-ai/deepseek-llm-7b-chat",
+      "family_id": "deepseek_7b",
+      "org_cluster": "DeepSeek",
+      "group": "primary_G_kv",
+      "arch_tag": "MHA",
+      "revision_pinned": "afbda8b347ec881666061fa67447046fc5164ec8"
+    },
+    {
+      "model_id": "ibm-granite/granite-3.3-2b-instruct",
+      "family_id": "granite33_2b",
+      "org_cluster": "IBM",
+      "group": "primary_G_kv",
+      "arch_tag": "GQA",
+      "revision_pinned": "707f574c62054322f6b5b04b6d075f0a8f05e0f0"
+    },
+    {
+      "model_id": "unsloth/mistral-7b-instruct-v0.3",
+      "family_id": "mistral_7b",
+      "org_cluster": "Mistral",
+      "group": "primary_G_kv",
+      "arch_tag": "GQA",
+      "revision_pinned": "60b99dcbc7f853b7cd18472a607e8d045b96f03e"
+    },
+    {
+      "model_id": "nvidia/Nemotron-Mini-4B-Instruct",
+      "family_id": "nemotron4_4b",
+      "org_cluster": "NVIDIA",
+      "group": "primary_G_kv",
+      "arch_tag": "GQA",
+      "revision_pinned": "791833e92ebddb0bc2c1007f6d2b6764f886a2ae"
+    },
+    {
+      "model_id": "microsoft/Phi-4-mini-instruct",
+      "family_id": "phi4_mini",
+      "org_cluster": "Microsoft",
+      "group": "primary_G_kv",
+      "arch_tag": "GQA",
+      "revision_pinned": "cfbefacb99257ffa30c83adab238a50856ac3083"
+    },
+    {
+      "model_id": "sbintuitions/sarashina2.2-3b-instruct-v0.1",
+      "family_id": "sarashina22_3b",
+      "org_cluster": "SBIntuitions",
+      "group": "primary_G_kv",
+      "arch_tag": "GQA",
+      "revision_pinned": "4f3626fb1b64b3e97c908e67f27b2d627ba2a999"
+    },
+    {
+      "model_id": "HuggingFaceTB/SmolLM3-3B",
+      "family_id": "smollm3_3b",
+      "org_cluster": "HuggingFaceTB",
+      "group": "primary_G_kv",
+      "arch_tag": "GQA",
+      "revision_pinned": "fcdab600285a1a9288ed2b08a38e2499bb9cca79"
+    },
+    {
+      "model_id": "stabilityai/stablelm-zephyr-3b",
+      "family_id": "stablelm3_3b",
+      "org_cluster": "StabilityAI",
+      "group": "primary_G_kv",
+      "arch_tag": "MHA",
+      "revision_pinned": "fe1fd5e36ccb8cb2cb1dc225ab6d2962692b9837"
+    },
+    {
+      "model_id": "01-ai/Yi-1.5-6B-Chat",
+      "family_id": "yi15_6b",
+      "org_cluster": "01-AI",
+      "group": "primary_G_kv",
+      "arch_tag": "GQA",
+      "revision_pinned": "771924d1c83d67527d665913415d7086f11ea9c0"
+    },
+    {
+      "model_id": "EleutherAI/pythia-2.8b-deduped",
+      "family_id": "pythia_2p8b",
+      "org_cluster": "EleutherAI",
+      "group": "primary_G_kv",
+      "arch_tag": "MHA_GPTNeoX",
+      "revision_pinned": "7d977fed8c4ce9649816af8cd5fe36a639cbe5b2"
+    },
+    {
+      "model_id": "kakaocorp/kanana-1.5-2.1b-instruct-2505",
+      "family_id": "kanana15_2b",
+      "org_cluster": "Kakao",
+      "group": "primary_new_p24",
+      "arch_tag": "GQA",
+      "revision_pinned": "7df4bc35ccd610e451809d7106e1c3cf82bfd44c",
+      "architecture_class": "LlamaForCausalLM",
+      "model_type": "llama",
+      "h_q": 24,
+      "kvh": 8,
+      "hd": 128,
+      "L": 32,
+      "vocab_size": 128259,
+      "sliding_window": null,
+      "est_params_b": 2.09,
+      "est_fp16_gib": 3.89,
+      "tokenizer_integrity_ok": true,
+      "en_ru_paired_targets": 16,
+      "en_zh_eligible": true,
+      "en_zh_paired_targets": 16
+    },
+    {
+      "model_id": "BSC-LT/salamandra-2b-instruct",
+      "family_id": "salamandra_2b",
+      "org_cluster": "BSC-LT",
+      "group": "primary_new_p24",
+      "arch_tag": "MHA",
+      "revision_pinned": "66b2be1e98fca5764696c1538f240a78f4b15433",
+      "architecture_class": "LlamaForCausalLM",
+      "model_type": "llama",
+      "h_q": 16,
+      "kvh": 16,
+      "hd": 128,
+      "L": 24,
+      "vocab_size": 256000,
+      "sliding_window": null,
+      "est_params_b": 2.25,
+      "est_fp16_gib": 4.2,
+      "tokenizer_integrity_ok": true,
+      "en_ru_paired_targets": 16,
+      "en_zh_eligible": false,
+      "en_zh_paired_targets": 0
+    },
+    {
+      "model_id": "PleIAs/Pleias-3b-Preview",
+      "family_id": "pleias_3b",
+      "org_cluster": "PleIAs",
+      "group": "primary_new_p24",
+      "arch_tag": "GQA",
+      "revision_pinned": "aa2e23ecb6d251d668edb257e210f5e8a6701e07",
+      "architecture_class": "LlamaForCausalLM",
+      "model_type": "llama",
+      "h_q": 32,
+      "kvh": 8,
+      "hd": 96,
+      "L": 22,
+      "vocab_size": 65536,
+      "sliding_window": null,
+      "est_params_b": 3.21,
+      "est_fp16_gib": 5.98,
+      "tokenizer_integrity_ok": true,
+      "en_ru_paired_targets": 16,
+      "en_zh_eligible": true,
+      "en_zh_paired_targets": 14
+    },
+    {
+      "model_id": "allenai/OLMo-7B-0724-Instruct-hf",
+      "family_id": "olmo1_7b",
+      "org_cluster": "AI2-OLMo",
+      "group": "primary_new_p24",
+      "arch_tag": "MHA",
+      "revision_pinned": "aba3d33d766a33a44677e3a163f0fe2d1010d90a",
+      "architecture_class": "OlmoForCausalLM",
+      "model_type": "olmo",
+      "h_q": 32,
+      "kvh": 32,
+      "hd": 128,
+      "L": 32,
+      "vocab_size": 50304,
+      "sliding_window": null,
+      "est_params_b": 6.89,
+      "est_fp16_gib": 12.83,
+      "tokenizer_integrity_ok": true,
+      "en_ru_paired_targets": 16,
+      "en_zh_eligible": false,
+      "en_zh_paired_targets": 3
+    },
+    {
+      "model_id": "NousResearch/Llama-2-7b-chat-hf",
+      "family_id": "llama2_7b",
+      "org_cluster": "Meta-Llama2",
+      "group": "primary_new_p24",
+      "arch_tag": "MHA",
+      "revision_pinned": "351844e75ed0bcbbe3f10671b3c808d2b83894ee",
+      "architecture_class": "LlamaForCausalLM",
+      "model_type": "llama",
+      "h_q": 32,
+      "kvh": 32,
+      "hd": 128,
+      "L": 32,
+      "vocab_size": 32000,
+      "sliding_window": null,
+      "est_params_b": 6.74,
+      "est_fp16_gib": 12.55,
+      "tokenizer_integrity_ok": true,
+      "en_ru_paired_targets": 16,
+      "en_zh_eligible": true,
+      "en_zh_paired_targets": 16
+    },
+    {
+      "model_id": "amd/AMD-OLMo-1B-SFT-DPO",
+      "family_id": "amd_olmo_1b",
+      "org_cluster": "AI2-OLMo",
+      "group": "primary_new_p24",
+      "arch_tag": "MHA",
+      "cluster_note": "Shares OLMo/Dolma pretraining lineage with olmo1_7b; deduplicated in zero_same_org_dedup sensitivity.",
+      "revision_pinned": "cdb72aeda3190a10d0bb73645fb138d0e99bfbef",
+      "architecture_class": "OlmoForCausalLM",
+      "model_type": "olmo",
+      "h_q": 16,
+      "kvh": 16,
+      "hd": 128,
+      "L": 16,
+      "vocab_size": 50304,
+      "sliding_window": null,
+      "est_params_b": 1.18,
+      "est_fp16_gib": 2.19,
+      "tokenizer_integrity_ok": true,
+      "en_ru_paired_targets": 16,
+      "en_zh_eligible": false,
+      "en_zh_paired_targets": 3
+    },
+    {
+      "model_id": "Qwen/Qwen2.5-3B-Instruct",
+      "family_id": "qwen25_3b",
+      "org_cluster": "Qwen",
+      "group": "primary_new_p24",
+      "arch_tag": "GQA",
+      "cluster_note": "No other Qwen survives in #24 cohort (Qwen3-4B dropped as non-G1 in #23).",
+      "revision_pinned": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "architecture_class": "Qwen2ForCausalLM",
+      "model_type": "qwen2",
+      "h_q": 16,
+      "kvh": 2,
+      "hd": 128,
+      "L": 36,
+      "vocab_size": 151936,
+      "sliding_window": 32768,
+      "est_params_b": 3.09,
+      "est_fp16_gib": 5.75,
+      "tokenizer_integrity_ok": true,
+      "en_ru_paired_targets": 16,
+      "en_zh_eligible": true,
+      "en_zh_paired_targets": 16
+    },
+    {
+      "model_id": "bigscience/bloomz-3b",
+      "family_id": "bloomz_3b",
+      "org_cluster": "BigScience",
+      "group": "alibi_control",
+      "arch_tag": "MHA_ALiBi",
+      "is_alibi": true,
+      "revision_pinned": "31eefcb2bcd69632925adf07e090debafe95436d"
+    },
+    {
+      "model_id": "unsloth/gemma-2b-it",
+      "family_id": "gemma1_2b",
+      "org_cluster": "Google-Gemma1",
+      "group": "mqa_control",
+      "arch_tag": "MQA",
+      "revision_pinned": "5ae754dee0b5cbf7f7fb39a7731aefa6b7987c2d"
+    },
+    {
+      "model_id": "unsloth/gemma-2-2b-it",
+      "family_id": "gemma2_2b_swa",
+      "org_cluster": "Google-Gemma2",
+      "group": "swa_control",
+      "arch_tag": "GQA_Softcap_SWA",
+      "swa": 4096,
+      "revision_pinned": "457f2e15bf550c227ce6ad86e2ec108d3e42c106"
+    },
+    {
+      "model_id": "bigcode/starcoder2-3b",
+      "family_id": "starcoder2_3b_swa",
+      "org_cluster": "BigCode",
+      "group": "swa_control",
+      "arch_tag": "GQA_SWA",
+      "swa": 4096,
+      "revision_pinned": "733247c55e3f73af49ce8e9c7949bf14af205928"
+    }
+  ],
+  "n_continuity_primary": 11,
+  "n_new_p24_continuity": 7,
+  "n_controls": 4,
+  "same_org_clusters": {
+    "AI2-OLMo": [
+      "olmo1_7b",
+      "amd_olmo_1b"
+    ]
+  },
+  "same_org_dedup_priority": "1) existing eligible representative, 2) lowest est_fp16_gib, 3) lexical family_id",
+  "block1_deployable_zero_oracle_arms_12": [
+    "shared_layer_502",
+    "per_kv_head_502",
+    "consensus_lam025_w32_avg5_502",
+    "consensus_lam05_w32_avg5_502",
+    "consensus_lam075_w32_avg5_502",
+    "pyramid_kv_shared_502",
+    "inv_pyramid_kv_shared_502",
+    "pyramid_kv_shared_propR_502",
+    "inv_pyramid_kv_shared_propR_502",
+    "pyramid_kv_shared_fixA_502",
+    "adakv_w32_avg5_a25_502",
+    "streaming_502"
+  ],
+  "rollout_32step_arms_6": [
+    "consensus_lam075_w32_avg5_502",
+    "adakv_w32_avg5_a25_502",
+    "consensus_lam05_w32_avg5_502",
+    "shared_layer_502",
+    "pyramid_kv_shared_propR_502",
+    "pyramid_kv_shared_502"
+  ],
+  "splitk_crossover_2d_contract": {
+    "isolation_mode": "1-layer isolated (H_q, H_kv, D) CUDA geometry & FP16 dtype matching each model (avoids T=4096 eager prefill OOM on 7B; kernel-level scope, explicitly NOT full-model E2E speedup)",
+    "k_values": [
+      512,
+      1024,
+      2048,
+      4096
+    ],
+    "s_values": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "modes": [
+      "1cta_fused",
+      "splitk_S1",
+      "splitk_S2",
+      "splitk_S4",
+      "splitk_S8",
+      "splitk_S16",
+      "native_sdpa"
+    ],
+    "n_warmup": 5,
+    "n_timed_interleaved_replays": 30,
+    "per_model_perm_seed_formula": "(20270426 ^ int(sha256(f'{family_id}::{model_id}').hexdigest()[:16], 16)) & 0xFFFFFFFF",
+    "paired_block_bootstrap_resamples": 2000,
+    "s_star_definition": "S*(K) = argmin_S median_ms(K, S) [strictly descriptive; H3 locks S=8 a priori]",
+    "stage2_den_safe_fix": "den_safe = tl.where(l_tot > 0.0, l_tot, 1.0); out = tl.where(l_tot > 0.0, acc_tot / den_safe, 0.0)",
+    "empty_split_verification_gate": "K=500, S=16 mixed ragged [500,1,0,17,...] with NaN slack & NaN workspace -> finite, k_len==0 exact 0.0, max_abs_diff <= 2e-2 vs eager FP32 & SDPA",
+    "profiler_policy": "Separate untimed torch.profiler pass capturing actual custom Triton Stage-1, Stage-2, and Fused-Append kernel CUDA times"
+  },
+  "e2e_decode_link_contract": {
+    "k_values": [
+      502,
+      1024
+    ],
+    "protocol": "Full-model 16-tok interleaved sequential decode at K=502 (all models) and K=1024 (when free VRAM headroom >= 512 MiB; explicit status logged otherwise), 5 warmups + 20 randomized interleaved replays using per-model permutation seed"
+  },
+  "rollout_32step_protocol": {
+    "horizon_steps": 32,
+    "n_prompts_per_model": 24,
+    "n_scored_steps_per_arm": 768,
+    "parity_and_lemma1_prompts": "4 balanced prompts (1 per cell: EN__Lat1, EN__Cyr1, RU__Lat1, RU__Cyr1), NOT prompt-0 only",
+    "primary_rollout_estimand": "KL_roll32 = (1/32) * sum_{s=0}^{31} D_KL_FP64(P_full^(s) || P_arm^(s)) [full-vocab log-softmax, no eps]",
+    "secondary_drift_estimand": "KL_drift_late_minus_early = mean(KL_{16:31}) - mean(KL_{0:15}) [half-window difference]",
+    "right_censored_greedy_metric": "first_divergence_tau in {0..32}, summarized via Kaplan-Meier survival curve S(t) and median_survival_tau (NOT uncensored mean)"
+  },
+  "primary_confirmatory_holm3_100pct_deployable": {
+    "oracle_arms_in_holm3": 0,
+    "panel": "EN_x_RU",
+    "sign_convention": "negative favors first-listed arm (H1: consensus_lam075 < adakv_a25; H3: splitk_S8 < 1cta_fused at K=4096); H2 preserves exact #25 DiD orientation (positive in #25)",
+    "G_min_confirmatory": 14,
+    "unit_of_inference": "per-model lineage mean across prompts (H1/H2) or per-model mean log-ratio across 30 paired repeats (H3)",
+    "test": "exact_two_sided_2powG_paired_sign_flip_on_abs_mean",
+    "fwer": "Holm(3) alpha=0.05 (Bonferroni(3) reported side-by-side)",
+    "units": {
+      "H1_roll32_kl_consensus075_minus_adakv_a25": "nats",
+      "H2_static_kl_pyr_2x2_dir_x_split_did": "nats",
+      "H3_k4096_log_splitk_s8_over_1cta_fused": "log_latency_ratio"
+    },
+    "contrast_matrix_row_rank": 3,
+    "contrast_matrix_audit": {
+      "columns": [
+        "roll32_kl:consensus_lam075_w32_avg5_502",
+        "roll32_kl:adakv_w32_avg5_a25_502",
+        "static_kl:pyramid_kv_shared_502",
+        "static_kl:inv_pyramid_kv_shared_502",
+        "static_kl:pyramid_kv_shared_propR_502",
+        "static_kl:inv_pyramid_kv_shared_propR_502",
+        "k4096_log_latency:splitk_S8_fused",
+        "k4096_log_latency:1cta_fused"
+      ],
+      "rows": [
+        "H1_roll32_kl_consensus075_minus_adakv_a25",
+        "H2_static_kl_pyr_2x2_dir_x_split_did",
+        "H3_k4096_log_splitk_s8_over_1cta_fused"
+      ],
+      "units": {
+        "H1_roll32_kl_consensus075_minus_adakv_a25": "nats",
+        "H2_static_kl_pyr_2x2_dir_x_split_did": "nats",
+        "H3_k4096_log_splitk_s8_over_1cta_fused": "log_latency_ratio"
+      },
+      "matrix": [
+        [
+          1.0,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -1.0,
+          -1.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          -1.0
+        ]
+      ],
+      "row_rank": 3,
+      "full_rank_verified": true,
+      "disjoint_column_support_verified": true
+    },
+    "hypotheses": {
+      "H1_roll32_kl_consensus075_minus_adakv_a25": "KL_roll32(consensus_lam075_w32_avg5_502) - KL_roll32(adakv_w32_avg5_a25_502) on 24 balanced EN x RU prompts x 32 teacher-forced steps (768 steps/arm) [prospective first confirmatory test of lam=0.75 under externally published Zenodo pre-registration DOI, fresh seed 20270426, and doubled 32-step horizon]",
+      "H2_static_kl_pyr_2x2_dir_x_split_did": "[(KL(inv_pyramid_kv_shared_propR_502) - KL(pyramid_kv_shared_propR_502)) - (KL(inv_pyramid_kv_shared_502) - KL(pyramid_kv_shared_502))] on 96-prompt EN x RU static s=0 KL_full [fresh out-of-sample replication of Preprint #25's only rejected finding H1 (+0.7601 nats, p_Holm=0.0120)]",
+      "H3_k4096_log_splitk_s8_over_1cta_fused": "mean_{rep=1..30} log(T_splitk_S8(K=4096, rep) / T_1cta_fused(K=4096, rep)) on each model's isolated (H_q, H_kv, D) FP16 CUDA geometry [kernel-level scope, NOT E2E; tests whether Split-K S=8 flips faster than 1-CTA fused-append at long context K=4096]"
+    },
+    "descriptive_not_inferential": [
+      "wilcoxon_signed_rank_exact_zero_drop",
+      "exact_binomial_sign_test",
+      "hodges_lehmann_median_shift",
+      "bca_95_ci_10k_pcg64"
+    ],
+    "honest_sign_test_power_table": [
+      {
+        "G_nontied": 12,
+        "sign_test_min_wins_for_bonf_alpha": 11,
+        "exact_sign_test_power_at_p080": 0.2749,
+        "exact_sign_test_power_at_p090": 0.659
+      },
+      {
+        "G_nontied": 14,
+        "sign_test_min_wins_for_bonf_alpha": 12,
+        "exact_sign_test_power_at_p080": 0.4481,
+        "exact_sign_test_power_at_p090": 0.8416
+      },
+      {
+        "G_nontied": 15,
+        "sign_test_min_wins_for_bonf_alpha": 13,
+        "exact_sign_test_power_at_p080": 0.398,
+        "exact_sign_test_power_at_p090": 0.8159
+      },
+      {
+        "G_nontied": 16,
+        "sign_test_min_wins_for_bonf_alpha": 14,
+        "exact_sign_test_power_at_p080": 0.3518,
+        "exact_sign_test_power_at_p090": 0.7892
+      },
+      {
+        "G_nontied": 17,
+        "sign_test_min_wins_for_bonf_alpha": 14,
+        "exact_sign_test_power_at_p080": 0.5489,
+        "exact_sign_test_power_at_p090": 0.9174
+      },
+      {
+        "G_nontied": 18,
+        "sign_test_min_wins_for_bonf_alpha": 15,
+        "exact_sign_test_power_at_p080": 0.501,
+        "exact_sign_test_power_at_p090": 0.9018
+      }
+    ],
+    "exploratory_flag_label": "EXPL-UNCORR-LT05"
+  },
+  "sensitivity_and_secondary_outside_holm": [
+    "tokenizer_bank_collapsed_G1_rope (expected G=14, deterministic lowest est_fp16_gib then lexical family_id)",
+    "collapse_identical_shapes (expected G=12, descriptive < G_min=14)",
+    "zero_same_org_dedup_G1_rope",
+    "only_unmodified_fp16_eager",
+    "include_alibi_bloomz_G1",
+    "lolo_drop_one_lineage",
+    "roll32_kl_pyr_propR_minus_pyr_fixedR",
+    "roll32_kl_consensus05_minus_adakv_a25",
+    "roll32_drift_late_minus_early_by_arm",
+    "kaplan_meier_survival_tau_over_32_by_arm",
+    "static_s0_consensus075_minus_adakv_a25",
+    "e2e_16tok_decode_K502_vs_K1024",
+    "splitk_2d_crossover_S_star_descriptive_map_and_bootstrap_CIs"
+  ]
+}

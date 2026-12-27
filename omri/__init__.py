@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-OMRI (`Open LLM MRI`) v1.3.1 — Unified 28-Module Mechanistic Layer, Live KV-Cache, Two-Stage Split-K Triton Ragged Flash-Decoding, Fused Scatter-Append, Complete `2x2` PyramidKV Cube & Support-Aligned `16`-Step Rollout Tomography (`OMRI-SPLITK-2X2PYR-ROLLOUT`), Flat-Packed Ragged Triton KV Compaction & PyramidKV Mirror/Proportional-R/A Dissection (`OMRI-PACKED-RAGGED-PYRREV-POWER`), Deployable Zero-Oracle Consensus vs. PyramidKV Funnel & Physical-Byte-Matched `Ada-KV` (`OMRI-CONSENSUS-PYRAMID-PHYSMEM`), Target-Pinned `2x2` Head-Sync Causal Mediation & Matched-Active-Byte `Ada-KV` (`OMRI-HEAD-SYNC-VS-ADAKV`), Matched-Byte Per-KV-Head & Span×Pooling (`OMRI-PERHEAD-AND-SPAN-KV`), Matched-Budget Eviction Policy × Script-Switch (`OMRI-EVICT-POLICY-X-SCRIPT`), Bidirectional `2x2` Single-Token Script-Switch Salience & Hook Fidelity (`OMRI-SCRIPT-SALIENT-2X2`), Cross-Lingual Eviction & Fertility Decomposition (`OMRI-MULTILINGUAL`), Disjoint 2x2 Recency-vs-Attention (`OMRI-ISOLATED-RECENT-SWEEP`), Bit-Packed `uint8` INT4 KV-Cache (`OMRI-KVCACHE-PACKED-INT4`), Causal Eviction Retention Tomography (`OMRI-EVICT-RETENTION-LOG`), Confirmatory 7B+ Single-Axis KV Factorial, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite (Preprints #1–#25).
+OMRI (`Open LLM MRI`) v1.3.2 — Unified 29-Module Mechanistic Layer, Live KV-Cache, Externally Pre-Registered 2D Long-Context Split-K Crossover, `den_safe` Hardening & `32`-Step Rollout Tomography (`OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER`), Two-Stage Split-K Triton Ragged Flash-Decoding, Fused Scatter-Append, Complete `2x2` PyramidKV Cube & Support-Aligned `16`-Step Rollout Tomography (`OMRI-SPLITK-2X2PYR-ROLLOUT`), Flat-Packed Ragged Triton KV Compaction & PyramidKV Mirror/Proportional-R/A Dissection (`OMRI-PACKED-RAGGED-PYRREV-POWER`), Deployable Zero-Oracle Consensus vs. PyramidKV Funnel & Physical-Byte-Matched `Ada-KV` (`OMRI-CONSENSUS-PYRAMID-PHYSMEM`), Target-Pinned `2x2` Head-Sync Causal Mediation & Matched-Active-Byte `Ada-KV` (`OMRI-HEAD-SYNC-VS-ADAKV`), Matched-Byte Per-KV-Head & Span×Pooling (`OMRI-PERHEAD-AND-SPAN-KV`), Matched-Budget Eviction Policy × Script-Switch (`OMRI-EVICT-POLICY-X-SCRIPT`), Bidirectional `2x2` Single-Token Script-Switch Salience & Hook Fidelity (`OMRI-SCRIPT-SALIENT-2X2`), Cross-Lingual Eviction & Fertility Decomposition (`OMRI-MULTILINGUAL`), Disjoint 2x2 Recency-vs-Attention (`OMRI-ISOLATED-RECENT-SWEEP`), Bit-Packed `uint8` INT4 KV-Cache (`OMRI-KVCACHE-PACKED-INT4`), Causal Eviction Retention Tomography (`OMRI-EVICT-RETENTION-LOG`), Confirmatory 7B+ Single-Axis KV Factorial, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite (Preprints #1–#26).
 
 Public API:
   - `run_unified_omri_scan`: Single-load 2-in-1 Layer + KV-Cache + Repair + Pareto + Task-Kernel + MLA/MoE scan
@@ -225,6 +225,7 @@ from .schema.upcast import (
     upcast_report_to_v129,
     upcast_report_to_v130,
     upcast_report_to_v131,
+    upcast_report_to_v132,
 )
 from .instruments.isolated_recent_mri import (
     analyze_isolated_recent_holm3,
@@ -389,6 +390,29 @@ from .instruments.splitk_rollout_ragged_mri import (
     summarize_teacher_forced_rollout_16,
     verify_holm3_contrast_matrix_rank,
     verify_splitk_ragged_triton_vs_eager,
+)
+from .instruments.longctx_splitk_mri import (
+    LONGCTX_BASE_SEED,
+    LONGCTX_BLOCK1_ARMS_12,
+    LONGCTX_CROSSOVER_K_VALUES,
+    LONGCTX_CROSSOVER_S_VALUES,
+    LONGCTX_E2E_K_VALUES,
+    LONGCTX_HOLM3_KEYS,
+    LONGCTX_HOLM3_UNITS,
+    LONGCTX_ROLLOUT_ARMS_6,
+    analyze_longctx_splitk_holm3,
+    audit_custom_longctx_splitk_jsonl,
+    audit_prompt_bank_dual_shingles,
+    benchmark_isolated_splitk_crossover_2d,
+    collapse_tokenizer_bank_strata,
+    compute_kaplan_meier_survival_curve,
+    derive_per_model_perm_seed,
+    get_exact_reconstruction_equations_dict,
+    paired_block_bootstrap_ratio_ci95,
+    run_longctx_splitk_mri_suite,
+    summarize_teacher_forced_rollout_32,
+    verify_den_safe_empty_split_k500_s16,
+    verify_longctx_holm3_contrast_matrix_rank,
 )
 
 __all__ = [
@@ -597,6 +621,28 @@ __all__ = [
     "upcast_report_to_v129",
     "upcast_report_to_v130",
     "upcast_report_to_v131",
+    "upcast_report_to_v132",
+    "LONGCTX_BASE_SEED",
+    "LONGCTX_BLOCK1_ARMS_12",
+    "LONGCTX_CROSSOVER_K_VALUES",
+    "LONGCTX_CROSSOVER_S_VALUES",
+    "LONGCTX_E2E_K_VALUES",
+    "LONGCTX_HOLM3_KEYS",
+    "LONGCTX_HOLM3_UNITS",
+    "LONGCTX_ROLLOUT_ARMS_6",
+    "analyze_longctx_splitk_holm3",
+    "audit_custom_longctx_splitk_jsonl",
+    "audit_prompt_bank_dual_shingles",
+    "benchmark_isolated_splitk_crossover_2d",
+    "collapse_tokenizer_bank_strata",
+    "compute_kaplan_meier_survival_curve",
+    "derive_per_model_perm_seed",
+    "get_exact_reconstruction_equations_dict",
+    "paired_block_bootstrap_ratio_ci95",
+    "run_longctx_splitk_mri_suite",
+    "summarize_teacher_forced_rollout_32",
+    "verify_den_safe_empty_split_k500_s16",
+    "verify_longctx_holm3_contrast_matrix_rank",
     "SPLITK_ROLLOUT_ARMS_8",
     "SPLITK_ROLLOUT_BLOCK1_ARMS_12",
     "SPLITK_ROLLOUT_HOLM3_KEYS",

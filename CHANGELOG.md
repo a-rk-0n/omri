@@ -1,7 +1,18 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7 -> 1.2.8 -> 1.2.9 -> 1.3.0 -> 1.3.1`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7 -> 1.2.8 -> 1.2.9 -> 1.3.0 -> 1.3.1 -> 1.3.2`).
+
+---
+
+## [`1.3.2`] — 2026-12-27
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI pending release (Preprint #26: `OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER`; previous `v1.3.1`: [`10.5281/zenodo.25673285`](https://doi.org/10.5281/zenodo.25673285))
+
+### Added (Preprint #26: `OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER` — `62` Python Modules, `29` Instrument Modules)
+- **`omri/instruments/longctx_splitk_mri.py` (`--longctx-splitk-mri`, `--longctx-splitk-jsonl`):** Externally pre-registered 2D long-context Split-K Flash-Decoding crossover map (`K in {512, 1024, 2048, 4096}` × `S in {1, 2, 4, 8, 16}`), Stage-2 `den_safe` empty-split hardening, independent per-model permutation seeds (`20270426 ^ sha256_int(family_id::model_id)`), paired block bootstrap `95%` CIs, separate-pass custom Triton `torch.profiler` traces, support-aligned `32`-step teacher-forced rollout tomography (`KL_roll32`, `KL_{16:31} - KL_{0:15}`, right-censored Kaplan-Meier `tau/32`), dual word/token `13`-gram shingle disjointness auditing, tokenizer-bank-collapsed sensitivity stratum (`G=14`), and prospective rank-3 zero-oracle `Holm(3)` (`H1_roll32_kl_consensus075_minus_adakv_a25`, `H2_static_kl_pyr_2x2_dir_x_split_did`, `H3_k4096_log_splitk_s8_over_1cta_fused`).
+- **Stage-2 Kernel Hardening (`omri/instruments/splitk_rollout_ragged_mri.py`):** Replaced eager `acc_tot / l_tot` inside `tl.where` with `den_safe = tl.where(l_tot > 0.0, l_tot, 1.0)` and verified `K=500, S=16` trailing-empty splits & `k_len == 0` zero-safe outputs (`verify_den_safe_empty_split_k500_s16`).
+- **Full Suite Integration (`28` Binary CI Gates, `Diff v2`, `HTML5 Atlas #9–#26`, `MCP 29 Instruments`, `35/35` Canonical Tests):** Integrated `longctx_splitk_mri` across `ScanConfig`, `cli.py`, `fuse.py` (`longctx_splitk_conservation_pass`), `diff.py` (`LONGCTX_SPLITK_DRIFT`), `atlas.py` (`#9–#26`), `quant_mri.py` (`max_longctx_roll32_cons075_vs_adakv_dkl_nats`), `mcp_server.py` (`29` instruments), `upcast_report_to_v132`, and `test_35_v1_3_2_longctx_splitk_crossover_roll32_and_km`.
 
 ---
 

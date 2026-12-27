@@ -1,42 +1,43 @@
-# `OMRI` (`Open LLM MRI`) v1.3.1 — Full 28-Module Mechanistic LLM MRI (`Preprints #1–#25`), `OMRI-SPLITK-2X2PYR-ROLLOUT`, `OMRI-PACKED-RAGGED-PYRREV-POWER`, Forensics, Auto-Slim, Transplant, Atlas, SARIF CI Gate & MCP Suite
+# `OMRI` (`Open LLM MRI`) v1.3.2 — Full 29-Module Mechanistic LLM MRI (`Preprints #1–#26`), `OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER`, Forensics, Auto-Slim, Transplant, Atlas, SARIF CI Gate & MCP Suite
 
 [![CI](https://github.com/a-rk-on/omri/actions/workflows/ci.yml/badge.svg)](https://github.com/a-rk-on/omri/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.3.1-blue)](https://pypi.org/project/omri/1.3.1/)
-[![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.3.1-orange)](https://crates.io/crates/omri)
+[![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.3.2-blue)](https://pypi.org/project/omri/1.3.2/)
+[![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.3.2-orange)](https://crates.io/crates/omri)
 [![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25673285.svg)](https://doi.org/10.5281/zenodo.25673285)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 
 > **`Science ≈ Result(Criticism) | Honesty, Reproducibility, Openness`**  
-> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25673285`](https://doi.org/10.5281/zenodo.25673285) (`v1.3.1`)
+> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25673285`](https://doi.org/10.5281/zenodo.25673285) (`v1.3.1` pinned; `v1.3.2` minting) · **Preprint #26 External Pre-Registration DOI:** [`10.5281/zenodo.25675222`](https://doi.org/10.5281/zenodo.25675222)
 
 ---
 
-## What's New in `OMRI v1.3.1` (`61` Python Modules, `28` Instrument Modules, `27` Binary CI Gates, `34/34` Canonical Tests)
+## What's New in `OMRI v1.3.2` (`62` Python Modules, `29` Instrument Modules, `28` Binary CI Gates, `35/35` Canonical Tests)
 
-- **`OMRI-SPLITK-2X2PYR-ROLLOUT` (Preprint #25 — `omri.instruments.splitk_rollout_ragged_mri`, `--splitk-rollout-ragged-mri`, `--splitk-rollout-ragged-jsonl`):**
-  - **`SplitKRaggedKVCache` + 3 Turing (`sm_75`)-safe `@triton.jit` kernels:** Two-stage Split-K ragged Flash-Decoding (`grid=(H_Q, NUM_SPLITS)` unnormalized `FP32` partial online-softmax → `grid=(H_Q,)` `valid_s`-guarded log-sum-exp combine), fused `O(1)`-launch scatter-append (`grid=(H_KV,)`, `1` launch/layer, `0` `.item()` D2H syncs, `0` Python head loops, `0` `torch.cat`), and 5-way alias-deduplicated `storage_audit()` (`1.000×` live FP16 payload bytes + separate slack, metadata & static `FP32` Split-K workspace).
-  - **Complete `2×2` PyramidKV `(Direction × Split)` causal cube (`inv_pyramid_kv_shared_propR_502`), support-aligned `16`-step teacher-forced rollout tomography (`KL_roll16`), `SHA-256` + `13`-gram shingle prompt disjointness audit vs. `#22/#23/#24`, and rank-3 `100%` deployable zero-oracle `Holm(3)` (`0` oracle arms, `G_min=14`)** across `22` zero-offload Colab `Tesla T4 (sm_75)` models (`1` shared `pip_freeze_sha256` archived verbatim, `22/22` in-situ `torch.profiler`).
-- **Full Suite Integration:** `27` binary CI gates (`splitk_rollout_ragged_conservation_pass`), `Diff v2` (`SPLITK_ROLLOUT_RAGGED_DRIFT`), `HTML5 Atlas` (`#9–#25`), `OMRI-CI` (`max_splitk_roll16_cons05_vs_adakv_dkl_nats`), `MCP` (`7` tools, `28` instruments), and `upcast_report_to_v131`.
+- **`OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER` (Preprint #26 — `omri.instruments.longctx_splitk_mri`, `--longctx-splitk-mri`, `--longctx-splitk-jsonl`):**
+  - **External Pre-Registration DOI (`10.5281/zenodo.25675222`)** published *strictly before* any `Tesla T4` GPU forward pass (`prereg_timestamp_violations = 0`).
+  - **2D Long-Context Split-K Crossover (`K ∈ {512, 1024, 2048, 4096} × S ∈ {1, 2, 4, 8, 16}`), Stage-2 `den_safe` empty-split hardening (`K=500, S=16`), independent per-model permutation seeds, paired-block bootstrap `95%` CIs, separate-pass custom Triton `torch.profiler`, E2E `K=502` vs `K=1024` decode link, support-aligned `32`-step teacher-forced rollout (`KL_roll32` + right-censored Kaplan-Meier `τ/32`), dual word+token `13`-gram shingle audit, and tokenizer-bank-collapsed sensitivity stratum (`G=14`)** across `22` zero-offload Colab `Tesla T4 (sm_75)` models (`1` shared `pip_freeze_sha256`, `22/22` profiled in situ).
+- **Full Suite Integration:** `28` binary CI gates (`longctx_splitk_conservation_pass`), `Diff v2` (`LONGCTX_SPLITK_DRIFT`), `HTML5 Atlas` (`#9–#26`), `OMRI-CI` (`max_longctx_roll32_cons075_vs_adakv_dkl_nats`), `MCP` (`7` tools, `29` instruments), and `upcast_report_to_v132`.
 
 ---
 
 ## Quickstart (`pip`, `cargo` & `MCP`)
 
 ```bash
-pip install "omri[scan]==1.3.1"
-omri --model Qwen/Qwen2.5-3B-Instruct --dtype float16 --splitk-rollout-ragged-mri --out mri.json --out-html atlas.html
-cargo install omri --version "=1.3.1"
+pip install "omri[scan]==1.3.2"
+omri --model Qwen/Qwen2.5-3B-Instruct --dtype float16 --longctx-splitk-mri --out mri.json --out-html atlas.html
+cargo install omri --version "=1.3.2"
 ```
 
 ---
 
-## Standalone CERN Zenodo Preprint DOIs (`#1 – #25`, `CC-BY-4.0`)
+## Standalone CERN Zenodo Preprint DOIs (`#1 – #26`, `CC-BY-4.0`)
 
-> **Publication Status Disclosure:** All twenty-five papers below are **self-deposited scientific preprints** (`CC-BY-4.0` manuscripts/datasets, `Apache-2.0` software); they have **not** undergone external academic journal or conference peer review.
+> **Publication Status Disclosure:** All twenty-six papers below are **self-deposited scientific preprints** (`CC-BY-4.0` manuscripts/datasets, `Apache-2.0` software); they have **not** undergone external academic journal or conference peer review.
 
 | # | Code | Preprint DOI |
 | :---: | :--- | :---: |
-| **25** | `OMRI-SPLITK-2X2PYR-ROLLOUT` (`v1.3.1`) | [`10.5281/zenodo.25673298`](https://doi.org/10.5281/zenodo.25673298) (Concept [`10.5281/zenodo.25673297`](https://doi.org/10.5281/zenodo.25673297)) |
+| **26** | `OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER` (`v1.3.2`, prereg [`10.5281/zenodo.25675222`](https://doi.org/10.5281/zenodo.25675222)) | Minting Preprint #26 (`v1.3.2`) |
+| **25** | `OMRI-SPLITK-2X2PYR-ROLLOUT (`v1.3.1`)` | [`10.5281/zenodo.25673298`](https://doi.org/10.5281/zenodo.25673298) |
 | **24** | `OMRI-PACKED-RAGGED-PYRREV-POWER (`v1.3.0`)` | [`10.5281/zenodo.25665814`](https://doi.org/10.5281/zenodo.25665814) |
 | **23** | `OMRI-CONSENSUS-PYRAMID-PHYSMEM (`v1.2.9`)` | [`10.5281/zenodo.25657351`](https://doi.org/10.5281/zenodo.25657351) |
 | **22** | `OMRI-HEAD-SYNC-VS-ADAKV (`v1.2.8`)` | [`10.5281/zenodo.25650166`](https://doi.org/10.5281/zenodo.25650166) |

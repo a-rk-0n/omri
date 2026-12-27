@@ -1,0 +1,2514 @@
+{
+  "suite": "OMRI Preprint #26 Prompt-Bank SHA-256 Zero-Collision & Dual Word/Token 13-Gram Shingle Audit vs #22-#25",
+  "omri_version": "1.3.2",
+  "prespec_sha256": "d8d383e641494abb3aa0f0c696f96c4ed53b040bfd83ed88b6591b5ef6ee4068",
+  "prereg_zenodo_doi": "10.5281/zenodo.25675222",
+  "n_models_audited": 22,
+  "n_unique_tokenizer_rendered_banks": 17,
+  "shared_tokenizer_bank_groups": {
+    "463d5612d8959045": [
+      "gemma1_2b",
+      "gemma2_2b_swa"
+    ],
+    "74d7f616e5f0c765": [
+      "amd_olmo_1b",
+      "olmo1_7b",
+      "pythia_2p8b",
+      "stablelm3_3b"
+    ],
+    "d737db224de76bf2": [
+      "kanana15_2b",
+      "smollm3_3b"
+    ]
+  },
+  "total_collisions_across_all_models": 0,
+  "total_within_bank_duplicates_across_all_models": 0,
+  "all_zero_collisions_verified": true,
+  "global_max_13gram_jaccard": 0.085752,
+  "global_max_token_13gram_jaccard": 0.31099,
+  "full_prompt_word_13gram_jaccard_summary": {
+    "n": 22,
+    "mean": 0.07138731818181819,
+    "median": 0.0727045,
+    "iqr": 0.01251424999999999,
+    "sd": 0.009034703396646067,
+    "min": 0.052881,
+    "max": 0.085752,
+    "n_pos_neg_zero": [
+      22,
+      0,
+      0
+    ],
+    "p_sign_flip_2s": null
+  },
+  "full_prompt_token_13gram_jaccard_summary": {
+    "n": 22,
+    "mean": 0.2617721818181819,
+    "median": 0.277411,
+    "iqr": 0.08238699999999999,
+    "sd": 0.04420808649431885,
+    "min": 0.191808,
+    "max": 0.31099,
+    "n_pos_neg_zero": [
+      22,
+      0,
+      0
+    ],
+    "p_sign_flip_2s": null
+  },
+  "ledger_body_word_13gram_jaccard_summary": {
+    "n": 22,
+    "mean": 0.03657159090909091,
+    "median": 0.0420455,
+    "iqr": 0.02335425,
+    "sd": 0.012360879579040177,
+    "min": 0.01495,
+    "max": 0.050938,
+    "n_pos_neg_zero": [
+      22,
+      0,
+      0
+    ],
+    "p_sign_flip_2s": null
+  },
+  "ledger_body_token_13gram_jaccard_summary": {
+    "n": 22,
+    "mean": 0.2324867272727273,
+    "median": 0.24745,
+    "iqr": 0.084043,
+    "sd": 0.045236269480291,
+    "min": 0.160596,
+    "max": 0.282336,
+    "n_pos_neg_zero": [
+      22,
+      0,
+      0
+    ],
+    "p_sign_flip_2s": null
+  },
+  "seeds_used": [
+    20270426
+  ],
+  "by_family": {
+    "amd_olmo_1b": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.075058,
+      "global_max_token_13gram_jaccard": 0.301998,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.074713,
+          "mean_best_match_jaccard": 0.060676
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.075058,
+          "mean_best_match_jaccard": 0.060922
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.074885,
+          "mean_best_match_jaccard": 0.060947
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.074713,
+          "mean_best_match_jaccard": 0.060689
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.254458,
+          "mean_best_match_jaccard": 0.145301
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.301998,
+          "mean_best_match_jaccard": 0.161596
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.267493,
+          "mean_best_match_jaccard": 0.142912
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.295097,
+          "mean_best_match_jaccard": 0.141247
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.046988,
+          "mean_best_match_jaccard": 0.030559
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.047215,
+          "mean_best_match_jaccard": 0.030676
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.047101,
+          "mean_best_match_jaccard": 0.030687
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.046988,
+          "mean_best_match_jaccard": 0.030564
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.218422,
+          "mean_best_match_jaccard": 0.113232
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.273992,
+          "mean_best_match_jaccard": 0.130202
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.238318,
+          "mean_best_match_jaccard": 0.111176
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.266983,
+          "mean_best_match_jaccard": 0.109418
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.047215,
+      "ledger_body_global_max_token_13gram_jaccard": 0.273992,
+      "bank_sorted_hashes_sha256": "74d7f616e5f0c76502f4729ccbcbf953df3fe1a15ea0700bd5ed9de057ec65cf",
+      "per_checkpoint_audit_sha256": "227152b51a9113a4709e941a4aa3fadccc2569da425b07fc3923576c1e1f78a9"
+    },
+    "bloomz_3b": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.068687,
+      "global_max_token_13gram_jaccard": 0.299554,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.068687,
+          "mean_best_match_jaccard": 0.053177
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.065923,
+          "mean_best_match_jaccard": 0.052856
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.066057,
+          "mean_best_match_jaccard": 0.052971
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.065923,
+          "mean_best_match_jaccard": 0.052905
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.252356,
+          "mean_best_match_jaccard": 0.134611
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.299554,
+          "mean_best_match_jaccard": 0.149237
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.254435,
+          "mean_best_match_jaccard": 0.129676
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.290594,
+          "mean_best_match_jaccard": 0.129123
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.041183,
+          "mean_best_match_jaccard": 0.023816
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.038176,
+          "mean_best_match_jaccard": 0.023595
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.038257,
+          "mean_best_match_jaccard": 0.023647
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.038176,
+          "mean_best_match_jaccard": 0.023607
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.223025,
+          "mean_best_match_jaccard": 0.102559
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.27157,
+          "mean_best_match_jaccard": 0.117396
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.224909,
+          "mean_best_match_jaccard": 0.097633
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.262295,
+          "mean_best_match_jaccard": 0.096813
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.041183,
+      "ledger_body_global_max_token_13gram_jaccard": 0.27157,
+      "bank_sorted_hashes_sha256": "aff74c9c388f5e6a434afbac93cdba59402266ea56fd22a0f9018a6d9198616b",
+      "per_checkpoint_audit_sha256": "2523141ad947a04097c71609baa469435799827c9106fdc5681173d8d5388069"
+    },
+    "danube3_4b": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.078408,
+      "global_max_token_13gram_jaccard": 0.285839,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.078219,
+          "mean_best_match_jaccard": 0.072169
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.078313,
+          "mean_best_match_jaccard": 0.072314
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.078408,
+          "mean_best_match_jaccard": 0.072415
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.078313,
+          "mean_best_match_jaccard": 0.072206
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.246102,
+          "mean_best_match_jaccard": 0.157949
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.285839,
+          "mean_best_match_jaccard": 0.17166
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.243892,
+          "mean_best_match_jaccard": 0.14757
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.274535,
+          "mean_best_match_jaccard": 0.146645
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.045685,
+          "mean_best_match_jaccard": 0.034406
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.045743,
+          "mean_best_match_jaccard": 0.034408
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.045802,
+          "mean_best_match_jaccard": 0.034483
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.045743,
+          "mean_best_match_jaccard": 0.034408
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.211598,
+          "mean_best_match_jaccard": 0.125536
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.256694,
+          "mean_best_match_jaccard": 0.139795
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.213588,
+          "mean_best_match_jaccard": 0.114829
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.245094,
+          "mean_best_match_jaccard": 0.1141
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.045802,
+      "ledger_body_global_max_token_13gram_jaccard": 0.256694,
+      "bank_sorted_hashes_sha256": "b351f8e8b91602b1663fcfff8a6f1b54315b2068b40ea8ade18e23cb66708515",
+      "per_checkpoint_audit_sha256": "5880b98fe7cd30d346c84f184846fac394628e81ded14425e7c00a904f252ada"
+    },
+    "deepseek_7b": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.069296,
+      "global_max_token_13gram_jaccard": 0.242653,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.069223,
+          "mean_best_match_jaccard": 0.066047
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.069296,
+          "mean_best_match_jaccard": 0.066012
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.069223,
+          "mean_best_match_jaccard": 0.065951
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.069223,
+          "mean_best_match_jaccard": 0.065951
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.208961,
+          "mean_best_match_jaccard": 0.135899
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.242653,
+          "mean_best_match_jaccard": 0.147207
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.199593,
+          "mean_best_match_jaccard": 0.12304
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.232626,
+          "mean_best_match_jaccard": 0.124352
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.032621,
+          "mean_best_match_jaccard": 0.025244
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.032658,
+          "mean_best_match_jaccard": 0.025269
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.032621,
+          "mean_best_match_jaccard": 0.025244
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.032621,
+          "mean_best_match_jaccard": 0.025244
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.179641,
+          "mean_best_match_jaccard": 0.104543
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.214128,
+          "mean_best_match_jaccard": 0.116132
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.169803,
+          "mean_best_match_jaccard": 0.091352
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.20385,
+          "mean_best_match_jaccard": 0.092752
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.032658,
+      "ledger_body_global_max_token_13gram_jaccard": 0.214128,
+      "bank_sorted_hashes_sha256": "9167a71db50c04f773cb9f45e7fdb605b488a62194ea1052e5c0614fdfc13898",
+      "per_checkpoint_audit_sha256": "1b7beca665c8c3e771783fbf414de80e01cff75b9a8db9d9907a2c8a6aca8456"
+    },
+    "gemma1_2b": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.064985,
+      "global_max_token_13gram_jaccard": 0.1996,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.064985,
+          "mean_best_match_jaccard": 0.062236
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.06331,
+          "mean_best_match_jaccard": 0.062101
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.063022,
+          "mean_best_match_jaccard": 0.06214
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.062787,
+          "mean_best_match_jaccard": 0.062068
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.180851,
+          "mean_best_match_jaccard": 0.122194
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.1996,
+          "mean_best_match_jaccard": 0.129529
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.159426,
+          "mean_best_match_jaccard": 0.104486
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.197595,
+          "mean_best_match_jaccard": 0.110511
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.0182,
+          "mean_best_match_jaccard": 0.017603
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.018182,
+          "mean_best_match_jaccard": 0.017586
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.0182,
+          "mean_best_match_jaccard": 0.017603
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.018182,
+          "mean_best_match_jaccard": 0.017586
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.144563,
+          "mean_best_match_jaccard": 0.089843
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.168979,
+          "mean_best_match_jaccard": 0.097464
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.127798,
+          "mean_best_match_jaccard": 0.072073
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.166807,
+          "mean_best_match_jaccard": 0.078258
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.0182,
+      "ledger_body_global_max_token_13gram_jaccard": 0.168979,
+      "bank_sorted_hashes_sha256": "463d5612d8959045942fe86a6b66d6e46b73cb81c7c38042406616d26bede960",
+      "per_checkpoint_audit_sha256": "94cc7fc3e176a2468e17557b1bcd7013830bfed8d8ea1aed33f0ad2324a733fa"
+    },
+    "gemma2_2b_swa": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.064985,
+      "global_max_token_13gram_jaccard": 0.1996,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.064985,
+          "mean_best_match_jaccard": 0.062236
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.06331,
+          "mean_best_match_jaccard": 0.062101
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.063022,
+          "mean_best_match_jaccard": 0.06214
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.062787,
+          "mean_best_match_jaccard": 0.062068
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.180851,
+          "mean_best_match_jaccard": 0.122194
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.1996,
+          "mean_best_match_jaccard": 0.129529
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.159426,
+          "mean_best_match_jaccard": 0.104486
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.197595,
+          "mean_best_match_jaccard": 0.110511
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.0182,
+          "mean_best_match_jaccard": 0.017603
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.018182,
+          "mean_best_match_jaccard": 0.017586
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.0182,
+          "mean_best_match_jaccard": 0.017603
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.018182,
+          "mean_best_match_jaccard": 0.017586
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.144563,
+          "mean_best_match_jaccard": 0.089843
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.168979,
+          "mean_best_match_jaccard": 0.097464
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.127798,
+          "mean_best_match_jaccard": 0.072073
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.166807,
+          "mean_best_match_jaccard": 0.078258
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.0182,
+      "ledger_body_global_max_token_13gram_jaccard": 0.168979,
+      "bank_sorted_hashes_sha256": "463d5612d8959045942fe86a6b66d6e46b73cb81c7c38042406616d26bede960",
+      "per_checkpoint_audit_sha256": "31461ec1dcb6bbb831f144d4e20f0e88873930d84c8ed35ed0f9b826820d9435"
+    },
+    "granite33_2b": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.085526,
+      "global_max_token_13gram_jaccard": 0.309795,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.085526,
+          "mean_best_match_jaccard": 0.075599
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.085414,
+          "mean_best_match_jaccard": 0.075561
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.08519,
+          "mean_best_match_jaccard": 0.07556
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.08519,
+          "mean_best_match_jaccard": 0.07562
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.264744,
+          "mean_best_match_jaccard": 0.166487
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.309795,
+          "mean_best_match_jaccard": 0.180797
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.263088,
+          "mean_best_match_jaccard": 0.156243
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.297443,
+          "mean_best_match_jaccard": 0.153474
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.048883,
+          "mean_best_match_jaccard": 0.034639
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.04918,
+          "mean_best_match_jaccard": 0.034613
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.048679,
+          "mean_best_match_jaccard": 0.034546
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.048679,
+          "mean_best_match_jaccard": 0.034529
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.234779,
+          "mean_best_match_jaccard": 0.134209
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.281099,
+          "mean_best_match_jaccard": 0.148715
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.230519,
+          "mean_best_match_jaccard": 0.123714
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.268501,
+          "mean_best_match_jaccard": 0.121025
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.04918,
+      "ledger_body_global_max_token_13gram_jaccard": 0.281099,
+      "bank_sorted_hashes_sha256": "273e011b3cb193d84e875911de78d8306129119e25491df88c81f2d26013a7ac",
+      "per_checkpoint_audit_sha256": "a38c487503f7b478b54e7481845419908c6334669f4afcac16d94cecebb0773a"
+    },
+    "kanana15_2b": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.05913,
+      "global_max_token_13gram_jaccard": 0.219611,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.056424,
+          "mean_best_match_jaccard": 0.053449
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.056473,
+          "mean_best_match_jaccard": 0.05345
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.05913,
+          "mean_best_match_jaccard": 0.053485
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.056571,
+          "mean_best_match_jaccard": 0.053433
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.185855,
+          "mean_best_match_jaccard": 0.118924
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.219611,
+          "mean_best_match_jaccard": 0.129014
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.180676,
+          "mean_best_match_jaccard": 0.106122
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.214919,
+          "mean_best_match_jaccard": 0.112792
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.020985,
+          "mean_best_match_jaccard": 0.015685
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.021005,
+          "mean_best_match_jaccard": 0.015668
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.023766,
+          "mean_best_match_jaccard": 0.015784
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.021043,
+          "mean_best_match_jaccard": 0.0157
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.155464,
+          "mean_best_match_jaccard": 0.086704
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.189949,
+          "mean_best_match_jaccard": 0.097191
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.150041,
+          "mean_best_match_jaccard": 0.073698
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.185169,
+          "mean_best_match_jaccard": 0.080602
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.023766,
+      "ledger_body_global_max_token_13gram_jaccard": 0.189949,
+      "bank_sorted_hashes_sha256": "d737db224de76bf2c79b8fb59b0e9fc3d233cf7b1cf4ae27f9be5d60baaac7a8",
+      "per_checkpoint_audit_sha256": "024c353642abc80c5d8221aa8f744b1882c9c4a01d365fa122142cbb53aa9eee"
+    },
+    "llama2_7b": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.074745,
+      "global_max_token_13gram_jaccard": 0.268983,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.073613,
+          "mean_best_match_jaccard": 0.070459
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.073529,
+          "mean_best_match_jaccard": 0.070322
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.073446,
+          "mean_best_match_jaccard": 0.070456
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.074745,
+          "mean_best_match_jaccard": 0.070391
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.231439,
+          "mean_best_match_jaccard": 0.155418
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.268983,
+          "mean_best_match_jaccard": 0.164776
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.228845,
+          "mean_best_match_jaccard": 0.141333
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.253497,
+          "mean_best_match_jaccard": 0.14271
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.041716,
+          "mean_best_match_jaccard": 0.032603
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.041667,
+          "mean_best_match_jaccard": 0.032579
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.041617,
+          "mean_best_match_jaccard": 0.032564
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.042908,
+          "mean_best_match_jaccard": 0.032594
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.200262,
+          "mean_best_match_jaccard": 0.122577
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.238786,
+          "mean_best_match_jaccard": 0.132203
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.197363,
+          "mean_best_match_jaccard": 0.108273
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.222819,
+          "mean_best_match_jaccard": 0.109456
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.042908,
+      "ledger_body_global_max_token_13gram_jaccard": 0.238786,
+      "bank_sorted_hashes_sha256": "a046b8e97a00c4885c27ebcd98d3a411cacd79bf2fbb4f76dd15874db6d4383d",
+      "per_checkpoint_audit_sha256": "3213b77418444c4edf1077c2f7881f0b1f7da91f9c6dbdf8989cd0440cd64ced"
+    },
+    "mistral_7b": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.078313,
+      "global_max_token_13gram_jaccard": 0.286151,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.078219,
+          "mean_best_match_jaccard": 0.072157
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.078313,
+          "mean_best_match_jaccard": 0.072303
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.078313,
+          "mean_best_match_jaccard": 0.072357
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.078219,
+          "mean_best_match_jaccard": 0.072148
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.24642,
+          "mean_best_match_jaccard": 0.158169
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.286151,
+          "mean_best_match_jaccard": 0.171875
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.244211,
+          "mean_best_match_jaccard": 0.147739
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.274298,
+          "mean_best_match_jaccard": 0.146781
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.045685,
+          "mean_best_match_jaccard": 0.034399
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.045743,
+          "mean_best_match_jaccard": 0.034401
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.045743,
+          "mean_best_match_jaccard": 0.034447
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.045685,
+          "mean_best_match_jaccard": 0.034372
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.211598,
+          "mean_best_match_jaccard": 0.125406
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.256114,
+          "mean_best_match_jaccard": 0.139607
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.213588,
+          "mean_best_match_jaccard": 0.114647
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.244526,
+          "mean_best_match_jaccard": 0.113867
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.045743,
+      "ledger_body_global_max_token_13gram_jaccard": 0.256114,
+      "bank_sorted_hashes_sha256": "27e32a65a6b22e36946fcf38e317b210fa47d1e48b101b5a984aac3b4ee2d84a",
+      "per_checkpoint_audit_sha256": "ffa82a652c2b4055808e748b6c6c4878c74294b2b65725359a3901eb9456b5d9"
+    },
+    "nemotron4_4b": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.064665,
+      "global_max_token_13gram_jaccard": 0.206744,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.064665,
+          "mean_best_match_jaccard": 0.062501
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.06365,
+          "mean_best_match_jaccard": 0.06245
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.06365,
+          "mean_best_match_jaccard": 0.062431
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.06365,
+          "mean_best_match_jaccard": 0.062409
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.183465,
+          "mean_best_match_jaccard": 0.128255
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.206744,
+          "mean_best_match_jaccard": 0.135302
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.168097,
+          "mean_best_match_jaccard": 0.110001
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.202085,
+          "mean_best_match_jaccard": 0.116221
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.024121,
+          "mean_best_match_jaccard": 0.020641
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.024145,
+          "mean_best_match_jaccard": 0.020662
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.024121,
+          "mean_best_match_jaccard": 0.020641
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.024121,
+          "mean_best_match_jaccard": 0.020634
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.148989,
+          "mean_best_match_jaccard": 0.095464
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.175127,
+          "mean_best_match_jaccard": 0.102763
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.133688,
+          "mean_best_match_jaccard": 0.076873
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.170814,
+          "mean_best_match_jaccard": 0.083338
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.024145,
+      "ledger_body_global_max_token_13gram_jaccard": 0.175127,
+      "bank_sorted_hashes_sha256": "aa4f500548b2c712681da200c01635e78e8c851a246f44b71f4423fb540ffd1c",
+      "per_checkpoint_audit_sha256": "28145d819ec4c4274dcafaf40f2a98f219440777fde88fda134cc54ea95613bc"
+    },
+    "olmo1_7b": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.075058,
+      "global_max_token_13gram_jaccard": 0.301998,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.074713,
+          "mean_best_match_jaccard": 0.060676
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.075058,
+          "mean_best_match_jaccard": 0.060922
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.074885,
+          "mean_best_match_jaccard": 0.060947
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.074713,
+          "mean_best_match_jaccard": 0.060689
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.254458,
+          "mean_best_match_jaccard": 0.145301
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.301998,
+          "mean_best_match_jaccard": 0.161596
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.267493,
+          "mean_best_match_jaccard": 0.142912
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.295097,
+          "mean_best_match_jaccard": 0.141247
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.046988,
+          "mean_best_match_jaccard": 0.030559
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.047215,
+          "mean_best_match_jaccard": 0.030676
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.047101,
+          "mean_best_match_jaccard": 0.030687
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.046988,
+          "mean_best_match_jaccard": 0.030564
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.218422,
+          "mean_best_match_jaccard": 0.113232
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.273992,
+          "mean_best_match_jaccard": 0.130202
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.238318,
+          "mean_best_match_jaccard": 0.111176
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.266983,
+          "mean_best_match_jaccard": 0.109418
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.047215,
+      "ledger_body_global_max_token_13gram_jaccard": 0.273992,
+      "bank_sorted_hashes_sha256": "74d7f616e5f0c76502f4729ccbcbf953df3fe1a15ea0700bd5ed9de057ec65cf",
+      "per_checkpoint_audit_sha256": "73936f6c19075b5c2d2dd02487cba0b2f91538ead64b9955190535ae44094063"
+    },
+    "phi4_mini": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.052881,
+      "global_max_token_13gram_jaccard": 0.197255,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.052881,
+          "mean_best_match_jaccard": 0.050973
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.052308,
+          "mean_best_match_jaccard": 0.050959
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.052174,
+          "mean_best_match_jaccard": 0.050876
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.051262,
+          "mean_best_match_jaccard": 0.05083
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.156937,
+          "mean_best_match_jaccard": 0.109395
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.197255,
+          "mean_best_match_jaccard": 0.118283
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.146982,
+          "mean_best_match_jaccard": 0.093814
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.190105,
+          "mean_best_match_jaccard": 0.103238
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.01495,
+          "mean_best_match_jaccard": 0.01224
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.0133,
+          "mean_best_match_jaccard": 0.012158
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.014143,
+          "mean_best_match_jaccard": 0.012175
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.013278,
+          "mean_best_match_jaccard": 0.01216
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.124901,
+          "mean_best_match_jaccard": 0.076411
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.166117,
+          "mean_best_match_jaccard": 0.085592
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.114825,
+          "mean_best_match_jaccard": 0.060615
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.158821,
+          "mean_best_match_jaccard": 0.070173
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.01495,
+      "ledger_body_global_max_token_13gram_jaccard": 0.166117,
+      "bank_sorted_hashes_sha256": "3f4fe058f429278e717110dffebba8a846f649f078f85c2054759c47dd927fd1",
+      "per_checkpoint_audit_sha256": "d15241410841091e630942c0539f7342f79179dd7e5af775cf56604552729167"
+    },
+    "pleias_3b": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.061033,
+      "global_max_token_13gram_jaccard": 0.258672,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.060861,
+          "mean_best_match_jaccard": 0.052917
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.060976,
+          "mean_best_match_jaccard": 0.052999
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.061033,
+          "mean_best_match_jaccard": 0.053052
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.060918,
+          "mean_best_match_jaccard": 0.052957
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.211586,
+          "mean_best_match_jaccard": 0.12806
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.258672,
+          "mean_best_match_jaccard": 0.140169
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.214582,
+          "mean_best_match_jaccard": 0.120777
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.251064,
+          "mean_best_match_jaccard": 0.123617
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.035122,
+          "mean_best_match_jaccard": 0.024693
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.035191,
+          "mean_best_match_jaccard": 0.024735
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.035225,
+          "mean_best_match_jaccard": 0.024761
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.035156,
+          "mean_best_match_jaccard": 0.024706
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.181425,
+          "mean_best_match_jaccard": 0.095952
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.229693,
+          "mean_best_match_jaccard": 0.108357
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.184233,
+          "mean_best_match_jaccard": 0.088613
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.221874,
+          "mean_best_match_jaccard": 0.091457
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.035225,
+      "ledger_body_global_max_token_13gram_jaccard": 0.229693,
+      "bank_sorted_hashes_sha256": "4be28f09d24e84ce9118e40e49f3c3ad5a5a5d19b325c3dffe1ca3cfbd49402e",
+      "per_checkpoint_audit_sha256": "6c42cc04d9e3948419ccd6346866233617beeebb7e1873314ddc18e1d652cd7e"
+    },
+    "pythia_2p8b": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.075058,
+      "global_max_token_13gram_jaccard": 0.301998,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.074713,
+          "mean_best_match_jaccard": 0.060676
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.075058,
+          "mean_best_match_jaccard": 0.060922
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.074885,
+          "mean_best_match_jaccard": 0.060947
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.074713,
+          "mean_best_match_jaccard": 0.060689
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.254458,
+          "mean_best_match_jaccard": 0.145301
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.301998,
+          "mean_best_match_jaccard": 0.161596
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.267493,
+          "mean_best_match_jaccard": 0.142912
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.295097,
+          "mean_best_match_jaccard": 0.141247
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.046988,
+          "mean_best_match_jaccard": 0.030559
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.047215,
+          "mean_best_match_jaccard": 0.030676
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.047101,
+          "mean_best_match_jaccard": 0.030687
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.046988,
+          "mean_best_match_jaccard": 0.030564
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.218422,
+          "mean_best_match_jaccard": 0.113232
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.273992,
+          "mean_best_match_jaccard": 0.130202
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.238318,
+          "mean_best_match_jaccard": 0.111176
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.266983,
+          "mean_best_match_jaccard": 0.109418
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.047215,
+      "ledger_body_global_max_token_13gram_jaccard": 0.273992,
+      "bank_sorted_hashes_sha256": "74d7f616e5f0c76502f4729ccbcbf953df3fe1a15ea0700bd5ed9de057ec65cf",
+      "per_checkpoint_audit_sha256": "0631611ff4cd3b90ed8e52a782697d62f944af8942808a9d0556717a3fc06097"
+    },
+    "qwen25_3b": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.070664,
+      "global_max_token_13gram_jaccard": 0.250105,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.069519,
+          "mean_best_match_jaccard": 0.066072
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.069519,
+          "mean_best_match_jaccard": 0.065904
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.070664,
+          "mean_best_match_jaccard": 0.065952
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.069593,
+          "mean_best_match_jaccard": 0.06587
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.217551,
+          "mean_best_match_jaccard": 0.134912
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.250105,
+          "mean_best_match_jaccard": 0.146449
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.201217,
+          "mean_best_match_jaccard": 0.121685
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.238234,
+          "mean_best_match_jaccard": 0.122654
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.028377,
+          "mean_best_match_jaccard": 0.020772
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.028377,
+          "mean_best_match_jaccard": 0.020673
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.029545,
+          "mean_best_match_jaccard": 0.020721
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.028409,
+          "mean_best_match_jaccard": 0.020673
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.186535,
+          "mean_best_match_jaccard": 0.102784
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.220843,
+          "mean_best_match_jaccard": 0.114651
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.170576,
+          "mean_best_match_jaccard": 0.08919
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.20868,
+          "mean_best_match_jaccard": 0.0904
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.029545,
+      "ledger_body_global_max_token_13gram_jaccard": 0.220843,
+      "bank_sorted_hashes_sha256": "cde21cfc050eb0524e93ff601c353c0184ca1c50e7b86348d9187f950c15b590",
+      "per_checkpoint_audit_sha256": "4af34777bad58950d9dccfb0d312d6e58f89a6402465abd0b5d648e3fc5963ed"
+    },
+    "salamandra_2b": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.067407,
+      "global_max_token_13gram_jaccard": 0.191808,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.066667,
+          "mean_best_match_jaccard": 0.062395
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.067407,
+          "mean_best_match_jaccard": 0.062432
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.065495,
+          "mean_best_match_jaccard": 0.062277
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.066614,
+          "mean_best_match_jaccard": 0.062287
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.172935,
+          "mean_best_match_jaccard": 0.127747
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.191808,
+          "mean_best_match_jaccard": 0.133589
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.154347,
+          "mean_best_match_jaccard": 0.108143
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.187475,
+          "mean_best_match_jaccard": 0.115187
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.022094,
+          "mean_best_match_jaccard": 0.020813
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.022823,
+          "mean_best_match_jaccard": 0.020903
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.021195,
+          "mean_best_match_jaccard": 0.020765
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.021195,
+          "mean_best_match_jaccard": 0.020747
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.141287,
+          "mean_best_match_jaccard": 0.094873
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.160596,
+          "mean_best_match_jaccard": 0.100991
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.121736,
+          "mean_best_match_jaccard": 0.075056
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.156043,
+          "mean_best_match_jaccard": 0.082218
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.022823,
+      "ledger_body_global_max_token_13gram_jaccard": 0.160596,
+      "bank_sorted_hashes_sha256": "30ea15b4897002e73765be95e6747ac808b5a4198413897d868a0a423bf12c93",
+      "per_checkpoint_audit_sha256": "e9a1657109bed975c49aa2aed9983dc7cbaaea3e6747b1d93a7ff37799671b83"
+    },
+    "sarashina22_3b": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.08209,
+      "global_max_token_13gram_jaccard": 0.296263,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.080745,
+          "mean_best_match_jaccard": 0.072839
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.08209,
+          "mean_best_match_jaccard": 0.073033
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.080745,
+          "mean_best_match_jaccard": 0.072892
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.080745,
+          "mean_best_match_jaccard": 0.072815
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.252272,
+          "mean_best_match_jaccard": 0.157491
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.296263,
+          "mean_best_match_jaccard": 0.171754
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.253654,
+          "mean_best_match_jaccard": 0.148631
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.286093,
+          "mean_best_match_jaccard": 0.146165
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.045992,
+          "mean_best_match_jaccard": 0.03349
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.047368,
+          "mean_best_match_jaccard": 0.033599
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.045992,
+          "mean_best_match_jaccard": 0.03349
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.045992,
+          "mean_best_match_jaccard": 0.033482
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.222628,
+          "mean_best_match_jaccard": 0.125576
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.268201,
+          "mean_best_match_jaccard": 0.140086
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.224286,
+          "mean_best_match_jaccard": 0.11636
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.257569,
+          "mean_best_match_jaccard": 0.114054
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.047368,
+      "ledger_body_global_max_token_13gram_jaccard": 0.268201,
+      "bank_sorted_hashes_sha256": "6a316d995ac202d0b2e8d54b9647e691b298658418d4c7d1f3ff0086977b903e",
+      "per_checkpoint_audit_sha256": "266d6ab7eb64753309fdce6c244467f34b0f6b0d4866860846805f742616d40f"
+    },
+    "smollm3_3b": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.05913,
+      "global_max_token_13gram_jaccard": 0.219611,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.056424,
+          "mean_best_match_jaccard": 0.053449
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.056473,
+          "mean_best_match_jaccard": 0.05345
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.05913,
+          "mean_best_match_jaccard": 0.053485
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.056571,
+          "mean_best_match_jaccard": 0.053433
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.185855,
+          "mean_best_match_jaccard": 0.118924
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.219611,
+          "mean_best_match_jaccard": 0.129014
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.180676,
+          "mean_best_match_jaccard": 0.106122
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.214919,
+          "mean_best_match_jaccard": 0.112792
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.020985,
+          "mean_best_match_jaccard": 0.015685
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.021005,
+          "mean_best_match_jaccard": 0.015668
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.023766,
+          "mean_best_match_jaccard": 0.015784
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.021043,
+          "mean_best_match_jaccard": 0.0157
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.155464,
+          "mean_best_match_jaccard": 0.086704
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.189949,
+          "mean_best_match_jaccard": 0.097191
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.150041,
+          "mean_best_match_jaccard": 0.073698
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.185169,
+          "mean_best_match_jaccard": 0.080602
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.023766,
+      "ledger_body_global_max_token_13gram_jaccard": 0.189949,
+      "bank_sorted_hashes_sha256": "d737db224de76bf2c79b8fb59b0e9fc3d233cf7b1cf4ae27f9be5d60baaac7a8",
+      "per_checkpoint_audit_sha256": "eed9c251fb32bd3ac8a813ed397d0c27eb902a028929eba407913643f585f1c8"
+    },
+    "stablelm3_3b": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.075058,
+      "global_max_token_13gram_jaccard": 0.301998,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.074713,
+          "mean_best_match_jaccard": 0.060676
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.075058,
+          "mean_best_match_jaccard": 0.060922
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.074885,
+          "mean_best_match_jaccard": 0.060947
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.074713,
+          "mean_best_match_jaccard": 0.060689
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.254458,
+          "mean_best_match_jaccard": 0.145301
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.301998,
+          "mean_best_match_jaccard": 0.161596
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.267493,
+          "mean_best_match_jaccard": 0.142912
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.295097,
+          "mean_best_match_jaccard": 0.141247
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.046988,
+          "mean_best_match_jaccard": 0.030559
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.047215,
+          "mean_best_match_jaccard": 0.030676
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.047101,
+          "mean_best_match_jaccard": 0.030687
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.046988,
+          "mean_best_match_jaccard": 0.030564
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.218422,
+          "mean_best_match_jaccard": 0.113232
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.273992,
+          "mean_best_match_jaccard": 0.130202
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.238318,
+          "mean_best_match_jaccard": 0.111176
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.266983,
+          "mean_best_match_jaccard": 0.109418
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.047215,
+      "ledger_body_global_max_token_13gram_jaccard": 0.273992,
+      "bank_sorted_hashes_sha256": "74d7f616e5f0c76502f4729ccbcbf953df3fe1a15ea0700bd5ed9de057ec65cf",
+      "per_checkpoint_audit_sha256": "4ca39b6ab4a31e1319a03f3f4fddce524e9b951e38d1357a898d9a038f47df12"
+    },
+    "starcoder2_3b_swa": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.085752,
+      "global_max_token_13gram_jaccard": 0.31099,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.085752,
+          "mean_best_match_jaccard": 0.075739
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.085639,
+          "mean_best_match_jaccard": 0.0757
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.085302,
+          "mean_best_match_jaccard": 0.075643
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.085302,
+          "mean_best_match_jaccard": 0.075704
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.264459,
+          "mean_best_match_jaccard": 0.166414
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.31099,
+          "mean_best_match_jaccard": 0.181382
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.26406,
+          "mean_best_match_jaccard": 0.15695
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.299057,
+          "mean_best_match_jaccard": 0.153658
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.04902,
+          "mean_best_match_jaccard": 0.034723
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.049315,
+          "mean_best_match_jaccard": 0.034698
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.048747,
+          "mean_best_match_jaccard": 0.034597
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.048747,
+          "mean_best_match_jaccard": 0.034579
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.234142,
+          "mean_best_match_jaccard": 0.134228
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.282336,
+          "mean_best_match_jaccard": 0.149393
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.233302,
+          "mean_best_match_jaccard": 0.124605
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.27018,
+          "mean_best_match_jaccard": 0.121254
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.049315,
+      "ledger_body_global_max_token_13gram_jaccard": 0.282336,
+      "bank_sorted_hashes_sha256": "48f998cb9d09fb807129ccfd44665003c6362486f5d4ba34c5bea01df3ba792a",
+      "per_checkpoint_audit_sha256": "03f9b59eafa4e5462b7ad70a360295d13bf3c388e01be7a35eb2dc74ff64a3fc"
+    },
+    "yi15_6b": {
+      "seed_used": 20270426,
+      "n_new_prompts": 96,
+      "n_unique_new_hashes": 96,
+      "within_bank_duplicates": 0,
+      "within_bank_all_unique": true,
+      "historical_intersections": {
+        "p22_20261231": 0,
+        "p23_20270123": 0,
+        "p24_20270224": 0,
+        "p25_20270325": 0
+      },
+      "total_collisions": 0,
+      "zero_collisions_verified": true,
+      "shingle_k": 13,
+      "global_max_13gram_jaccard": 0.082592,
+      "global_max_token_13gram_jaccard": 0.307762,
+      "full_prompt_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.082592,
+          "mean_best_match_jaccard": 0.07286
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.082487,
+          "mean_best_match_jaccard": 0.072808
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.082278,
+          "mean_best_match_jaccard": 0.072705
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.082487,
+          "mean_best_match_jaccard": 0.072833
+        }
+      },
+      "full_prompt_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.259661,
+          "mean_best_match_jaccard": 0.160874
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.307762,
+          "mean_best_match_jaccard": 0.176865
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.266319,
+          "mean_best_match_jaccard": 0.151608
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.294301,
+          "mean_best_match_jaccard": 0.150369
+        }
+      },
+      "ledger_body_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.050938,
+          "mean_best_match_jaccard": 0.035632
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.05087,
+          "mean_best_match_jaccard": 0.035599
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.050734,
+          "mean_best_match_jaccard": 0.035531
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.05087,
+          "mean_best_match_jaccard": 0.035607
+        }
+      },
+      "ledger_body_token_13gram_jaccard_by_hist": {
+        "p22_20261231": {
+          "shingle_k": 13,
+          "max_jaccard": 0.229959,
+          "mean_best_match_jaccard": 0.128615
+        },
+        "p23_20270123": {
+          "shingle_k": 13,
+          "max_jaccard": 0.27958,
+          "mean_best_match_jaccard": 0.145098
+        },
+        "p24_20270224": {
+          "shingle_k": 13,
+          "max_jaccard": 0.23578,
+          "mean_best_match_jaccard": 0.119053
+        },
+        "p25_20270325": {
+          "shingle_k": 13,
+          "max_jaccard": 0.265757,
+          "mean_best_match_jaccard": 0.117946
+        }
+      },
+      "ledger_body_global_max_13gram_jaccard": 0.050938,
+      "ledger_body_global_max_token_13gram_jaccard": 0.27958,
+      "bank_sorted_hashes_sha256": "3abb458fea04eaa72d1e82560039cbeeda34a94602aa7a0243f991f160ced5ec",
+      "per_checkpoint_audit_sha256": "3b12d04c9d3e399c8848a8f7985de46eb5f067e75e13e80697fc4cf0ec5a548d"
+    }
+  }
+}

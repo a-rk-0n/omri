@@ -1,0 +1,36 @@
+{
+  "protocol_id": "OMRI_PAPER26_LONGCTX_SPLITK_LAM75_CROSSOVER_V132",
+  "title": "Pre-Registration Protocol — OMRI Preprint #26 (OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER, v1.3.2): 2D Long-Context Split-K Crossover, Prospective Consensus lam=0.75 32-Step Rollout & PyramidKV 2x2 DiD Replication",
+  "doi": "10.5281/zenodo.25675222",
+  "conceptdoi": "10.5281/zenodo.25675221",
+  "deposition_id": 25675222,
+  "record_url": "https://doi.org/10.5281/zenodo.25675222",
+  "zenodo_created_raw": "2026-12-27T03:49:14.862046+00:00",
+  "zenodo_modified_raw": "2026-12-27T03:49:15.111835+00:00",
+  "published_utc": "2026-12-27T03:49:15Z",
+  "prespec_sha256": "d8d383e641494abb3aa0f0c696f96c4ed53b040bfd83ed88b6591b5ef6ee4068",
+  "design_consilium_sha256": "aefa136dcdde63044e488ef3eb5f7c2dc354a4a2338aeea8b16c371ca82c3681",
+  "files": [
+    {
+      "name": "omri_paper26_prespec.json",
+      "size": 24562,
+      "md5": "7aa1f0098cfb844e582c4a47b2f4cbb0",
+      "sha256": "d8d383e641494abb3aa0f0c696f96c4ed53b040bfd83ed88b6591b5ef6ee4068"
+    },
+    {
+      "name": "omri_paper26_design_consilium.json",
+      "size": 47820,
+      "md5": "2d7cdf43fff35eb64e10f31868bc0ce3",
+      "sha256": "aefa136dcdde63044e488ef3eb5f7c2dc354a4a2338aeea8b16c371ca82c3681"
+    },
+    {
+      "name": "omri_paper26_prereg_sha256_manifest.json",
+      "size": 708,
+      "md5": "54333ccc9d1bc83cf2670340f942fe41",
+      "sha256": "bdf35f99453bc28a2a4e391c13c5451ff6cca81b0e9d246f3dc5624bc67cc780"
+    }
+  ],
+  "public_http": 200,
+  "status": "published_pre_gpu",
+  "gpu_shards_launched_before_prereg": 0
+}
