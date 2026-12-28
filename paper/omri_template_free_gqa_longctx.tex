@@ -1,0 +1,17 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs,amsmath,amssymb,geometry}
+\geometry{margin=18mm}
+\title{OMRI Preprint \#28 (OMRI-TEMPLATE-FREE-GQA-LONGCTX): Externally Pre-Registered Template-Free Multi-Genre 4K Long-Context and Scale-Restricted GQA vs MHA Evaluation of 2x2 PyramidKV DiD Using Frozen OMRI v1.3.2}
+\author{Mike Mantush (ORCID 0009-0004-8539-6661), Arkon Research}
+\date{2026-12-28 (Self-Deposited Preprint, Non-Peer-Reviewed)}
+\begin{document}\maketitle\begin{abstract}
+Externally pre-registered on CERN Zenodo (DOI 10.5281/zenodo.25709684, 2026-12-28T07:48:49Z, 0 GPU shards before publication). Frozen unmodified OMRI v1.3.2 (10.5281/zenodo.25680366) evaluated 21/22 scale-restricted [1.0B-4.5B] (2.38-8.06 GiB FP16) pure-Transformer RoPE models (10 MHA + 12 GQA; 21/21 bank4k\_sha256 clusters, 1 Alibaba qwen15\_4b T4 runtime attrition) on Colab Tesla T4 (0 offload, 1 pip\_freeze\_sha256) using template-free multi-genre zero-shot prompts (PROSE WikiText-2 test 5f1bea06..., CODE 8-lang, JSONLOG; 13-gram Jaccard vs \#22-\#27 ledger = 0.0000, within-bank mean = 0.00125). Only 1/21 models (phi4\_mini, 4K DiD = -0.5455 nats) cleared the strict zero-shot unformatted 15/24 \& 4/8 exact-first-token G1\_tf4k gate; honoring locked evaluability floors fail-closed without post-hoc modification, primary confirmatory Holm(2) H1 (G=1 < 14) and H2 (0x0 < 6x6) are formally UNTESTABLE (0/2 confirmatory rejections). In the pre-specified exploratory un-gated full cohort (E6a bank4k\_sha256 G=21), Long-4K (T=3968, K=1004 [25.30\%]) 2x2 DiD mean=+0.235541 nats (17/4/0, unadjusted exact 2^G p\_2s=0.013492, 11-test q\_BH=0.029682, step-down p\_Holm(11)=0.096794; pyr\_propR-pyr\_fixedR=-0.3317, 2/19/0, p=1.59e-04), Short-1.5K approx. iso-ratio K=388 [25.26\%] mean=+0.2313 (p=0.001002), paired 4K-1.5K\_388 delta=+0.0042 (p=0.954701, post-hoc TOST |delta|<0.15 p=0.031357), Short-1.5K K=502 mean=+0.3552 (46.7\%-51.5\% of \#25-\#27), and pure 1:1 GQA minus MHA (10x8) diff=+0.145677 nats (exact perm p\_2s=0.413296, exploratory inconclusive - equivalence not established).
+\end{abstract}\section{Summary Table}\begin{tabular}{lcccc}\toprule
+Analysis & Units & Estimate (nats) & Exact $p_{2\mathrm{s}}$ & Governance \\\midrule
+Primary H1 (G1\_tf4k) & $G=1$ & -0.5455 & — & Fail-closed UNTESTABLE ($<14$) \\
+Primary H2 (G1\_tf4k) & $0\times0$ & — & — & Fail-closed UNTESTABLE ($<6\times6$) \\
+Exploratory E6a 4K ($K=1004$) & $G=21$ & +0.235541 & 0.013492 & Pre-specified E6 ($q_{\mathrm{BH}}=0.029682$) \\
+Exploratory E1b 1.5K ($K=388$) & $G=21$ & +0.231318 & 0.001002 & Add. expl. all-OK ($p_{\mathrm{H11}}=0.010023$) \\
+Exploratory E5 Pure GQA$-$MHA & $10\times8$ & +0.145677 & 0.413296 & Inconclusive (equiv. not established) \\
+\bottomrule\end{tabular}\end{document}

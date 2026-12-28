@@ -1,0 +1,43 @@
+{
+  "protocol_id": "OMRI_PAPER28_TEMPLATE_FREE_GQA_LONGCTX_V132_FROZEN",
+  "title": "Pre-Registration Protocol — OMRI Preprint #28 (OMRI-TEMPLATE-FREE-GQA-LONGCTX, frozen OMRI v1.3.2): Template-Free Multi-Genre 4K Long-Context & Scale-Matched GQA vs MHA Evaluation of 2x2 PyramidKV DiD",
+  "doi": "10.5281/zenodo.25709684",
+  "conceptdoi": "10.5281/zenodo.25709683",
+  "deposition_id": 25709684,
+  "record_url": "https://doi.org/10.5281/zenodo.25709684",
+  "zenodo_created_raw": "2026-12-28T07:48:47.384215+00:00",
+  "zenodo_modified_raw": "2026-12-28T07:48:48.794315+00:00",
+  "published_utc": "2026-12-28T07:48:49Z",
+  "prespec_sha256": "068754203a3bf54bc4ef5fddedc95ca6067920d3a4a65afa6b74fb938c49b4eb",
+  "design_consilium_sha256": "1403c312c7d3496e19f98f1d8b9da31296ffe9d7715a0328262ba2eeed55d390",
+  "pregpu_cpu_compat_audit_sha256": "2bc0215bdf04dafbda08a018fe08ad9b4d6950862a556f494d841cb7756976b9",
+  "files": [
+    {
+      "name": "omri_paper28_prespec.json",
+      "size": 37460,
+      "md5": "82c28856cface320903b47e61371a0b7",
+      "sha256": "068754203a3bf54bc4ef5fddedc95ca6067920d3a4a65afa6b74fb938c49b4eb"
+    },
+    {
+      "name": "omri_paper28_design_consilium.json",
+      "size": 27841,
+      "md5": "4c8cbc62d987ec49dc6db6bb421a8ef7",
+      "sha256": "1403c312c7d3496e19f98f1d8b9da31296ffe9d7715a0328262ba2eeed55d390"
+    },
+    {
+      "name": "omri_paper28_pregpu_cpu_compat_audit.json",
+      "size": 41284,
+      "md5": "7d3897c1ce7587b731c4bf17c8bc1cf9",
+      "sha256": "2bc0215bdf04dafbda08a018fe08ad9b4d6950862a556f494d841cb7756976b9"
+    },
+    {
+      "name": "omri_paper28_prereg_sha256_manifest.json",
+      "size": 805,
+      "md5": "abe56964d6431291562149e90a146882",
+      "sha256": "f2997db6745d585d51e3da026e52533e86250bf638faaff3c196c70d39ffca4f"
+    }
+  ],
+  "public_http": 200,
+  "status": "published_pre_gpu",
+  "gpu_shards_launched_before_prereg": 0
+}
