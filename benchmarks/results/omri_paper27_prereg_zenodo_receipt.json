@@ -1,0 +1,36 @@
+{
+  "protocol_id": "OMRI_PAPER27_PYR2X2_FRESH_REPLICATION_V132_FROZEN_V2",
+  "title": "Pre-Registration Protocol — OMRI Preprint #27 (OMRI-PYR2X2-FRESH-REPLICATION, frozen OMRI v1.3.2): Direct Fresh-Cohort Replication of 2x2 PyramidKV (Direction x Split) DiD",
+  "doi": "10.5281/zenodo.25701037",
+  "conceptdoi": "10.5281/zenodo.25700950",
+  "deposition_id": 25701037,
+  "record_url": "https://doi.org/10.5281/zenodo.25701037",
+  "zenodo_created_raw": "2026-12-28T00:06:13.111334+00:00",
+  "zenodo_modified_raw": "2026-12-28T00:06:13.433719+00:00",
+  "published_utc": "2026-12-28T00:06:13Z",
+  "prespec_sha256": "1817a6aefc03c59489395a88338d8bdd3500e1c2c4d625075aac0d5ae71c3c55",
+  "design_consilium_sha256": "a443aab771502ff81b2e34ce550fe2b0f50bc57ac2dfc357ba7de411e28e8b70",
+  "files": [
+    {
+      "name": "omri_paper27_prespec_v2.json",
+      "size": 30696,
+      "md5": "05fcd0dc26a9138a7c641f173888673a",
+      "sha256": "1817a6aefc03c59489395a88338d8bdd3500e1c2c4d625075aac0d5ae71c3c55"
+    },
+    {
+      "name": "omri_paper27_design_consilium.json",
+      "size": 28238,
+      "md5": "90985c8dd6d8c5f184f335963f78596b",
+      "sha256": "a443aab771502ff81b2e34ce550fe2b0f50bc57ac2dfc357ba7de411e28e8b70"
+    },
+    {
+      "name": "omri_paper27_prereg_sha256_manifest.json",
+      "size": 601,
+      "md5": "87c45ce13b79ef6bbda68e2f08e55bce",
+      "sha256": "046a4e529bc9da89c1931270c1448b77ab62a7462303fdd73f0adcc64e67ea8c"
+    }
+  ],
+  "public_http": 200,
+  "status": "published_pre_gpu",
+  "gpu_shards_launched_before_prereg": 0
+}

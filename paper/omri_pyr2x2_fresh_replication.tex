@@ -1,0 +1,15 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs,amsmath,amssymb,geometry}
+\geometry{margin=18mm}
+\title{OMRI Preprint \#27 (OMRI-PYR2X2-FRESH-REPLICATION): Externally Pre-Registered model\_id-Fresh Replication of the 2x2 PyramidKV (Direction x Split) DiD Using Frozen OMRI v1.3.2}
+\author{Mike Mantush (ORCID 0009-0004-8539-6661), Arkon Research}
+\date{2026-12-28 (Self-Deposited Preprint, Non-Peer-Reviewed)}
+\begin{document}\maketitle\begin{abstract}
+Externally pre-registered on CERN Zenodo (v2 DOI 10.5281/zenodo.25701037, 2026-12-28T00:06:13Z, 0 GPU shards before publication; v1 10.5281/zenodo.25700951 amended pre-GPU for driver typo outside omri/). Frozen unmodified OMRI v1.3.2 (10.5281/zenodo.25680366) attempted 26 model\_id-fresh pinned checkpoints (0/22 overlap with \#25/\#26; 25 OK, 1 unplanned runtime attrition phi\_2) on EN x RU (seed 20270527, Colab Tesla T4, 0 offload, 1 pip\_freeze\_sha256). Literal prespec\_v2 tokenizer\_sha256 (G=16): mean=+0.700897 nats, 13/3/0, p=0.002716 (exact sign test p=0.021271). More aggressively clustered rendered-bank collapse (G=14, \#26 parity): mean=+0.693754 nats, median=+0.869021, 11/3/0, continuous sign-flip p=0.004883 (exact sign test p=0.057373; REPLICATED under pre-registered test (NOT demonstrated lineage-independent; both literal prespec\_v2 tokenizer\_sha256 G=16 [p=0.002716] and rendered-bank G=14 [p=0.004883] reject H0)). Strict no-\#25/\#26 tok/base overlap (G=7, still incl. 4 sister-gen relatives): mean=+0.3450, p=0.171875 (not independently significant); sister-free G=3: mean=+0.5819, p=0.500000. Small-telescopes d33=0.3368 normal approx (noncentral-t ~0.3723; point estimates exceed, BCa lower bound does not).
+\end{abstract}\section{Primary Result}\begin{tabular}{lccccc}\toprule
+Analysis & $G$ & Mean (nats) & Median & pos/neg/tie & $p$ \\\midrule
+Primary Bank Cluster & 14 & +0.693754 & +0.869021 & 11/3/0 & 0.004883 \\
+Uncollapsed Fresh (tok\_sha) & 16 & +0.700897 & +0.584004 & 13/3/0 & 0.002716 \\
+Strict No-Overlap & 7 & +0.3450 & +0.2628 & 5/2/0 & 0.171875 \\
+\bottomrule\end{tabular}\end{document}
