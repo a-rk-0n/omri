@@ -1,0 +1,15 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs,amsmath,amssymb,geometry}
+\geometry{margin=18mm}
+\title{OMRI Preprint \#29 (OMRI-TF4K-LLR-ROLLOUT): Pilot-Calibrated 16-Way LLR-Gated Template-Free 4K Static and 16-Step Rollout 2x2 PyramidKV Confirmation Using Frozen OMRI v1.3.2}
+\author{Mike Mantush (ORCID 0009-0004-8539-6661), Arkon Research}
+\date{2026-12-28 (Self-Deposited Preprint, Non-Peer-Reviewed)}
+\begin{document}\maketitle\begin{abstract}
+Same-cohort, fresh-prompt-seed follow-up to Preprint \#28 (10.5281/zenodo.25714462; NOT a fresh-model-lineage replication), externally pre-registered on CERN Zenodo (DOI 10.5281/zenodo.25718175, 2026-12-28T13:34:58Z, +445s before first locked-cohort shard launch; excluding disclosed unregistered pilot 5/6 attempted completed, 5/5 evaluable passed). Using strictly frozen unmodified OMRI v1.3.2 (10.5281/zenodo.25680366) across 22/22 locked [1.0B-4.5B] checkpoints on 22 ephemeral Colab Tesla T4 sessions (0 offload, 1 pip\_freeze\_sha256, max rollout16 step-0 KL diff = 0.00e+00), G1\_llr4k passes 20/22 models (G=19 bank4k\_sha256 clusters after collapsing shared Qwen pair) vs 1/22 legacy raw\_argmax. Full-rank-3 confirmatory Holm(3) rejects 3/3 hypotheses at alpha\_FWER=0.05 (exact 2^19 sign-flip, monotone step-down): H1 static 4K DiD mean=+0.344313 (p\_Holm3=0.001999), H2 static pyr\_propR-pyr\_fixedR mean=-0.417518 (p\_Holm3=2.29e-05), H3 rollout-16 4K DiD mean=+0.065168 (p\_Holm3=0.001999, sign p=0.063568). A-priori TOST +-0.15 nats: E3b roll16 inv\_propR-pyr\_propR p=0.009626 (EQ); E1 static p=0.154961 (NO). Observational pure GQA-MHA (10x6, C(16,10)=8008: E6a +0.3094, p=0.114261; E6b +0.0131, p=0.779845) is inconclusive (equivalence not established; no TOST run on E6).
+\end{abstract}\section{Primary Holm(3) Summary}\begin{tabular}{lcccc}\toprule
+Hypothesis & $G$ & Mean (nats) & $p_{2\mathrm{s}}$ & $p_{\mathrm{Holm}(3)}$ \\\midrule
+H1 Static 4K DiD & 19 & +0.344313 & 0.001453 & 0.001999 \\
+H2 Static pyr\_propR$-$fixedR & 19 & -0.417518 & 7.63e-06 & 2.29e-05 \\
+H3 Rollout-16 4K DiD & 19 & +0.065168 & 9.99e-04 & 0.001999 \\
+\bottomrule\end{tabular}\end{document}

@@ -1,0 +1,2546 @@
+{
+  "study": "OMRI Preprint #29 UNREGISTERED DISJOINT OUTCOME-BLIND LLR GATE PILOT",
+  "timestamp_utc": "2026-12-28T13:25:28Z",
+  "pilot_seed": 20290001,
+  "outcome_blind_zero_compressed_arms": true,
+  "zero_model_id_overlap_with_p28_22_cohort": true,
+  "prompt_bank_p29_sha256": "d8ce767f35b8276a567a9e11e8fe099a000a3de32c8cb05f7ae974f246cf8025",
+  "summary": {
+    "n_ok": 5,
+    "n_attempted": 6,
+    "raw_argmax_of_24": [
+      9,
+      12,
+      9,
+      11,
+      16
+    ],
+    "llr16_rank1_of_24": [
+      23,
+      22,
+      23,
+      23,
+      24
+    ],
+    "llr16_post_gt_050_of_24": [
+      22,
+      22,
+      22,
+      23,
+      24
+    ],
+    "top1_delim_or_ws_of_24": [
+      13,
+      7,
+      10,
+      10,
+      6
+    ],
+    "mean_delim_prob_top5_nongold_across_models": 0.2609,
+    "mean_llr_vs_mean_distractor_across_models": 10.3924,
+    "mean_posterior_16way_across_models": 0.935
+  },
+  "models": [
+    {
+      "model_id": "kakaocorp/kanana-1.5-2.1b-instruct-2505",
+      "family_id": "kanana15_2b",
+      "attn_group": "GQA",
+      "status": "ERROR",
+      "error": "StrictDataclassClassValidationError(\"Class validation error for validator 'validate_architecture':\\n    ValueError: The hidden size (1792) is not a multiple of the number of attention heads (24).\") | _validate\n    cls.validate(self)  # type: ignore [attr-defined]\n    ~~~~~~~~~~~~^^^^^^\n  File \"/usr/local/lib/python3.13/dist-packages/huggingface_hub/dataclasses.py\", line 253, in validate\n    raise StrictDataclassClassValidationError(validator=validator.__name__, cause=e) from e\nhuggingface_hub.errors.StrictDataclassClassValidationError: Class validation error for validator 'validate_architecture':\n    ValueError: The hidden size (1792) is not a multiple of the number of attention heads (24).\n"
+    },
+    {
+      "model_id": "allenai/OLMo-1B-0724-hf",
+      "family_id": "olmo_1b_0724",
+      "attn_group": "MHA",
+      "revision": "d7cbab742d80589e714b1a2d7f838dcd21cbe143",
+      "status": "OK",
+      "outcome_blind_zero_compressed_arms": true,
+      "param_gib_fp16": 2.384,
+      "tok_backend": "AutoTokenizer(fast)",
+      "n_single_token_ascii_words": 132,
+      "wikitext2_parquet_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+      "pilot_bank_vs_p28_eval_13gram_max": 0.053474972992437884,
+      "pilot_bank_within_pw_mean_13gram": 0.0013238640862605112,
+      "total_raw_argmax_hits_of_24": 9,
+      "total_16way_rank1_of_24": 23,
+      "total_16way_post_gt_050_of_24": 22,
+      "total_top1_delim_or_ws_of_24": 13,
+      "mean_delim_prob_top5_nongold": 0.2424,
+      "median_gold_rank_full_vocab": 2.0,
+      "mean_llr_vs_top_distractor": 5.5871,
+      "mean_llr_vs_lse_distractors": 4.6422,
+      "mean_llr_vs_mean_distractor": 8.5221,
+      "mean_posterior_16way": 0.8947,
+      "mean_4k_full_prefill_ms": 571.16,
+      "rollout16_timing": {
+        "k_cache": 1004,
+        "steps": 16,
+        "wall_ms_single_arm": 403.14
+      },
+      "peak_vram_allocated_mib": 3467.76,
+      "gpu_info": "GPU-ca7a187b-fbf2-f773-a2e1-789424dc0bce, Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "transformers_version": "5.20.2",
+      "per_genre": {
+        "PROSE": {
+          "n": 8,
+          "raw_argmax_hits": 3,
+          "hit_16way_rank1": 8,
+          "hit_16way_post_gt_050": 7,
+          "top1_is_delim_or_ws_count": 4,
+          "mean_delim_prob_top5_nongold": 0.2539,
+          "median_gold_rank_full_vocab": 2.0,
+          "mean_llr_vs_top_distractor": 5.7607,
+          "mean_llr_vs_lse_distractors": 4.843,
+          "mean_llr_vs_mean_distractor": 8.6691,
+          "mean_posterior_16way": 0.8884,
+          "sample_failures_top5": [
+            {
+              "item": 0,
+              "gold": "crown",
+              "gold_rank": 3,
+              "gold_p": 0.042452,
+              "llr_top": 5.996094,
+              "q_tail": "'ollection oakridge487 is'",
+              "top5": [
+                {
+                  "tid": 686,
+                  "text": "\" '\"",
+                  "prob": 0.164011,
+                  "logprob": -1.8078,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 253,
+                  "text": "' the'",
+                  "prob": 0.050808,
+                  "logprob": -2.9797,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 16834,
+                  "text": "' crown'",
+                  "prob": 0.042452,
+                  "logprob": -3.1594,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 29098,
+                  "text": "' oak'",
+                  "prob": 0.041468,
+                  "logprob": -3.1828,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 346,
+                  "text": "' \"'",
+                  "prob": 0.03988,
+                  "logprob": -3.2219,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                }
+              ]
+            },
+            {
+              "item": 1,
+              "gold": "clock",
+              "gold_rank": 123,
+              "gold_p": 4.2e-05,
+              "llr_top": 2.378906,
+              "q_tail": "'signed to silverline904?'",
+              "top5": [
+                {
+                  "tid": 187,
+                  "text": "'\\n'",
+                  "prob": 0.83016,
+                  "logprob": -0.1861,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 50279,
+                  "text": "'<|endoftext|>'",
+                  "prob": 0.110608,
+                  "logprob": -2.2018,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 209,
+                  "text": "' '",
+                  "prob": 0.010698,
+                  "logprob": -4.5377,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 329,
+                  "text": "' A'",
+                  "prob": 0.004322,
+                  "logprob": -5.4439,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 535,
+                  "text": "'\\n\\n'",
+                  "prob": 0.003668,
+                  "logprob": -5.608,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                }
+              ]
+            },
+            {
+              "item": 4,
+              "gold": "citrus",
+              "gold_rank": 2,
+              "gold_p": 0.194906,
+              "llr_top": 4.585938,
+              "q_tail": "'ollection oakridge516 is'",
+              "top5": [
+                {
+                  "tid": 346,
+                  "text": "' \"'",
+                  "prob": 0.222589,
+                  "logprob": -1.5024,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 47321,
+                  "text": "' citrus'",
+                  "prob": 0.194906,
+                  "logprob": -1.6352,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 253,
+                  "text": "' the'",
+                  "prob": 0.072831,
+                  "logprob": -2.6196,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 686,
+                  "text": "\" '\"",
+                  "prob": 0.021529,
+                  "logprob": -3.8384,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 2831,
+                  "text": "' cross'",
+                  "prob": 0.019911,
+                  "logprob": -3.9165,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            }
+          ]
+        },
+        "CODE": {
+          "n": 8,
+          "raw_argmax_hits": 5,
+          "hit_16way_rank1": 8,
+          "hit_16way_post_gt_050": 8,
+          "top1_is_delim_or_ws_count": 3,
+          "mean_delim_prob_top5_nongold": 0.2606,
+          "median_gold_rank_full_vocab": 1.0,
+          "mean_llr_vs_top_distractor": 6.9741,
+          "mean_llr_vs_lse_distractors": 5.9969,
+          "mean_llr_vs_mean_distractor": 9.9587,
+          "mean_posterior_16way": 0.9899,
+          "sample_failures_top5": [
+            {
+              "item": 2,
+              "gold": "ferry",
+              "gold_rank": 2,
+              "gold_p": 0.093794,
+              "llr_top": 6.117188,
+              "q_tail": "'/ TAG_KESTREL707.word is'",
+              "top5": [
+                {
+                  "tid": 346,
+                  "text": "' \"'",
+                  "prob": 0.373872,
+                  "logprob": -0.9838,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 33111,
+                  "text": "' ferry'",
+                  "prob": 0.093794,
+                  "logprob": -2.3667,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 686,
+                  "text": "\" '\"",
+                  "prob": 0.027725,
+                  "logprob": -3.5854,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 253,
+                  "text": "' the'",
+                  "prob": 0.025442,
+                  "logprob": -3.6713,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 465,
+                  "text": "' k'",
+                  "prob": 0.014384,
+                  "logprob": -4.2417,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            },
+            {
+              "item": 3,
+              "gold": "bronze",
+              "gold_rank": 4,
+              "gold_p": 0.058234,
+              "llr_top": 3.0,
+              "q_tail": "'ATCH_MAP[\"highland780\"]:'",
+              "top5": [
+                {
+                  "tid": 187,
+                  "text": "'\\n'",
+                  "prob": 0.20485,
+                  "logprob": -1.5855,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 346,
+                  "text": "' \"'",
+                  "prob": 0.169827,
+                  "logprob": -1.773,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 1029,
+                  "text": "' high'",
+                  "prob": 0.060554,
+                  "logprob": -2.8042,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 26247,
+                  "text": "' bronze'",
+                  "prob": 0.058234,
+                  "logprob": -2.8433,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 40742,
+                  "text": "'bron'",
+                  "prob": 0.023345,
+                  "logprob": -3.7574,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            },
+            {
+              "item": 7,
+              "gold": "crown",
+              "gold_rank": 2,
+              "gold_p": 0.130778,
+              "llr_top": 5.070312,
+              "q_tail": "'ue (one word):\\n// Value:'",
+              "top5": [
+                {
+                  "tid": 346,
+                  "text": "' \"'",
+                  "prob": 0.197861,
+                  "logprob": -1.6202,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 16834,
+                  "text": "' crown'",
+                  "prob": 0.130778,
+                  "logprob": -2.0343,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 187,
+                  "text": "'\\n'",
+                  "prob": 0.058946,
+                  "logprob": -2.8311,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 686,
+                  "text": "\" '\"",
+                  "prob": 0.037177,
+                  "logprob": -3.2921,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 260,
+                  "text": "' c'",
+                  "prob": 0.030343,
+                  "logprob": -3.4952,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            }
+          ]
+        },
+        "JSONLOG": {
+          "n": 8,
+          "raw_argmax_hits": 1,
+          "hit_16way_rank1": 7,
+          "hit_16way_post_gt_050": 7,
+          "top1_is_delim_or_ws_count": 6,
+          "mean_delim_prob_top5_nongold": 0.2128,
+          "median_gold_rank_full_vocab": 6.5,
+          "mean_llr_vs_top_distractor": 4.0264,
+          "mean_llr_vs_lse_distractors": 3.0867,
+          "mean_llr_vs_mean_distractor": 6.9385,
+          "mean_posterior_16way": 0.8059,
+          "sample_failures_top5": [
+            {
+              "item": 0,
+              "gold": "magnet",
+              "gold_rank": 6,
+              "gold_p": 0.018035,
+              "llr_top": 4.988281,
+              "q_tail": "'for channel=fernwood534:'",
+              "top5": [
+                {
+                  "tid": 187,
+                  "text": "'\\n'",
+                  "prob": 0.163278,
+                  "logprob": -1.8123,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 23873,
+                  "text": "' audit'",
+                  "prob": 0.046416,
+                  "logprob": -3.0701,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 2250,
+                  "text": "' action'",
+                  "prob": 0.043604,
+                  "logprob": -3.1326,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 5048,
+                  "text": "' channel'",
+                  "prob": 0.019963,
+                  "logprob": -3.9139,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 470,
+                  "text": "' 0'",
+                  "prob": 0.019501,
+                  "logprob": -3.9373,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                }
+              ]
+            },
+            {
+              "item": 1,
+              "gold": "winter",
+              "gold_rank": 7,
+              "gold_p": 0.011512,
+              "llr_top": 6.015625,
+              "q_tail": "'or channel=westbrook200:'",
+              "top5": [
+                {
+                  "tid": 187,
+                  "text": "'\\n'",
+                  "prob": 0.182921,
+                  "logprob": -1.6987,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 23873,
+                  "text": "' audit'",
+                  "prob": 0.0504,
+                  "logprob": -2.9878,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 2250,
+                  "text": "' action'",
+                  "prob": 0.021341,
+                  "logprob": -3.8471,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 470,
+                  "text": "' 0'",
+                  "prob": 0.020684,
+                  "logprob": -3.8784,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 8935,
+                  "text": "' west'",
+                  "prob": 0.017971,
+                  "logprob": -4.019,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            },
+            {
+              "item": 2,
+              "gold": "eagle",
+              "gold_rank": 6,
+              "gold_p": 0.018151,
+              "llr_top": 4.722656,
+              "q_tail": "' for trace=albatross404:'",
+              "top5": [
+                {
+                  "tid": 187,
+                  "text": "'\\n'",
+                  "prob": 0.074068,
+                  "logprob": -2.6028,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 355,
+                  "text": "' al'",
+                  "prob": 0.041225,
+                  "logprob": -3.1887,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 1735,
+                  "text": "' next'",
+                  "prob": 0.031856,
+                  "logprob": -3.4465,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 50276,
+                  "text": "'  '",
+                  "prob": 0.020091,
+                  "logprob": -3.9075,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 2234,
+                  "text": "' key'",
+                  "prob": 0.019171,
+                  "logprob": -3.9543,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "elapsed_sec": 67.69
+    },
+    {
+      "model_id": "Qwen/Qwen2.5-3B-Instruct",
+      "family_id": "qwen25_3b",
+      "attn_group": "GQA",
+      "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "status": "OK",
+      "outcome_blind_zero_compressed_arms": true,
+      "param_gib_fp16": 5.748,
+      "tok_backend": "AutoTokenizer(fast)",
+      "n_single_token_ascii_words": 151,
+      "wikitext2_parquet_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+      "pilot_bank_vs_p28_eval_13gram_max": 0.03983005841741901,
+      "pilot_bank_within_pw_mean_13gram": 0.0013753512686338586,
+      "total_raw_argmax_hits_of_24": 12,
+      "total_16way_rank1_of_24": 22,
+      "total_16way_post_gt_050_of_24": 22,
+      "total_top1_delim_or_ws_of_24": 7,
+      "mean_delim_prob_top5_nongold": 0.2913,
+      "median_gold_rank_full_vocab": 1.5,
+      "mean_llr_vs_top_distractor": 9.6204,
+      "mean_llr_vs_lse_distractors": 8.8812,
+      "mean_llr_vs_mean_distractor": 13.3881,
+      "mean_posterior_16way": 0.9006,
+      "mean_4k_full_prefill_ms": 1512.36,
+      "rollout16_timing": null,
+      "peak_vram_allocated_mib": 6211.7,
+      "gpu_info": "GPU-3081e72b-70f3-aad9-b556-fb4851f0a2ff, Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "transformers_version": "5.20.2",
+      "per_genre": {
+        "PROSE": {
+          "n": 8,
+          "raw_argmax_hits": 6,
+          "hit_16way_rank1": 7,
+          "hit_16way_post_gt_050": 7,
+          "top1_is_delim_or_ws_count": 0,
+          "mean_delim_prob_top5_nongold": 0.0635,
+          "median_gold_rank_full_vocab": 1.0,
+          "mean_llr_vs_top_distractor": 11.5625,
+          "mean_llr_vs_lse_distractors": 10.9533,
+          "mean_llr_vs_mean_distractor": 15.6899,
+          "mean_posterior_16way": 0.874,
+          "sample_failures_top5": [
+            {
+              "item": 4,
+              "gold": "cabin",
+              "gold_rank": 29,
+              "gold_p": 0.001095,
+              "llr_top": 4.476562,
+              "q_tail": "'for station blueport947:'",
+              "top5": [
+                {
+                  "tid": 3950,
+                  "text": "' token'",
+                  "prob": 0.377918,
+                  "logprob": -0.9731,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 8056,
+                  "text": "' station'",
+                  "prob": 0.360612,
+                  "logprob": -1.02,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 576,
+                  "text": "' The'",
+                  "prob": 0.095553,
+                  "logprob": -2.3481,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 330,
+                  "text": "' \"'",
+                  "prob": 0.014426,
+                  "logprob": -4.2387,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 220,
+                  "text": "' '",
+                  "prob": 0.010472,
+                  "logprob": -4.559,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                }
+              ]
+            },
+            {
+              "item": 6,
+              "gold": "cherry",
+              "gold_rank": 951,
+              "gold_p": 1.7e-05,
+              "llr_top": -3.25,
+              "q_tail": "'or station creekside875:'",
+              "top5": [
+                {
+                  "tid": 3950,
+                  "text": "' token'",
+                  "prob": 0.42947,
+                  "logprob": -0.8452,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 576,
+                  "text": "' The'",
+                  "prob": 0.155544,
+                  "logprob": -1.8608,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 8056,
+                  "text": "' station'",
+                  "prob": 0.083257,
+                  "logprob": -2.4858,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 220,
+                  "text": "' '",
+                  "prob": 0.046703,
+                  "logprob": -3.064,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 9660,
+                  "text": "' Token'",
+                  "prob": 0.039947,
+                  "logprob": -3.2202,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            }
+          ]
+        },
+        "CODE": {
+          "n": 8,
+          "raw_argmax_hits": 3,
+          "hit_16way_rank1": 7,
+          "hit_16way_post_gt_050": 7,
+          "top1_is_delim_or_ws_count": 3,
+          "mean_delim_prob_top5_nongold": 0.4097,
+          "median_gold_rank_full_vocab": 2.5,
+          "mean_llr_vs_top_distractor": 7.7183,
+          "mean_llr_vs_lse_distractors": 6.7623,
+          "mean_llr_vs_mean_distractor": 10.8383,
+          "mean_posterior_16way": 0.8286,
+          "sample_failures_top5": [
+            {
+              "item": 0,
+              "gold": "onion",
+              "gold_rank": 3,
+              "gold_p": 0.073135,
+              "llr_top": 10.023438,
+              "q_tail": "'AG_STONEHAVEN363.word is'",
+              "top5": [
+                {
+                  "tid": 330,
+                  "text": "' \"'",
+                  "prob": 0.557554,
+                  "logprob": -0.5842,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 364,
+                  "text": "\" '\"",
+                  "prob": 0.128356,
+                  "logprob": -2.0529,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 37327,
+                  "text": "' onion'",
+                  "prob": 0.073135,
+                  "logprob": -2.6154,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 1483,
+                  "text": "' used'",
+                  "prob": 0.03854,
+                  "logprob": -3.2561,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 25,
+                  "text": "':'",
+                  "prob": 0.019078,
+                  "logprob": -3.9592,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                }
+              ]
+            },
+            {
+              "item": 1,
+              "gold": "desert",
+              "gold_rank": 3,
+              "gold_p": 0.050635,
+              "llr_top": 9.125,
+              "q_tail": "'AG_SILVERLINE129.word is'",
+              "top5": [
+                {
+                  "tid": 330,
+                  "text": "' \"'",
+                  "prob": 0.698988,
+                  "logprob": -0.3581,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 364,
+                  "text": "\" '\"",
+                  "prob": 0.125322,
+                  "logprob": -2.0769,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 23603,
+                  "text": "' desert'",
+                  "prob": 0.050635,
+                  "logprob": -2.9831,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 4512,
+                  "text": "' defined'",
+                  "prob": 0.014507,
+                  "logprob": -4.2331,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 738,
+                  "text": "' set'",
+                  "prob": 0.012027,
+                  "logprob": -4.4206,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            },
+            {
+              "item": 3,
+              "gold": "stable",
+              "gold_rank": 2,
+              "gold_p": 0.39326,
+              "llr_top": 11.085938,
+              "q_tail": "'try_key is \"bastion642\":'",
+              "top5": [
+                {
+                  "tid": 330,
+                  "text": "' \"'",
+                  "prob": 0.467008,
+                  "logprob": -0.7614,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 15175,
+                  "text": "' stable'",
+                  "prob": 0.39326,
+                  "logprob": -0.9333,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 364,
+                  "text": "\" '\"",
+                  "prob": 0.020201,
+                  "logprob": -3.902,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 9255,
+                  "text": "' cold'",
+                  "prob": 0.012445,
+                  "logprob": -4.3864,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 220,
+                  "text": "' '",
+                  "prob": 0.01151,
+                  "logprob": -4.4645,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                }
+              ]
+            }
+          ]
+        },
+        "JSONLOG": {
+          "n": 8,
+          "raw_argmax_hits": 3,
+          "hit_16way_rank1": 8,
+          "hit_16way_post_gt_050": 8,
+          "top1_is_delim_or_ws_count": 4,
+          "mean_delim_prob_top5_nongold": 0.4007,
+          "median_gold_rank_full_vocab": 2.5,
+          "mean_llr_vs_top_distractor": 9.5806,
+          "mean_llr_vs_lse_distractors": 8.9281,
+          "mean_llr_vs_mean_distractor": 13.6359,
+          "mean_posterior_16way": 0.9992,
+          "sample_failures_top5": [
+            {
+              "item": 0,
+              "gold": "cliff",
+              "gold_rank": 12,
+              "gold_p": 0.013369,
+              "llr_top": 6.765625,
+              "q_tail": "'ted by svc=compass444 is'",
+              "top5": [
+                {
+                  "tid": 1538,
+                  "text": "' event'",
+                  "prob": 0.294906,
+                  "logprob": -1.2211,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 537,
+                  "text": "' not'",
+                  "prob": 0.190405,
+                  "logprob": -1.6586,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 364,
+                  "text": "\" '\"",
+                  "prob": 0.062789,
+                  "logprob": -2.768,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 330,
+                  "text": "' \"'",
+                  "prob": 0.05717,
+                  "logprob": -2.8617,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 25,
+                  "text": "':'",
+                  "prob": 0.031572,
+                  "logprob": -3.4555,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                }
+              ]
+            },
+            {
+              "item": 4,
+              "gold": "crown",
+              "gold_rank": 10,
+              "gold_p": 0.008146,
+              "llr_top": 7.46875,
+              "q_tail": "'r job \"silverline642\" is'",
+              "top5": [
+                {
+                  "tid": 330,
+                  "text": "' \"'",
+                  "prob": 0.688831,
+                  "logprob": -0.3728,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 738,
+                  "text": "' set'",
+                  "prob": 0.061137,
+                  "logprob": -2.7946,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 364,
+                  "text": "\" '\"",
+                  "prob": 0.047614,
+                  "logprob": -3.0446,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 510,
+                  "text": "':\\n'",
+                  "prob": 0.032724,
+                  "logprob": -3.4196,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 53305,
+                  "text": "' `\"'",
+                  "prob": 0.021461,
+                  "logprob": -3.8415,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                }
+              ]
+            },
+            {
+              "item": 5,
+              "gold": "basin",
+              "gold_rank": 5,
+              "gold_p": 0.014601,
+              "llr_top": 6.007812,
+              "q_tail": "'ce \"northgate177\" equals'",
+              "top5": [
+                {
+                  "tid": 330,
+                  "text": "' \"'",
+                  "prob": 0.640541,
+                  "logprob": -0.4454,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 279,
+                  "text": "' the'",
+                  "prob": 0.217933,
+                  "logprob": -1.5236,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 311,
+                  "text": "' to'",
+                  "prob": 0.082718,
+                  "logprob": -2.4923,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 897,
+                  "text": "' value'",
+                  "prob": 0.02059,
+                  "logprob": -3.8829,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 57209,
+                  "text": "' basin'",
+                  "prob": 0.014601,
+                  "logprob": -4.2267,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "elapsed_sec": 115.82
+    },
+    {
+      "model_id": "HuggingFaceTB/SmolLM3-3B",
+      "family_id": "smollm3_3b",
+      "attn_group": "GQA",
+      "revision": "fcdab600285a1a9288ed2b08a38e2499bb9cca79",
+      "status": "OK",
+      "outcome_blind_zero_compressed_arms": true,
+      "param_gib_fp16": 5.728,
+      "tok_backend": "AutoTokenizer(fast)",
+      "n_single_token_ascii_words": 151,
+      "wikitext2_parquet_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+      "pilot_bank_vs_p28_eval_13gram_max": 0.037137191274562824,
+      "pilot_bank_within_pw_mean_13gram": 0.0014899764378419327,
+      "total_raw_argmax_hits_of_24": 9,
+      "total_16way_rank1_of_24": 23,
+      "total_16way_post_gt_050_of_24": 22,
+      "total_top1_delim_or_ws_of_24": 10,
+      "mean_delim_prob_top5_nongold": 0.3217,
+      "median_gold_rank_full_vocab": 2.0,
+      "mean_llr_vs_top_distractor": 7.0635,
+      "mean_llr_vs_lse_distractors": 6.246,
+      "mean_llr_vs_mean_distractor": 10.3205,
+      "mean_posterior_16way": 0.9341,
+      "mean_4k_full_prefill_ms": 1259.64,
+      "rollout16_timing": null,
+      "peak_vram_allocated_mib": 6192.02,
+      "gpu_info": "GPU-4c9c706e-c3f9-2758-e49f-ca2f50932424, Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "transformers_version": "5.20.2",
+      "per_genre": {
+        "PROSE": {
+          "n": 8,
+          "raw_argmax_hits": 4,
+          "hit_16way_rank1": 7,
+          "hit_16way_post_gt_050": 6,
+          "top1_is_delim_or_ws_count": 0,
+          "mean_delim_prob_top5_nongold": 0.0478,
+          "median_gold_rank_full_vocab": 1.5,
+          "mean_llr_vs_top_distractor": 6.0771,
+          "mean_llr_vs_lse_distractors": 5.3049,
+          "mean_llr_vs_mean_distractor": 9.2729,
+          "mean_posterior_16way": 0.8214,
+          "sample_failures_top5": [
+            {
+              "item": 2,
+              "gold": "salmon",
+              "gold_rank": 2,
+              "gold_p": 0.091848,
+              "llr_top": 8.1875,
+              "q_tail": "'9? Answer with one word:'",
+              "top5": [
+                {
+                  "tid": 128012,
+                  "text": "'<|im_end|>'",
+                  "prob": 0.223802,
+                  "logprob": -1.497,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 41420,
+                  "text": "' salmon'",
+                  "prob": 0.091848,
+                  "logprob": -2.3876,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 721,
+                  "text": "' _'",
+                  "prob": 0.058382,
+                  "logprob": -2.8407,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 4815,
+                  "text": "' \\n\\n'",
+                  "prob": 0.040757,
+                  "logprob": -3.2001,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 578,
+                  "text": "' The'",
+                  "prob": 0.024337,
+                  "logprob": -3.7157,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            },
+            {
+              "item": 3,
+              "gold": "drum",
+              "gold_rank": 5,
+              "gold_p": 0.026365,
+              "llr_top": 6.820312,
+              "q_tail": "'6? Answer with one word:'",
+              "top5": [
+                {
+                  "tid": 128012,
+                  "text": "'<|im_end|>'",
+                  "prob": 0.24627,
+                  "logprob": -1.4013,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 4815,
+                  "text": "' \\n\\n'",
+                  "prob": 0.05495,
+                  "logprob": -2.9013,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 578,
+                  "text": "' The'",
+                  "prob": 0.039579,
+                  "logprob": -3.2295,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 20950,
+                  "text": "' cod'",
+                  "prob": 0.029413,
+                  "logprob": -3.5263,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 24074,
+                  "text": "' drum'",
+                  "prob": 0.026365,
+                  "logprob": -3.6357,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                }
+              ]
+            },
+            {
+              "item": 4,
+              "gold": "cabin",
+              "gold_rank": 2394,
+              "gold_p": 1.2e-05,
+              "llr_top": 0.359375,
+              "q_tail": "'for station blueport947:'",
+              "top5": [
+                {
+                  "tid": 17040,
+                  "text": "' Station'",
+                  "prob": 0.119517,
+                  "logprob": -2.1243,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 330,
+                  "text": "' \"'",
+                  "prob": 0.079615,
+                  "logprob": -2.5305,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 279,
+                  "text": "' the'",
+                  "prob": 0.077166,
+                  "logprob": -2.5618,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 4815,
+                  "text": "' \\n\\n'",
+                  "prob": 0.048289,
+                  "logprob": -3.0305,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 578,
+                  "text": "' The'",
+                  "prob": 0.046803,
+                  "logprob": -3.0618,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            }
+          ]
+        },
+        "CODE": {
+          "n": 8,
+          "raw_argmax_hits": 2,
+          "hit_16way_rank1": 8,
+          "hit_16way_post_gt_050": 8,
+          "top1_is_delim_or_ws_count": 5,
+          "mean_delim_prob_top5_nongold": 0.4012,
+          "median_gold_rank_full_vocab": 2.0,
+          "mean_llr_vs_top_distractor": 7.3779,
+          "mean_llr_vs_lse_distractors": 6.4101,
+          "mean_llr_vs_mean_distractor": 10.3101,
+          "mean_posterior_16way": 0.9956,
+          "sample_failures_top5": [
+            {
+              "item": 0,
+              "gold": "onion",
+              "gold_rank": 2,
+              "gold_p": 0.125125,
+              "llr_top": 9.15625,
+              "q_tail": "'AG_STONEHAVEN363.word is'",
+              "top5": [
+                {
+                  "tid": 330,
+                  "text": "' \"'",
+                  "prob": 0.472217,
+                  "logprob": -0.7503,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 38427,
+                  "text": "' onion'",
+                  "prob": 0.125125,
+                  "logprob": -2.0784,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 539,
+                  "text": "' not'",
+                  "prob": 0.082059,
+                  "logprob": -2.5003,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 364,
+                  "text": "\" '\"",
+                  "prob": 0.063908,
+                  "logprob": -2.7503,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 743,
+                  "text": "' set'",
+                  "prob": 0.030663,
+                  "logprob": -3.4847,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            },
+            {
+              "item": 1,
+              "gold": "monarch",
+              "gold_rank": 2,
+              "gold_p": 0.173257,
+              "llr_top": 8.9375,
+              "q_tail": "'ON156_SIGNET (one word):'",
+              "top5": [
+                {
+                  "tid": 220,
+                  "text": "' '",
+                  "prob": 0.550608,
+                  "logprob": -0.5967,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 63854,
+                  "text": "' monarch'",
+                  "prob": 0.173257,
+                  "logprob": -1.753,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 264,
+                  "text": "' a'",
+                  "prob": 0.018841,
+                  "logprob": -3.9717,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 293,
+                  "text": "' b'",
+                  "prob": 0.016627,
+                  "logprob": -4.0967,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 282,
+                  "text": "' f'",
+                  "prob": 0.014001,
+                  "logprob": -4.2686,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            },
+            {
+              "item": 2,
+              "gold": "lizard",
+              "gold_rank": 4,
+              "gold_p": 0.07108,
+              "llr_top": 4.6875,
+              "q_tail": "'ry_key is \"fernwood315\":'",
+              "top5": [
+                {
+                  "tid": 330,
+                  "text": "' \"'",
+                  "prob": 0.229449,
+                  "logprob": -1.4721,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 5324,
+                  "text": "' {\"'",
+                  "prob": 0.202488,
+                  "logprob": -1.5971,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 220,
+                  "text": "' '",
+                  "prob": 0.178695,
+                  "logprob": -1.7221,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 95911,
+                  "text": "' lizard'",
+                  "prob": 0.07108,
+                  "logprob": -2.6439,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 314,
+                  "text": "' {'",
+                  "prob": 0.037457,
+                  "logprob": -3.2846,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                }
+              ]
+            }
+          ]
+        },
+        "JSONLOG": {
+          "n": 8,
+          "raw_argmax_hits": 3,
+          "hit_16way_rank1": 8,
+          "hit_16way_post_gt_050": 8,
+          "top1_is_delim_or_ws_count": 5,
+          "mean_delim_prob_top5_nongold": 0.516,
+          "median_gold_rank_full_vocab": 2.0,
+          "mean_llr_vs_top_distractor": 7.7354,
+          "mean_llr_vs_lse_distractors": 7.023,
+          "mean_llr_vs_mean_distractor": 11.3784,
+          "mean_posterior_16way": 0.9854,
+          "sample_failures_top5": [
+            {
+              "item": 0,
+              "gold": "stone",
+              "gold_rank": 88,
+              "gold_p": 0.000108,
+              "llr_top": 3.070312,
+              "q_tail": "'ce \"northgate291\" equals'",
+              "top5": [
+                {
+                  "tid": 330,
+                  "text": "' \"'",
+                  "prob": 0.878965,
+                  "logprob": -0.129,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 311,
+                  "text": "' to'",
+                  "prob": 0.018821,
+                  "logprob": -3.9728,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 364,
+                  "text": "\" '\"",
+                  "prob": 0.011596,
+                  "logprob": -4.4571,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 198,
+                  "text": "'\\n'",
+                  "prob": 0.009613,
+                  "logprob": -4.6446,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 8555,
+                  "text": "' \"\"\\n'",
+                  "prob": 0.009317,
+                  "logprob": -4.6759,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                }
+              ]
+            },
+            {
+              "item": 1,
+              "gold": "desert",
+              "gold_rank": 2,
+              "gold_p": 0.23776,
+              "llr_top": 5.890625,
+              "q_tail": "'ord for id \"compass991\":'",
+              "top5": [
+                {
+                  "tid": 5324,
+                  "text": "' {\"'",
+                  "prob": 0.282347,
+                  "logprob": -1.2646,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 24521,
+                  "text": "' desert'",
+                  "prob": 0.23776,
+                  "logprob": -1.4365,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 3492,
+                  "text": "' word'",
+                  "prob": 0.15113,
+                  "logprob": -1.8896,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 330,
+                  "text": "' \"'",
+                  "prob": 0.031679,
+                  "logprob": -3.4521,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 314,
+                  "text": "' {'",
+                  "prob": 0.028844,
+                  "logprob": -3.5459,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                }
+              ]
+            },
+            {
+              "item": 2,
+              "gold": "tower",
+              "gold_rank": 2,
+              "gold_p": 0.072491,
+              "llr_top": 7.984375,
+              "q_tail": "'field=codeword has value'",
+              "top5": [
+                {
+                  "tid": 25,
+                  "text": "':'",
+                  "prob": 0.666618,
+                  "logprob": -0.4055,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 21970,
+                  "text": "' tower'",
+                  "prob": 0.072491,
+                  "logprob": -2.6243,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 330,
+                  "text": "' \"'",
+                  "prob": 0.040034,
+                  "logprob": -3.218,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 364,
+                  "text": "\" '\"",
+                  "prob": 0.027948,
+                  "logprob": -3.5774,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 512,
+                  "text": "':\\n'",
+                  "prob": 0.019818,
+                  "logprob": -3.9212,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "elapsed_sec": 106.62
+    },
+    {
+      "model_id": "stabilityai/stable-code-3b",
+      "family_id": "stable_code_3b",
+      "attn_group": "MHA",
+      "revision": "5cee3fa2905e7a03c4a1b0bc02f39da7ceaa6cb5",
+      "status": "OK",
+      "outcome_blind_zero_compressed_arms": true,
+      "param_gib_fp16": 5.207,
+      "tok_backend": "AutoTokenizer(fast)",
+      "n_single_token_ascii_words": 132,
+      "wikitext2_parquet_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+      "pilot_bank_vs_p28_eval_13gram_max": 0.053474972992437884,
+      "pilot_bank_within_pw_mean_13gram": 0.0013238640862605112,
+      "total_raw_argmax_hits_of_24": 11,
+      "total_16way_rank1_of_24": 23,
+      "total_16way_post_gt_050_of_24": 23,
+      "total_top1_delim_or_ws_of_24": 10,
+      "mean_delim_prob_top5_nongold": 0.2144,
+      "median_gold_rank_full_vocab": 2.0,
+      "mean_llr_vs_top_distractor": 6.2106,
+      "mean_llr_vs_lse_distractors": 5.3868,
+      "mean_llr_vs_mean_distractor": 9.4541,
+      "mean_posterior_16way": 0.9519,
+      "mean_4k_full_prefill_ms": 1346.79,
+      "rollout16_timing": null,
+      "peak_vram_allocated_mib": 5618.33,
+      "gpu_info": "GPU-f32d1b5e-fc34-d24c-0954-5c618b677518, Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "transformers_version": "5.20.2",
+      "per_genre": {
+        "PROSE": {
+          "n": 8,
+          "raw_argmax_hits": 4,
+          "hit_16way_rank1": 8,
+          "hit_16way_post_gt_050": 8,
+          "top1_is_delim_or_ws_count": 3,
+          "mean_delim_prob_top5_nongold": 0.154,
+          "median_gold_rank_full_vocab": 1.5,
+          "mean_llr_vs_top_distractor": 6.3262,
+          "mean_llr_vs_lse_distractors": 5.404,
+          "mean_llr_vs_mean_distractor": 9.3546,
+          "mean_posterior_16way": 0.9931,
+          "sample_failures_top5": [
+            {
+              "item": 1,
+              "gold": "clock",
+              "gold_rank": 7,
+              "gold_p": 0.015807,
+              "llr_top": 4.71875,
+              "q_tail": "'signed to silverline904?'",
+              "top5": [
+                {
+                  "tid": 187,
+                  "text": "'\\n'",
+                  "prob": 0.414092,
+                  "logprob": -0.8817,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 380,
+                  "text": "' The'",
+                  "prob": 0.070843,
+                  "logprob": -2.6473,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 209,
+                  "text": "' '",
+                  "prob": 0.027312,
+                  "logprob": -3.6004,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 964,
+                  "text": "' .'",
+                  "prob": 0.023361,
+                  "logprob": -3.7567,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 313,
+                  "text": "' ('",
+                  "prob": 0.020941,
+                  "logprob": -3.866,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                }
+              ]
+            },
+            {
+              "item": 2,
+              "gold": "tomato",
+              "gold_rank": 2,
+              "gold_p": 0.135578,
+              "llr_top": 5.820312,
+              "q_tail": "'ernwood172? Single word:'",
+              "top5": [
+                {
+                  "tid": 187,
+                  "text": "'\\n'",
+                  "prob": 0.330357,
+                  "logprob": -1.1076,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 24108,
+                  "text": "' tomato'",
+                  "prob": 0.135578,
+                  "logprob": -1.9982,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 209,
+                  "text": "' '",
+                  "prob": 0.03649,
+                  "logprob": -3.3107,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 0,
+                  "text": "'<|endoftext|>'",
+                  "prob": 0.018931,
+                  "logprob": -3.967,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 380,
+                  "text": "' The'",
+                  "prob": 0.01385,
+                  "logprob": -4.2795,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            },
+            {
+              "item": 3,
+              "gold": "metal",
+              "gold_rank": 3,
+              "gold_p": 0.056968,
+              "llr_top": 7.015625,
+              "q_tail": "'llection albatross873 is'",
+              "top5": [
+                {
+                  "tid": 253,
+                  "text": "' the'",
+                  "prob": 0.085519,
+                  "logprob": -2.459,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 247,
+                  "text": "' a'",
+                  "prob": 0.085519,
+                  "logprob": -2.459,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 5148,
+                  "text": "' metal'",
+                  "prob": 0.056968,
+                  "logprob": -2.8653,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 346,
+                  "text": "' \"'",
+                  "prob": 0.045775,
+                  "logprob": -3.084,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 908,
+                  "text": "' used'",
+                  "prob": 0.023748,
+                  "logprob": -3.7403,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            }
+          ]
+        },
+        "CODE": {
+          "n": 8,
+          "raw_argmax_hits": 5,
+          "hit_16way_rank1": 8,
+          "hit_16way_post_gt_050": 8,
+          "top1_is_delim_or_ws_count": 3,
+          "mean_delim_prob_top5_nongold": 0.2703,
+          "median_gold_rank_full_vocab": 1.0,
+          "mean_llr_vs_top_distractor": 7.1602,
+          "mean_llr_vs_lse_distractors": 6.3946,
+          "mean_llr_vs_mean_distractor": 10.5597,
+          "mean_posterior_16way": 0.991,
+          "sample_failures_top5": [
+            {
+              "item": 2,
+              "gold": "ferry",
+              "gold_rank": 6,
+              "gold_p": 0.020543,
+              "llr_top": 3.1875,
+              "q_tail": "'/ TAG_KESTREL707.word is'",
+              "top5": [
+                {
+                  "tid": 346,
+                  "text": "' \"'",
+                  "prob": 0.224341,
+                  "logprob": -1.4946,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 247,
+                  "text": "' a'",
+                  "prob": 0.123893,
+                  "logprob": -2.0883,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 686,
+                  "text": "\" '\"",
+                  "prob": 0.061331,
+                  "logprob": -2.7915,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 253,
+                  "text": "' the'",
+                  "prob": 0.053286,
+                  "logprob": -2.9321,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 3159,
+                  "text": "' word'",
+                  "prob": 0.044175,
+                  "logprob": -3.1196,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            },
+            {
+              "item": 3,
+              "gold": "bronze",
+              "gold_rank": 2,
+              "gold_p": 0.2846,
+              "llr_top": 4.070312,
+              "q_tail": "'ATCH_MAP[\"highland780\"]:'",
+              "top5": [
+                {
+                  "tid": 346,
+                  "text": "' \"'",
+                  "prob": 0.307726,
+                  "logprob": -1.1785,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 26247,
+                  "text": "' bronze'",
+                  "prob": 0.2846,
+                  "logprob": -1.2567,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 187,
+                  "text": "'\\n'",
+                  "prob": 0.118639,
+                  "logprob": -2.1317,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 686,
+                  "text": "\" '\"",
+                  "prob": 0.010864,
+                  "logprob": -4.5223,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 5328,
+                  "text": "' gold'",
+                  "prob": 0.007125,
+                  "logprob": -4.9442,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            },
+            {
+              "item": 6,
+              "gold": "brush",
+              "gold_rank": 2,
+              "gold_p": 0.121053,
+              "llr_top": 6.898438,
+              "q_tail": "'RT522_SIGNET (one word):'",
+              "top5": [
+                {
+                  "tid": 187,
+                  "text": "'\\n'",
+                  "prob": 0.237011,
+                  "logprob": -1.4396,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 16463,
+                  "text": "' brush'",
+                  "prob": 0.121053,
+                  "logprob": -2.1115,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 346,
+                  "text": "' \"'",
+                  "prob": 0.092815,
+                  "logprob": -2.3771,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 686,
+                  "text": "\" '\"",
+                  "prob": 0.024981,
+                  "logprob": -3.6896,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 470,
+                  "text": "' 0'",
+                  "prob": 0.014013,
+                  "logprob": -4.2678,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                }
+              ]
+            }
+          ]
+        },
+        "JSONLOG": {
+          "n": 8,
+          "raw_argmax_hits": 2,
+          "hit_16way_rank1": 7,
+          "hit_16way_post_gt_050": 7,
+          "top1_is_delim_or_ws_count": 4,
+          "mean_delim_prob_top5_nongold": 0.2188,
+          "median_gold_rank_full_vocab": 3.0,
+          "mean_llr_vs_top_distractor": 5.1455,
+          "mean_llr_vs_lse_distractors": 4.3617,
+          "mean_llr_vs_mean_distractor": 8.4479,
+          "mean_posterior_16way": 0.8714,
+          "sample_failures_top5": [
+            {
+              "item": 1,
+              "gold": "winter",
+              "gold_rank": 8,
+              "gold_p": 0.015191,
+              "llr_top": 6.03125,
+              "q_tail": "'or channel=westbrook200:'",
+              "top5": [
+                {
+                  "tid": 12353,
+                  "text": "' actor'",
+                  "prob": 0.067024,
+                  "logprob": -2.7027,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 187,
+                  "text": "'\\n'",
+                  "prob": 0.058231,
+                  "logprob": -2.8433,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 337,
+                  "text": "' 1'",
+                  "prob": 0.026247,
+                  "logprob": -3.6402,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 1385,
+                  "text": "' count'",
+                  "prob": 0.020441,
+                  "logprob": -3.8902,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 374,
+                  "text": "' 2'",
+                  "prob": 0.020124,
+                  "logprob": -3.9058,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                }
+              ]
+            },
+            {
+              "item": 2,
+              "gold": "eagle",
+              "gold_rank": 2,
+              "gold_p": 0.050263,
+              "llr_top": 6.882812,
+              "q_tail": "' for trace=albatross404:'",
+              "top5": [
+                {
+                  "tid": 187,
+                  "text": "'\\n'",
+                  "prob": 0.080321,
+                  "logprob": -2.5217,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 42484,
+                  "text": "' eagle'",
+                  "prob": 0.050263,
+                  "logprob": -2.9905,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 337,
+                  "text": "' 1'",
+                  "prob": 0.044357,
+                  "logprob": -3.1155,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 1385,
+                  "text": "' count'",
+                  "prob": 0.04167,
+                  "logprob": -3.178,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 2264,
+                  "text": "' total'",
+                  "prob": 0.020953,
+                  "logprob": -3.8655,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            },
+            {
+              "item": 3,
+              "gold": "desert",
+              "gold_rank": 5316,
+              "gold_p": 0.0,
+              "llr_top": -3.351562,
+              "q_tail": "'ice \"suncrest123\" equals'",
+              "top5": [
+                {
+                  "tid": 346,
+                  "text": "' \"'",
+                  "prob": 0.446618,
+                  "logprob": -0.8061,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 281,
+                  "text": "' to'",
+                  "prob": 0.254475,
+                  "logprob": -1.3686,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 253,
+                  "text": "' the'",
+                  "prob": 0.080074,
+                  "logprob": -2.5248,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 247,
+                  "text": "' a'",
+                  "prob": 0.022586,
+                  "logprob": -3.7904,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 271,
+                  "text": "' an'",
+                  "prob": 0.013487,
+                  "logprob": -4.3061,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "elapsed_sec": 215.0
+    },
+    {
+      "model_id": "stabilityai/stablelm-3b-4e1t",
+      "family_id": "stablelm_3b_4e1t",
+      "attn_group": "MHA",
+      "revision": "fa4a6a92fca83c3b4223a3c9bf792887090ebfba",
+      "status": "OK",
+      "outcome_blind_zero_compressed_arms": true,
+      "param_gib_fp16": 5.207,
+      "tok_backend": "AutoTokenizer(fast)",
+      "n_single_token_ascii_words": 132,
+      "wikitext2_parquet_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+      "pilot_bank_vs_p28_eval_13gram_max": 0.053474972992437884,
+      "pilot_bank_within_pw_mean_13gram": 0.0013238640862605112,
+      "total_raw_argmax_hits_of_24": 16,
+      "total_16way_rank1_of_24": 24,
+      "total_16way_post_gt_050_of_24": 24,
+      "total_top1_delim_or_ws_of_24": 6,
+      "mean_delim_prob_top5_nongold": 0.2345,
+      "median_gold_rank_full_vocab": 1.0,
+      "mean_llr_vs_top_distractor": 7.3846,
+      "mean_llr_vs_lse_distractors": 6.4258,
+      "mean_llr_vs_mean_distractor": 10.277,
+      "mean_posterior_16way": 0.9939,
+      "mean_4k_full_prefill_ms": 1351.56,
+      "rollout16_timing": null,
+      "peak_vram_allocated_mib": 5618.33,
+      "gpu_info": "GPU-991050b4-09de-55c4-ae1c-1af12d21b280, Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "transformers_version": "5.20.2",
+      "per_genre": {
+        "PROSE": {
+          "n": 8,
+          "raw_argmax_hits": 7,
+          "hit_16way_rank1": 8,
+          "hit_16way_post_gt_050": 8,
+          "top1_is_delim_or_ws_count": 1,
+          "mean_delim_prob_top5_nongold": 0.1453,
+          "median_gold_rank_full_vocab": 1.0,
+          "mean_llr_vs_top_distractor": 6.915,
+          "mean_llr_vs_lse_distractors": 5.996,
+          "mean_llr_vs_mean_distractor": 9.8893,
+          "mean_posterior_16way": 0.9869,
+          "sample_failures_top5": [
+            {
+              "item": 1,
+              "gold": "clock",
+              "gold_rank": 22,
+              "gold_p": 0.002324,
+              "llr_top": 4.765625,
+              "q_tail": "'signed to silverline904?'",
+              "top5": [
+                {
+                  "tid": 187,
+                  "text": "'\\n'",
+                  "prob": 0.568559,
+                  "logprob": -0.5647,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 0,
+                  "text": "'<|endoftext|>'",
+                  "prob": 0.08584,
+                  "logprob": -2.4553,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 380,
+                  "text": "' The'",
+                  "prob": 0.025374,
+                  "logprob": -3.674,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 329,
+                  "text": "' A'",
+                  "prob": 0.013582,
+                  "logprob": -4.299,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 313,
+                  "text": "' ('",
+                  "prob": 0.013061,
+                  "logprob": -4.3381,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                }
+              ]
+            }
+          ]
+        },
+        "CODE": {
+          "n": 8,
+          "raw_argmax_hits": 4,
+          "hit_16way_rank1": 8,
+          "hit_16way_post_gt_050": 8,
+          "top1_is_delim_or_ws_count": 4,
+          "mean_delim_prob_top5_nongold": 0.3508,
+          "median_gold_rank_full_vocab": 1.5,
+          "mean_llr_vs_top_distractor": 7.5576,
+          "mean_llr_vs_lse_distractors": 6.5676,
+          "mean_llr_vs_mean_distractor": 10.378,
+          "mean_posterior_16way": 0.9978,
+          "sample_failures_top5": [
+            {
+              "item": 1,
+              "gold": "fountain",
+              "gold_rank": 3,
+              "gold_p": 0.061841,
+              "llr_top": 7.296875,
+              "q_tail": "'shford311.marker equals:'",
+              "top5": [
+                {
+                  "tid": 187,
+                  "text": "'\\n'",
+                  "prob": 0.568676,
+                  "logprob": -0.5644,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 346,
+                  "text": "' \"'",
+                  "prob": 0.081926,
+                  "logprob": -2.5019,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 36822,
+                  "text": "' fountain'",
+                  "prob": 0.061841,
+                  "logprob": -2.7832,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 686,
+                  "text": "\" '\"",
+                  "prob": 0.04892,
+                  "logprob": -3.0176,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 50276,
+                  "text": "'  '",
+                  "prob": 0.008112,
+                  "logprob": -4.8144,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                }
+              ]
+            },
+            {
+              "item": 2,
+              "gold": "ferry",
+              "gold_rank": 2,
+              "gold_p": 0.195052,
+              "llr_top": 7.0,
+              "q_tail": "'/ TAG_KESTREL707.word is'",
+              "top5": [
+                {
+                  "tid": 346,
+                  "text": "' \"'",
+                  "prob": 0.198123,
+                  "logprob": -1.6189,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 33111,
+                  "text": "' ferry'",
+                  "prob": 0.195052,
+                  "logprob": -1.6345,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 686,
+                  "text": "\" '\"",
+                  "prob": 0.064321,
+                  "logprob": -2.7439,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 417,
+                  "text": "' not'",
+                  "prob": 0.063324,
+                  "logprob": -2.7595,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 247,
+                  "text": "' a'",
+                  "prob": 0.026397,
+                  "logprob": -3.6345,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            },
+            {
+              "item": 3,
+              "gold": "bronze",
+              "gold_rank": 2,
+              "gold_p": 0.201727,
+              "llr_top": 6.085938,
+              "q_tail": "'ATCH_MAP[\"highland780\"]:'",
+              "top5": [
+                {
+                  "tid": 346,
+                  "text": "' \"'",
+                  "prob": 0.440611,
+                  "logprob": -0.8196,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 26247,
+                  "text": "' bronze'",
+                  "prob": 0.201727,
+                  "logprob": -1.6008,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 187,
+                  "text": "'\\n'",
+                  "prob": 0.028611,
+                  "logprob": -3.554,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 40742,
+                  "text": "'bron'",
+                  "prob": 0.026051,
+                  "logprob": -3.6477,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 3,
+                  "text": "'\"'",
+                  "prob": 0.016175,
+                  "logprob": -4.1243,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                }
+              ]
+            }
+          ]
+        },
+        "JSONLOG": {
+          "n": 8,
+          "raw_argmax_hits": 5,
+          "hit_16way_rank1": 8,
+          "hit_16way_post_gt_050": 8,
+          "top1_is_delim_or_ws_count": 1,
+          "mean_delim_prob_top5_nongold": 0.2074,
+          "median_gold_rank_full_vocab": 1.0,
+          "mean_llr_vs_top_distractor": 7.6812,
+          "mean_llr_vs_lse_distractors": 6.7138,
+          "mean_llr_vs_mean_distractor": 10.5639,
+          "mean_posterior_16way": 0.9969,
+          "sample_failures_top5": [
+            {
+              "item": 0,
+              "gold": "magnet",
+              "gold_rank": 3,
+              "gold_p": 0.043882,
+              "llr_top": 5.929688,
+              "q_tail": "'for channel=fernwood534:'",
+              "top5": [
+                {
+                  "tid": 2250,
+                  "text": "' action'",
+                  "prob": 0.113822,
+                  "logprob": -2.1731,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 187,
+                  "text": "'\\n'",
+                  "prob": 0.054188,
+                  "logprob": -2.9153,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 10973,
+                  "text": "' magnet'",
+                  "prob": 0.043882,
+                  "logprob": -3.1262,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 1913,
+                  "text": "'action'",
+                  "prob": 0.042201,
+                  "logprob": -3.1653,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 5353,
+                  "text": "'aud'",
+                  "prob": 0.016656,
+                  "logprob": -4.095,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            },
+            {
+              "item": 3,
+              "gold": "desert",
+              "gold_rank": 5,
+              "gold_p": 0.017837,
+              "llr_top": 8.453125,
+              "q_tail": "'ice \"suncrest123\" equals'",
+              "top5": [
+                {
+                  "tid": 346,
+                  "text": "' \"'",
+                  "prob": 0.712484,
+                  "logprob": -0.339,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 281,
+                  "text": "' to'",
+                  "prob": 0.087795,
+                  "logprob": -2.4327,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 253,
+                  "text": "' the'",
+                  "prob": 0.061291,
+                  "logprob": -2.7921,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 3635,
+                  "text": "' null'",
+                  "prob": 0.022198,
+                  "logprob": -3.8077,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 13438,
+                  "text": "' desert'",
+                  "prob": 0.017837,
+                  "logprob": -4.0265,
+                  "is_gold": true,
+                  "is_delim_or_ws": false
+                }
+              ]
+            },
+            {
+              "item": 7,
+              "gold": "ladder",
+              "gold_rank": 12,
+              "gold_p": 0.007986,
+              "llr_top": 5.109375,
+              "q_tail": "'for channel=meridian498:'",
+              "top5": [
+                {
+                  "tid": 2250,
+                  "text": "' action'",
+                  "prob": 0.14045,
+                  "logprob": -1.9629,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 187,
+                  "text": "'\\n'",
+                  "prob": 0.075767,
+                  "logprob": -2.5801,
+                  "is_gold": false,
+                  "is_delim_or_ws": true
+                },
+                {
+                  "tid": 1913,
+                  "text": "'action'",
+                  "prob": 0.028984,
+                  "logprob": -3.541,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 12353,
+                  "text": "' actor'",
+                  "prob": 0.021539,
+                  "logprob": -3.8379,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                },
+                {
+                  "tid": 968,
+                  "text": "'ins'",
+                  "prob": 0.018137,
+                  "logprob": -4.0098,
+                  "is_gold": false,
+                  "is_delim_or_ws": false
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "elapsed_sec": 128.72
+    }
+  ]
+}

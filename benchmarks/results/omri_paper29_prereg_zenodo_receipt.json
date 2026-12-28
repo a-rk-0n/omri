@@ -1,0 +1,48 @@
+{
+  "protocol_id": "OMRI_PAPER29_TF4K_LLR_ROLLOUT_V132_FROZEN",
+  "title": "Pre-Registration Protocol — OMRI Preprint #29 (OMRI-TF4K-LLR-ROLLOUT, frozen OMRI v1.3.2): Pilot-Calibrated 16-Way LLR Gate & Template-Free 4K Static + 16-Step Rollout 2x2 PyramidKV Confirmation",
+  "doi": "10.5281/zenodo.25718175",
+  "conceptdoi": "10.5281/zenodo.25718174",
+  "deposition_id": 25718175,
+  "record_url": "https://doi.org/10.5281/zenodo.25718175",
+  "zenodo_created_raw": "2026-12-28T13:34:58.924693+00:00",
+  "zenodo_modified_raw": "2026-12-28T13:34:59.384761+00:00",
+  "published_utc": "2026-12-28T13:34:58Z",
+  "prespec_sha256": "f9be84a3a14aa147cb21622418f79879aed373e68f7e397fbec988f658d3971c",
+  "pilot_report_sha256": "2ac995a3e4ef8313f40fce70a2b4f0b5945e331cfba4c48fbb276d2e8c8556ee",
+  "files": [
+    {
+      "name": "omri_paper29_prespec.json",
+      "size": 36551,
+      "md5": "213c9fed2874714b263957a8f4c482f2",
+      "sha256": "f9be84a3a14aa147cb21622418f79879aed373e68f7e397fbec988f658d3971c"
+    },
+    {
+      "name": "omri_paper29_unregistered_pilot_report.json",
+      "size": 84248,
+      "md5": "2042d8b480b8d307386ce78d1e103fcb",
+      "sha256": "2ac995a3e4ef8313f40fce70a2b4f0b5945e331cfba4c48fbb276d2e8c8556ee"
+    },
+    {
+      "name": "omri_p28_prompt_bank.py",
+      "size": 27214,
+      "md5": "ce2cae33ab89a19e20c0189ed16b93ae",
+      "sha256": "a11d4ccf9c52f3316c8f2fb774246b144717efe12002063f1b977f1ddba7ed67"
+    },
+    {
+      "name": "omri_p29_prompt_bank.py",
+      "size": 16363,
+      "md5": "8f0fb53412d017a16e4094f435ef880a",
+      "sha256": "d8ce767f35b8276a567a9e11e8fe099a000a3de32c8cb05f7ae974f246cf8025"
+    },
+    {
+      "name": "omri_paper29_prereg_sha256_manifest.json",
+      "size": 886,
+      "md5": "acc720956b999d90e5b328072bcdcb67",
+      "sha256": "995b9e41383da8f3660d1732acb40978cc36559a2a16cb4fdd8ac0783c202575"
+    }
+  ],
+  "public_http": 200,
+  "status": "published_pre_gpu",
+  "gpu_shards_launched_before_prereg": 0
+}
