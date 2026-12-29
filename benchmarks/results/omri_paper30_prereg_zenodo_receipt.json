@@ -1,0 +1,45 @@
+{
+  "preprint_number": 30,
+  "study_code": "OMRI-TF4K-FRESH-LINEAGE-EXT",
+  "id": 25733260,
+  "doi": "10.5281/zenodo.25733260",
+  "conceptdoi": "10.5281/zenodo.25733259",
+  "published_utc": "2026-12-28T23:33:46Z",
+  "public_http": 200,
+  "prespec_sha256": "b8ef66e694c215327fea235c82acfb2e155c202fd020d3a39008becd8df77b3a",
+  "corpus_sha256": "b7cdbc75a7b05aff885f3a38f9e8ef9eb7910feedcac34ccb03be23c17fae155",
+  "gpu_shards_launched_before_prereg": 0,
+  "files": [
+    {
+      "name": "omri_paper30_prespec.json",
+      "size": 27350,
+      "md5": "f68b33b1ed1e827c0f700579138e7c42"
+    },
+    {
+      "name": "omri_paper30_corpus_2026.json",
+      "size": 820482,
+      "md5": "e963cf424d77bce9b0b963ffbb75732e"
+    },
+    {
+      "name": "omri_p30_prompt_bank.py",
+      "size": 11650,
+      "md5": "1e78b8ad0e805b030abd99bdd5302934"
+    },
+    {
+      "name": "omri_p29_prompt_bank.py",
+      "size": 16363,
+      "md5": "8f0fb53412d017a16e4094f435ef880a"
+    },
+    {
+      "name": "omri_p28_prompt_bank.py",
+      "size": 27214,
+      "md5": "ce2cae33ab89a19e20c0189ed16b93ae"
+    },
+    {
+      "name": "omri_paper30_roster_audit.json",
+      "size": 15581,
+      "md5": "a2ea7b6e0cf7f817e23b2b432023a04f"
+    }
+  ],
+  "status": "published"
+}
