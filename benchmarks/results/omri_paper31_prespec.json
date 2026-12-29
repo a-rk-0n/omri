@@ -1,0 +1,1053 @@
+{
+  "study_code": "OMRI-TF4K-FREEGEN-36P",
+  "preprint_number": 31,
+  "omri_software_version_frozen": "1.3.2",
+  "omri_software_doi_frozen": "10.5281/zenodo.25680366",
+  "omri_bundle_sha256_expected": "6ae4ae04320cac82e6728fcf950c069e65eb3b5ea5739fb77c3e6e67b3d5a724",
+  "omri_python_modules_count": 62,
+  "parent_preprints": {
+    "p28": "10.5281/zenodo.25714462",
+    "p29": "10.5281/zenodo.25730779",
+    "p30": "10.5281/zenodo.25736210"
+  },
+  "corpus_v2_file": "omri_paper31_corpus_2026_v2.json",
+  "corpus_v2_sha256": "d62e13f674b2714dbf72d346a137f5f9e97489aa0c0e6a1d856878dafab95f17",
+  "corpus_v2_dedup_stats": {
+    "PROSE": {
+      "raw": 644,
+      "kept": 642,
+      "rej_vs_p30": 2,
+      "rej_dup": 0,
+      "chars": 970531,
+      "words": 137621
+    },
+    "CODE": {
+      "raw": 502,
+      "kept": 403,
+      "rej_vs_p30": 93,
+      "rej_dup": 6,
+      "chars": 824923,
+      "words": 90034
+    },
+    "JSONLOG": {
+      "raw": 1475,
+      "kept": 1273,
+      "rej_vs_p30": 1,
+      "rej_dup": 201,
+      "chars": 470355,
+      "words": 47380
+    }
+  },
+  "corpus_v2_cross_and_p30_audit": {
+    "PROSE_vs_CODE": 0.0,
+    "PROSE_vs_JSONLOG": 0.0,
+    "CODE_vs_JSONLOG": 0.0,
+    "ANY_vs_P30_13gram_hits": 0
+  },
+  "zero_wraparound_enforced": true,
+  "seeds": {
+    "gate": 20310031,
+    "eval": 20310131
+  },
+  "prompt_protocol": {
+    "T_ctx": 3968,
+    "K_mean": 1004,
+    "S_sink": 4,
+    "R_fixed": 500,
+    "R_prop_formula": "ceil((K_l - 4) / 2)",
+    "gate_prompts_per_genre": 8,
+    "eval_prompts_per_genre": 12,
+    "n_static_prompts": 36,
+    "n_roll16_prompts": 36,
+    "roll16_steps": 16,
+    "n_freegen32_prompts": 12,
+    "freegen_steps": 32,
+    "freegen_max_total_len_guard": 4096,
+    "freegen_prompt_indices_per_genre": [
+      0,
+      3,
+      6,
+      9
+    ],
+    "distractors_M": 15,
+    "unchanged_G1_llr4k_rule": {
+      "pass_total_ge": 18,
+      "pass_per_genre_ge": 5,
+      "mean_llr_lse_ge": 2.0
+    },
+    "strict_G1_llr4k_rule": {
+      "pass_total_ge": 21,
+      "pass_per_genre_ge": 6,
+      "mean_llr_lse_ge": 4.0
+    }
+  },
+  "cohort_summary": {
+    "n_models": 24,
+    "n_gqa": 17,
+    "n_mha": 7,
+    "n_unique_tokenizer_sha256_in_p31": 24,
+    "n_org_not_in_p28_p30": 10,
+    "n_tok12_not_in_p28_p30": 14,
+    "zero_exact_model_id_overlap_with_p28_p29_p30_and_p29_pilot": true
+  },
+  "cohort": [
+    {
+      "family_id": "arch_router_1p5b",
+      "model_id": "katanemo/Arch-Router-1.5B",
+      "canonical_org": "Katanemo",
+      "base_lineage_id": "qwen25_1p5b",
+      "lineage_novelty_vs_p28_p30": "NEW_ORG_DERIV_QWEN25",
+      "attn_group": "GQA",
+      "model_type": "qwen2",
+      "hq": 12,
+      "hkv": 2,
+      "hd": 128,
+      "nl": 28,
+      "hid": 1536,
+      "max_pos": 32768,
+      "sliding_window": 32768,
+      "fp16_gib": 2.875,
+      "revision": "5b156890a91b1035a86f82faf1a651debf309009",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "9c5ae00e602b8860cbd784ba82a8aa14e8feecec692e7076590d014d7b7fdafa",
+      "tok12_in_p28_p30": true,
+      "org_in_p28_p30": false,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "bielik_1p5b_ung",
+      "model_id": "cpral/Bielik-1.5B-v3.0-Instruct-ungated",
+      "canonical_org": "SpeakLeash",
+      "base_lineage_id": "bielik_1p5b",
+      "lineage_novelty_vs_p28_p30": "UNSEEN_BASE_UNGATED",
+      "attn_group": "GQA",
+      "model_type": "llama",
+      "hq": 12,
+      "hkv": 2,
+      "hd": 128,
+      "nl": 32,
+      "hid": 1536,
+      "max_pos": 8192,
+      "sliding_window": null,
+      "fp16_gib": 2.972,
+      "revision": "a3a660b10fdba3a7b03c3349567e54d8875f9ac9",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "04d51130a7b0d9413e7f12a4ebcaa56d687c0e09fdea2d9cd5bffa50375e4187",
+      "tok12_in_p28_p30": false,
+      "org_in_p28_p30": false,
+      "disclosure_note": "ungated community mirror of gated institutional release"
+    },
+    {
+      "family_id": "danube3_4b_base",
+      "model_id": "h2oai/h2o-danube3-4b-base",
+      "canonical_org": "H2O_ai",
+      "base_lineage_id": "danube3_4b",
+      "lineage_novelty_vs_p28_p30": "SAME_ORG_BASE",
+      "attn_group": "GQA",
+      "model_type": "llama",
+      "hq": 32,
+      "hkv": 8,
+      "hd": 120,
+      "nl": 24,
+      "hid": 3840,
+      "max_pos": 8192,
+      "sliding_window": null,
+      "fp16_gib": 7.379,
+      "revision": "6bdf2f1e317143c998b88d9e9d72facc621a863f",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "e2d03d57b6cc4f80c1f50435116a7fa3ce8cdd8912c84dfd3169d30b74a4ac24",
+      "tok12_in_p28_p30": false,
+      "org_in_p28_p30": true,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "dolphin3_l32_3b",
+      "model_id": "cognitivecomputations/Dolphin3.0-Llama3.2-3B",
+      "canonical_org": "CogComp",
+      "base_lineage_id": "llama32_3b",
+      "lineage_novelty_vs_p28_p30": "NEW_ORG_DERIV_LLAMA32",
+      "attn_group": "GQA",
+      "model_type": "llama",
+      "hq": 24,
+      "hkv": 8,
+      "hd": 128,
+      "nl": 28,
+      "hid": 3072,
+      "max_pos": 131072,
+      "sliding_window": null,
+      "fp16_gib": 5.984,
+      "revision": "392a6f57223e7ccfe6ef4ebdb2ff101a42d57364",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "e40b93124a3e29f62d5f4ff41be56cb2af34ecacf9239acd9da53a98860380b5",
+      "tok12_in_p28_p30": false,
+      "org_in_p28_p30": false,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "dolphin3_q25_3b",
+      "model_id": "cognitivecomputations/Dolphin3.0-Qwen2.5-3B",
+      "canonical_org": "CogComp",
+      "base_lineage_id": "qwen25_3b",
+      "lineage_novelty_vs_p28_p30": "NEW_ORG_DERIV_QWEN25",
+      "attn_group": "GQA",
+      "model_type": "qwen2",
+      "hq": 16,
+      "hkv": 2,
+      "hd": 128,
+      "nl": 36,
+      "hid": 2048,
+      "max_pos": 32768,
+      "sliding_window": null,
+      "fp16_gib": 5.748,
+      "revision": "0f9710f6a565f9e10403f0bb4e81f837732a9108",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "3a1ef3a891ff6b623703ba40c595d1f94b2f13927a147bec84526b64d240c643",
+      "tok12_in_p28_p30": false,
+      "org_in_p28_p30": false,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "falcon3_1b_base",
+      "model_id": "tiiuae/Falcon3-1B-Base",
+      "canonical_org": "TII_UAE",
+      "base_lineage_id": "falcon3_1b",
+      "lineage_novelty_vs_p28_p30": "SAME_ORG_BASE",
+      "attn_group": "GQA",
+      "model_type": "llama",
+      "hq": 8,
+      "hkv": 4,
+      "hd": 256,
+      "nl": 18,
+      "hid": 2048,
+      "max_pos": 4096,
+      "sliding_window": null,
+      "fp16_gib": 3.109,
+      "revision": "cb37ef3559b157b5c9d9226296ba01a5162da1f7",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "96c1b62711ea59cb36cf4ab46cc551fc64b2168ac0a288448026088fb9ec7f4a",
+      "tok12_in_p28_p30": true,
+      "org_in_p28_p30": true,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "fox1_1p6b",
+      "model_id": "tensoropera/Fox-1-1.6B",
+      "canonical_org": "TensorOpera",
+      "base_lineage_id": "fox1_1p6b",
+      "lineage_novelty_vs_p28_p30": "UNSEEN_BASE_2024",
+      "attn_group": "GQA",
+      "model_type": "llama",
+      "hq": 16,
+      "hkv": 4,
+      "hd": 128,
+      "nl": 32,
+      "hid": 2048,
+      "max_pos": 8192,
+      "sliding_window": null,
+      "fp16_gib": 3.102,
+      "revision": "d13ba2d4e2e92479bf8535411253a622b5d82838",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "c15eb04bc5ad609fb26533e8525302c5640a945e5f67f65b7c849900acda7d99",
+      "tok12_in_p28_p30": true,
+      "org_in_p28_p30": true,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "gemma2_2b_elm",
+      "model_id": "Efficient-Large-Model/gemma-2-2b-it",
+      "canonical_org": "NVIDIA_ELM",
+      "base_lineage_id": "gemma2_2b",
+      "lineage_novelty_vs_p28_p30": "NEW_ORG_MIRROR_GEMMA2",
+      "attn_group": "GQA",
+      "model_type": "gemma2",
+      "hq": 8,
+      "hkv": 4,
+      "hd": 256,
+      "nl": 26,
+      "hid": 2304,
+      "max_pos": 8192,
+      "sliding_window": 4096,
+      "fp16_gib": 5.968,
+      "revision": "569d9809d0c8b6722d4d31b5a77a2ec7a400650a",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "3f289bc05132635a8bc7aca7aa21255efd5e18f3710f43e3cdb96bcd41be4922",
+      "tok12_in_p28_p30": false,
+      "org_in_p28_p30": false,
+      "disclosure_note": "ungated community mirror of gated institutional release"
+    },
+    {
+      "family_id": "granite41_3b",
+      "model_id": "ibm-granite/granite-4.1-3b",
+      "canonical_org": "IBM",
+      "base_lineage_id": "granite4_3b",
+      "lineage_novelty_vs_p28_p30": "SAME_ORG_NEW_GEN_41",
+      "attn_group": "GQA",
+      "model_type": "granite",
+      "hq": 40,
+      "hkv": 8,
+      "hd": 64,
+      "nl": 40,
+      "hid": 2560,
+      "max_pos": 131072,
+      "sliding_window": null,
+      "fp16_gib": 6.338,
+      "revision": "c0650403e44e78ec0262dab1c90914c65b196c4e",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "e2bad66439538cb4d5a7580680932432ed9ece9d3b8577e675512bdf11599253",
+      "tok12_in_p28_p30": false,
+      "org_in_p28_p30": true,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "granite42_3b",
+      "model_id": "ibm-granite/granite-4.2-3b",
+      "canonical_org": "IBM",
+      "base_lineage_id": "granite4_3b",
+      "lineage_novelty_vs_p28_p30": "SAME_ORG_NEW_GEN_42",
+      "attn_group": "GQA",
+      "model_type": "granite",
+      "hq": 40,
+      "hkv": 8,
+      "hd": 64,
+      "nl": 40,
+      "hid": 2560,
+      "max_pos": 131072,
+      "sliding_window": null,
+      "fp16_gib": 6.816,
+      "revision": "4e9c275e232f10211ec88644d106a1f6a1b60e06",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "883975314d58743726347caaf2c32ac89afd5ad57222cffbc4f052f2ab27b2d7",
+      "tok12_in_p28_p30": false,
+      "org_in_p28_p30": true,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "minicpm5_1b",
+      "model_id": "openbmb/MiniCPM5-1B",
+      "canonical_org": "OpenBMB",
+      "base_lineage_id": "minicpm5_1b",
+      "lineage_novelty_vs_p28_p30": "SAME_ORG_NEW_SCALE",
+      "attn_group": "GQA",
+      "model_type": "llama",
+      "hq": 16,
+      "hkv": 2,
+      "hd": 128,
+      "nl": 24,
+      "hid": 1536,
+      "max_pos": 131072,
+      "sliding_window": null,
+      "fp16_gib": 2.013,
+      "revision": "ac83f813ba7da263c51a9f3ec37c2072597e54af",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "3e065a558a034185fe299917b398685c1facd0169a9eea1e629eb30c171fed81",
+      "tok12_in_p28_p30": true,
+      "org_in_p28_p30": true,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "qwen3_1p7b_base",
+      "model_id": "Qwen/Qwen3-1.7B-Base",
+      "canonical_org": "Alibaba",
+      "base_lineage_id": "qwen3_1p7b",
+      "lineage_novelty_vs_p28_p30": "SAME_ORG_BASE",
+      "attn_group": "GQA",
+      "model_type": "qwen3",
+      "hq": 16,
+      "hkv": 8,
+      "hd": 128,
+      "nl": 28,
+      "hid": 2048,
+      "max_pos": 32768,
+      "sliding_window": null,
+      "fp16_gib": 3.205,
+      "revision": "ea980cb0a6c2ae4b936e82123acc929f1cec04c1",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tok12_in_p28_p30": false,
+      "org_in_p28_p30": true,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "qwen3_4b_it2507",
+      "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+      "canonical_org": "Alibaba",
+      "base_lineage_id": "qwen3_4b",
+      "lineage_novelty_vs_p28_p30": "SAME_ORG_NEW_REV",
+      "attn_group": "GQA",
+      "model_type": "qwen3",
+      "hq": 32,
+      "hkv": 8,
+      "hd": 128,
+      "nl": 36,
+      "hid": 2560,
+      "max_pos": 262144,
+      "sliding_window": null,
+      "fp16_gib": 7.492,
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "tok12_in_p28_p30": true,
+      "org_in_p28_p30": true,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "sailor2_1b_chat",
+      "model_id": "sail/Sailor2-1B-Chat",
+      "canonical_org": "Sail_SeaAI",
+      "base_lineage_id": "qwen25_0p5b_up",
+      "lineage_novelty_vs_p28_p30": "NEW_ORG_UPCYCLED",
+      "attn_group": "GQA",
+      "model_type": "qwen2",
+      "hq": 14,
+      "hkv": 2,
+      "hd": 64,
+      "nl": 48,
+      "hid": 896,
+      "max_pos": 4096,
+      "sliding_window": 32768,
+      "fp16_gib": 1.84,
+      "revision": "51b48ecd7c0629e4c79dc927a0445e6b671d8692",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "82bf42f9364aa867b8c9b839e53c829979092b99b8fab5e8dc932d83f965e815",
+      "tok12_in_p28_p30": false,
+      "org_in_p28_p30": false,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "sarashina22_3b_b",
+      "model_id": "sbintuitions/sarashina2.2-3b",
+      "canonical_org": "SBIntuitions",
+      "base_lineage_id": "sarashina22_3b",
+      "lineage_novelty_vs_p28_p30": "SAME_ORG_BASE",
+      "attn_group": "GQA",
+      "model_type": "llama",
+      "hq": 16,
+      "hkv": 8,
+      "hd": 160,
+      "nl": 32,
+      "hid": 2560,
+      "max_pos": 8192,
+      "sliding_window": null,
+      "fp16_gib": 6.25,
+      "revision": "9a06e768a2156c21bccb96cf4c99ae4b98755577",
+      "tokenizer_file": "tokenizer.model",
+      "tokenizer_sha256": "008293028e1a9d9a1038d9b63d989a2319797dfeaa03f171093a57b33a3a8277",
+      "tok12_in_p28_p30": true,
+      "org_in_p28_p30": true,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "sarvam_1_2b",
+      "model_id": "sarvamai/sarvam-1",
+      "canonical_org": "SarvamAI",
+      "base_lineage_id": "sarvam_1_2b",
+      "lineage_novelty_vs_p28_p30": "UNSEEN_ORG_2024",
+      "attn_group": "GQA",
+      "model_type": "llama",
+      "hq": 16,
+      "hkv": 8,
+      "hd": 128,
+      "nl": 28,
+      "hid": 2048,
+      "max_pos": 8192,
+      "sliding_window": null,
+      "fp16_gib": 4.703,
+      "revision": "e9607337286ddf496d4a2562b194e489dcf3feea",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "bb5115a36ddb956a4ee0fd534e9870dd69157835622aec9c53062896f883c072",
+      "tok12_in_p28_p30": false,
+      "org_in_p28_p30": false,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "tinyswallow_1p5b",
+      "model_id": "SakanaAI/TinySwallow-1.5B",
+      "canonical_org": "SakanaAI",
+      "base_lineage_id": "qwen25_1p5b",
+      "lineage_novelty_vs_p28_p30": "SAME_ORG_BASE",
+      "attn_group": "GQA",
+      "model_type": "qwen2",
+      "hq": 12,
+      "hkv": 2,
+      "hd": 128,
+      "nl": 28,
+      "hid": 1536,
+      "max_pos": 32768,
+      "sliding_window": 32768,
+      "fp16_gib": 2.875,
+      "revision": "535d1322615c9f8171c3d60b10ef6955cc896fe9",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "tok12_in_p28_p30": false,
+      "org_in_p28_p30": false,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "llmjp3_3p7b_it3",
+      "model_id": "llm-jp/llm-jp-3-3.7b-instruct3",
+      "canonical_org": "NII_LLMJP",
+      "base_lineage_id": "llmjp3_3p7b",
+      "lineage_novelty_vs_p28_p30": "SAME_ORG_NEW_SCALE_37B",
+      "attn_group": "MHA",
+      "model_type": "llama",
+      "hq": 24,
+      "hkv": 24,
+      "hd": 128,
+      "nl": 28,
+      "hid": 3072,
+      "max_pos": 4096,
+      "sliding_window": null,
+      "fp16_gib": 7.046,
+      "revision": "f5d5466a3316e0c898b4347ece6557a756921220",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "d0fcf4e1e7a08e855273824678363335b0cd707937332ec1cc48eee259065219",
+      "tok12_in_p28_p30": true,
+      "org_in_p28_p30": true,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "minichat15_3b",
+      "model_id": "GeneZC/MiniChat-1.5-3B",
+      "canonical_org": "GeneZC",
+      "base_lineage_id": "minichat_3b",
+      "lineage_novelty_vs_p28_p30": "SAME_ORG_PREV_GEN",
+      "attn_group": "MHA",
+      "model_type": "llama",
+      "hq": 24,
+      "hkv": 24,
+      "hd": 128,
+      "nl": 24,
+      "hid": 3072,
+      "max_pos": 4096,
+      "sliding_window": null,
+      "fp16_gib": 5.626,
+      "revision": "91b66d3602d63b23e89d8edb25cf650417fb45f1",
+      "tokenizer_file": "tokenizer.model",
+      "tokenizer_sha256": "ae87c0db2b21b0fa3fdc5e19d1f9cea94efb703cc7c6281d8718a6714b3cc2be",
+      "tok12_in_p28_p30": true,
+      "org_in_p28_p30": true,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "oci_ds_1p3b",
+      "model_id": "m-a-p/OpenCodeInterpreter-DS-1.3B",
+      "canonical_org": "MAP",
+      "base_lineage_id": "deepseek_coder_1p3b",
+      "lineage_novelty_vs_p28_p30": "NEW_ORG_DERIV_DSC",
+      "attn_group": "MHA",
+      "model_type": "llama",
+      "hq": 16,
+      "hkv": 16,
+      "hd": 128,
+      "nl": 24,
+      "hid": 2048,
+      "max_pos": 16384,
+      "sliding_window": null,
+      "fp16_gib": 2.508,
+      "revision": "624add5a8d3b8662a97251a1d7c9eead8eec3636",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "583f0de90ba033cdea8e91dbd30ab2fbe6e2851d7ce923c6a8f71e5cd768789a",
+      "tok12_in_p28_p30": false,
+      "org_in_p28_p30": false,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "opencoder_1p5b_b",
+      "model_id": "infly/OpenCoder-1.5B-Base",
+      "canonical_org": "Infly",
+      "base_lineage_id": "opencoder_1p5b",
+      "lineage_novelty_vs_p28_p30": "SAME_ORG_BASE",
+      "attn_group": "MHA",
+      "model_type": "llama",
+      "hq": 14,
+      "hkv": 14,
+      "hd": 160,
+      "nl": 24,
+      "hid": 2240,
+      "max_pos": 4096,
+      "sliding_window": null,
+      "fp16_gib": 3.549,
+      "revision": "32c4ba568028ffbacc81440697418304bac7f8e2",
+      "tokenizer_file": "tokenizer.model",
+      "tokenizer_sha256": "76d43d618fc0c5a7c79dc4e72579f9f29bb803b36e4a4d709d1233626fd8fe2a",
+      "tok12_in_p28_p30": true,
+      "org_in_p28_p30": true,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "sailor_4b_chat",
+      "model_id": "sail/Sailor-4B-Chat",
+      "canonical_org": "Sail_SeaAI",
+      "base_lineage_id": "qwen15_4b",
+      "lineage_novelty_vs_p28_p30": "NEW_ORG_DERIV_QWEN15",
+      "attn_group": "MHA",
+      "model_type": "qwen2",
+      "hq": 20,
+      "hkv": 20,
+      "hd": 128,
+      "nl": 40,
+      "hid": 2560,
+      "max_pos": 32768,
+      "sliding_window": 32768,
+      "fp16_gib": 7.357,
+      "revision": "c7cf255b5d6b8cad3a8622acc8e9bedff2deed39",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "f7c9b2dba4a296b1aa76c16a34b8225c0c118978400d4bb66bff0902d702f5b8",
+      "tok12_in_p28_p30": true,
+      "org_in_p28_p30": false,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "salamandra_2b_b",
+      "model_id": "BSC-LT/salamandra-2b",
+      "canonical_org": "BSC",
+      "base_lineage_id": "salamandra_2b",
+      "lineage_novelty_vs_p28_p30": "SAME_ORG_BASE",
+      "attn_group": "MHA",
+      "model_type": "llama",
+      "hq": 16,
+      "hkv": 16,
+      "hd": 128,
+      "nl": 24,
+      "hid": 2048,
+      "max_pos": 8192,
+      "sliding_window": null,
+      "fp16_gib": 4.197,
+      "revision": "f3a6092c93948fea08ab618388d7b78c40ad63df",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "2e90b85b3e3b3ebfc6b9bafeb954b37f2435eed595738337e53f2a746d23d5a2",
+      "tok12_in_p28_p30": false,
+      "org_in_p28_p30": true,
+      "disclosure_note": ""
+    },
+    {
+      "family_id": "yi_coder_1p5b_b",
+      "model_id": "01-ai/Yi-Coder-1.5B",
+      "canonical_org": "01AI",
+      "base_lineage_id": "yi_coder_1p5b",
+      "lineage_novelty_vs_p28_p30": "SAME_ORG_BASE",
+      "attn_group": "MHA",
+      "model_type": "llama",
+      "hq": 16,
+      "hkv": 16,
+      "hd": 128,
+      "nl": 24,
+      "hid": 2048,
+      "max_pos": 131072,
+      "sliding_window": null,
+      "fp16_gib": 2.75,
+      "revision": "00e59e64f47d3c78e4cfbdd345888479797e8109",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "18da9ff3421e5c878bd223ce42316058c0bdf688c114aa57e469ed5b91b4c3bc",
+      "tok12_in_p28_p30": false,
+      "org_in_p28_p30": true,
+      "disclosure_note": ""
+    }
+  ],
+  "confirmatory_family": {
+    "family_name": "Holm(4) + Gate-Robust Conjunction (IUT)",
+    "alpha_fwer": 0.05,
+    "G_min": 14,
+    "sole_clustering_key": "bank4k_sha256",
+    "test_type": "exact_2powG_two_sided_sign_flip_plus_expected_sign_concordance",
+    "hypotheses": {
+      "H1_static_4k_pyr2x2_did": {
+        "expected_sign": "+",
+        "n_prompts": 36,
+        "metric": "KL(full || arm) 2x2 DiD"
+      },
+      "H2_static_4k_pyr_propR_minus_fixedR": {
+        "expected_sign": "-",
+        "n_prompts": 36,
+        "metric": "KL(pyr_propR) - KL(pyr_fixedR)"
+      },
+      "H3_roll16_36p_pyr2x2_did": {
+        "expected_sign": "+",
+        "n_prompts": 36,
+        "metric": "Teacher-forced 16-step mean KL 2x2 DiD (all 36p)"
+      },
+      "H4_freegen32_12p_oracle_nll_did": {
+        "expected_sign": "+",
+        "n_prompts": 12,
+        "metric": "Free-running 32-step oracle NLL_full(y_arm) 2x2 DiD"
+      }
+    },
+    "contrast_matrix": {
+      "columns": [
+        "static_4k:pyr_fixedR",
+        "static_4k:inv_fixedR",
+        "static_4k:pyr_propR",
+        "static_4k:inv_propR",
+        "roll16_36p:pyr_fixedR",
+        "roll16_36p:inv_fixedR",
+        "roll16_36p:pyr_propR",
+        "roll16_36p:inv_propR",
+        "freegen32_12p:pyr_fixedR",
+        "freegen32_12p:inv_fixedR",
+        "freegen32_12p:pyr_propR",
+        "freegen32_12p:inv_propR"
+      ],
+      "rows": [
+        "H1_static_4k_pyr2x2_did",
+        "H2_static_4k_pyr_propR_minus_fixedR",
+        "H3_roll16_36p_pyr2x2_did",
+        "H4_freegen32_12p_oracle_nll_did"
+      ],
+      "matrix": [
+        [
+          1.0,
+          -1.0,
+          -1.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          -1.0,
+          -1.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          -1.0,
+          -1.0,
+          1.0
+        ]
+      ],
+      "row_rank": 4
+    },
+    "gate_robust_conjunction_rule": "Each H_k receives GATE_ROBUST_CONJUNCTION_PASS iff BOTH gated G1_llr4k p_Holm(4) <= 0.05 AND nested un-gated all_OK p_Holm(4) <= 0.05 with matching expected sign. Additionally report Holm(4) applied directly across the 4 conjunction maxima.",
+    "h3_tost_bounds_nats": [
+      0.025,
+      0.05,
+      0.1
+    ],
+    "h3_tost_paired_ratio_pct": [
+      0.02,
+      0.05
+    ],
+    "e1_e3b_tost_bounds_nats": [
+      0.1,
+      0.15,
+      0.25
+    ],
+    "e1_e3b_tost_paired_ratio_pct": [
+      0.05,
+      0.1
+    ],
+    "paired_attenuation_test": "(s=1..7) - (s=8..15) across all 36 prompts",
+    "e6_gqa_minus_mha_eligibility": "org-collapsed >= 6x6 (also report pure-bank excluding cross-arm bank collisions)",
+    "mc_power_table_holm4": [
+      {
+        "G": 24,
+        "assumed_d": [
+          0.75,
+          1.15,
+          0.45,
+          0.5
+        ],
+        "power_holm4": {
+          "H1": 0.873,
+          "H2": 0.998,
+          "H3": 0.484,
+          "H4": 0.57
+        }
+      },
+      {
+        "G": 24,
+        "assumed_d": [
+          0.75,
+          1.15,
+          0.6,
+          0.6
+        ],
+        "power_holm4": {
+          "H1": 0.899,
+          "H2": 0.998,
+          "H3": 0.757,
+          "H4": 0.766
+        }
+      },
+      {
+        "G": 24,
+        "assumed_d": [
+          0.85,
+          1.25,
+          0.8,
+          0.7
+        ],
+        "power_holm4": {
+          "H1": 0.969,
+          "H2": 1.0,
+          "H3": 0.954,
+          "H4": 0.892
+        }
+      },
+      {
+        "G": 22,
+        "assumed_d": [
+          0.75,
+          1.15,
+          0.45,
+          0.5
+        ],
+        "power_holm4": {
+          "H1": 0.837,
+          "H2": 0.996,
+          "H3": 0.421,
+          "H4": 0.494
+        }
+      },
+      {
+        "G": 22,
+        "assumed_d": [
+          0.75,
+          1.15,
+          0.6,
+          0.6
+        ],
+        "power_holm4": {
+          "H1": 0.863,
+          "H2": 0.996,
+          "H3": 0.681,
+          "H4": 0.687
+        }
+      },
+      {
+        "G": 22,
+        "assumed_d": [
+          0.85,
+          1.25,
+          0.8,
+          0.7
+        ],
+        "power_holm4": {
+          "H1": 0.954,
+          "H2": 1.0,
+          "H3": 0.93,
+          "H4": 0.86
+        }
+      },
+      {
+        "G": 20,
+        "assumed_d": [
+          0.75,
+          1.15,
+          0.45,
+          0.5
+        ],
+        "power_holm4": {
+          "H1": 0.781,
+          "H2": 0.99,
+          "H3": 0.371,
+          "H4": 0.442
+        }
+      },
+      {
+        "G": 20,
+        "assumed_d": [
+          0.75,
+          1.15,
+          0.6,
+          0.6
+        ],
+        "power_holm4": {
+          "H1": 0.812,
+          "H2": 0.988,
+          "H3": 0.64,
+          "H4": 0.63
+        }
+      },
+      {
+        "G": 20,
+        "assumed_d": [
+          0.85,
+          1.25,
+          0.8,
+          0.7
+        ],
+        "power_holm4": {
+          "H1": 0.929,
+          "H2": 0.999,
+          "H3": 0.899,
+          "H4": 0.828
+        }
+      },
+      {
+        "G": 18,
+        "assumed_d": [
+          0.75,
+          1.15,
+          0.45,
+          0.5
+        ],
+        "power_holm4": {
+          "H1": 0.722,
+          "H2": 0.978,
+          "H3": 0.326,
+          "H4": 0.394
+        }
+      },
+      {
+        "G": 18,
+        "assumed_d": [
+          0.75,
+          1.15,
+          0.6,
+          0.6
+        ],
+        "power_holm4": {
+          "H1": 0.766,
+          "H2": 0.978,
+          "H3": 0.561,
+          "H4": 0.561
+        }
+      },
+      {
+        "G": 18,
+        "assumed_d": [
+          0.85,
+          1.25,
+          0.8,
+          0.7
+        ],
+        "power_holm4": {
+          "H1": 0.881,
+          "H2": 0.994,
+          "H3": 0.851,
+          "H4": 0.746
+        }
+      },
+      {
+        "G": 16,
+        "assumed_d": [
+          0.75,
+          1.15,
+          0.45,
+          0.5
+        ],
+        "power_holm4": {
+          "H1": 0.648,
+          "H2": 0.947,
+          "H3": 0.286,
+          "H4": 0.332
+        }
+      },
+      {
+        "G": 16,
+        "assumed_d": [
+          0.75,
+          1.15,
+          0.6,
+          0.6
+        ],
+        "power_holm4": {
+          "H1": 0.67,
+          "H2": 0.951,
+          "H3": 0.478,
+          "H4": 0.486
+        }
+      },
+      {
+        "G": 16,
+        "assumed_d": [
+          0.85,
+          1.25,
+          0.8,
+          0.7
+        ],
+        "power_holm4": {
+          "H1": 0.822,
+          "H2": 0.989,
+          "H3": 0.786,
+          "H4": 0.675
+        }
+      },
+      {
+        "G": 14,
+        "assumed_d": [
+          0.75,
+          1.15,
+          0.45,
+          0.5
+        ],
+        "power_holm4": {
+          "H1": 0.542,
+          "H2": 0.9,
+          "H3": 0.22,
+          "H4": 0.258
+        }
+      },
+      {
+        "G": 14,
+        "assumed_d": [
+          0.75,
+          1.15,
+          0.6,
+          0.6
+        ],
+        "power_holm4": {
+          "H1": 0.566,
+          "H2": 0.912,
+          "H3": 0.427,
+          "H4": 0.422
+        }
+      },
+      {
+        "G": 14,
+        "assumed_d": [
+          0.85,
+          1.25,
+          0.8,
+          0.7
+        ],
+        "power_holm4": {
+          "H1": 0.73,
+          "H2": 0.963,
+          "H3": 0.681,
+          "H4": 0.586
+        }
+      }
+    ]
+  },
+  "save_per_prompt_records": true,
+  "pip_freeze_line_ending": "LF_only",
+  "forbidden_terms_note": "0% WikiText-2, 0% synthetic distractors, 0% OMRI/Arkon edits"
+}
