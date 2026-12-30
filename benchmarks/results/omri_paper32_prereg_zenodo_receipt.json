@@ -1,0 +1,50 @@
+{
+  "preprint_number": 32,
+  "study_code": "OMRI-TF4K-BANKDISJOINT-20G",
+  "id": 25758710,
+  "doi": "10.5281/zenodo.25758710",
+  "conceptdoi": "10.5281/zenodo.25758709",
+  "published_utc": "2026-12-29T14:55:55Z",
+  "public_http": 200,
+  "prespec_sha256": "3b3ab351bc4e0ee8478e5968252ca75233248f572245333be5b04e9b71807f65",
+  "corpus_v3_sha256": "be27e15837238e39c69f5c893a610d837574462d8a7680ae7ed87b41271a6bf9",
+  "gpu_shards_launched_before_prereg": 0,
+  "files": [
+    {
+      "name": "omri_paper32_prespec.json",
+      "size": 36921,
+      "md5": "585ad61ad6b0a6eed579fd6de7430cdf"
+    },
+    {
+      "name": "omri_paper32_corpus_2026_v3.json",
+      "size": 3222493,
+      "md5": "e7f356520197a5567c890fab695dbd8d"
+    },
+    {
+      "name": "omri_p32_prompt_bank.py",
+      "size": 2485,
+      "md5": "67669e8d94cd7875f3904f57f1f807a3"
+    },
+    {
+      "name": "omri_p31_prompt_bank.py",
+      "size": 12841,
+      "md5": "a8d9f25260bcdb9bac1611be905af514"
+    },
+    {
+      "name": "omri_p29_prompt_bank.py",
+      "size": 16363,
+      "md5": "8f0fb53412d017a16e4094f435ef880a"
+    },
+    {
+      "name": "omri_p28_prompt_bank.py",
+      "size": 27214,
+      "md5": "ce2cae33ab89a19e20c0189ed16b93ae"
+    },
+    {
+      "name": "omri_paper32_pre_doi_bank_audit.json",
+      "size": 37329,
+      "md5": "1f940e036a02360cb341710dc56f5515"
+    }
+  ],
+  "status": "published"
+}
