@@ -1,0 +1,20 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=18mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,hyperref}
+\title{OMRI Preprint \#34 (OMRI-INT4-GQA-FUSED-8K): Matched-Graph Coalesced K-Layout, Factorized QK, Single-Pass V and GQA-Grouped INT4 Split-K Decode}
+\author{Mike Mantush (ORCID: 0009-0004-8539-6661), Arkon Research}
+\date{Pre-Reg DOI: 10.5281/zenodo.25832031 --- Target OMRI v1.3.4}
+\begin{document}\maketitle
+\begin{abstract}
+Self-deposited CERN Zenodo preprint (not peer-reviewed). Pre-registered at 10.5281/zenodo.25832031 before any LLM GPU pass ($G=24$/24 OK, 0 OOMs, 0 tol=0 byte mismatches, max spills=0). Primary Holm(3): $H_1=-0.100193$ ($0.9047\times$, $p_H=0.032255$), $H_2=-0.046755$ ($0.9543\times$, $p_H=1.07e-06$), $H_3=-0.490805$ ($0.6121\times$, $p_H=8.82e-06$). Equal-Byte $K=2048$ $KL_{full}$: $-0.323537$ nats ($\Delta KL(V11-V00)=+0.000147$).
+\end{abstract}
+\section{Primary Holm(3) Summary}
+\begin{table}[h]\centering\small
+\begin{tabular}{lrrrrr}\toprule
+Hypothesis & $G$ & Mean log & Geomean & $p_{2s}$ & $p_{\text{Holm}(3)}$ \\\midrule
+$H_1$ (Iso $K=8192$, $V11/\text{FP16}$) & 24 & -0.100193 & 0.9047$\times$ & 0.032255 & 0.032255 \\
+$H_2$ (E2E-16 $K=2048$, $V11/\text{FP16}$) & 24 & -0.046755 & 0.9543$\times$ & 3.58e-07 & 1.07e-06 \\
+$H_3$ (Iso $K=8192$, $V11/V00$) & 24 & -0.490805 & 0.6121$\times$ & 4.41e-06 & 8.82e-06 \\
+\bottomrule\end{tabular}\caption{Primary Holm(3) summary (matched CUDA-Graph harness, $S=32$).}\end{table}
+\end{document}

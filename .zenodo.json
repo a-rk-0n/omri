@@ -1,8 +1,8 @@
 {
-  "title": "OMRI (Open LLM MRI) v1.3.3 & Preprint #33 (OMRI-RAGGED-INT4-SPLITK-8K): 30-Module Mechanistic MRI Suite, Zero-Materialization Ragged INT4 Split-K Flash-Decoding & Equal-Byte Pareto",
+  "title": "OMRI (Open LLM MRI) v1.3.4 & Preprint #34 (OMRI-INT4-GQA-FUSED-8K): 31-Module Mechanistic MRI Suite, Matched-Graph Coalesced K-Layout & GQA-Grouped INT4 Split-K Decode",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "publication_date": "2026-12-31",
   "creators": [
     {
@@ -10,5 +10,5 @@
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "v1.3.3 archival release of OMRI (64 Python modules, 30 instrument modules, 29 binary CI gates, 36/36 tests) with Preprint #33 (prereg DOI 10.5281/zenodo.25809392)."
+  "description": "v1.3.4 archival release of OMRI (66 Python modules, 31 instrument modules, 30 binary CI gates, 37/37 tests) with Preprint #34 (prereg DOI 10.5281/zenodo.25832031)."
 }

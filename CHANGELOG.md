@@ -1,7 +1,18 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7 -> 1.2.8 -> 1.2.9 -> 1.3.0 -> 1.3.1 -> 1.3.2 -> 1.3.3`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7 -> 1.2.8 -> 1.2.9 -> 1.3.0 -> 1.3.1 -> 1.3.2 -> 1.3.3 -> 1.3.4`).
+
+---
+
+## [`1.3.4`] — 2026-12-31
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25822503`](https://doi.org/10.5281/zenodo.25822503) (minting `v1.3.4`)
+
+### Added (Preprint #34: `OMRI-INT4-GQA-FUSED-8K` — `66` Python Modules, `31` Instrument Modules)
+- **`omri/instruments/int4_gqa_fused_decode_mri.py` (byte-identical to pre-reg DOI [`10.5281/zenodo.25832031`](https://doi.org/10.5281/zenodo.25832031), `SHA-256: d27e818ed8e21b5abcac28218b71708dfd95b8b1b0c9e53ce828793cb9543be0`):** Reverses the `#33` Turing INT4 decode penalty while keeping frozen `#33` `ragged_int4_splitk_mri.py` (`d1f6720607cdcee544561c949bed9b6526fcd508c6e403cb88b90f7e91fa863c`) **100% byte-identical** as the in-process `V00` control. Introduces coalesced `[n_blks, 16, D]` K layout (`uint16` bit-exact transpose), algebraically factorized `QK` dot product, single-pass coalesced `V` with `tl.join`, `Q_TILE<=2` GQA grouping, `num_warps=2/4/8` (`0` spills across `42/42` synthetic `(hd, G)` cells), and static-pointer CUDA-Graph dispatch (`S=32`).
+- **`omri/instruments/int4_gqa_fused_decode_suite.py` (`--int4-gqa-fused-mri`, `--int4-gqa-fused-jsonl`):** Companion production suite wrapper (`zero_kv_control`-aware) and offline JSONL validator checking `tol=0` backing bytes, `0` spills, `k_transpose_bitexact`, and conservative equal-byte pairing.
+- **Full Suite Integration (`30` Binary CI Gates, `Diff v2`, `HTML5 Atlas #9–#26, #33, #34`, `MCP 31 Instruments`, `37/37` Canonical Tests):** Integrated `int4_gqa_fused_decode_mri` across `ScanConfig`, `cli.py`, `fuse.py` (`int4_gqa_fused_conservation_pass`), `diff.py` (`INT4_GQA_FUSED_DRIFT`), `atlas.py`, `quant_mri.py` (`max_int4_gqa_v11_over_fp16_log_lat`), `mcp_server.py` (`31` instruments), `upcast_report_to_v134`, and `test_37_v1_3_4_int4_gqa_fused_decode_and_suite`.
 
 ---
 

@@ -1,43 +1,44 @@
-# `OMRI` (`Open LLM MRI`) v1.3.3 — Full 30-Module Mechanistic LLM MRI (`Preprints #1–#33`), `OMRI-RAGGED-INT4-SPLITK-8K`, Forensics, Auto-Slim, Transplant, Atlas, SARIF CI Gate & MCP Suite
+# `OMRI` (`Open LLM MRI`) v1.3.4 — Full 31-Module Mechanistic LLM MRI (`Preprints #1–#34`), `OMRI-INT4-GQA-FUSED-8K`, Forensics, Auto-Slim, Transplant, Atlas, SARIF CI Gate & MCP Suite
 
 [![CI](https://github.com/a-rk-on/omri/actions/workflows/ci.yml/badge.svg)](https://github.com/a-rk-on/omri/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.3.3-blue)](https://pypi.org/project/omri/1.3.3/)
-[![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.3.3-orange)](https://crates.io/crates/omri)
+[![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.3.4-blue)](https://pypi.org/project/omri/1.3.4/)
+[![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.3.4-orange)](https://crates.io/crates/omri)
 [![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25822503.svg)](https://doi.org/10.5281/zenodo.25822503)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 
 > **`Science ≈ Result(Criticism) | Honesty, Reproducibility, Openness`**  
-> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25822503`](https://doi.org/10.5281/zenodo.25822503) (`v1.3.3`) · **Preprint #33 External Pre-Registration DOI:** [`10.5281/zenodo.25809392`](https://doi.org/10.5281/zenodo.25809392)
+> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25822503`](https://doi.org/10.5281/zenodo.25822503) (`v1.3.3` pinned; `v1.3.4` minting) · **Preprint #34 External Pre-Registration DOI:** [`10.5281/zenodo.25832031`](https://doi.org/10.5281/zenodo.25832031)
 
 ---
 
-## What's New in `OMRI v1.3.3` (`64` Python Modules, `30` Instrument Modules, `29` Binary CI Gates, `36/36` Canonical Tests)
+## What's New in `OMRI v1.3.4` (`66` Python Modules, `31` Instrument Modules, `30` Binary CI Gates, `37/37` Canonical Tests)
 
-- **`OMRI-RAGGED-INT4-SPLITK-8K` (Preprint #33 — `omri.instruments.ragged_int4_splitk_mri` [frozen `d1f67206...`] + companion `omri.instruments.ragged_int4_splitk_suite`, `--ragged-int4-splitk-mri`, `--ragged-int4-splitk-jsonl`):**
-  - **External Pre-Registration DOI (`10.5281/zenodo.25809392`)** published *strictly before* any `#33` LLM GPU forward pass (`prereg_timestamp_violations = 0`).
-  - **Zero-materialization flat-packed ragged `uint8` `2×4-bit` INT4 (`KIVI_Q00` & `Q10`) + rolling FP16 ring tail (`RES_CAP=64`) + Turing `sm_75`-safe two-stage `@triton.jit` Split-K Flash-Decoding (`TILE_N=16` at `BLOCK_D >= 256`, `84/84` pre-DOI synthetic `T4` parity checks, `0` `tol=0` backing-byte mismatches across `24/24` checkpoints, `1` shared `pip_freeze_sha256`).**
-  - **Honest Primary `Holm(3)` (`all_OK`, `G = 24`, exact `2^24` sign-flip, `C = I_3`):** `H1` E2E-16 **`1.0736×` slower** (`p_Holm = 6.437e-06`), `H2` isolated `K=8192` **`1.2874×` slower** (`p_Holm = 3.306e-04`, bimodal `MHA 6/8` faster vs `GQA 1/16`), **`H3` Equal-Byte `K=2048` `-0.3236` nats (`0/24/0` unanimous win, `p_Holm = 3.576e-07`, `IUT = True`)**.
-- **Full Suite Integration:** `29` binary CI gates (`ragged_int4_splitk_conservation_pass`), `Diff v2` (`RAGGED_INT4_SPLITK_DRIFT`), `HTML5 Atlas` (`#9–#26, #33`), `OMRI-CI` (`max_ragged_int4_eqbyte_dkl_nats`), `MCP` (`7` tools, `30` instruments), and `upcast_report_to_v133`.
+- **`OMRI-INT4-GQA-FUSED-8K` (Preprint #34 — `omri.instruments.int4_gqa_fused_decode_mri` [pre-reg `d27e818e...`] + companion `omri.instruments.int4_gqa_fused_decode_suite`, `--int4-gqa-fused-mri`, `--int4-gqa-fused-jsonl`):**
+  - Keeps frozen `#33` `ragged_int4_splitk_mri.py` (`d1f67206...`) **100% byte-identical** as the in-process `V00` control.
+  - External Pre-Registration DOI (`10.5281/zenodo.25832031`) published *strictly before* any `#34` LLM GPU pass (`prereg_timestamp_violations = 0`, `42/42` synthetic `(hd, G)` cells `0` spills).
+  - Coalesced `[n_blks, 16, D]` K layout + algebraically factorized `QK` + single-pass `V` + `Q_TILE<=2` GQA grouping + matched CUDA-Graph `S=32` harness across `24/24` `Tesla T4` checkpoints (`0` `tol=0` mismatches): `H1` Iso-`8K` **`0.9047×`** (`p_Holm = 3.226e-02`, borderline / `MHA`-driven; Wilcoxon concurs, `p_Bonf` & sign `p` NS), `H2` E2E-16 **`0.9543×`** (`p_Holm = 1.073e-06`), `H3` vs `#33 V00` **`0.6121×`** (`p_Holm = 8.821e-06`) — speedups vs `FP16_SplitK` depend on `K` and CUDA-Graph dispatch (eager E2E `20/24` slower, sign-flip `p=0.643` NS; iso-`K=2048` eager `23/24` slower; iso-`K=8192` eager `17/24` faster NS). Equal-Byte `K=2048` `KL_full` **`-0.3235` nats** (`ΔKL(V11−V00) = +0.000147` FP-reassoc drift, sign-flip `p=0.088` NS).
+- **Full Suite Integration:** `30` binary CI gates (`int4_gqa_fused_conservation_pass`), `Diff v2` (`INT4_GQA_FUSED_DRIFT`), `HTML5 Atlas` (`#9–#26, #33, #34`), `OMRI-CI` (`max_int4_gqa_v11_over_fp16_log_lat`), `MCP` (`7` tools, `31` instruments), and `upcast_report_to_v134`.
 
 ---
 
 ## Quickstart (`pip`, `cargo` & `MCP`)
 
 ```bash
-pip install "omri[scan]==1.3.3"
-omri --model Qwen/Qwen2.5-3B-Instruct --dtype float16 --ragged-int4-splitk-mri --out mri.json --out-html atlas.html
-cargo install omri --version "=1.3.3"
+pip install "omri[scan]==1.3.4"
+omri --model Qwen/Qwen2.5-3B-Instruct --dtype float16 --int4-gqa-fused-mri --out mri.json --out-html atlas.html
+cargo install omri --version "=1.3.4"
 ```
 
 ---
 
-## Standalone CERN Zenodo Preprint DOIs (`#1 – #33`, `CC-BY-4.0`)
+## Standalone CERN Zenodo Preprint DOIs (`#1 – #34`, `CC-BY-4.0`)
 
-> **Publication Status Disclosure:** All thirty-three papers below are **self-deposited scientific preprints** (`CC-BY-4.0` manuscripts/datasets, `Apache-2.0` software); they have **not** undergone external academic journal or conference peer review.
+> **Publication Status Disclosure:** All thirty-four papers below are **self-deposited scientific preprints** (`CC-BY-4.0` manuscripts/datasets, `Apache-2.0` software); they have **not** undergone external academic journal or conference peer review.
 
 | # | Code | Preprint DOI |
 | :---: | :--- | :---: |
-| **33** | `OMRI-RAGGED-INT4-SPLITK-8K` (`v1.3.3`, prereg [`10.5281/zenodo.25809392`](https://doi.org/10.5281/zenodo.25809392)) | [`10.5281/zenodo.25822548`](https://doi.org/10.5281/zenodo.25822548) (Concept [`10.5281/zenodo.25822547`](https://doi.org/10.5281/zenodo.25822547)) |
+| **34** | `OMRI-INT4-GQA-FUSED-8K` (`v1.3.4`, prereg [`10.5281/zenodo.25832031`](https://doi.org/10.5281/zenodo.25832031)) | Minting Preprint #34 (`v1.3.4`) |
+| **33** | `OMRI-RAGGED-INT4-SPLITK-8K (`v1.3.3`)` | [`10.5281/zenodo.25822548`](https://doi.org/10.5281/zenodo.25822548) |
 | **32** | `OMRI-TF4K-BANKDISJOINT-20G (`frozen v1.3.2`)` | [`10.5281/zenodo.25775789`](https://doi.org/10.5281/zenodo.25775789) |
 | **31** | `OMRI-TF4K-FREEGEN-36P (`frozen v1.3.2`)` | [`10.5281/zenodo.25755011`](https://doi.org/10.5281/zenodo.25755011) |
 | **30** | `OMRI-TF4K-FRESH-LINEAGE-EXT (`frozen v1.3.2`)` | [`10.5281/zenodo.25736210`](https://doi.org/10.5281/zenodo.25736210) |

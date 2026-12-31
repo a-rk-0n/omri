@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-OMRI (`Open LLM MRI`) v1.3.3 — Unified 30-Module Mechanistic Layer, Live KV-Cache, Zero-Materialization Flat-Packed Ragged `uint8` INT4 Split-K Flash-Decoding & Equal-Byte Pareto (`OMRI-RAGGED-INT4-SPLITK-8K`), Externally Pre-Registered 2D Long-Context Split-K Crossover, `den_safe` Hardening & `32`-Step Rollout Tomography (`OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER`), Two-Stage Split-K Triton Ragged Flash-Decoding, Fused Scatter-Append, Complete `2x2` PyramidKV Cube & Support-Aligned `16`-Step Rollout Tomography (`OMRI-SPLITK-2X2PYR-ROLLOUT`), Flat-Packed Ragged Triton KV Compaction & PyramidKV Mirror/Proportional-R/A Dissection (`OMRI-PACKED-RAGGED-PYRREV-POWER`), Deployable Zero-Oracle Consensus vs. PyramidKV Funnel & Physical-Byte-Matched `Ada-KV` (`OMRI-CONSENSUS-PYRAMID-PHYSMEM`), Target-Pinned `2x2` Head-Sync Causal Mediation & Matched-Active-Byte `Ada-KV` (`OMRI-HEAD-SYNC-VS-ADAKV`), Matched-Byte Per-KV-Head & Span×Pooling (`OMRI-PERHEAD-AND-SPAN-KV`), Matched-Budget Eviction Policy × Script-Switch (`OMRI-EVICT-POLICY-X-SCRIPT`), Bidirectional `2x2` Single-Token Script-Switch Salience & Hook Fidelity (`OMRI-SCRIPT-SALIENT-2X2`), Cross-Lingual Eviction & Fertility Decomposition (`OMRI-MULTILINGUAL`), Disjoint 2x2 Recency-vs-Attention (`OMRI-ISOLATED-RECENT-SWEEP`), Bit-Packed `uint8` INT4 KV-Cache (`OMRI-KVCACHE-PACKED-INT4`), Causal Eviction Retention Tomography (`OMRI-EVICT-RETENTION-LOG`), Confirmatory 7B+ Single-Axis KV Factorial, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite (Preprints #1–#26, #33).
+OMRI (`Open LLM MRI`) v1.3.4 — Unified 31-Module Mechanistic Layer, Live KV-Cache, Matched-Graph Coalesced K-Layout & GQA-Grouped INT4 Split-K Decode (`OMRI-INT4-GQA-FUSED-8K`), Zero-Materialization Flat-Packed Ragged `uint8` INT4 Split-K Flash-Decoding & Equal-Byte Pareto (`OMRI-RAGGED-INT4-SPLITK-8K`), Externally Pre-Registered 2D Long-Context Split-K Crossover, `den_safe` Hardening & `32`-Step Rollout Tomography (`OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER`), Two-Stage Split-K Triton Ragged Flash-Decoding, Fused Scatter-Append, Complete `2x2` PyramidKV Cube & Support-Aligned `16`-Step Rollout Tomography (`OMRI-SPLITK-2X2PYR-ROLLOUT`), Flat-Packed Ragged Triton KV Compaction & PyramidKV Mirror/Proportional-R/A Dissection (`OMRI-PACKED-RAGGED-PYRREV-POWER`), Deployable Zero-Oracle Consensus vs. PyramidKV Funnel & Physical-Byte-Matched `Ada-KV` (`OMRI-CONSENSUS-PYRAMID-PHYSMEM`), Target-Pinned `2x2` Head-Sync Causal Mediation & Matched-Active-Byte `Ada-KV` (`OMRI-HEAD-SYNC-VS-ADAKV`), Matched-Byte Per-KV-Head & Span×Pooling (`OMRI-PERHEAD-AND-SPAN-KV`), Matched-Budget Eviction Policy × Script-Switch (`OMRI-EVICT-POLICY-X-SCRIPT`), Bidirectional `2x2` Single-Token Script-Switch Salience & Hook Fidelity (`OMRI-SCRIPT-SALIENT-2X2`), Cross-Lingual Eviction & Fertility Decomposition (`OMRI-MULTILINGUAL`), Disjoint 2x2 Recency-vs-Attention (`OMRI-ISOLATED-RECENT-SWEEP`), Bit-Packed `uint8` INT4 KV-Cache (`OMRI-KVCACHE-PACKED-INT4`), Causal Eviction Retention Tomography (`OMRI-EVICT-RETENTION-LOG`), Confirmatory 7B+ Single-Axis KV Factorial, KV-vs-Weight Quantization Fracture, Task-Kernel, Factorial, RAG/KAG, CoT, Agent/IPI, Quantization v2, Multi-Turn Dialogue-State Revision, Epistemic Abstention Calibration, CI, Forensics, Auto-Slim, Transplant, Multi-Model Atlas, SARIF & MCP Suite (Preprints #1–#26, #33).
 
 Public API:
   - `run_unified_omri_scan`: Single-load 2-in-1 Layer + KV-Cache + Repair + Pareto + Task-Kernel + MLA/MoE scan
@@ -227,6 +227,7 @@ from .schema.upcast import (
     upcast_report_to_v131,
     upcast_report_to_v132,
     upcast_report_to_v133,
+    upcast_report_to_v134,
 )
 from .instruments.isolated_recent_mri import (
     analyze_isolated_recent_holm3,
@@ -429,6 +430,21 @@ from .instruments.ragged_int4_splitk_suite import (
     audit_custom_ragged_int4_splitk_jsonl,
     build_fast_ragged_int4_cache,
     run_ragged_int4_splitk_mri_suite,
+)
+from .instruments.int4_gqa_fused_decode_mri import (
+    CoalescedRaggedInt4KVCache,
+    analyze_int4_gqa_holm3,
+    get_triton_gqa_fused_kernels,
+    select_q_tile_config,
+    transpose_k_pk_coal_to_orig,
+    transpose_k_pk_orig_to_coal,
+    verify_coalesced_layout_bit_exact_cpu,
+    verify_int4_gqa_fused_triton_42cells,
+    verify_int4_gqa_holm3_contrast_matrix_rank,
+)
+from .instruments.int4_gqa_fused_decode_suite import (
+    audit_custom_int4_gqa_fused_decode_jsonl,
+    run_int4_gqa_fused_decode_mri_suite,
 )
 
 __all__ = [
@@ -639,6 +655,18 @@ __all__ = [
     "upcast_report_to_v131",
     "upcast_report_to_v132",
     "upcast_report_to_v133",
+    "upcast_report_to_v134",
+    "CoalescedRaggedInt4KVCache",
+    "analyze_int4_gqa_holm3",
+    "audit_custom_int4_gqa_fused_decode_jsonl",
+    "get_triton_gqa_fused_kernels",
+    "run_int4_gqa_fused_decode_mri_suite",
+    "select_q_tile_config",
+    "transpose_k_pk_coal_to_orig",
+    "transpose_k_pk_orig_to_coal",
+    "verify_coalesced_layout_bit_exact_cpu",
+    "verify_int4_gqa_fused_triton_42cells",
+    "verify_int4_gqa_holm3_contrast_matrix_rank",
     "PackedRaggedInt4KVCache",
     "analyze_ragged_int4_holm3",
     "audit_custom_ragged_int4_splitk_jsonl",

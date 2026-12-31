@@ -1,0 +1,56 @@
+{
+  "protocol_id": "OMRI_PAPER34_INT4_GQA_FUSED_8K_V134",
+  "title": "Pre-Registration Protocol — OMRI Preprint #34 (OMRI-INT4-GQA-FUSED-8K, target v1.3.4): Matched-Harness CUDA-Graph, Coalesced K-Layout & GQA-Grouped INT4 Split-K Decode on Tesla T4 (sm_75)",
+  "doi": "10.5281/zenodo.25832031",
+  "conceptdoi": "10.5281/zenodo.25832030",
+  "deposition_id": 25832031,
+  "record_url": "https://doi.org/10.5281/zenodo.25832031",
+  "published_utc": "2026-12-31T11:18:55Z",
+  "prespec_sha256": "b1a6b708ad5e20033c7f3782a0b2fc8ca5dd50e38eed29b38db67369f8036f70",
+  "design_consilium_sha256": "8ceb12bc479c1bf61523adb5be9cec16e7ef0df2bc7805909f430e06ec99d416",
+  "synth_smoke_sha256": "24557f04f160c452c965a6a2e5981a2f27a59f91a6b79da8ba5ae0ffbad8f4e5",
+  "synth_kernel_diag_sha256": "1bc56422d33440606728c4c181548852178018ee5569d61982caa70990addd45",
+  "module_sha256": "d27e818ed8e21b5abcac28218b71708dfd95b8b1b0c9e53ce828793cb9543be0",
+  "frozen_p33_sha256": "d1f6720607cdcee544561c949bed9b6526fcd508c6e403cb88b90f7e91fa863c",
+  "files": [
+    {
+      "name": "omri_paper34_prespec.json",
+      "size": 39060,
+      "md5": "93c8b23fdc5c4f4c01aa6b43abaf456b",
+      "sha256": "b1a6b708ad5e20033c7f3782a0b2fc8ca5dd50e38eed29b38db67369f8036f70"
+    },
+    {
+      "name": "omri_paper34_design_consilium.json",
+      "size": 54159,
+      "md5": "a5d272aad349abaeb2266ffe1742015b",
+      "sha256": "8ceb12bc479c1bf61523adb5be9cec16e7ef0df2bc7805909f430e06ec99d416"
+    },
+    {
+      "name": "omri_paper34_t4_synth_smoke.json",
+      "size": 32137,
+      "md5": "00e35853cad56db75933c9cb11961ec2",
+      "sha256": "24557f04f160c452c965a6a2e5981a2f27a59f91a6b79da8ba5ae0ffbad8f4e5"
+    },
+    {
+      "name": "omri_paper34_t4_kernel_diag.json",
+      "size": 20437,
+      "md5": "f6aff458a3b20a82a2145bd2f082d184",
+      "sha256": "1bc56422d33440606728c4c181548852178018ee5569d61982caa70990addd45"
+    },
+    {
+      "name": "int4_gqa_fused_decode_mri.py",
+      "size": 60213,
+      "md5": "75ee3c35ae6b3168e2fb4eb60cef843b",
+      "sha256": "d27e818ed8e21b5abcac28218b71708dfd95b8b1b0c9e53ce828793cb9543be0"
+    },
+    {
+      "name": "omri_paper34_prereg_sha256_manifest.json",
+      "size": 1264,
+      "md5": "3c656baa6d689bbf0103ec0d861a96cf",
+      "sha256": "5adbca687049536435a7b18016fe62b6e7a6fcfc25fbbba260e70d562dd5ed34"
+    }
+  ],
+  "public_http": 200,
+  "status": "published_pre_gpu",
+  "llm_gpu_shards_launched_before_prereg": 0
+}
