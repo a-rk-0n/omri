@@ -5218,8 +5218,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         self.assertEqual(hashlib.sha256(p33.read_bytes()).hexdigest(), "d1f6720607cdcee544561c949bed9b6526fcd508c6e403cb88b90f7e91fa863c")
         self.assertEqual(hashlib.sha256(p34.read_bytes()).hexdigest(), "d27e818ed8e21b5abcac28218b71708dfd95b8b1b0c9e53ce828793cb9543be0")
 
-        # 2. Bit-exact coalesced layout across all 7 head_dims + Q_TILE config check
-        self.assertTrue(verify_coalesced_layout_bit_exact_cpu()["all_passed"])
+        # 2. Q_TILE config check (CPU bit-exact layout check runs inside _HAS_TORCH below)
         self.assertEqual(select_q_tile_config(128, 4)["q_tile"], 2)
         self.assertEqual(select_q_tile_config(120, 4)["num_warps"], 8)
 
@@ -5231,9 +5230,11 @@ class TestOMRIv106Suite(unittest.TestCase):
             jp.write_text(json.dumps({"v11_bytes": 4096, "v00_bytes": 4096, "n_spills": 4}) + "\n", encoding="utf-8")
             self.assertFalse(audit_custom_int4_gqa_fused_decode_jsonl(jp)["passed"])
 
-        # 4. Zero-KV control + drop-orig storage audit
+        # 4. Bit-exact coalesced layout + zero-KV control + drop-orig storage audit
         if _HAS_TORCH:
             import torch
+
+            self.assertTrue(verify_coalesced_layout_bit_exact_cpu()["all_passed"])
 
             class _MambaCfg34:
                 model_type = "mamba2"
