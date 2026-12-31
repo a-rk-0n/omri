@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.3.3`] — 2026-12-30
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25680366`](https://doi.org/10.5281/zenodo.25680366) (minting `v1.3.3`)
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25822503`](https://doi.org/10.5281/zenodo.25822503) (standalone Preprint #33: [`10.5281/zenodo.25822548`](https://doi.org/10.5281/zenodo.25822548); prereg: [`10.5281/zenodo.25809392`](https://doi.org/10.5281/zenodo.25809392); previous `v1.3.2`: [`10.5281/zenodo.25680366`](https://doi.org/10.5281/zenodo.25680366))
 
 ### Added (Preprint #33: `OMRI-RAGGED-INT4-SPLITK-8K` — `64` Python Modules, `30` Instrument Modules)
 - **`omri/instruments/ragged_int4_splitk_mri.py` (byte-identical to pre-reg DOI [`10.5281/zenodo.25809392`](https://doi.org/10.5281/zenodo.25809392), `SHA-256: d1f6720607cdcee544561c949bed9b6526fcd508c6e403cb88b90f7e91fa863c`):** Zero-materialization flat-packed ragged `uint8` `2x4-bit` INT4 (`KIVI_Q00` per-channel K & `Q10` per-token K, per-token V) KV-cache (`PackedRaggedInt4KVCache`) with rolling FP16 ring tail (`RES_CAP=64`), `libdevice.rint` deterministic flush kernels, and Turing `sm_75`-safe two-stage `@triton.jit` Split-K Flash-Decoding (`TILE_N=16` at `BLOCK_D >= 256`, `den_safe` Stage-2 combine, `84/84` synthetic `T4` parity checks passed).

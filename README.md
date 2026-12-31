@@ -3,11 +3,11 @@
 [![CI](https://github.com/a-rk-on/omri/actions/workflows/ci.yml/badge.svg)](https://github.com/a-rk-on/omri/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.3.3-blue)](https://pypi.org/project/omri/1.3.3/)
 [![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.3.3-orange)](https://crates.io/crates/omri)
-[![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25680366.svg)](https://doi.org/10.5281/zenodo.25680366)
+[![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25822503.svg)](https://doi.org/10.5281/zenodo.25822503)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 
 > **`Science ≈ Result(Criticism) | Honesty, Reproducibility, Openness`**  
-> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25680366`](https://doi.org/10.5281/zenodo.25680366) (`v1.3.2` pinned; `v1.3.3` minting) · **Preprint #33 External Pre-Registration DOI:** [`10.5281/zenodo.25809392`](https://doi.org/10.5281/zenodo.25809392)
+> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25822503`](https://doi.org/10.5281/zenodo.25822503) (`v1.3.3`) · **Preprint #33 External Pre-Registration DOI:** [`10.5281/zenodo.25809392`](https://doi.org/10.5281/zenodo.25809392)
 
 ---
 
@@ -37,7 +37,7 @@ cargo install omri --version "=1.3.3"
 
 | # | Code | Preprint DOI |
 | :---: | :--- | :---: |
-| **33** | `OMRI-RAGGED-INT4-SPLITK-8K` (`v1.3.3`, prereg [`10.5281/zenodo.25809392`](https://doi.org/10.5281/zenodo.25809392)) | Minting Preprint #33 (`v1.3.3`) |
+| **33** | `OMRI-RAGGED-INT4-SPLITK-8K` (`v1.3.3`, prereg [`10.5281/zenodo.25809392`](https://doi.org/10.5281/zenodo.25809392)) | [`10.5281/zenodo.25822548`](https://doi.org/10.5281/zenodo.25822548) (Concept [`10.5281/zenodo.25822547`](https://doi.org/10.5281/zenodo.25822547)) |
 | **32** | `OMRI-TF4K-BANKDISJOINT-20G (`frozen v1.3.2`)` | [`10.5281/zenodo.25775789`](https://doi.org/10.5281/zenodo.25775789) |
 | **31** | `OMRI-TF4K-FREEGEN-36P (`frozen v1.3.2`)` | [`10.5281/zenodo.25755011`](https://doi.org/10.5281/zenodo.25755011) |
 | **30** | `OMRI-TF4K-FRESH-LINEAGE-EXT (`frozen v1.3.2`)` | [`10.5281/zenodo.25736210`](https://doi.org/10.5281/zenodo.25736210) |
