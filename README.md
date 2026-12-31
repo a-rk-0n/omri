@@ -1,42 +1,50 @@
-# `OMRI` (`Open LLM MRI`) v1.3.2 — Full 29-Module Mechanistic LLM MRI (`Preprints #1–#26`), `OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER`, Forensics, Auto-Slim, Transplant, Atlas, SARIF CI Gate & MCP Suite
+# `OMRI` (`Open LLM MRI`) v1.3.3 — Full 30-Module Mechanistic LLM MRI (`Preprints #1–#33`), `OMRI-RAGGED-INT4-SPLITK-8K`, Forensics, Auto-Slim, Transplant, Atlas, SARIF CI Gate & MCP Suite
 
 [![CI](https://github.com/a-rk-on/omri/actions/workflows/ci.yml/badge.svg)](https://github.com/a-rk-on/omri/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.3.2-blue)](https://pypi.org/project/omri/1.3.2/)
-[![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.3.2-orange)](https://crates.io/crates/omri)
+[![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.3.3-blue)](https://pypi.org/project/omri/1.3.3/)
+[![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.3.3-orange)](https://crates.io/crates/omri)
 [![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25680366.svg)](https://doi.org/10.5281/zenodo.25680366)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 
 > **`Science ≈ Result(Criticism) | Honesty, Reproducibility, Openness`**  
-> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25680366`](https://doi.org/10.5281/zenodo.25680366) (`v1.3.2`) · **Preprint #26 External Pre-Registration DOI:** [`10.5281/zenodo.25675222`](https://doi.org/10.5281/zenodo.25675222)
+> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25680366`](https://doi.org/10.5281/zenodo.25680366) (`v1.3.2` pinned; `v1.3.3` minting) · **Preprint #33 External Pre-Registration DOI:** [`10.5281/zenodo.25809392`](https://doi.org/10.5281/zenodo.25809392)
 
 ---
 
-## What's New in `OMRI v1.3.2` (`62` Python Modules, `29` Instrument Modules, `28` Binary CI Gates, `35/35` Canonical Tests)
+## What's New in `OMRI v1.3.3` (`64` Python Modules, `30` Instrument Modules, `29` Binary CI Gates, `36/36` Canonical Tests)
 
-- **`OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER` (Preprint #26 — `omri.instruments.longctx_splitk_mri`, `--longctx-splitk-mri`, `--longctx-splitk-jsonl`):**
-  - **External Pre-Registration DOI (`10.5281/zenodo.25675222`)** published *strictly before* any `Tesla T4` GPU forward pass (`prereg_timestamp_violations = 0`).
-  - **2D Long-Context Split-K Crossover (`K ∈ {512, 1024, 2048, 4096} × S ∈ {1, 2, 4, 8, 16}`), Stage-2 `den_safe` empty-split hardening (`K=500, S=16`), independent per-model permutation seeds, paired-block bootstrap `95%` CIs, separate-pass custom Triton `torch.profiler`, E2E `K=502` vs `K=1024` decode link, support-aligned `32`-step teacher-forced rollout (`KL_roll32` + right-censored Kaplan-Meier `τ/32`), dual word+token `13`-gram shingle audit, and tokenizer-bank-collapsed sensitivity stratum (`G=14`)** across `22` zero-offload Colab `Tesla T4 (sm_75)` models (`1` shared `pip_freeze_sha256`, `22/22` profiled in situ).
-- **Full Suite Integration:** `28` binary CI gates (`longctx_splitk_conservation_pass`), `Diff v2` (`LONGCTX_SPLITK_DRIFT`), `HTML5 Atlas` (`#9–#26`), `OMRI-CI` (`max_longctx_roll32_cons075_vs_adakv_dkl_nats`), `MCP` (`7` tools, `29` instruments), and `upcast_report_to_v132`.
+- **`OMRI-RAGGED-INT4-SPLITK-8K` (Preprint #33 — `omri.instruments.ragged_int4_splitk_mri` [frozen `d1f67206...`] + companion `omri.instruments.ragged_int4_splitk_suite`, `--ragged-int4-splitk-mri`, `--ragged-int4-splitk-jsonl`):**
+  - **External Pre-Registration DOI (`10.5281/zenodo.25809392`)** published *strictly before* any `#33` LLM GPU forward pass (`prereg_timestamp_violations = 0`).
+  - **Zero-materialization flat-packed ragged `uint8` `2×4-bit` INT4 (`KIVI_Q00` & `Q10`) + rolling FP16 ring tail (`RES_CAP=64`) + Turing `sm_75`-safe two-stage `@triton.jit` Split-K Flash-Decoding (`TILE_N=16` at `BLOCK_D >= 256`, `84/84` pre-DOI synthetic `T4` parity checks, `0` `tol=0` backing-byte mismatches across `24/24` checkpoints, `1` shared `pip_freeze_sha256`).**
+  - **Honest Primary `Holm(3)` (`all_OK`, `G = 24`, exact `2^24` sign-flip, `C = I_3`):** `H1` E2E-16 **`1.0736×` slower** (`p_Holm = 6.437e-06`), `H2` isolated `K=8192` **`1.2874×` slower** (`p_Holm = 3.306e-04`, bimodal `MHA 6/8` faster vs `GQA 1/16`), **`H3` Equal-Byte `K=2048` `-0.3236` nats (`0/24/0` unanimous win, `p_Holm = 3.576e-07`, `IUT = True`)**.
+- **Full Suite Integration:** `29` binary CI gates (`ragged_int4_splitk_conservation_pass`), `Diff v2` (`RAGGED_INT4_SPLITK_DRIFT`), `HTML5 Atlas` (`#9–#26, #33`), `OMRI-CI` (`max_ragged_int4_eqbyte_dkl_nats`), `MCP` (`7` tools, `30` instruments), and `upcast_report_to_v133`.
 
 ---
 
 ## Quickstart (`pip`, `cargo` & `MCP`)
 
 ```bash
-pip install "omri[scan]==1.3.2"
-omri --model Qwen/Qwen2.5-3B-Instruct --dtype float16 --longctx-splitk-mri --out mri.json --out-html atlas.html
-cargo install omri --version "=1.3.2"
+pip install "omri[scan]==1.3.3"
+omri --model Qwen/Qwen2.5-3B-Instruct --dtype float16 --ragged-int4-splitk-mri --out mri.json --out-html atlas.html
+cargo install omri --version "=1.3.3"
 ```
 
 ---
 
-## Standalone CERN Zenodo Preprint DOIs (`#1 – #26`, `CC-BY-4.0`)
+## Standalone CERN Zenodo Preprint DOIs (`#1 – #33`, `CC-BY-4.0`)
 
-> **Publication Status Disclosure:** All twenty-six papers below are **self-deposited scientific preprints** (`CC-BY-4.0` manuscripts/datasets, `Apache-2.0` software); they have **not** undergone external academic journal or conference peer review.
+> **Publication Status Disclosure:** All thirty-three papers below are **self-deposited scientific preprints** (`CC-BY-4.0` manuscripts/datasets, `Apache-2.0` software); they have **not** undergone external academic journal or conference peer review.
 
 | # | Code | Preprint DOI |
 | :---: | :--- | :---: |
-| **26** | `OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER` (`v1.3.2`, prereg [`10.5281/zenodo.25675222`](https://doi.org/10.5281/zenodo.25675222)) | [`10.5281/zenodo.25680401`](https://doi.org/10.5281/zenodo.25680401) (Concept [`10.5281/zenodo.25680400`](https://doi.org/10.5281/zenodo.25680400)) |
+| **33** | `OMRI-RAGGED-INT4-SPLITK-8K` (`v1.3.3`, prereg [`10.5281/zenodo.25809392`](https://doi.org/10.5281/zenodo.25809392)) | Minting Preprint #33 (`v1.3.3`) |
+| **32** | `OMRI-TF4K-BANKDISJOINT-20G (`frozen v1.3.2`)` | [`10.5281/zenodo.25775789`](https://doi.org/10.5281/zenodo.25775789) |
+| **31** | `OMRI-TF4K-FREEGEN-36P (`frozen v1.3.2`)` | [`10.5281/zenodo.25755011`](https://doi.org/10.5281/zenodo.25755011) |
+| **30** | `OMRI-TF4K-FRESH-LINEAGE-EXT (`frozen v1.3.2`)` | [`10.5281/zenodo.25736210`](https://doi.org/10.5281/zenodo.25736210) |
+| **29** | `OMRI-TF4K-LLR-ROLLOUT (`frozen v1.3.2`)` | [`10.5281/zenodo.25730779`](https://doi.org/10.5281/zenodo.25730779) |
+| **28** | `OMRI-TEMPLATE-FREE-GQA-LONGCTX (`frozen v1.3.2`)` | [`10.5281/zenodo.25714462`](https://doi.org/10.5281/zenodo.25714462) |
+| **27** | `OMRI-PYR2X2-FRESH-REPLICATION (`frozen v1.3.2`)` | [`10.5281/zenodo.25703367`](https://doi.org/10.5281/zenodo.25703367) |
+| **26** | `OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER (`v1.3.2`)` | [`10.5281/zenodo.25680401`](https://doi.org/10.5281/zenodo.25680401) |
 | **25** | `OMRI-SPLITK-2X2PYR-ROLLOUT (`v1.3.1`)` | [`10.5281/zenodo.25673298`](https://doi.org/10.5281/zenodo.25673298) |
 | **24** | `OMRI-PACKED-RAGGED-PYRREV-POWER (`v1.3.0`)` | [`10.5281/zenodo.25665814`](https://doi.org/10.5281/zenodo.25665814) |
 | **23** | `OMRI-CONSENSUS-PYRAMID-PHYSMEM (`v1.2.9`)` | [`10.5281/zenodo.25657351`](https://doi.org/10.5281/zenodo.25657351) |
@@ -63,4 +71,4 @@ cargo install omri --version "=1.3.2"
 | **2** | `OMRI-KV (`v1.0.5`)` | [`10.5281/zenodo.25321394`](https://doi.org/10.5281/zenodo.25321394) |
 | **1** | `Layer MRI (`v1.0.5`)` | [`10.5281/zenodo.25321036`](https://doi.org/10.5281/zenodo.25321036) |
 
-Released `2026-12-27 UTC` by **Mike Mantush** ([ORCID `0009-0004-8539-6661`](https://orcid.org/0009-0004-8539-6661)), **Arkon Research**.
+Released `2026-12-31 UTC` by **Mike Mantush** ([ORCID `0009-0004-8539-6661`](https://orcid.org/0009-0004-8539-6661)), **Arkon Research**.

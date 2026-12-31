@@ -162,6 +162,7 @@ def handle_mcp_tool_call(name: str, arguments: Optional[Mapping[str, Any]]) -> D
                 "packed_ragged_pyrrev_mri",
                 "splitk_rollout_ragged_mri",
                 "longctx_splitk_mri",
+                "ragged_int4_splitk_mri",
             ],
             "modes": ["full", "merge", "diff", "atlas", "atlas-multi", "check", "forensics", "slim", "transplant", "mcp"],
         }

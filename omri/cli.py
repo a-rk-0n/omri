@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """
 Unified Orchestrator & CLI Entrypoints (`omri`, `open-llm-mri`, `omri-unified`, `omri-layer`, `omri-kv`)
-for OMRI v1.3.2 (`B01–B62`; Preprints `#1–#26`, 29 instrument modules).
+for OMRI v1.3.3 (`B01–B63`; Preprints `#1–#26, #33`, 30 instrument modules).
 """
 
 from __future__ import annotations
@@ -67,6 +67,10 @@ from .instruments.splitk_rollout_ragged_mri import (
 from .instruments.longctx_splitk_mri import (
     audit_custom_longctx_splitk_jsonl,
     run_longctx_splitk_mri_suite,
+)
+from .instruments.ragged_int4_splitk_suite import (
+    audit_custom_ragged_int4_splitk_jsonl,
+    run_ragged_int4_splitk_mri_suite,
 )
 from .instruments.forensics import evaluate_forensic_customs_dossier, run_live_forensics_scan
 from .instruments.kv_competent_mri import (
@@ -173,6 +177,8 @@ def run_unified_omri_scan(
     splitk_rollout_ragged_jsonl: Optional[str] = None,
     run_longctx_splitk_mri: bool = False,
     longctx_splitk_jsonl: Optional[str] = None,
+    run_ragged_int4_splitk_mri: bool = False,
+    ragged_int4_splitk_jsonl: Optional[str] = None,
     batch_size_lmin: int = 8,
     seed: int = 20261216,
     out_npz: Optional[str] = None,
@@ -255,6 +261,8 @@ def run_unified_omri_scan(
         splitk_rollout_ragged_jsonl=splitk_rollout_ragged_jsonl,
         run_longctx_splitk_mri=run_longctx_splitk_mri,
         longctx_splitk_jsonl=longctx_splitk_jsonl,
+        run_ragged_int4_splitk_mri=run_ragged_int4_splitk_mri,
+        ragged_int4_splitk_jsonl=ragged_int4_splitk_jsonl,
         batch_size_lmin=batch_size_lmin,
         seed=seed,
         out_npz=out_npz,
@@ -284,6 +292,7 @@ def run_unified_omri_scan(
     packed_ragged_pyrrev_rep: Optional[Dict[str, Any]] = None
     splitk_rollout_ragged_rep: Optional[Dict[str, Any]] = None
     longctx_splitk_rep: Optional[Dict[str, Any]] = None
+    ragged_int4_splitk_rep: Optional[Dict[str, Any]] = None
 
     if arch == "rwkv7_pth":
         if not vocab_path:
@@ -325,6 +334,7 @@ def run_unified_omri_scan(
             ("run_packed_ragged_pyrrev_mri", bool(run_packed_ragged_pyrrev_mri or packed_ragged_pyrrev_jsonl)),
             ("run_splitk_rollout_ragged_mri", bool(run_splitk_rollout_ragged_mri or splitk_rollout_ragged_jsonl)),
             ("run_longctx_splitk_mri", bool(run_longctx_splitk_mri or longctx_splitk_jsonl)),
+            ("run_ragged_int4_splitk_mri", bool(run_ragged_int4_splitk_mri or ragged_int4_splitk_jsonl)),
         ):
             if fl_val:
                 rwkv7_skipped_flags.append(fl_name)
@@ -810,6 +820,22 @@ def run_unified_omri_scan(
                         "custom_jsonl_trace_audit": audit_custom_longctx_splitk_jsonl(longctx_splitk_jsonl),
                     }
 
+            if run_ragged_int4_splitk_mri or ragged_int4_splitk_jsonl:
+                if run_ragged_int4_splitk_mri:
+                    ragged_int4_splitk_rep = run_ragged_int4_splitk_mri_suite(
+                        model=session.model,
+                        tokenizer=session.tokenizer,
+                        seed=seed,
+                    )
+                    if ragged_int4_splitk_jsonl:
+                        ragged_int4_splitk_rep["custom_jsonl_trace_audit"] = audit_custom_ragged_int4_splitk_jsonl(ragged_int4_splitk_jsonl)
+                else:
+                    ragged_int4_splitk_rep = {
+                        "enabled": True,
+                        "instrument_version": __version__,
+                        "custom_jsonl_trace_audit": audit_custom_ragged_int4_splitk_jsonl(ragged_int4_splitk_jsonl),
+                    }
+
             det_mm = detect_mla_and_moe_anatomy(session.model)
             if run_mla_moe or det_mm["has_mla"] or det_mm["has_moe"]:
                 with session.mamba_chunk_override(max_chunk=64):
@@ -847,6 +873,7 @@ def run_unified_omri_scan(
         packed_ragged_pyrrev_mri_report=packed_ragged_pyrrev_rep,
         splitk_rollout_ragged_mri_report=splitk_rollout_ragged_rep,
         longctx_splitk_mri_report=longctx_splitk_rep,
+        ragged_int4_splitk_mri_report=ragged_int4_splitk_rep,
     )
     unified["single_model_session_reused"] = single_load_flag
     unified["total_unified_elapsed_sec"] = round(time.time() - t0, 2)
@@ -950,6 +977,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--splitk-rollout-ragged-jsonl", default=None, help="Audit custom Split-K 5-way storage, 2x2 PyramidKV & 16-step rollout conservation JSONL logs")
     ap.add_argument("--longctx-splitk-mri", "--run-longctx-splitk-mri", dest="longctx_splitk_mri", action="store_true", help="Run OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER 2D KxS Split-K crossover map, K=500 S=16 den_safe check & 32-step rollout tomography")
     ap.add_argument("--longctx-splitk-jsonl", default=None, help="Audit custom 32-step rollout, KM tau & Split-K S*(K) crossover JSONL logs")
+    ap.add_argument("--ragged-int4-splitk-mri", "--run-ragged-int4-splitk-mri", dest="ragged_int4_splitk_mri", action="store_true", help="Run OMRI-RAGGED-INT4-SPLITK-8K flat-packed ragged uint8 INT4 Split-K geometry & tol=0 byte-accounting audit")
+    ap.add_argument("--ragged-int4-splitk-jsonl", default=None, help="Audit custom ragged INT4 Split-K tol=0 backing-byte & equal-byte JSONL logs")
     ap.add_argument("--policy", default=None, help="Optional JSON policy file for `--mode check` CI deployment gate")
     ap.add_argument("--batch-size-lmin", type=int, default=8, help="Batch size for zero-padding L_min forward accelerator")
     ap.add_argument("--layer-json", default=None, help="Existing Layer MRI JSON (`--mode merge` or `--mode atlas`)")
@@ -1119,6 +1148,7 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             packed_ragged_pyrrev_mri_report=_pick_sub("packed_ragged_pyrrev_mri"),
             splitk_rollout_ragged_mri_report=_pick_sub("splitk_rollout_ragged_mri"),
             longctx_splitk_mri_report=_pick_sub("longctx_splitk_mri"),
+            ragged_int4_splitk_mri_report=_pick_sub("ragged_int4_splitk_mri"),
             allow_mismatch=args.allow_mismatch,
         )
     else:
@@ -1188,6 +1218,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             splitk_rollout_ragged_jsonl=args.splitk_rollout_ragged_jsonl,
             run_longctx_splitk_mri=args.longctx_splitk_mri,
             longctx_splitk_jsonl=args.longctx_splitk_jsonl,
+            run_ragged_int4_splitk_mri=args.ragged_int4_splitk_mri,
+            ragged_int4_splitk_jsonl=args.ragged_int4_splitk_jsonl,
             batch_size_lmin=args.batch_size_lmin,
             seed=args.seed,
             out_npz=args.out_npz,

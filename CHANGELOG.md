@@ -1,7 +1,18 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7 -> 1.2.8 -> 1.2.9 -> 1.3.0 -> 1.3.1 -> 1.3.2`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7 -> 1.2.8 -> 1.2.9 -> 1.3.0 -> 1.3.1 -> 1.3.2 -> 1.3.3`).
+
+---
+
+## [`1.3.3`] — 2026-12-30
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25680366`](https://doi.org/10.5281/zenodo.25680366) (minting `v1.3.3`)
+
+### Added (Preprint #33: `OMRI-RAGGED-INT4-SPLITK-8K` — `64` Python Modules, `30` Instrument Modules)
+- **`omri/instruments/ragged_int4_splitk_mri.py` (byte-identical to pre-reg DOI [`10.5281/zenodo.25809392`](https://doi.org/10.5281/zenodo.25809392), `SHA-256: d1f6720607cdcee544561c949bed9b6526fcd508c6e403cb88b90f7e91fa863c`):** Zero-materialization flat-packed ragged `uint8` `2x4-bit` INT4 (`KIVI_Q00` per-channel K & `Q10` per-token K, per-token V) KV-cache (`PackedRaggedInt4KVCache`) with rolling FP16 ring tail (`RES_CAP=64`), `libdevice.rint` deterministic flush kernels, and Turing `sm_75`-safe two-stage `@triton.jit` Split-K Flash-Decoding (`TILE_N=16` at `BLOCK_D >= 256`, `den_safe` Stage-2 combine, `84/84` synthetic `T4` parity checks passed).
+- **`omri/instruments/ragged_int4_splitk_suite.py` (`--ragged-int4-splitk-mri`, `--ragged-int4-splitk-jsonl`):** Companion production suite wrapper & vectorized bit-exact bulk initializer (`build_fast_ragged_int4_cache`, `14/14` CPU `fp32` bit-exact across all `7` `head_dim ∈ {64,80,96,120,128,160,256}`), JSONL `tol=0` backing-byte/equal-byte validator, and `zero_kv_control`-safe suite entrypoint — keeping the pre-registered module strictly untouched.
+- **Full Suite Integration (`29` Binary CI Gates, `Diff v2`, `HTML5 Atlas #9–#26, #33`, `MCP 30 Instruments`, `36/36` Canonical Tests):** Integrated `ragged_int4_splitk_mri` across `ScanConfig`, `cli.py`, `fuse.py` (`ragged_int4_splitk_conservation_pass`), `diff.py` (`RAGGED_INT4_SPLITK_DRIFT`), `atlas.py`, `quant_mri.py` (`max_ragged_int4_eqbyte_dkl_nats`), `mcp_server.py` (`30` instruments), `upcast_report_to_v133`, and `test_36_v1_3_3_ragged_int4_splitk_and_suite`.
 
 ---
 

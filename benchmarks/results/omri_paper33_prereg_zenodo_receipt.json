@@ -1,0 +1,50 @@
+{
+  "protocol_id": "OMRI_PAPER33_RAGGED_INT4_SPLITK_8K_V133",
+  "title": "Pre-Registration Protocol — OMRI Preprint #33 (OMRI-RAGGED-INT4-SPLITK-8K, target v1.3.3): Zero-Materialization Ragged uint8 INT4 Split-K Flash-Decoding, 8K Layout Crossover & Equal-Byte Pareto Evaluation",
+  "doi": "10.5281/zenodo.25809392",
+  "conceptdoi": "10.5281/zenodo.25809391",
+  "deposition_id": 25809392,
+  "record_url": "https://doi.org/10.5281/zenodo.25809392",
+  "zenodo_created_raw": "2026-12-30T21:03:48.110324+00:00",
+  "zenodo_modified_raw": "2026-12-30T21:03:49.416935+00:00",
+  "published_utc": "2026-12-30T21:03:51Z",
+  "prespec_sha256": "c6ee484ae6e9f327cedb43979a6b651c462d3188c271591b152a63941765dfb1",
+  "design_consilium_sha256": "00b8078decd546cc8619032641049141a53b1d6560eaa1d11678fdc5e399c641",
+  "synth_smoke_sha256": "c7bdaf76920e7a2f40c155f965c621ed89faea767bf169cf6201812f8d244851",
+  "module_sha256": "d1f6720607cdcee544561c949bed9b6526fcd508c6e403cb88b90f7e91fa863c",
+  "files": [
+    {
+      "name": "omri_paper33_prespec.json",
+      "size": 36891,
+      "md5": "efc1e98c2d1b3a1f844629d793c32447",
+      "sha256": "c6ee484ae6e9f327cedb43979a6b651c462d3188c271591b152a63941765dfb1"
+    },
+    {
+      "name": "omri_paper33_design_consilium.json",
+      "size": 54665,
+      "md5": "6ad70c361b17c9b0eb68a585508d64aa",
+      "sha256": "00b8078decd546cc8619032641049141a53b1d6560eaa1d11678fdc5e399c641"
+    },
+    {
+      "name": "omri_paper33_t4_synth_smoke.json",
+      "size": 3841,
+      "md5": "f40bad93f9eb6d171cfb0ce5a1190a90",
+      "sha256": "c7bdaf76920e7a2f40c155f965c621ed89faea767bf169cf6201812f8d244851"
+    },
+    {
+      "name": "ragged_int4_splitk_mri.py",
+      "size": 73857,
+      "md5": "ee612b59441a4681fc1c47f4073bb8a9",
+      "sha256": "d1f6720607cdcee544561c949bed9b6526fcd508c6e403cb88b90f7e91fa863c"
+    },
+    {
+      "name": "omri_paper33_prereg_sha256_manifest.json",
+      "size": 909,
+      "md5": "acaa1961cf93530837e0837cc88dd7c9",
+      "sha256": "b2c21e6408d6647d70db6eac3cfd588114cfa69cf04f22fb4af7b4cc94ea6690"
+    }
+  ],
+  "public_http": 200,
+  "status": "published_pre_gpu",
+  "llm_gpu_shards_launched_before_prereg": 0
+}

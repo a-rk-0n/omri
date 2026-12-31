@@ -1,14 +1,14 @@
 {
-  "title": "OMRI (Open LLM MRI) v1.3.2 & Preprint #26 (OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER): 29-Module Mechanistic MRI Suite, Externally Pre-Registered 2D Split-K Crossover & 32-Step Rollout Tomography",
+  "title": "OMRI (Open LLM MRI) v1.3.3 & Preprint #33 (OMRI-RAGGED-INT4-SPLITK-8K): 30-Module Mechanistic MRI Suite, Zero-Materialization Ragged INT4 Split-K Flash-Decoding & Equal-Byte Pareto",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.3.2",
-  "publication_date": "2026-12-27",
+  "version": "1.3.3",
+  "publication_date": "2026-12-31",
   "creators": [
     {
       "name": "Mantush, Mike",
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "v1.3.2 archival release of OMRI (62 Python modules, 29 instrument modules, 28 binary CI gates, 35/35 tests) with Preprint #26 (prereg DOI 10.5281/zenodo.25675222)."
+  "description": "v1.3.3 archival release of OMRI (64 Python modules, 30 instrument modules, 29 binary CI gates, 36/36 tests) with Preprint #33 (prereg DOI 10.5281/zenodo.25809392)."
 }
