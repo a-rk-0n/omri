@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.3.4`] — 2026-12-31
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25822503`](https://doi.org/10.5281/zenodo.25822503) (minting `v1.3.4`)
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25835076`](https://doi.org/10.5281/zenodo.25835076) (standalone Preprint #34: [`10.5281/zenodo.25835124`](https://doi.org/10.5281/zenodo.25835124); prereg: [`10.5281/zenodo.25832031`](https://doi.org/10.5281/zenodo.25832031); previous `v1.3.3`: [`10.5281/zenodo.25822503`](https://doi.org/10.5281/zenodo.25822503))
 
 ### Added (Preprint #34: `OMRI-INT4-GQA-FUSED-8K` — `66` Python Modules, `31` Instrument Modules)
 - **`omri/instruments/int4_gqa_fused_decode_mri.py` (byte-identical to pre-reg DOI [`10.5281/zenodo.25832031`](https://doi.org/10.5281/zenodo.25832031), `SHA-256: d27e818ed8e21b5abcac28218b71708dfd95b8b1b0c9e53ce828793cb9543be0`):** Reverses the `#33` Turing INT4 decode penalty while keeping frozen `#33` `ragged_int4_splitk_mri.py` (`d1f6720607cdcee544561c949bed9b6526fcd508c6e403cb88b90f7e91fa863c`) **100% byte-identical** as the in-process `V00` control. Introduces coalesced `[n_blks, 16, D]` K layout (`uint16` bit-exact transpose), algebraically factorized `QK` dot product, single-pass coalesced `V` with `tl.join`, `Q_TILE<=2` GQA grouping, `num_warps=2/4/8` (`0` spills across `42/42` synthetic `(hd, G)` cells), and static-pointer CUDA-Graph dispatch (`S=32`).
