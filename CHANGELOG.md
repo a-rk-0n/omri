@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.3.5`] — 2026-12-31
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25835076`](https://doi.org/10.5281/zenodo.25835076) (minting `v1.3.5`)
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25854200`](https://doi.org/10.5281/zenodo.25854200) (standalone Preprint #35: [`10.5281/zenodo.25854243`](https://doi.org/10.5281/zenodo.25854243); prereg: [`10.5281/zenodo.25840055`](https://doi.org/10.5281/zenodo.25840055); previous `v1.3.4`: [`10.5281/zenodo.25835076`](https://doi.org/10.5281/zenodo.25835076))
 
 ### Added & Empirical Self-Correction (Preprint #35: `OMRI-INT4-GQA-WARPSWEEP-AND-ORDERCTRL` — `67` Python Modules, `32` Instrument Modules)
 - **`omri/instruments/int4_gqa_warpsweep_orderctrl_mri.py` (byte-identical to pre-reg DOI [`10.5281/zenodo.25840055`](https://doi.org/10.5281/zenodo.25840055), `SHA-256: ce05051aa6c67776ed498af209e6eed0ec8f0f6d6a221c5a64973955b99dc8e7`):** Keeps frozen `#33` (`d1f6720607cdcee544561c949bed9b6526fcd508c6e403cb88b90f7e91fa863c`) and frozen `#34` (`d27e818ed8e21b5abcac28218b71708dfd95b8b1b0c9e53ce828793cb9543be0`) **100% byte-identical**. Implements symmetric `num_warps in {2, 4, 8}` sweeps with randomized-block held-out warp selection (`8` select / `8` disjoint eval blocks), historical `#25/#33` `FP16_SplitK nw=2/4` parity, counterbalanced `MHA AB/BA` order-control (`TOST ±0.002` log) + PTX SHA-256 check, `1× vs 10×` back-to-back CUDA-Graph replay differencing, and non-pow2 `head_dim in {96, 120}` diagnostic factorial.
