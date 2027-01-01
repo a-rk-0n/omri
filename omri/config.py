@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """
 Unified configuration, provenance metadata, atomic JSON serialization (`allow_nan=False`),
-and raw per-probe `.npz` sidecar writer for OMRI v1.3.6.
+and raw per-probe `.npz` sidecar writer for OMRI v1.3.7.
 """
 
 from __future__ import annotations

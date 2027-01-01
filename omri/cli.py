@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """
 Unified Orchestrator & CLI Entrypoints (`omri`, `open-llm-mri`, `omri-unified`, `omri-layer`, `omri-kv`)
-for OMRI v1.3.6 (`B01–B64`; Preprints `#1–#26, #33, #34, #35, #36`, 33 instrument modules).
+for OMRI v1.3.7 (`B01–B64`; Preprints `#1–#26, #33, #34, #35, #36`, 33 instrument modules).
 """
 
 from __future__ import annotations
@@ -905,6 +905,8 @@ def run_unified_omri_scan(
                         tokenizer=session.tokenizer,
                         seed=seed,
                     )
+                    if isinstance(int4_tilen_splitk_rep, dict):
+                        int4_tilen_splitk_rep.setdefault("enabled", True)
                     if int4_tilen_splitk_jsonl:
                         int4_tilen_splitk_rep["custom_jsonl_trace_audit"] = audit_custom_tilen_splitk_g2rev_jsonl(int4_tilen_splitk_jsonl)
                 else:

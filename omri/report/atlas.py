@@ -16,7 +16,7 @@ import pathlib
 from typing import Any, Dict, List, Optional
 
 from .._version import __version__
-from ..schema.upcast import upcast_report_to_v136
+from ..schema.upcast import upcast_report_to_v137
 
 
 def _esc(val: Any) -> str:
@@ -573,7 +573,7 @@ def _svg_extended_instruments_section(rep: Dict[str, Any]) -> str:
             f"H3 vs #33 nw2 = <code>{_esc(wsc.get('H3_iso_k8192_p34v11_over_p33fp16_nw2rule'))}</code></td></tr>"
         )
     ts = rep.get("int4_tilen_splitk_g2rev_mri")
-    if isinstance(ts, dict) and ts.get("enabled"):
+    if isinstance(ts, dict) and (ts.get("enabled") or ts.get("suite") == "int4_tilen_splitk_g2rev_mri"):
         tsc = ts.get("int4_tilen_splitk_contrasts") or {}
         rows.append(
             f"<tr><td><b>#36 OMRI-INT4-TILEN-SPLITK-FACTORIAL-AND-G2REV</b></td><td>H1 TN16/32 = <code>{_esc(tsc.get('H1_iso_k8192_matched_log_tilen16_over_tilen32'))}</code> &middot; "
@@ -596,7 +596,7 @@ def render_html_atlas(
     out_html_path: Optional[str | pathlib.Path] = None,
 ) -> str:
     """Renders a self-contained offline HTML5 + inline SVG MRI Atlas and optionally writes it atomically."""
-    rep = upcast_report_to_v136(report)
+    rep = upcast_report_to_v137(report)
     # Support both unified reports and standalone Layer or KV reports
     if "unified_physical_passport" in rep:
         passport = rep["unified_physical_passport"] or {}

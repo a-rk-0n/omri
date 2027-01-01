@@ -1,17 +1,17 @@
-# `OMRI` (`Open LLM MRI`) v1.3.6 — Full 33-Module Mechanistic LLM MRI (`Preprints #1–#36`), `OMRI-INT4-TILEN-SPLITK-FACTORIAL-AND-G2REV`, Forensics, Auto-Slim, Transplant, Atlas, SARIF CI Gate & MCP Suite
+# `OMRI` (`Open LLM MRI`) v1.3.7 — Full 33-Module Mechanistic LLM MRI (`Preprints #1–#36`), `OMRI-INT4-TILEN-SPLITK-FACTORIAL-AND-G2REV`, Forensics, Auto-Slim, Transplant, Atlas, SARIF CI Gate & MCP Suite
 
 [![CI](https://github.com/a-rk-on/omri/actions/workflows/ci.yml/badge.svg)](https://github.com/a-rk-on/omri/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.3.6-blue)](https://pypi.org/project/omri/1.3.6/)
-[![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.3.6-orange)](https://crates.io/crates/omri)
+[![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.3.7-blue)](https://pypi.org/project/omri/1.3.7/)
+[![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.3.7-orange)](https://crates.io/crates/omri)
 [![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25872323.svg)](https://doi.org/10.5281/zenodo.25872323)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 
 > **`Science ≈ Result(Criticism) | Honesty, Reproducibility, Openness`**  
-> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25872323`](https://doi.org/10.5281/zenodo.25872323) (`v1.3.6`) · **Preprint #36 External Pre-Registration DOI:** [`10.5281/zenodo.25860870`](https://doi.org/10.5281/zenodo.25860870)
+> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25872323`](https://doi.org/10.5281/zenodo.25872323) (`v1.3.7`) · **Preprint #36 External Pre-Registration DOI:** [`10.5281/zenodo.25860870`](https://doi.org/10.5281/zenodo.25860870)
 
 ---
 
-## What's New in `OMRI v1.3.6` (`68` Python Modules, `33` Instrument Modules, `32` Binary CI Gates, `39/39` Canonical Tests)
+## What's New in `OMRI v1.3.7` (`68` Python Modules, `33` Instrument Modules, `32` Binary CI Gates, `39/39` Canonical Tests)
 
 - **`OMRI-INT4-TILEN-SPLITK-FACTORIAL-AND-G2REV` (Preprint #36 — `omri.instruments.int4_tilen_splitk_g2rev_mri` [pre-reg `a8936ede...`], `--int4-tilen-splitk-mri`, `--int4-tilen-splitk-jsonl`):**
   - Keeps frozen `#33` (`d1f67206...`), `#34` (`d27e818e...`), and `#35` (`ce05051a...`) **100% byte-identical**.
@@ -25,9 +25,9 @@
 ## Quickstart (`pip`, `cargo` & `MCP`)
 
 ```bash
-pip install "omri[scan]==1.3.6"
+pip install "omri[scan]==1.3.7"
 omri --model Qwen/Qwen2.5-3B-Instruct --dtype float16 --int4-tilen-splitk-mri --out mri.json --out-html atlas.html
-cargo install omri --version "=1.3.6"
+cargo install omri --version "=1.3.7"
 ```
 
 ---

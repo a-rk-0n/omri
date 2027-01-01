@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-Unified 33-Module Mechanistic Report Synthesis (`omri/report/fuse.py`, v1.3.6; Preprints #1–#26, #33, #34, #35, #36).
+Unified 33-Module Mechanistic Report Synthesis (`omri/report/fuse.py`, v1.3.7; Preprints #1–#26, #33, #34, #35, #36).
 
 Upgrades over v1.0.5 (`B21, B22, B25, B32`):
   - Never fabricates `"16.50 MiB"` when `state_memory_hierarchy` is absent;
@@ -176,7 +176,7 @@ def synthesize_unified_omri_report(
     int4_tilen_splitk_mri_report: Optional[Dict[str, Any]] = None,
     allow_mismatch: bool = False,
 ) -> Dict[str, Any]:
-    """Fuses all OMRI instruments (Preprints #1–#26, #33, #34, #35, #36) into one v1.3.6 Unified Report, Physical Passport & Binary CI Gate set."""
+    """Fuses all OMRI instruments (Preprints #1–#26, #33, #34, #35, #36) into one v1.3.7 Unified Report, Physical Passport & Binary CI Gate set."""
     if kv_report is None:
         kv_report = build_zero_kv_recurrent_report(layer_report)
     else:
@@ -602,7 +602,7 @@ def synthesize_unified_omri_report(
             unified_passport["warpsweep_H2_e2e16_heldout_log_ratio"] = ws_c.get("H2_e2e16_k2048_heldout_log_lat_v11_bestnw_over_fp16_bestnw")
         if ws_c.get("H3_iso_k8192_p34v11_over_p33fp16_nw2rule") is not None:
             unified_passport["warpsweep_H3_iso8k_vs_p33nw2_log_ratio"] = ws_c.get("H3_iso_k8192_p34v11_over_p33fp16_nw2rule")
-    if isinstance(int4_tilen_splitk_mri_report, dict) and int4_tilen_splitk_mri_report.get("enabled"):
+    if isinstance(int4_tilen_splitk_mri_report, dict) and (int4_tilen_splitk_mri_report.get("enabled") or int4_tilen_splitk_mri_report.get("suite") == "int4_tilen_splitk_g2rev_mri"):
         ts_c = int4_tilen_splitk_mri_report.get("int4_tilen_splitk_contrasts") or {}
         if ts_c.get("H1_iso_k8192_matched_log_tilen16_over_tilen32") is not None:
             unified_passport["tilen_splitk_H1_iso8k_tn16_over_tn32_log_ratio"] = ts_c.get("H1_iso_k8192_matched_log_tilen16_over_tilen32")
@@ -725,7 +725,7 @@ def synthesize_unified_omri_report(
         gates["int4_gqa_fused_conservation_pass"] = bool(int4_gqa_fused_mri_report.get("conservation_verified", True))
     if isinstance(int4_gqa_warpsweep_mri_report, dict) and int4_gqa_warpsweep_mri_report.get("enabled"):
         gates["int4_gqa_warpsweep_conservation_pass"] = bool(int4_gqa_warpsweep_mri_report.get("conservation_verified", True))
-    if isinstance(int4_tilen_splitk_mri_report, dict) and int4_tilen_splitk_mri_report.get("enabled"):
+    if isinstance(int4_tilen_splitk_mri_report, dict) and (int4_tilen_splitk_mri_report.get("enabled") or int4_tilen_splitk_mri_report.get("suite") == "int4_tilen_splitk_g2rev_mri"):
         gates["int4_tilen_splitk_conservation_pass"] = bool(int4_tilen_splitk_mri_report.get("conservation_verified", True))
     gates["all_gates_passed"] = all(bool(v) for v in gates.values())
 

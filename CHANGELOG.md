@@ -1,7 +1,16 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7 -> 1.2.8 -> 1.2.9 -> 1.3.0 -> 1.3.1 -> 1.3.2 -> 1.3.3 -> 1.3.4 -> 1.3.5 -> 1.3.6`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7 -> 1.2.8 -> 1.2.9 -> 1.3.0 -> 1.3.1 -> 1.3.2 -> 1.3.3 -> 1.3.4 -> 1.3.5 -> 1.3.6 -> 1.3.7`).
+
+---
+
+## [`1.3.7`] — 2027-01-01
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25872323`](https://doi.org/10.5281/zenodo.25872323) (minting `v1.3.7`)
+
+### Fixed (Integration Hotfix — Zero Changes to Pre-Registered `#33–#36` Modules or Preprint `#36` Science)
+- **Live `int4_tilen_splitk_conservation_pass` Gate & Atlas `#36` Trigger (`omri/cli.py`, `omri/report/fuse.py`, `omri/report/atlas.py`):** In `v1.3.6`, the live Colab `T4` PyPI replication notebook caught that `run_int4_tilen_splitk_g2rev_mri_suite()` returns `"suite": "int4_tilen_splitk_g2rev_mri"` without `"enabled": True`, causing `fuse.py` to skip the 32nd binary CI gate (`int4_tilen_splitk_conservation_pass`) and `atlas.py` to skip row `#36` when invoked directly without a custom JSONL path. Keeping all four pre-registered modules (`#33` `d1f67206...`, `#34` `d27e818e...`, `#35` `ce05051a...`, `#36` `a8936ede...`) and `verify_paper36_numbers.py` (`77ade3e6...`) **100% byte-identical**, `fuse.py` and `atlas.py` now also match `suite == "int4_tilen_splitk_g2rev_mri"` and `cli.py` sets `enabled=True`. Added `upcast_report_to_v137` (with `v136..v106` aliases) and strengthened `test_39_v1_3_6_int4_tilen_splitk_g2rev` to assert the real `run_int4_tilen_splitk_g2rev_mri_suite()` return dict triggers both the 32nd gate and Atlas row `#36`.
 
 ---
 
