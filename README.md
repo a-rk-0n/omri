@@ -3,11 +3,11 @@
 [![CI](https://github.com/a-rk-on/omri/actions/workflows/ci.yml/badge.svg)](https://github.com/a-rk-on/omri/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.3.7-blue)](https://pypi.org/project/omri/1.3.7/)
 [![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.3.7-orange)](https://crates.io/crates/omri)
-[![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25872323.svg)](https://doi.org/10.5281/zenodo.25872323)
+[![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25873616.svg)](https://doi.org/10.5281/zenodo.25873616)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 
 > **`Science ≈ Result(Criticism) | Honesty, Reproducibility, Openness`**  
-> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25872323`](https://doi.org/10.5281/zenodo.25872323) (`v1.3.7`) · **Preprint #36 External Pre-Registration DOI:** [`10.5281/zenodo.25860870`](https://doi.org/10.5281/zenodo.25860870)
+> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25873616`](https://doi.org/10.5281/zenodo.25873616) (`v1.3.7`) · **Preprint #36 External Pre-Registration DOI:** [`10.5281/zenodo.25860870`](https://doi.org/10.5281/zenodo.25860870)
 
 ---
 
