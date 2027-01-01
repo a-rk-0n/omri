@@ -1,0 +1,1160 @@
+{
+  "protocol_id": "OMRI_PAPER35_INT4_GQA_WARPSWEEP_ORDERCTRL_V135",
+  "study_code": "OMRI-INT4-GQA-WARPSWEEP-AND-ORDERCTRL",
+  "target_omri_version": "1.3.5",
+  "base_omri_version_frozen_during_gpu": "1.3.4",
+  "base_omri_sw_doi": "10.5281/zenodo.25835076",
+  "preprint_number": 35,
+  "parent_preprint_34_doi": "10.5281/zenodo.25835124",
+  "parent_preprint_34_prereg_doi": "10.5281/zenodo.25832031",
+  "parent_preprint_33_doi": "10.5281/zenodo.25822548",
+  "locked_utc": "2026-12-31T16:13:30Z",
+  "design_consilium_sha256": "82fa894759dad8132c7aad1cf53acce5755e3520f037eefc5e39f5921bc2b856",
+  "design_consilium_vote": "9-0 unanimous Candidate A",
+  "synth_spill_census_sha256": "16407b75ee2071b33630c45480612290e63d6e651e4a6cd8417cda573357e078",
+  "synth_spill_census_summary": {
+    "llm_weights_loaded": false,
+    "gpu_name": "Tesla T4",
+    "triton_version": "3.8.0",
+    "n_records": 207,
+    "n_spilling_triples_excluded_deterministically": 11,
+    "key_discovery": "FP16_SplitK at hd=120, nw=4, TILE_N=32 spills 2 regs (n_regs=168); excluded from confirmatory H1/H2 eligible set (hd120 FP16 eligible=[2,8], V11/V01 eligible=[4,8]; hd96 V11/V01 eligible=[4,8]). Historical #33 rule (nw=2 for hd<=128, 4 for >=256) is 0-spill on all 24/24 models."
+  },
+  "source_code_sha256": {
+    "omri/instruments/ragged_int4_splitk_mri.py": "d1f6720607cdcee544561c949bed9b6526fcd508c6e403cb88b90f7e91fa863c",
+    "omri/instruments/int4_gqa_fused_decode_mri.py": "d27e818ed8e21b5abcac28218b71708dfd95b8b1b0c9e53ce828793cb9543be0",
+    "omri/instruments/int4_gqa_warpsweep_orderctrl_mri.py": "ce05051aa6c67776ed498af209e6eed0ec8f0f6d6a221c5a64973955b99dc8e7"
+  },
+  "corpus_v3_file": "omri_paper32_corpus_2026_v3.json",
+  "corpus_v3_sha256": "be27e15837238e39c69f5c893a610d837574462d8a7680ae7ed87b41271a6bf9",
+  "seeds": {
+    "base": 20270535,
+    "per_model_perm_rule": "sha256(f'{family_id}::{model_id}')[:16] ^ 20270535",
+    "block_split_rule": "make_randomized_block_split(16, perm_seed + 35) -> 8 select, 8 eval (disjoint)"
+  },
+  "hardware_envelope": {
+    "gpu": "1x Tesla T4 (sm_75, 14.56 GiB VRAM)",
+    "cpu_offload_bytes": 0,
+    "transformers_pin": "5.20.2"
+  },
+  "eligible_0spill_nw_by_hd_G": {
+    "hd64_G1": {
+      "FP16_SplitK": [
+        2,
+        4,
+        8
+      ],
+      "V01": [
+        2,
+        4,
+        8
+      ],
+      "V11": [
+        2,
+        4,
+        8
+      ]
+    },
+    "hd64_G4": {
+      "FP16_SplitK": [
+        2,
+        4,
+        8
+      ],
+      "V01": [
+        2,
+        4,
+        8
+      ],
+      "V11": [
+        2,
+        4,
+        8
+      ]
+    },
+    "hd96_G1": {
+      "FP16_SplitK": [
+        2,
+        4,
+        8
+      ],
+      "V01": [
+        4,
+        8
+      ],
+      "V11": [
+        4,
+        8
+      ]
+    },
+    "hd96_G4": {
+      "FP16_SplitK": [
+        2,
+        4,
+        8
+      ],
+      "V01": [
+        4,
+        8
+      ],
+      "V11": [
+        4,
+        8
+      ]
+    },
+    "hd120_G1": {
+      "FP16_SplitK": [
+        2,
+        8
+      ],
+      "V01": [
+        4,
+        8
+      ],
+      "V11": [
+        4,
+        8
+      ]
+    },
+    "hd120_G4": {
+      "FP16_SplitK": [
+        2,
+        8
+      ],
+      "V01": [
+        4,
+        8
+      ],
+      "V11": [
+        4,
+        8
+      ]
+    },
+    "hd128_G1": {
+      "FP16_SplitK": [
+        2,
+        4,
+        8
+      ],
+      "V01": [
+        2,
+        4,
+        8
+      ],
+      "V11": [
+        2,
+        4,
+        8
+      ]
+    },
+    "hd128_G2": {
+      "FP16_SplitK": [
+        2,
+        4,
+        8
+      ],
+      "V01": [
+        2,
+        4,
+        8
+      ],
+      "V11": [
+        2,
+        4,
+        8
+      ]
+    },
+    "hd128_G3": {
+      "FP16_SplitK": [
+        2,
+        4,
+        8
+      ],
+      "V01": [
+        2,
+        4,
+        8
+      ],
+      "V11": [
+        2,
+        4,
+        8
+      ]
+    },
+    "hd128_G4": {
+      "FP16_SplitK": [
+        2,
+        4,
+        8
+      ],
+      "V01": [
+        2,
+        4,
+        8
+      ],
+      "V11": [
+        2,
+        4,
+        8
+      ]
+    },
+    "hd128_G8": {
+      "FP16_SplitK": [
+        2,
+        4,
+        8
+      ],
+      "V01": [
+        2,
+        4,
+        8
+      ],
+      "V11": [
+        2,
+        4,
+        8
+      ]
+    },
+    "hd128_G12": {
+      "FP16_SplitK": [
+        2,
+        4,
+        8
+      ],
+      "V01": [
+        2,
+        4,
+        8
+      ],
+      "V11": [
+        2,
+        4,
+        8
+      ]
+    },
+    "hd256_G1": {
+      "FP16_SplitK": [
+        2,
+        4,
+        8
+      ],
+      "V01": [
+        2,
+        4,
+        8
+      ],
+      "V11": [
+        2,
+        4,
+        8
+      ]
+    },
+    "hd256_G2": {
+      "FP16_SplitK": [
+        2,
+        4,
+        8
+      ],
+      "V01": [
+        2,
+        4,
+        8
+      ],
+      "V11": [
+        2,
+        4,
+        8
+      ]
+    }
+  },
+  "spilling_triples_excluded": [
+    {
+      "arm": "V01",
+      "hd": 96,
+      "G": 1,
+      "nw": 2,
+      "tile_n": 32,
+      "n_spills": 44,
+      "n_regs": 255
+    },
+    {
+      "arm": "V01",
+      "hd": 96,
+      "G": 4,
+      "nw": 2,
+      "tile_n": 32,
+      "n_spills": 44,
+      "n_regs": 255
+    },
+    {
+      "arm": "V11",
+      "hd": 96,
+      "G": 4,
+      "nw": 2,
+      "tile_n": 32,
+      "n_spills": 70,
+      "n_regs": 255
+    },
+    {
+      "arm": "V01",
+      "hd": 120,
+      "G": 1,
+      "nw": 2,
+      "tile_n": 16,
+      "n_spills": 10,
+      "n_regs": 255
+    },
+    {
+      "arm": "V01",
+      "hd": 120,
+      "G": 1,
+      "nw": 2,
+      "tile_n": 32,
+      "n_spills": 4,
+      "n_regs": 255
+    },
+    {
+      "arm": "FP16_SplitK",
+      "hd": 120,
+      "G": 1,
+      "nw": 4,
+      "tile_n": 32,
+      "n_spills": 2,
+      "n_regs": 168
+    },
+    {
+      "arm": "V01",
+      "hd": 120,
+      "G": 4,
+      "nw": 2,
+      "tile_n": 16,
+      "n_spills": 10,
+      "n_regs": 255
+    },
+    {
+      "arm": "V11",
+      "hd": 120,
+      "G": 4,
+      "nw": 2,
+      "tile_n": 16,
+      "n_spills": 2,
+      "n_regs": 255
+    },
+    {
+      "arm": "V01",
+      "hd": 120,
+      "G": 4,
+      "nw": 2,
+      "tile_n": 32,
+      "n_spills": 4,
+      "n_regs": 255
+    },
+    {
+      "arm": "V11",
+      "hd": 120,
+      "G": 4,
+      "nw": 2,
+      "tile_n": 32,
+      "n_spills": 14,
+      "n_regs": 255
+    },
+    {
+      "arm": "FP16_SplitK",
+      "hd": 120,
+      "G": 4,
+      "nw": 4,
+      "tile_n": 32,
+      "n_spills": 2,
+      "n_regs": 168
+    }
+  ],
+  "primary_family_holm3": {
+    "family_size": 3,
+    "row_rank": 3,
+    "contrast_matrix": "I_3",
+    "alpha_fwer": 0.05,
+    "G_min_confirmatory": 14,
+    "population": "all_24_models_matched_cuda_graph_harness_S32",
+    "inference": "exact 2^24 two-sided sign-flip test (directional mean < 0 favors V11) under independence & null sign-flip symmetry + exact Wilcoxon + unweighted sign + BCa 95% CI (10,000 boot) + LOLO 24/24",
+    "selection_rule": "Randomized-block held-out warp selection (8 select blocks choose best_nw minimizing median among 0-spill eligible_nws, tie-break smaller nw; scored strictly on 8 disjoint eval blocks). Reverse-fold sensitivity reported separately.",
+    "keys": [
+      "H1_iso_k8192_heldout_log_lat_v11_bestnw_over_fp16_bestnw",
+      "H2_e2e16_k2048_heldout_log_lat_v11_bestnw_over_fp16_bestnw",
+      "H3_iso_k8192_p34v11_over_p33fp16_nw2rule"
+    ],
+    "units": {
+      "H1_iso_k8192_heldout_log_lat_v11_bestnw_over_fp16_bestnw": "log_latency_ratio",
+      "H2_e2e16_k2048_heldout_log_lat_v11_bestnw_over_fp16_bestnw": "log_latency_ratio",
+      "H3_iso_k8192_p34v11_over_p33fp16_nw2rule": "log_latency_ratio"
+    }
+  },
+  "separate_mha_abba_equivalence_gate": {
+    "not_in_I3_holm": true,
+    "cohort": "all_8_MHA_G1_models",
+    "n_superblocks": 16,
+    "arms": [
+      "null_V11a_vs_V11b",
+      "cross_V11_vs_V01"
+    ],
+    "tost_margin_log": 0.002,
+    "decision_rule": "TOST 90% CI inside [-0.002, +0.002] log units. Null passes & cross passes -> #34 -0.00565 drift was order/thermal. Null passes & cross fails -> check PTX SHA-256 & pointer/cache effects. Null fails -> flag sub-0.01 latency claims.",
+    "telemetry": "nvidia-smi clocks.sm, clocks.mem, temperature.gpu, power.draw, clocks_throttle_reasons per block"
+  },
+  "exploratory_blocks": {
+    "reverse_fold_heldout_sensitivity": "Swap select/eval halves and report alongside primary H1/H2.",
+    "gqa_mha_stratified_H1_H2_H3": "Mandatory secondary diagnostics (n=16 GQA, n=8 MHA).",
+    "v11_vs_v01_heldout_bestnw": "Secondary Q_TILE packing contrast at K=8192.",
+    "replay_gap_1x_vs_10x": "Paired 1x and 10x back-to-back CUDA-Graph replays + empty-graph floor; steady_state=(t10-t1)/9, intercept=(10*t1-t10)/9.",
+    "non_pow2_hd_diagnostic": "TILE_N in {16,32} x nw in {2,4,8} x Q_TILE in {1,2} x S in {16,32} (0-spill) on danube3_4b_b (hd=120), pleias_3b_prev (hd=96), plus controls apertus11_1p5b_it (hd=64), kanana2_3b_it (hd=128), olmo2_1b_it (hd=128, MHA), with n_regs/n_spills/shared/waves + separate-pass torch.profiler device us.",
+    "pleias_e2e_fp16_nw_check": "Report E2E-16 K=2048 V11(nw=4) vs FP16_SplitK(nw=2,4,8) explicitly.",
+    "equal_byte_kl_carryover_note": "Quantization & packing bytes are tol=0 identical to #34 (10.5281/zenodo.25835124, -0.323537 nats); verified via per-shard tol=0 bytes, uint16 inverse transpose, and max_abs_err <= 2.5e-2 vs FP32 eager ref."
+  },
+  "cohort_count": 24,
+  "cohort_source": "Identical Preprint #32/#33/#34 bank-disjoint 24-model roster (16 GQA + 8 MHA)",
+  "cohort": [
+    {
+      "family_id": "apertus11_1p5b_it",
+      "model_id": "swiss-ai/Apertus-v1.1-1.5B-Instruct",
+      "canonical_org": "SwissAI",
+      "attn_group": "GQA",
+      "model_type": "apertus",
+      "seen_in_p28_p31": false,
+      "disclosure_note": "",
+      "hq": 32,
+      "hkv": 8,
+      "hd": 64,
+      "nl": 16,
+      "hid": 2048,
+      "max_pos": 4096,
+      "sliding_window": null,
+      "fp16_gib": 3.56,
+      "revision": "9e9d01154446a645d30f04174cf1515a38058be7",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "be12f4375d655cc740864e3a9041bcddd8477942f209d9e7f27f6c8767162638",
+      "bank4k_sha256_pre_doi": "cc973cdee7361dd37cc67da7092b34cee26b79f044e7603f1873586bdcb0b493",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 282,
+        "CODE": 170,
+        "JSONLOG": 554
+      },
+      "max_len_with_64_pre_doi": 4054,
+      "eval36_wb_mean_pre_doi": 5.9e-05,
+      "eval36_wb_max_pre_doi": 0.001958,
+      "all60_wb_max_pre_doi": 0.003141
+    },
+    {
+      "family_id": "danube3_4b_b",
+      "model_id": "h2oai/h2o-danube3-4b-base",
+      "canonical_org": "H2O_ai",
+      "attn_group": "GQA",
+      "model_type": "llama",
+      "seen_in_p28_p31": true,
+      "disclosure_note": "",
+      "hq": 32,
+      "hkv": 8,
+      "hd": 120,
+      "nl": 24,
+      "hid": 3840,
+      "max_pos": 8192,
+      "sliding_window": null,
+      "fp16_gib": 7.38,
+      "revision": "6bdf2f1e317143c998b88d9e9d72facc621a863f",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "e2d03d57b6cc4f80c1f50435116a7fa3ce8cdd8912c84dfd3169d30b74a4ac24",
+      "bank4k_sha256_pre_doi": "6c6787943618f61253ecc6c0d255f34d39353f8d7a1e1f4e51e611169f0eda6f",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 254,
+        "CODE": 144,
+        "JSONLOG": 504
+      },
+      "max_len_with_64_pre_doi": 4059,
+      "eval36_wb_mean_pre_doi": 3.3e-05,
+      "eval36_wb_max_pre_doi": 0.001751,
+      "all60_wb_max_pre_doi": 0.002616
+    },
+    {
+      "family_id": "eurollm_1p7b_it",
+      "model_id": "utter-project/EuroLLM-1.7B-Instruct-2512",
+      "canonical_org": "EuroLLM",
+      "attn_group": "GQA",
+      "model_type": "llama",
+      "seen_in_p28_p31": true,
+      "disclosure_note": "",
+      "hq": 16,
+      "hkv": 8,
+      "hd": 128,
+      "nl": 24,
+      "hid": 2048,
+      "max_pos": 32768,
+      "sliding_window": null,
+      "fp16_gib": 3.09,
+      "revision": "e8faa77eb3c5e3a24e7de936cac9debd591e52f4",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "d6e4810e827e4ffcd735429d19d585326bb4efb31e921cb870ecefc4c1fa16e3",
+      "bank4k_sha256_pre_doi": "8b2fe172075a1a81c0304a57115d17897020e62f4692d98b8c5f33b4c0cd99e8",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 263,
+        "CODE": 137,
+        "JSONLOG": 501
+      },
+      "max_len_with_64_pre_doi": 4062,
+      "eval36_wb_mean_pre_doi": 2.3e-05,
+      "eval36_wb_max_pre_doi": 0.002169,
+      "all60_wb_max_pre_doi": 0.003529
+    },
+    {
+      "family_id": "exaone4_1p2b",
+      "model_id": "LGAI-EXAONE/EXAONE-4.0-1.2B",
+      "canonical_org": "LGAI",
+      "attn_group": "GQA",
+      "model_type": "exaone4",
+      "seen_in_p28_p31": true,
+      "disclosure_note": "",
+      "hq": 32,
+      "hkv": 8,
+      "hd": 64,
+      "nl": 30,
+      "hid": 2048,
+      "max_pos": 65536,
+      "sliding_window": null,
+      "fp16_gib": 2.38,
+      "revision": "3abf2810673c7c0778df64a73c2d52eab32d91c4",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "523b110391fc95d5c90ee3eaa05d65d21da1ef25b5766254307aceda9eb24a5b",
+      "bank4k_sha256_pre_doi": "f0904a2747a046951de38be483468bf5a8733ecb7f58d03a65cd449ef34274f9",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 279,
+        "CODE": 145,
+        "JSONLOG": 522
+      },
+      "max_len_with_64_pre_doi": 4058,
+      "eval36_wb_mean_pre_doi": 7.3e-05,
+      "eval36_wb_max_pre_doi": 0.002516,
+      "all60_wb_max_pre_doi": 0.002985
+    },
+    {
+      "family_id": "falcon3_1b_it",
+      "model_id": "tiiuae/Falcon3-1B-Instruct",
+      "canonical_org": "TII_UAE",
+      "attn_group": "GQA",
+      "model_type": "llama",
+      "seen_in_p28_p31": true,
+      "disclosure_note": "",
+      "hq": 8,
+      "hkv": 4,
+      "hd": 256,
+      "nl": 18,
+      "hid": 2048,
+      "max_pos": 8192,
+      "sliding_window": null,
+      "fp16_gib": 3.11,
+      "revision": "28ba2251970a01dd1edc7ba7dad2eb71216ccfdf",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "96c1b62711ea59cb36cf4ab46cc551fc64b2168ac0a288448026088fb9ec7f4a",
+      "bank4k_sha256_pre_doi": "ac22a6c5a0dcb8686ba01c1141e98660b700202fb04c087ce9894e11111612ec",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 279,
+        "CODE": 142,
+        "JSONLOG": 494
+      },
+      "max_len_with_64_pre_doi": 4055,
+      "eval36_wb_mean_pre_doi": 6.7e-05,
+      "eval36_wb_max_pre_doi": 0.002247,
+      "all60_wb_max_pre_doi": 0.003563
+    },
+    {
+      "family_id": "fox1_1p6b_it",
+      "model_id": "tensoropera/Fox-1-1.6B-Instruct-v0.1",
+      "canonical_org": "TensorOpera",
+      "attn_group": "GQA",
+      "model_type": "llama",
+      "seen_in_p28_p31": true,
+      "disclosure_note": "",
+      "hq": 16,
+      "hkv": 4,
+      "hd": 128,
+      "nl": 32,
+      "hid": 2048,
+      "max_pos": 8192,
+      "sliding_window": null,
+      "fp16_gib": 3.1,
+      "revision": "40d527837c0d9ba4e0e8c5194cc982d82dce3d93",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "c15eb04bc5ad609fb26533e8525302c5640a945e5f67f65b7c849900acda7d99",
+      "bank4k_sha256_pre_doi": "221a33ce2470c3c7298a6ee528af2b034e9c35a2043984f3ed42ce13eadd9811",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 291,
+        "CODE": 159,
+        "JSONLOG": 570
+      },
+      "max_len_with_64_pre_doi": 4054,
+      "eval36_wb_mean_pre_doi": 6.2e-05,
+      "eval36_wb_max_pre_doi": 0.002651,
+      "all60_wb_max_pre_doi": 0.002651
+    },
+    {
+      "family_id": "gemma2_2b_elm",
+      "model_id": "Efficient-Large-Model/gemma-2-2b-it",
+      "canonical_org": "NVIDIA_ELM",
+      "attn_group": "GQA",
+      "model_type": "gemma2",
+      "seen_in_p28_p31": true,
+      "disclosure_note": "ungated community mirror of gated institutional release",
+      "hq": 8,
+      "hkv": 4,
+      "hd": 256,
+      "nl": 26,
+      "hid": 2304,
+      "max_pos": 8192,
+      "sliding_window": 4096,
+      "fp16_gib": 4.87,
+      "revision": "569d9809d0c8b6722d4d31b5a77a2ec7a400650a",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "3f289bc05132635a8bc7aca7aa21255efd5e18f3710f43e3cdb96bcd41be4922",
+      "bank4k_sha256_pre_doi": "e8a4b22cc6f7b73e94d51afd3a153a095650c14030bad9e44b17a1cbb25cec67",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 291,
+        "CODE": 159,
+        "JSONLOG": 570
+      },
+      "max_len_with_64_pre_doi": 4054,
+      "eval36_wb_mean_pre_doi": 6.2e-05,
+      "eval36_wb_max_pre_doi": 0.002651,
+      "all60_wb_max_pre_doi": 0.002651
+    },
+    {
+      "family_id": "glm_edge_4b_c",
+      "model_id": "THUDM/glm-edge-4b-chat",
+      "canonical_org": "ZhipuAI",
+      "attn_group": "GQA",
+      "model_type": "glm",
+      "seen_in_p28_p31": true,
+      "disclosure_note": "",
+      "hq": 24,
+      "hkv": 6,
+      "hd": 128,
+      "nl": 40,
+      "hid": 3072,
+      "max_pos": 8192,
+      "sliding_window": null,
+      "fp16_gib": 8.06,
+      "revision": "a1817f2ab339ecdd8497c4d752ea71a65299f29a",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "f78a0fcf4b6ef0e462557283a53ebf71cd91a41f41dc581fb870b724e6edb9bf",
+      "bank4k_sha256_pre_doi": "35de833e5ba1c8a822e369b9779dee5bb7d9d654f4a04de8478513d14d2a3f8a",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 260,
+        "CODE": 167,
+        "JSONLOG": 533
+      },
+      "max_len_with_64_pre_doi": 4059,
+      "eval36_wb_mean_pre_doi": 4.6e-05,
+      "eval36_wb_max_pre_doi": 0.002079,
+      "all60_wb_max_pre_doi": 0.003264
+    },
+    {
+      "family_id": "hermes3_l32_3b",
+      "model_id": "NousResearch/Hermes-3-Llama-3.2-3B",
+      "canonical_org": "NousResearch",
+      "attn_group": "GQA",
+      "model_type": "llama",
+      "seen_in_p28_p31": true,
+      "disclosure_note": "",
+      "hq": 24,
+      "hkv": 8,
+      "hd": 128,
+      "nl": 28,
+      "hid": 3072,
+      "max_pos": 131072,
+      "sliding_window": null,
+      "fp16_gib": 5.98,
+      "revision": "7f1a6bec8cdce6551014fd5bbeb4cd8c0f1fbeab",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "64813a95d6ee703c51ebc166773f3427c4f1e354194ac3f8fe38b00595382f1f",
+      "bank4k_sha256_pre_doi": "4fc74d91d330faa5ce2b93fadef0e31dc3ab16cbdd7216432acef3562b3a0fec",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 286,
+        "CODE": 176,
+        "JSONLOG": 643
+      },
+      "max_len_with_64_pre_doi": 4055,
+      "eval36_wb_mean_pre_doi": 6.5e-05,
+      "eval36_wb_max_pre_doi": 0.003105,
+      "all60_wb_max_pre_doi": 0.003105
+    },
+    {
+      "family_id": "hymt2_1p8b",
+      "model_id": "tencent/Hy-MT2-1.8B",
+      "canonical_org": "Tencent",
+      "attn_group": "GQA",
+      "model_type": "hunyuan_v1_dense",
+      "seen_in_p28_p31": false,
+      "disclosure_note": "",
+      "hq": 16,
+      "hkv": 4,
+      "hd": 128,
+      "nl": 32,
+      "hid": 2048,
+      "max_pos": 262144,
+      "sliding_window": null,
+      "fp16_gib": 3.34,
+      "revision": "2518b5470cae9c6752518a7b2d2cdbebcde2e622",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "b475bbef1b0b2fd57dcb865332b546475bd1ede2deb3bb91bafd0c047a8a530a",
+      "bank4k_sha256_pre_doi": "26e1a113133577ae6bd0e134e82223aa00f0939ce83c74f427c0e9f5ec360b9b",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 295,
+        "CODE": 172,
+        "JSONLOG": 651
+      },
+      "max_len_with_64_pre_doi": 4055,
+      "eval36_wb_mean_pre_doi": 7e-05,
+      "eval36_wb_max_pre_doi": 0.002679,
+      "all60_wb_max_pre_doi": 0.002679
+    },
+    {
+      "family_id": "kanana2_3b_it",
+      "model_id": "kakaocorp/kanana-2-3b-instruct",
+      "canonical_org": "Kakao",
+      "attn_group": "GQA",
+      "model_type": "qwen3",
+      "seen_in_p28_p31": false,
+      "disclosure_note": "",
+      "hq": 32,
+      "hkv": 8,
+      "hd": 128,
+      "nl": 32,
+      "hid": 2560,
+      "max_pos": 32768,
+      "sliding_window": null,
+      "fp16_gib": 5.92,
+      "revision": "6a5d7889964c4c590299d16e309eabab1f73f8a9",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "1c4be9ecf77c926456fb82d4cf07ff1218a91907f3408f44895d2b01e0f2b5ab",
+      "bank4k_sha256_pre_doi": "b78ac5b1919a0a1076398cfc101eb5607f7b50e64c588ef09f731dc14d8de5bd",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 291,
+        "CODE": 173,
+        "JSONLOG": 644
+      },
+      "max_len_with_64_pre_doi": 4052,
+      "eval36_wb_mean_pre_doi": 7.9e-05,
+      "eval36_wb_max_pre_doi": 0.003097,
+      "all60_wb_max_pre_doi": 0.003097
+    },
+    {
+      "family_id": "midm2_mini_it",
+      "model_id": "K-intelligence/Midm-2.0-Mini-Instruct",
+      "canonical_org": "KT_Corp",
+      "attn_group": "GQA",
+      "model_type": "llama",
+      "seen_in_p28_p31": true,
+      "disclosure_note": "",
+      "hq": 32,
+      "hkv": 8,
+      "hd": 128,
+      "nl": 48,
+      "hid": 1792,
+      "max_pos": 32768,
+      "sliding_window": null,
+      "fp16_gib": 4.29,
+      "revision": "383eb221c52a32278f1985257b264ade8d982e60",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "56af6093020d6923882ebc787e4c22b74ac26bce41cbdc0e7952dd70a91baad7",
+      "bank4k_sha256_pre_doi": "8806b0694b08400cc8418ecdefc36275a7302b4283f5e5aae485ae12fc74d6ed",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 283,
+        "CODE": 177,
+        "JSONLOG": 634
+      },
+      "max_len_with_64_pre_doi": 4049,
+      "eval36_wb_mean_pre_doi": 5.7e-05,
+      "eval36_wb_max_pre_doi": 0.002063,
+      "all60_wb_max_pre_doi": 0.00275
+    },
+    {
+      "family_id": "minicpm5_2b_b",
+      "model_id": "openbmb/MiniCPM5-2B-Base",
+      "canonical_org": "OpenBMB",
+      "attn_group": "GQA",
+      "model_type": "llama",
+      "seen_in_p28_p31": false,
+      "disclosure_note": "",
+      "hq": 16,
+      "hkv": 2,
+      "hd": 128,
+      "nl": 42,
+      "hid": 2048,
+      "max_pos": 524288,
+      "sliding_window": null,
+      "fp16_gib": 4.69,
+      "revision": "e09861095569642c3cf632d80e3200ee1d30b547",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "3e065a558a034185fe299917b398685c1facd0169a9eea1e629eb30c171fed81",
+      "bank4k_sha256_pre_doi": "32731719301c270ad81d8b37a51df38652f4c5249cbae18e830ae9f959935fed",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 298,
+        "CODE": 167,
+        "JSONLOG": 657
+      },
+      "max_len_with_64_pre_doi": 4049,
+      "eval36_wb_mean_pre_doi": 9.2e-05,
+      "eval36_wb_max_pre_doi": 0.002682,
+      "all60_wb_max_pre_doi": 0.002682
+    },
+    {
+      "family_id": "pleias_3b_prev",
+      "model_id": "PleIAs/Pleias-3b-Preview",
+      "canonical_org": "PleIAs",
+      "attn_group": "GQA",
+      "model_type": "llama",
+      "seen_in_p28_p31": true,
+      "disclosure_note": "",
+      "hq": 32,
+      "hkv": 8,
+      "hd": 96,
+      "nl": 22,
+      "hid": 3072,
+      "max_pos": 4096,
+      "sliding_window": null,
+      "fp16_gib": 5.98,
+      "revision": "aa2e23ecb6d251d668edb257e210f5e8a6701e07",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "87f9b6db8ba8c0c4c2cd4b4d0663bec5824d478a8d9e4a2eeded1414fca9d44f",
+      "bank4k_sha256_pre_doi": "edca76e4dbde6a7d52ea91d15050b3740bbfbca4a31d64539a3598e4e36d0b58",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 277,
+        "CODE": 145,
+        "JSONLOG": 613
+      },
+      "max_len_with_64_pre_doi": 4057,
+      "eval36_wb_mean_pre_doi": 5.8e-05,
+      "eval36_wb_max_pre_doi": 0.003171,
+      "all60_wb_max_pre_doi": 0.00351
+    },
+    {
+      "family_id": "sarvam_1_2b",
+      "model_id": "sarvamai/sarvam-1",
+      "canonical_org": "SarvamAI",
+      "attn_group": "GQA",
+      "model_type": "llama",
+      "seen_in_p28_p31": true,
+      "disclosure_note": "",
+      "hq": 16,
+      "hkv": 8,
+      "hd": 128,
+      "nl": 28,
+      "hid": 2048,
+      "max_pos": 8192,
+      "sliding_window": null,
+      "fp16_gib": 4.7,
+      "revision": "e9607337286ddf496d4a2562b194e489dcf3feea",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "bb5115a36ddb956a4ee0fd534e9870dd69157835622aec9c53062896f883c072",
+      "bank4k_sha256_pre_doi": "f25fdb7f770bd2c4dd4056c06cd15d12b4f59688ecb1c11a868d2caf3c64598a",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 234,
+        "CODE": 134,
+        "JSONLOG": 474
+      },
+      "max_len_with_64_pre_doi": 4055,
+      "eval36_wb_mean_pre_doi": 3.2e-05,
+      "eval36_wb_max_pre_doi": 0.002299,
+      "all60_wb_max_pre_doi": 0.003731
+    },
+    {
+      "family_id": "starcoder2_3b",
+      "model_id": "bigcode/starcoder2-3b",
+      "canonical_org": "BigCode",
+      "attn_group": "GQA",
+      "model_type": "starcoder2",
+      "seen_in_p28_p31": true,
+      "disclosure_note": "",
+      "hq": 24,
+      "hkv": 2,
+      "hd": 128,
+      "nl": 30,
+      "hid": 3072,
+      "max_pos": 16384,
+      "sliding_window": 4096,
+      "fp16_gib": 7.75,
+      "revision": "733247c55e3f73af49ce8e9c7949bf14af205928",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "6190a6649d90a7fe35bfed8bff990c3e7aafc3cfa5beea185045f03f0890402b",
+      "bank4k_sha256_pre_doi": "bfacb6d44a1e8b58c429ba2b6213ef526e9922bd3ca8f036f66aff3002f15cd0",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 255,
+        "CODE": 165,
+        "JSONLOG": 522
+      },
+      "max_len_with_64_pre_doi": 4059,
+      "eval36_wb_mean_pre_doi": 3.5e-05,
+      "eval36_wb_max_pre_doi": 0.002503,
+      "all60_wb_max_pre_doi": 0.002985
+    },
+    {
+      "family_id": "ds_coder_1p3b_it",
+      "model_id": "deepseek-ai/deepseek-coder-1.3b-instruct",
+      "canonical_org": "DeepSeek",
+      "attn_group": "MHA",
+      "model_type": "llama",
+      "seen_in_p28_p31": true,
+      "disclosure_note": "",
+      "hq": 16,
+      "hkv": 16,
+      "hd": 128,
+      "nl": 24,
+      "hid": 2048,
+      "max_pos": 16384,
+      "sliding_window": null,
+      "fp16_gib": 2.51,
+      "revision": "e063262dac8366fc1f28a4da0ff3c50ea66259ca",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "ef48ebdc8546c2d8092349d321f1d162de804a1c8900df2b615c7dc8b02ce141",
+      "bank4k_sha256_pre_doi": "4e03013d26c4c2f765323b154135540f7a6a96638d7e1732f7bd121648ae3dd5",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 254,
+        "CODE": 145,
+        "JSONLOG": 500
+      },
+      "max_len_with_64_pre_doi": 4055,
+      "eval36_wb_mean_pre_doi": 4.4e-05,
+      "eval36_wb_max_pre_doi": 0.002228,
+      "all60_wb_max_pre_doi": 0.00353
+    },
+    {
+      "family_id": "llmjp3_3p7b_it",
+      "model_id": "llm-jp/llm-jp-3-3.7b-instruct",
+      "canonical_org": "NII_LLMJP",
+      "attn_group": "MHA",
+      "model_type": "llama",
+      "seen_in_p28_p31": true,
+      "disclosure_note": "",
+      "hq": 24,
+      "hkv": 24,
+      "hd": 128,
+      "nl": 28,
+      "hid": 3072,
+      "max_pos": 4096,
+      "sliding_window": null,
+      "fp16_gib": 7.05,
+      "revision": "1f5a6d0ac8a389d594e9972bec142d3d29d990ed",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "d0fcf4e1e7a08e855273824678363335b0cd707937332ec1cc48eee259065219",
+      "bank4k_sha256_pre_doi": "0d4ea893a016f41492173081f7500c09a9f7e15ebed5f334c021f247d2bcc56e",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 260,
+        "CODE": 150,
+        "JSONLOG": 578
+      },
+      "max_len_with_64_pre_doi": 4053,
+      "eval36_wb_mean_pre_doi": 6.9e-05,
+      "eval36_wb_max_pre_doi": 0.002636,
+      "all60_wb_max_pre_doi": 0.003704
+    },
+    {
+      "family_id": "mellum_4b_py",
+      "model_id": "JetBrains/Mellum-4b-sft-python",
+      "canonical_org": "JetBrains",
+      "attn_group": "MHA",
+      "model_type": "llama",
+      "seen_in_p28_p31": true,
+      "disclosure_note": "",
+      "hq": 24,
+      "hkv": 24,
+      "hd": 128,
+      "nl": 30,
+      "hid": 3072,
+      "max_pos": 8192,
+      "sliding_window": null,
+      "fp16_gib": 7.49,
+      "revision": "93eaaa7f1f1c2dd886fcb30f5bf30b3c31972976",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "9fa1151bc9cc1c9f133845e8100c91fbd7746f9f4abe69888c2ddc9f771978b0",
+      "bank4k_sha256_pre_doi": "2cf4c22e5cfc39e643abca9da21b6c81e38fb38225dc2136af7334d8b1b702db",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 282,
+        "CODE": 134,
+        "JSONLOG": 635
+      },
+      "max_len_with_64_pre_doi": 4053,
+      "eval36_wb_mean_pre_doi": 7.6e-05,
+      "eval36_wb_max_pre_doi": 0.003787,
+      "all60_wb_max_pre_doi": 0.003787
+    },
+    {
+      "family_id": "olmo2_1b_it",
+      "model_id": "allenai/OLMo-2-0425-1B-Instruct",
+      "canonical_org": "AI2",
+      "attn_group": "MHA",
+      "model_type": "olmo2",
+      "seen_in_p28_p31": true,
+      "disclosure_note": "",
+      "hq": 16,
+      "hkv": 16,
+      "hd": 128,
+      "nl": 16,
+      "hid": 2048,
+      "max_pos": 4096,
+      "sliding_window": null,
+      "fp16_gib": 2.77,
+      "revision": "48d788eca847d4d7548f375ad03d3c9312f6139e",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "73fd5254624f39a88e3faac6a8e11300fc3c735ed37880d4f4f08db898eaecca",
+      "bank4k_sha256_pre_doi": "686ca05e6ac6aa6a9bf0392274eb146492f4be9b61ecdcd7919b6decf5538e8d",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 286,
+        "CODE": 176,
+        "JSONLOG": 643
+      },
+      "max_len_with_64_pre_doi": 4055,
+      "eval36_wb_mean_pre_doi": 6.5e-05,
+      "eval36_wb_max_pre_doi": 0.003108,
+      "all60_wb_max_pre_doi": 0.003108
+    },
+    {
+      "family_id": "sailor_1p8b_c",
+      "model_id": "sail/Sailor-1.8B-Chat",
+      "canonical_org": "Sail_SeaAI",
+      "attn_group": "MHA",
+      "model_type": "qwen2",
+      "seen_in_p28_p31": false,
+      "disclosure_note": "",
+      "hq": 16,
+      "hkv": 16,
+      "hd": 128,
+      "nl": 24,
+      "hid": 2048,
+      "max_pos": 32768,
+      "sliding_window": null,
+      "fp16_gib": 3.42,
+      "revision": "5a960cbcd03b7857ca8636d4af0ade4ba5931dfb",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "f7c9b2dba4a296b1aa76c16a34b8225c0c118978400d4bb66bff0902d702f5b8",
+      "bank4k_sha256_pre_doi": "4c63bb9dcfec9e189a3856e4dd9160805dab3dd2f3894a47435406e0a81debdc",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 284,
+        "CODE": 173,
+        "JSONLOG": 562
+      },
+      "max_len_with_64_pre_doi": 4057,
+      "eval36_wb_mean_pre_doi": 5.6e-05,
+      "eval36_wb_max_pre_doi": 0.002329,
+      "all60_wb_max_pre_doi": 0.003788
+    },
+    {
+      "family_id": "salamandra_2b_it",
+      "model_id": "BSC-LT/salamandra-2b-instruct",
+      "canonical_org": "BSC",
+      "attn_group": "MHA",
+      "model_type": "llama",
+      "seen_in_p28_p31": true,
+      "disclosure_note": "",
+      "hq": 16,
+      "hkv": 16,
+      "hd": 128,
+      "nl": 24,
+      "hid": 2048,
+      "max_pos": 8192,
+      "sliding_window": null,
+      "fp16_gib": 4.2,
+      "revision": "66b2be1e98fca5764696c1538f240a78f4b15433",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "139de51e6bbe12b772a255e157829f43bd67b63a4d55f1fe0e3abce37b2d8c9a",
+      "bank4k_sha256_pre_doi": "2c42531651ec9b2b866a161827735331cf39bc1b1cf16fce41957b44dc9b71a2",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 247,
+        "CODE": 145,
+        "JSONLOG": 535
+      },
+      "max_len_with_64_pre_doi": 4055,
+      "eval36_wb_mean_pre_doi": 2.7e-05,
+      "eval36_wb_max_pre_doi": 0.002047,
+      "all60_wb_max_pre_doi": 0.003253
+    },
+    {
+      "family_id": "smollm2_1p7b_it",
+      "model_id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "canonical_org": "HuggingFaceTB",
+      "attn_group": "MHA",
+      "model_type": "llama",
+      "seen_in_p28_p31": true,
+      "disclosure_note": "",
+      "hq": 32,
+      "hkv": 32,
+      "hd": 64,
+      "nl": 24,
+      "hid": 2048,
+      "max_pos": 8192,
+      "sliding_window": null,
+      "fp16_gib": 3.19,
+      "revision": "31b70e2e869a7173562077fd711b654946d38674",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "bank4k_sha256_pre_doi": "a51af53f661ee7225fe086a68de22add0cdf634f57d332e1c97f70a6cf07fc9c",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 276,
+        "CODE": 150,
+        "JSONLOG": 544
+      },
+      "max_len_with_64_pre_doi": 4058,
+      "eval36_wb_mean_pre_doi": 3.4e-05,
+      "eval36_wb_max_pre_doi": 0.002797,
+      "all60_wb_max_pre_doi": 0.003212
+    },
+    {
+      "family_id": "stablelm2_1p6b_c",
+      "model_id": "stabilityai/stablelm-2-1_6b-chat",
+      "canonical_org": "StabilityAI",
+      "attn_group": "MHA",
+      "model_type": "stablelm",
+      "seen_in_p28_p31": true,
+      "disclosure_note": "",
+      "hq": 32,
+      "hkv": 32,
+      "hd": 64,
+      "nl": 24,
+      "hid": 2048,
+      "max_pos": 4096,
+      "sliding_window": null,
+      "fp16_gib": 3.06,
+      "revision": "f3fe67057c2789ae1bb1fe42b038da99840d4f13",
+      "tok_backend_cpu_verified": "fast",
+      "tokenizer_file": "tokenizer.json",
+      "tokenizer_sha256": "631fbd6e3f9415c226372013d876a6a5106009bb2637021ea2b73d524163dd5c",
+      "bank4k_sha256_pre_doi": "eee2d2110a3090c30a8241d3bf0fdeeffc835562d3b34dc839484ad9b434e4e1",
+      "docs_used_counts_pre_doi": {
+        "PROSE": 284,
+        "CODE": 173,
+        "JSONLOG": 562
+      },
+      "max_len_with_64_pre_doi": 4057,
+      "eval36_wb_mean_pre_doi": 5.6e-05,
+      "eval36_wb_max_pre_doi": 0.002329,
+      "all60_wb_max_pre_doi": 0.003788
+    }
+  ]
+}

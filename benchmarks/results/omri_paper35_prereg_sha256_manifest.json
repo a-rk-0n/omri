@@ -1,0 +1,28 @@
+{
+  "protocol_id": "OMRI_PAPER35_INT4_GQA_WARPSWEEP_ORDERCTRL_V135",
+  "created_utc": "2026-12-31T16:13:30Z",
+  "frozen_p33_sha256": "d1f6720607cdcee544561c949bed9b6526fcd508c6e403cb88b90f7e91fa863c",
+  "frozen_p34_sha256": "d27e818ed8e21b5abcac28218b71708dfd95b8b1b0c9e53ce828793cb9543be0",
+  "files": {
+    "omri_paper35_prespec.json": {
+      "size": 35317,
+      "md5": "7dfad16f4c0b361729b938c0155efdec",
+      "sha256": "9b40e40c8d73fc79eb2429ccfb12765a7b9c6a196dd29f042f7bf1aca82d6b5e"
+    },
+    "omri_paper35_design_consilium.json": {
+      "size": 52666,
+      "md5": "62e57b921e10244ff817f9532e758dc6",
+      "sha256": "82fa894759dad8132c7aad1cf53acce5755e3520f037eefc5e39f5921bc2b856"
+    },
+    "omri_paper35_t4_synth_spill_census.json": {
+      "size": 72512,
+      "md5": "04401d7315d8b9db85e8a99832eee165",
+      "sha256": "16407b75ee2071b33630c45480612290e63d6e651e4a6cd8417cda573357e078"
+    },
+    "int4_gqa_warpsweep_orderctrl_mri.py": {
+      "size": 20217,
+      "md5": "c9e43a916c6233496c806a53be013816",
+      "sha256": "ce05051aa6c67776ed498af209e6eed0ec8f0f6d6a221c5a64973955b99dc8e7"
+    }
+  }
+}

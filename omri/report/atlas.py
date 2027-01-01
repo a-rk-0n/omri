@@ -16,7 +16,7 @@ import pathlib
 from typing import Any, Dict, List, Optional
 
 from .._version import __version__
-from ..schema.upcast import upcast_report_to_v134
+from ..schema.upcast import upcast_report_to_v135
 
 
 def _esc(val: Any) -> str:
@@ -564,11 +564,19 @@ def _svg_extended_instruments_section(rep: Dict[str, Any]) -> str:
             f"H2 E2E16 log(V11/FP16) = <code>{_esc(igc.get('H2_e2e16_k2048_graph_log_lat_v11_over_fp16_splitk'))}</code> &middot; "
             f"H3 Iso8K log(V11/V00) = <code>{_esc(igc.get('H3_iso_k8192_graph_log_lat_v11_over_v00'))}</code></td></tr>"
         )
+    ws = rep.get("int4_gqa_warpsweep_orderctrl_mri")
+    if isinstance(ws, dict) and ws.get("enabled"):
+        wsc = ws.get("int4_gqa_warpsweep_contrasts") or {}
+        rows.append(
+            f"<tr><td><b>#35 OMRI-INT4-GQA-WARPSWEEP-AND-ORDERCTRL</b></td><td>H1 Iso8K held-out = <code>{_esc(wsc.get('H1_iso_k8192_heldout_log_lat_v11_bestnw_over_fp16_bestnw'))}</code> &middot; "
+            f"H2 E2E16 held-out = <code>{_esc(wsc.get('H2_e2e16_k2048_heldout_log_lat_v11_bestnw_over_fp16_bestnw'))}</code> &middot; "
+            f"H3 vs #33 nw2 = <code>{_esc(wsc.get('H3_iso_k8192_p34v11_over_p33fp16_nw2rule'))}</code></td></tr>"
+        )
     if not rows:
         return ""
     return (
         "  <section>\n"
-        "    <h2>8. Extended Mechanistic Tomography Instruments (#9–#26, #33, #34)</h2>\n"
+        "    <h2>8. Extended Mechanistic Tomography Instruments (#9–#26, #33, #34, #35)</h2>\n"
         "    <table><thead><tr><th>Instrument</th><th>Measured Summary</th></tr></thead><tbody>"
         + "".join(rows)
         + "</tbody></table>\n  </section>\n"
@@ -580,7 +588,7 @@ def render_html_atlas(
     out_html_path: Optional[str | pathlib.Path] = None,
 ) -> str:
     """Renders a self-contained offline HTML5 + inline SVG MRI Atlas and optionally writes it atomically."""
-    rep = upcast_report_to_v134(report)
+    rep = upcast_report_to_v135(report)
     # Support both unified reports and standalone Layer or KV reports
     if "unified_physical_passport" in rep:
         passport = rep["unified_physical_passport"] or {}

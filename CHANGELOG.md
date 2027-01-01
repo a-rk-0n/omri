@@ -1,7 +1,17 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7 -> 1.2.8 -> 1.2.9 -> 1.3.0 -> 1.3.1 -> 1.3.2 -> 1.3.3 -> 1.3.4`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7 -> 1.2.8 -> 1.2.9 -> 1.3.0 -> 1.3.1 -> 1.3.2 -> 1.3.3 -> 1.3.4 -> 1.3.5`).
+
+---
+
+## [`1.3.5`] — 2026-12-31
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25835076`](https://doi.org/10.5281/zenodo.25835076) (minting `v1.3.5`)
+
+### Added & Empirical Self-Correction (Preprint #35: `OMRI-INT4-GQA-WARPSWEEP-AND-ORDERCTRL` — `67` Python Modules, `32` Instrument Modules)
+- **`omri/instruments/int4_gqa_warpsweep_orderctrl_mri.py` (byte-identical to pre-reg DOI [`10.5281/zenodo.25840055`](https://doi.org/10.5281/zenodo.25840055), `SHA-256: ce05051aa6c67776ed498af209e6eed0ec8f0f6d6a221c5a64973955b99dc8e7`):** Keeps frozen `#33` (`d1f6720607cdcee544561c949bed9b6526fcd508c6e403cb88b90f7e91fa863c`) and frozen `#34` (`d27e818ed8e21b5abcac28218b71708dfd95b8b1b0c9e53ce828793cb9543be0`) **100% byte-identical**. Implements symmetric `num_warps in {2, 4, 8}` sweeps with randomized-block held-out warp selection (`8` select / `8` disjoint eval blocks), historical `#25/#33` `FP16_SplitK nw=2/4` parity, counterbalanced `MHA AB/BA` order-control (`TOST ±0.002` log) + PTX SHA-256 check, `1× vs 10×` back-to-back CUDA-Graph replay differencing, and non-pow2 `head_dim in {96, 120}` diagnostic factorial.
+- **Full Suite Integration (`31` Binary CI Gates, `Diff v2`, `HTML5 Atlas #9–#26, #33–#35`, `MCP 32 Instruments`, `38/38` Canonical Tests):** Integrated `int4_gqa_warpsweep_orderctrl_mri` across `ScanConfig`, `cli.py` (`--int4-gqa-warpsweep-mri`, `--int4-gqa-warpsweep-jsonl`), `fuse.py` (`int4_gqa_warpsweep_conservation_pass`), `diff.py` (`INT4_GQA_WARPSWEEP_DRIFT`), `atlas.py`, `quant_mri.py` (`max_warpsweep_heldout_iso8k_log_lat`), `mcp_server.py` (`32` instruments), `upcast_report_to_v135`, and `test_38_v1_3_5_int4_gqa_warpsweep_orderctrl`.
 
 ---
 

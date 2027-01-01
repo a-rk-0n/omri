@@ -319,6 +319,8 @@ def compare_unified_omri_reports(
     d_ri_h3 = _delta("ragged_int4_H3_eqbyte_dKL")
     d_ig_h1 = _delta("int4_gqa_H1_iso8k_log_ratio")
     d_ig_h2 = _delta("int4_gqa_H2_e2e16_log_ratio")
+    d_ws_h1 = _delta("warpsweep_H1_iso8k_heldout_log_ratio")
+    d_ws_h2 = _delta("warpsweep_H2_e2e16_heldout_log_ratio")
 
     if d_mt_s is not None and d_mt_s >= 0.75:
         msg = f"MULTITURN_STALE_ECHO_INFLATION: Long-lag stale dominance S worsened by +{d_mt_s}"
@@ -376,6 +378,10 @@ def compare_unified_omri_reports(
         msg = f"INT4_GQA_FUSED_DRIFT: Iso8K log-lat H1 shift={d_ig_h1}, E2E16 log-lat H2 shift={d_ig_h2}"
         alerts.append(msg)
         structured_findings.append({"code": "INT4_GQA_FUSED_DRIFT", "severity": "MEDIUM", "delta_iso8k_log_lat_ratio": d_ig_h1, "delta_e2e16_log_lat_ratio": d_ig_h2})
+    if (d_ws_h1 is not None and abs(d_ws_h1) >= 0.20) or (d_ws_h2 is not None and abs(d_ws_h2) >= 0.15):
+        msg = f"INT4_GQA_WARPSWEEP_DRIFT: Held-out Iso8K log-lat H1 shift={d_ws_h1}, E2E16 log-lat H2 shift={d_ws_h2}"
+        alerts.append(msg)
+        structured_findings.append({"code": "INT4_GQA_WARPSWEEP_DRIFT", "severity": "MEDIUM", "delta_heldout_iso8k_log_lat": d_ws_h1, "delta_heldout_e2e16_log_lat": d_ws_h2})
 
     return {
         "suite_module": "omri_unified_diff",
@@ -436,6 +442,8 @@ def compare_unified_omri_reports(
             "ragged_int4_H3_eqbyte_dKL": d_ri_h3,
             "int4_gqa_H1_iso8k_log_ratio": d_ig_h1,
             "int4_gqa_H2_e2e16_log_ratio": d_ig_h2,
+            "warpsweep_H1_iso8k_heldout_log_ratio": d_ws_h1,
+            "warpsweep_H2_e2e16_heldout_log_ratio": d_ws_h2,
         },
         "per_layer_drifts": layer_drifts,
     }

@@ -1,0 +1,60 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=18mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,hyperref}
+\title{OMRI Preprint \#35 (OMRI-INT4-GQA-WARPSWEEP-AND-ORDERCTRL): Held-Out Warp Sweep, AB/BA Order Control, Replay Gap and Non-Pow2 Diagnostics}
+\author{Mike Mantush (ORCID: 0009-0004-8539-6661), Arkon Research}
+\date{Pre-Reg DOI: 10.5281/zenodo.25840055 --- Target OMRI v1.3.5}
+\begin{document}\maketitle
+\begin{abstract}
+Self-deposited CERN Zenodo preprint (not peer-reviewed). Pre-registered at 10.5281/zenodo.25840055 strictly before any LLM GPU pass ($G=24$/24 OK, 0 OOMs, 0 confirmatory spills). Primary Holm(3): $H_1=+0.103275$ ($1.1088\times$, $p_H=0.083021$), $H_2=-0.026382$ ($0.9740\times$, $p_H=0.002886$), $H_3=+0.104117$ ($1.1097\times$, $p_H=0.083021$). MHA AB/BA TOST ($\pm 0.002$) did not establish equivalence (insufficient observed precision; 90\% BCa CI half-widths 0.0160/0.0183): null=False, cross=False.
+\end{abstract}
+\section{Primary Holm(3) Summary}
+\begin{table}[h]\centering\small
+\begin{tabular}{lrrrrr}\toprule
+Hypothesis & $G$ & Mean $\ln$ & Geomean & $p_{2s}$ & $p_{\text{Holm}(3)}$ \\\midrule
+$H_1$ (Iso $K=8192$ held-out) & 24 & +0.103275 & 1.1088$\times$ & 0.041511 & 0.083021 \\
+$H_2$ (E2E-16 $K=2048$ held-out) & 24 & -0.026382 & 0.9740$\times$ & 9.62e-04 & 0.002886 \\
+$H_3$ (Iso $K=8192$ vs \#33 nw2rule) & 24 & +0.104117 & 1.1097$\times$ & 0.063837 & 0.083021 \\
+\bottomrule\end{tabular}\caption{Primary Holm(3) summary (matched CUDA Graph, $S=32$).}\end{table}
+\section{Strata and Comparison to Preprint \#34}
+Under held-out warp selection over each arm's pre-DOI 0-spill default-\texttt{TILE\_N} subset, $23/24$ models select \texttt{FP16\_SplitK} $nw=2$, and \#34's Iso-8K advantage does not replicate confirmatorily ($H_1=1.1088\times$, $p_H=0.083021$, NS; $H_3=1.1097\times$, $p_H=0.083021$, NS). Exploratory stratification shows complete directional separation (qualitative $G\times$kernel interaction): GQA ($n=16$) $1.2713\times$ slower ($16/16$, $p=3.05e-05$) vs MHA ($n=8$) $0.8434\times$ faster ($8/8$, $p=0.007812$). $H_2$ ($0.9740\times$, $p_H=0.002886$) is stronger and more consistent in MHA ($8/8$, $0.9580\times$; 54.2\% of net pooled sum, 49.4\% of gross negatives) while GQA alone is NS ($10/16$, $0.9820\times$, $p=0.133209$; 45.8\% net, 50.6\% gross negatives). Coalesced $V_{11}$ remains faster than \#33 $V_{00}$ ($0.5928\times$, $23/24$; $V_{00}/\mathrm{FP16}=1.8658\times$). MHA AB/BA verifies $8/8$ matching PTX SHA-256 hashes (null bias $-0.001683$, cross bias $-0.002443$, $p=0.843750$, TOST $\pm 0.002$ inconclusive due to insufficient observed precision). Pre-DOI spill census (207 compilations, 11 spilling triples) caught \texttt{FP16\_SplitK} $hd=120, nw=4, \mathrm{TILE\_N}=32$ spilling 2 regs ($n_{\mathrm{regs}}=168$).
+\section{Per-Model Roster}
+\begin{table}[h]\centering\scriptsize
+\begin{tabular}{lclrrrr}\toprule
+Family & Grp & ($H_q,H_{kv},D$) & Iso $nw$ & $H_1$ & $H_2$ & $H_3$ \\\midrule
+apertus11\_1p5b\_it & GQA & (32,8,64) & 2/2 & +0.1986 & -0.0143 & +0.1971 \\
+danube3\_4b\_b & GQA & (32,8,120) & 4/2 & +0.2568 & +0.0240 & +0.6360 \\
+eurollm\_1p7b\_it & GQA & (16,8,128) & 2/2 & +0.2086 & -0.0134 & +0.1978 \\
+exaone4\_1p2b & GQA & (32,8,64) & 2/2 & +0.2321 & -0.0058 & +0.2266 \\
+falcon3\_1b\_it & GQA & (8,4,256) & 4/2 & +0.1578 & +0.0018 & +0.0120 \\
+fox1\_1p6b\_it & GQA & (16,4,128) & 2/2 & +0.2623 & -0.1666 & +0.2659 \\
+gemma2\_2b\_elm & GQA & (8,4,256) & 4/2 & +0.1675 & -0.0662 & +0.0146 \\
+glm\_edge\_4b\_c & GQA & (24,6,128) & 2/2 & +0.1333 & -0.0611 & +0.1303 \\
+hermes3\_l32\_3b & GQA & (24,8,128) & 2/2 & +0.3245 & +0.0052 & +0.3180 \\
+hymt2\_1p8b & GQA & (16,4,128) & 2/2 & +0.2544 & -0.0025 & +0.2583 \\
+kanana2\_3b\_it & GQA & (32,8,128) & 2/2 & +0.1197 & -0.0032 & +0.1197 \\
+midm2\_mini\_it & GQA & (32,8,128) & 2/2 & +0.1309 & -0.0073 & +0.1259 \\
+minicpm5\_2b\_b & GQA & (16,2,128) & 2/2 & +0.1649 & +0.0004 & +0.1666 \\
+pleias\_3b\_prev & GQA & (32,8,96) & 4/2 & +0.8353 & +0.0292 & +0.8312 \\
+sarvam\_1\_2b & GQA & (16,8,128) & 2/2 & +0.2159 & -0.0117 & +0.2198 \\
+starcoder2\_3b & GQA & (24,2,128) & 2/2 & +0.1784 & +0.0014 & +0.1675 \\
+ds\_coder\_1p3b\_it & MHA & (16,16,128) & 2/2 & -0.1834 & -0.0497 & -0.1823 \\
+llmjp3\_3p7b\_it & MHA & (24,24,128) & 2/2 & -0.2210 & -0.0325 & -0.2401 \\
+mellum\_4b\_py & MHA & (24,24,128) & 2/4 & -0.2287 & -0.0751 & -0.2354 \\
+olmo2\_1b\_it & MHA & (16,16,128) & 2/2 & -0.1767 & -0.0368 & -0.1663 \\
+sailor\_1p8b\_c & MHA & (16,16,128) & 2/2 & -0.1572 & -0.0412 & -0.1644 \\
+salamandra\_2b\_it & MHA & (16,16,128) & 2/2 & -0.1909 & -0.0330 & -0.1837 \\
+smollm2\_1p7b\_it & MHA & (32,32,64) & 2/2 & -0.1070 & -0.0338 & -0.1117 \\
+stablelm2\_1p6b\_c & MHA & (32,32,64) & 2/2 & -0.0976 & -0.0412 & -0.1042 \\
+\bottomrule\end{tabular}\caption{All 24 Tesla T4 models ($0$ OOMs, $0$ confirmatory spills).}\end{table}
+\section{G-Stratified Three-Panel and MHA AB/BA}
+\begin{table}[h]\centering\small
+\begin{tabular}{lrrrr}\toprule
+Stratum & $n$ & 1$\times$ Best & 10$\times$ p34/p33 & Profiler Best \\\midrule
+G=1 (MHA) & 8 & 0.8434$\times$ (8/8) & 0.6439$\times$ (8/8) & 0.4595$\times$ (8/8) \\
+G=2 & 4 & 1.2062$\times$ (0/4) & 0.9908$\times$ (2/4) & 0.8383$\times$ (4/4) \\
+G>=3 & 12 & 1.2938$\times$ (0/12) & 1.3261$\times$ (0/12) & 1.2406$\times$ (0/12) \\
+G>=2 (GQA) & 16 & 1.2713$\times$ (0/16) & 1.2329$\times$ (2/16) & 1.1248$\times$ (4/16) \\
+\bottomrule\end{tabular}\caption{Descriptive three-panel summary (note arm-pair difference in 10$\times$ column and unexplained G=2 sign reversal).}\end{table}
+\end{document}

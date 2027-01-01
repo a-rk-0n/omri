@@ -1,8 +1,8 @@
 {
-  "title": "OMRI (Open LLM MRI) v1.3.4 & Preprint #34 (OMRI-INT4-GQA-FUSED-8K): 31-Module Mechanistic MRI Suite, Matched-Graph Coalesced K-Layout & GQA-Grouped INT4 Split-K Decode",
+  "title": "OMRI (Open LLM MRI) v1.3.5 & Preprint #35 (OMRI-INT4-GQA-WARPSWEEP-AND-ORDERCTRL): 32-Module Mechanistic MRI Suite, Held-Out Warp Sweep & AB/BA Order Control",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.3.4",
+  "version": "1.3.5",
   "publication_date": "2026-12-31",
   "creators": [
     {
@@ -10,5 +10,5 @@
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "v1.3.4 archival release of OMRI (66 Python modules, 31 instrument modules, 30 binary CI gates, 37/37 tests) with Preprint #34 (prereg DOI 10.5281/zenodo.25832031)."
+  "description": "v1.3.5 archival release of OMRI (67 Python modules, 32 instrument modules, 31 binary CI gates, 38/38 tests) with Preprint #35 (prereg DOI 10.5281/zenodo.25840055)."
 }

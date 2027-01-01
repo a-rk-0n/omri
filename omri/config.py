@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """
 Unified configuration, provenance metadata, atomic JSON serialization (`allow_nan=False`),
-and raw per-probe `.npz` sidecar writer for OMRI v1.3.4.
+and raw per-probe `.npz` sidecar writer for OMRI v1.3.5.
 """
 
 from __future__ import annotations
@@ -117,6 +117,8 @@ class ScanConfig:
     ragged_int4_splitk_jsonl: Optional[str] = None
     run_int4_gqa_fused_mri: bool = False
     int4_gqa_fused_jsonl: Optional[str] = None
+    run_int4_gqa_warpsweep_mri: bool = False
+    int4_gqa_warpsweep_jsonl: Optional[str] = None
     ci_policy_json: Optional[str] = None
     batch_size_lmin: int = 8
 
@@ -169,6 +171,7 @@ class ScanConfig:
             "longctx_splitk_jsonl",
             "ragged_int4_splitk_jsonl",
             "int4_gqa_fused_jsonl",
+            "int4_gqa_warpsweep_jsonl",
             "ci_policy_json",
         ):
             if d.get(path_key):
