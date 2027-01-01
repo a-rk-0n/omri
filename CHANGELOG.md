@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.3.6`] — 2027-01-01
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25854200`](https://doi.org/10.5281/zenodo.25854200) (minting `v1.3.6`)
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25872323`](https://doi.org/10.5281/zenodo.25872323) (standalone Preprint #36: [`10.5281/zenodo.25872373`](https://doi.org/10.5281/zenodo.25872373); prereg: [`10.5281/zenodo.25860870`](https://doi.org/10.5281/zenodo.25860870); previous `v1.3.5`: [`10.5281/zenodo.25854200`](https://doi.org/10.5281/zenodo.25854200))
 
 ### Added & Empirical Diagnosis (Preprint #36: `OMRI-INT4-TILEN-SPLITK-FACTORIAL-AND-G2REV` — `68` Python Modules, `33` Instrument Modules)
 - **`omri/instruments/int4_tilen_splitk_g2rev_mri.py` (byte-identical to pre-reg DOI [`10.5281/zenodo.25860870`](https://doi.org/10.5281/zenodo.25860870), `SHA-256: a8936ede7ef42eb257c82810335681b7f10d4b2a1663b0da60949828b1fe0ad5`):** Keeps frozen `#33` (`d1f6720607cdcee544561c949bed9b6526fcd508c6e403cb88b90f7e91fa863c`), `#34` (`d27e818ed8e21b5abcac28218b71708dfd95b8b1b0c9e53ce828793cb9543be0`), and `#35` (`ce05051aa6c67776ed498af209e6eed0ec8f0f6d6a221c5a64973955b99dc8e7`) **100% byte-identical**. Implements pre-DOI common-support `0`-spill `TILE_N in {16,32} x S in {16,32} x num_warps in {2,4,8}` factorial (`8 select / 8 eval` disjoint randomized blocks), matched-pair `H1/H2` factor estimators, OLS affine replay curve (`1/2/5/10/20x`), `64 MiB` cold-L2 flush delta, and Chrome-trace leaf `stage1/stage2/wall_span/gap_us` accounting.
