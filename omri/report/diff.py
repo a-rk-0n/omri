@@ -321,6 +321,9 @@ def compare_unified_omri_reports(
     d_ig_h2 = _delta("int4_gqa_H2_e2e16_log_ratio")
     d_ws_h1 = _delta("warpsweep_H1_iso8k_heldout_log_ratio")
     d_ws_h2 = _delta("warpsweep_H2_e2e16_heldout_log_ratio")
+    d_ts_h1 = _delta("tilen_splitk_H1_iso8k_tn16_over_tn32_log_ratio")
+    d_ts_h2 = _delta("tilen_splitk_H2_iso8k_s16_over_s32_log_ratio")
+    d_ts_h3 = _delta("tilen_splitk_H3_iso8k_grid_best_log_ratio")
 
     if d_mt_s is not None and d_mt_s >= 0.75:
         msg = f"MULTITURN_STALE_ECHO_INFLATION: Long-lag stale dominance S worsened by +{d_mt_s}"
@@ -382,6 +385,10 @@ def compare_unified_omri_reports(
         msg = f"INT4_GQA_WARPSWEEP_DRIFT: Held-out Iso8K log-lat H1 shift={d_ws_h1}, E2E16 log-lat H2 shift={d_ws_h2}"
         alerts.append(msg)
         structured_findings.append({"code": "INT4_GQA_WARPSWEEP_DRIFT", "severity": "MEDIUM", "delta_heldout_iso8k_log_lat": d_ws_h1, "delta_heldout_e2e16_log_lat": d_ws_h2})
+    if (d_ts_h1 is not None and abs(d_ts_h1) >= 0.15) or (d_ts_h2 is not None and abs(d_ts_h2) >= 0.10) or (d_ts_h3 is not None and abs(d_ts_h3) >= 0.20):
+        msg = f"INT4_TILEN_SPLITK_DRIFT: TN16/32 H1 shift={d_ts_h1}, S16/32 H2 shift={d_ts_h2}, grid-best H3 shift={d_ts_h3}"
+        alerts.append(msg)
+        structured_findings.append({"code": "INT4_TILEN_SPLITK_DRIFT", "severity": "MEDIUM", "delta_tn16_over_tn32_log_lat": d_ts_h1, "delta_s16_over_s32_log_lat": d_ts_h2, "delta_grid_best_iso8k_log_lat": d_ts_h3})
 
     return {
         "suite_module": "omri_unified_diff",
@@ -444,6 +451,9 @@ def compare_unified_omri_reports(
             "int4_gqa_H2_e2e16_log_ratio": d_ig_h2,
             "warpsweep_H1_iso8k_heldout_log_ratio": d_ws_h1,
             "warpsweep_H2_e2e16_heldout_log_ratio": d_ws_h2,
+            "tilen_splitk_H1_iso8k_tn16_over_tn32_log_ratio": d_ts_h1,
+            "tilen_splitk_H2_iso8k_s16_over_s32_log_ratio": d_ts_h2,
+            "tilen_splitk_H3_iso8k_grid_best_log_ratio": d_ts_h3,
         },
         "per_layer_drifts": layer_drifts,
     }

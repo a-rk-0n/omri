@@ -1,0 +1,58 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=18mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,hyperref}
+\title{OMRI Preprint \#36 (OMRI-INT4-TILEN-SPLITK-FACTORIAL-AND-G2REV): Common-Support TILE\_N $\times$ S $\times$ nw Factorial and Warm-State Timing Audit on Tesla T4}
+\author{Mike Mantush (ORCID: 0009-0004-8539-6661), Arkon Research}
+\date{Pre-Reg DOI: 10.5281/zenodo.25860870 --- Target OMRI v1.3.6}
+\begin{document}\maketitle
+\begin{abstract}
+Self-deposited CERN Zenodo preprint (not peer-reviewed). Pre-registered at 10.5281/zenodo.25860870 strictly before any LLM GPU run (incl. census \& verifier scripts; $n=24/24$, 0 OOMs, 0 confirmatory spills). Primary Holm(3) on Iso $K=8192$ common both-arm 0-spill mask (exact $2^{24}$ sign-flip under model independence): $H_1$ (TN16/32) = +0.246844 (1.2800$\times$, $p_H=3.576e-07$), $H_2$ (S16/32) = +0.079350 (1.0826$\times$, $p_H=3.576e-07$), $H_3$ (V11/FP16 grid-best) = -0.155615 (0.8559$\times$, $p_H=0.065286$, NS). Warm-state measurements show no directional disagreement on all 4 $g=2$ sentinels (0.7400$\times$ slope, 0.7333$\times$ leaf sum; all-24: 0.8166$\times$/0.8036$\times$), while disclosing 1 gap outlier (pleias FP16\_p33 44.019 $\mu$s), danube3 $R^2$ min 0.940807, FP16 profiler event overhead (2.137$\times$ paired / 2.540$\times$ quotient), and 0x04 SwPowerCap; both DVFS and measurement-mode artifacts remain competing unresolved explanations.
+\end{abstract}
+\section{Primary Holm(3) Summary}
+\begin{table}[h]\centering\small
+\begin{tabular}{lrrrrrr}\toprule
+Hypothesis & $n$ & Mean $\ln$ & Geomean & Wilcoxon $p$ & $p_{2s}$ & $p_{\text{Holm}(3)}$ \\\midrule
+$H_1$ (Matched TN16/32) & 24 & +0.246844 & 1.2800$\times$ & 1.192e-07 & 1.192e-07 & 3.576e-07 \\
+$H_2$ (Matched S16/32) & 24 & +0.079350 & 1.0826$\times$ & 1.192e-07 & 1.192e-07 & 3.576e-07 \\
+$H_3$ (Held-out V11/FP16 best) & 24 & -0.155615 & 0.8559$\times$ & 0.135528 & 0.065286 & 0.065286 \\
+\bottomrule\end{tabular}\caption{Primary Holm(3) summary (Iso $K=8192$, common both-arm 0-spill mask).}\end{table}
+\section{Warm-State $g$-Stratified Reconciliation}
+\begin{table}[h]\centering\small
+\begin{tabular}{lrrrr}\toprule
+Stratum & $n$ & H3 Grid-Best & Warm Slope p34/p33 & Warm Leaf Sum p34/p33 \\\midrule
+g=1 (MHA, confounded) & 8 & 0.5228$\times$ (8/8) & 0.4492$\times$ (8/8) & 0.4563$\times$ (8/8) \\
+g=2 & 4 & 0.8181$\times$ (4/4) & 0.7400$\times$ (4/4) & 0.7333$\times$ (4/4) \\
+g>=3 & 12 & 1.2068$\times$ (1/12) & 1.2569$\times$ (0/12) & 1.2082$\times$ (0/12) \\
+g>=2 (GQA) & 16 & 1.0951$\times$ (5/16) & 1.1010$\times$ (4/16) & 1.0664$\times$ (4/16) \\
+\bottomrule\end{tabular}\caption{Warm-state $g$-stratified reconciliation against Preprint \#35 archived record.}\end{table}
+\section{Per-Model Roster}
+\begin{table}[h]\centering\scriptsize
+\begin{tabular}{lclllrrr}\toprule
+Family & Grp & ($H_q,H_{kv},D$) & V11 & FP16 & $H_1$ & $H_2$ & $H_3$ \\\midrule
+apertus11\_1p5b\_it & GQA & (32,8,64) & tn32\_s32\_nw2 & tn32\_s32\_nw2 & +0.3161 & +0.0513 & +0.2215 \\
+danube3\_4b\_b & GQA & (32,8,120) & tn16\_s32\_nw4 & tn16\_s32\_nw4 & +0.1111 & +0.0561 & -0.0014 \\
+eurollm\_1p7b\_it & GQA & (16,8,128) & tn32\_s32\_nw2 & tn32\_s16\_nw2 & +0.2438 & +0.0957 & -0.1650 \\
+exaone4\_1p2b & GQA & (32,8,64) & tn32\_s32\_nw2 & tn32\_s32\_nw2 & +0.3075 & +0.0479 & +0.1976 \\
+falcon3\_1b\_it & GQA & (8,4,256) & tn32\_s32\_nw4 & tn32\_s32\_nw4 & +0.2044 & +0.1861 & -0.2146 \\
+fox1\_1p6b\_it & GQA & (16,4,128) & tn32\_s32\_nw2 & tn32\_s32\_nw2 & +0.3171 & +0.1115 & +0.1866 \\
+gemma2\_2b\_elm & GQA & (8,4,256) & tn32\_s32\_nw4 & tn32\_s32\_nw4 & +0.1954 & +0.1799 & -0.2104 \\
+glm\_edge\_4b\_c & GQA & (24,6,128) & tn32\_s32\_nw2 & tn32\_s32\_nw2 & +0.3086 & +0.0739 & +0.1305 \\
+hermes3\_l32\_3b & GQA & (24,8,128) & tn32\_s32\_nw2 & tn32\_s16\_nw2 & +0.3017 & +0.0774 & +0.2149 \\
+hymt2\_1p8b & GQA & (16,4,128) & tn32\_s32\_nw2 & tn32\_s32\_nw2 & +0.3278 & +0.1110 & +0.2204 \\
+kanana2\_3b\_it & GQA & (32,8,128) & tn32\_s32\_nw2 & tn32\_s32\_nw2 & +0.3111 & +0.0824 & +0.0972 \\
+midm2\_mini\_it & GQA & (32,8,128) & tn32\_s32\_nw2 & tn32\_s32\_nw2 & +0.3035 & +0.0848 & +0.0965 \\
+minicpm5\_2b\_b & GQA & (16,2,128) & tn32\_s32\_nw2 & tn32\_s32\_nw2 & +0.3270 & +0.0587 & +0.1918 \\
+pleias\_3b\_prev & GQA & (32,8,96) & tn16\_s32\_nw2 & tn16\_s32\_nw2 & +0.4445 & +0.0632 & +0.5244 \\
+sarvam\_1\_2b & GQA & (16,8,128) & tn16\_s32\_nw2 & tn32\_s16\_nw2 & +0.2364 & +0.1004 & -0.2128 \\
+starcoder2\_3b & GQA & (24,2,128) & tn32\_s32\_nw2 & tn32\_s32\_nw2 & +0.3185 & +0.0765 & +0.1761 \\
+ds\_coder\_1p3b\_it & MHA & (16,16,128) & tn32\_s32\_nw2 & tn32\_s16\_nw2 & +0.1537 & +0.0548 & -0.6416 \\
+llmjp3\_3p7b\_it & MHA & (24,24,128) & tn32\_s32\_nw2 & tn32\_s16\_nw2 & +0.1881 & +0.0566 & -0.6394 \\
+mellum\_4b\_py & MHA & (24,24,128) & tn32\_s32\_nw2 & tn32\_s16\_nw2 & +0.1837 & +0.0574 & -0.6469 \\
+olmo2\_1b\_it & MHA & (16,16,128) & tn32\_s32\_nw2 & tn32\_s16\_nw2 & +0.1463 & +0.0507 & -0.6781 \\
+sailor\_1p8b\_c & MHA & (16,16,128) & tn32\_s32\_nw2 & tn32\_s16\_nw4 & +0.1496 & +0.0556 & -0.6956 \\
+salamandra\_2b\_it & MHA & (16,16,128) & tn32\_s32\_nw2 & tn32\_s16\_nw2 & +0.1737 & +0.0638 & -0.5988 \\
+smollm2\_1p7b\_it & MHA & (32,32,64) & tn32\_s32\_nw2 & tn32\_s16\_nw2 & +0.1797 & +0.0595 & -0.6317 \\
+stablelm2\_1p6b\_c & MHA & (32,32,64) & tn32\_s32\_nw2 & tn32\_s16\_nw2 & +0.1749 & +0.0491 & -0.6560 \\
+\bottomrule\end{tabular}\caption{All 24 Tesla T4 models ($0$ OOMs, $0$ confirmatory spills).}\end{table}
+\end{document}

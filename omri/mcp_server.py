@@ -165,6 +165,7 @@ def handle_mcp_tool_call(name: str, arguments: Optional[Mapping[str, Any]]) -> D
                 "ragged_int4_splitk_mri",
                 "int4_gqa_fused_decode_mri",
                 "int4_gqa_warpsweep_orderctrl_mri",
+                "int4_tilen_splitk_g2rev_mri",
             ],
             "modes": ["full", "merge", "diff", "atlas", "atlas-multi", "check", "forensics", "slim", "transplant", "mcp"],
         }

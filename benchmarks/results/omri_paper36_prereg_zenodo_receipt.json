@@ -1,0 +1,66 @@
+{
+  "protocol_id": "OMRI_PAPER36_INT4_TILEN_SPLITK_FACTORIAL_G2REV_V136",
+  "study_code": "OMRI-INT4-TILEN-SPLITK-FACTORIAL-AND-G2REV",
+  "deposition_id": 25860870,
+  "doi": "10.5281/zenodo.25860870",
+  "conceptdoi": "10.5281/zenodo.25860869",
+  "published_utc": "2027-01-01T07:46:13Z",
+  "public_http": 200,
+  "frozen_p33_sha256": "d1f6720607cdcee544561c949bed9b6526fcd508c6e403cb88b90f7e91fa863c",
+  "frozen_p34_sha256": "d27e818ed8e21b5abcac28218b71708dfd95b8b1b0c9e53ce828793cb9543be0",
+  "frozen_p35_sha256": "ce05051aa6c67776ed498af209e6eed0ec8f0f6d6a221c5a64973955b99dc8e7",
+  "module_sha256": "a8936ede7ef42eb257c82810335681b7f10d4b2a1663b0da60949828b1fe0ad5",
+  "census_script_sha256": "30f24ffeb1a51c7b78fc17d607a857e35115d97acc0cdd9131720d96706704f3",
+  "verifier_script_sha256": "77ade3e6b10e5c3af385357beaaeef8d5451ea240dbe849bea8fcb3c3dc309cd",
+  "prespec_sha256": "c5b01a4cff68094bea9f15972b9a171b487751c555fd31994a6506853f323fb7",
+  "expected_G_by_key": {
+    "H1_iso_k8192_matched_log_tilen16_over_tilen32": 24,
+    "H2_iso_k8192_matched_log_s16_over_s32": 24,
+    "H3_iso_k8192_heldout_grid_v11_best_over_fp16_best": 24
+  },
+  "llm_gpu_shards_launched_before_prereg": 0,
+  "files": [
+    {
+      "name": "omri_paper36_prespec.json",
+      "size": 52481,
+      "md5": "c8410150572c2eee1a1edcc5f60f6ad6",
+      "sha256": "c5b01a4cff68094bea9f15972b9a171b487751c555fd31994a6506853f323fb7"
+    },
+    {
+      "name": "omri_paper36_design_consilium.json",
+      "size": 53676,
+      "md5": "24fbbf67710429b5fea46c9fe69c62ca",
+      "sha256": "a471867d61b79b417a5e45114be8c871d07ff338312917181049a0a3e42b464e"
+    },
+    {
+      "name": "omri_paper36_t4_synth_census.json",
+      "size": 206859,
+      "md5": "d6b393d27f9ef9b9a03961e092540440",
+      "sha256": "f3293a0285d8bb5886cfb0f5b81ce71790c31ba255b18092af69ee2c2bb97fc6"
+    },
+    {
+      "name": "int4_tilen_splitk_g2rev_mri.py",
+      "size": 25038,
+      "md5": "eab47cd5f8c4cd4c343def0bfeaf4aee",
+      "sha256": "a8936ede7ef42eb257c82810335681b7f10d4b2a1663b0da60949828b1fe0ad5"
+    },
+    {
+      "name": "omri_p36_01b_t4_synth_census.py",
+      "size": 8610,
+      "md5": "e0cfe856569ccae77cee3fe99eae3e48",
+      "sha256": "30f24ffeb1a51c7b78fc17d607a857e35115d97acc0cdd9131720d96706704f3"
+    },
+    {
+      "name": "verify_paper36_numbers.py",
+      "size": 5415,
+      "md5": "474eced38e719eb9ffbdbbeb6805f90a",
+      "sha256": "77ade3e6b10e5c3af385357beaaeef8d5451ea240dbe849bea8fcb3c3dc309cd"
+    },
+    {
+      "name": "omri_paper36_prereg_sha256_manifest.json",
+      "size": 1642,
+      "md5": "a9f330ef8f9b2ca2ff92d0fef1a7a7cd",
+      "sha256": "fa0878afb102ebfd743a75de49d4ea6d9aec48a551edd7fa31c3e572da011d4f"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """
 Unified Orchestrator & CLI Entrypoints (`omri`, `open-llm-mri`, `omri-unified`, `omri-layer`, `omri-kv`)
-for OMRI v1.3.5 (`B01–B64`; Preprints `#1–#26, #33, #34, #35`, 32 instrument modules).
+for OMRI v1.3.6 (`B01–B64`; Preprints `#1–#26, #33, #34, #35, #36`, 33 instrument modules).
 """
 
 from __future__ import annotations
@@ -79,6 +79,10 @@ from .instruments.int4_gqa_fused_decode_suite import (
 from .instruments.int4_gqa_warpsweep_orderctrl_mri import (
     audit_custom_warpsweep_orderctrl_jsonl,
     run_int4_gqa_warpsweep_orderctrl_mri_suite,
+)
+from .instruments.int4_tilen_splitk_g2rev_mri import (
+    audit_custom_tilen_splitk_g2rev_jsonl,
+    run_int4_tilen_splitk_g2rev_mri_suite,
 )
 from .instruments.forensics import evaluate_forensic_customs_dossier, run_live_forensics_scan
 from .instruments.kv_competent_mri import (
@@ -191,6 +195,8 @@ def run_unified_omri_scan(
     int4_gqa_fused_jsonl: Optional[str] = None,
     run_int4_gqa_warpsweep_mri: bool = False,
     int4_gqa_warpsweep_jsonl: Optional[str] = None,
+    run_int4_tilen_splitk_mri: bool = False,
+    int4_tilen_splitk_jsonl: Optional[str] = None,
     batch_size_lmin: int = 8,
     seed: int = 20261216,
     out_npz: Optional[str] = None,
@@ -279,6 +285,8 @@ def run_unified_omri_scan(
         int4_gqa_fused_jsonl=int4_gqa_fused_jsonl,
         run_int4_gqa_warpsweep_mri=run_int4_gqa_warpsweep_mri,
         int4_gqa_warpsweep_jsonl=int4_gqa_warpsweep_jsonl,
+        run_int4_tilen_splitk_mri=run_int4_tilen_splitk_mri,
+        int4_tilen_splitk_jsonl=int4_tilen_splitk_jsonl,
         batch_size_lmin=batch_size_lmin,
         seed=seed,
         out_npz=out_npz,
@@ -311,6 +319,7 @@ def run_unified_omri_scan(
     ragged_int4_splitk_rep: Optional[Dict[str, Any]] = None
     int4_gqa_fused_rep: Optional[Dict[str, Any]] = None
     int4_gqa_warpsweep_rep: Optional[Dict[str, Any]] = None
+    int4_tilen_splitk_rep: Optional[Dict[str, Any]] = None
 
     if arch == "rwkv7_pth":
         if not vocab_path:
@@ -355,6 +364,7 @@ def run_unified_omri_scan(
             ("run_ragged_int4_splitk_mri", bool(run_ragged_int4_splitk_mri or ragged_int4_splitk_jsonl)),
             ("run_int4_gqa_fused_mri", bool(run_int4_gqa_fused_mri or int4_gqa_fused_jsonl)),
             ("run_int4_gqa_warpsweep_mri", bool(run_int4_gqa_warpsweep_mri or int4_gqa_warpsweep_jsonl)),
+            ("run_int4_tilen_splitk_mri", bool(run_int4_tilen_splitk_mri or int4_tilen_splitk_jsonl)),
         ):
             if fl_val:
                 rwkv7_skipped_flags.append(fl_name)
@@ -888,6 +898,22 @@ def run_unified_omri_scan(
                         "custom_jsonl_trace_audit": audit_custom_warpsweep_orderctrl_jsonl(int4_gqa_warpsweep_jsonl),
                     }
 
+            if run_int4_tilen_splitk_mri or int4_tilen_splitk_jsonl:
+                if run_int4_tilen_splitk_mri:
+                    int4_tilen_splitk_rep = run_int4_tilen_splitk_g2rev_mri_suite(
+                        model=session.model,
+                        tokenizer=session.tokenizer,
+                        seed=seed,
+                    )
+                    if int4_tilen_splitk_jsonl:
+                        int4_tilen_splitk_rep["custom_jsonl_trace_audit"] = audit_custom_tilen_splitk_g2rev_jsonl(int4_tilen_splitk_jsonl)
+                else:
+                    int4_tilen_splitk_rep = {
+                        "enabled": True,
+                        "instrument_version": __version__,
+                        "custom_jsonl_trace_audit": audit_custom_tilen_splitk_g2rev_jsonl(int4_tilen_splitk_jsonl),
+                    }
+
             det_mm = detect_mla_and_moe_anatomy(session.model)
             if run_mla_moe or det_mm["has_mla"] or det_mm["has_moe"]:
                 with session.mamba_chunk_override(max_chunk=64):
@@ -928,6 +954,7 @@ def run_unified_omri_scan(
         ragged_int4_splitk_mri_report=ragged_int4_splitk_rep,
         int4_gqa_fused_mri_report=int4_gqa_fused_rep,
         int4_gqa_warpsweep_mri_report=int4_gqa_warpsweep_rep,
+        int4_tilen_splitk_mri_report=int4_tilen_splitk_rep,
     )
     unified["single_model_session_reused"] = single_load_flag
     unified["total_unified_elapsed_sec"] = round(time.time() - t0, 2)
@@ -1037,6 +1064,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--int4-gqa-fused-jsonl", default=None, help="Audit custom GQA-fused INT4 Split-K tol=0, 0-spill & equal-byte JSONL logs")
     ap.add_argument("--int4-gqa-warpsweep-mri", "--run-int4-gqa-warpsweep-mri", dest="int4_gqa_warpsweep_mri", action="store_true", help="Run OMRI-INT4-GQA-WARPSWEEP-AND-ORDERCTRL zero-KV/transformer structural entrypoint")
     ap.add_argument("--int4-gqa-warpsweep-jsonl", default=None, help="Audit custom warp-sweep held-out split, tol=0, 0-spill JSONL logs")
+    ap.add_argument("--int4-tilen-splitk-mri", "--run-int4-tilen-splitk-mri", dest="int4_tilen_splitk_mri", action="store_true", help="Run OMRI-INT4-TILEN-SPLITK-FACTORIAL-AND-G2REV zero-KV/transformer structural entrypoint")
+    ap.add_argument("--int4-tilen-splitk-jsonl", default=None, help="Audit custom common-support TILE_N x S x nw held-out split, tol=0, 0-spill JSONL logs")
     ap.add_argument("--policy", default=None, help="Optional JSON policy file for `--mode check` CI deployment gate")
     ap.add_argument("--batch-size-lmin", type=int, default=8, help="Batch size for zero-padding L_min forward accelerator")
     ap.add_argument("--layer-json", default=None, help="Existing Layer MRI JSON (`--mode merge` or `--mode atlas`)")
@@ -1209,6 +1238,7 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             ragged_int4_splitk_mri_report=_pick_sub("ragged_int4_splitk_mri"),
             int4_gqa_fused_mri_report=_pick_sub("int4_gqa_fused_decode_mri"),
             int4_gqa_warpsweep_mri_report=_pick_sub("int4_gqa_warpsweep_orderctrl_mri"),
+            int4_tilen_splitk_mri_report=_pick_sub("int4_tilen_splitk_g2rev_mri"),
             allow_mismatch=args.allow_mismatch,
         )
     else:
@@ -1284,6 +1314,8 @@ def main_unified(argv: Optional[Sequence[str]] = None) -> int:
             int4_gqa_fused_jsonl=args.int4_gqa_fused_jsonl,
             run_int4_gqa_warpsweep_mri=args.int4_gqa_warpsweep_mri,
             int4_gqa_warpsweep_jsonl=args.int4_gqa_warpsweep_jsonl,
+            run_int4_tilen_splitk_mri=args.int4_tilen_splitk_mri,
+            int4_tilen_splitk_jsonl=args.int4_tilen_splitk_jsonl,
             batch_size_lmin=args.batch_size_lmin,
             seed=args.seed,
             out_npz=args.out_npz,
