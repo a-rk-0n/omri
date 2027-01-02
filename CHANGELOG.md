@@ -7,7 +7,7 @@ Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1
 
 ## [`1.3.8`] — 2027-01-02
 
-**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25873616`](https://doi.org/10.5281/zenodo.25873616) (minting `v1.3.8`) (standalone Preprint #37: minting; prereg v2: [`10.5281/zenodo.25894352`](https://doi.org/10.5281/zenodo.25894352), parent v1: [`10.5281/zenodo.25893952`](https://doi.org/10.5281/zenodo.25893952); previous `v1.3.7`: [`10.5281/zenodo.25873616`](https://doi.org/10.5281/zenodo.25873616))
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25901299`](https://doi.org/10.5281/zenodo.25901299) (standalone Preprint #37: [`10.5281/zenodo.25901337`](https://doi.org/10.5281/zenodo.25901337); prereg v2: [`10.5281/zenodo.25894352`](https://doi.org/10.5281/zenodo.25894352), parent v1: [`10.5281/zenodo.25893952`](https://doi.org/10.5281/zenodo.25893952); previous `v1.3.7`: [`10.5281/zenodo.25873616`](https://doi.org/10.5281/zenodo.25873616))
 
 ### Added & Operational Self-Correction (Preprint #37: `OMRI-INT4-LGC-CLOCKLOCK-CAUSAL-CROSSOVER` — `69` Python Modules, `34` Instrument Modules)
 - **`omri/instruments/int4_lgc_clocklock_causal_mri.py` (byte-identical to prereg v2 [`10.5281/zenodo.25894352`](https://doi.org/10.5281/zenodo.25894352), `SHA-256: e698a270b41b14cfe57d9c3798fb6465350a73944b30b441314c2b3f3ce51b7f`):** Returns `"enabled": True` from Day 1 with zero top-level `torch` imports. Keeps all five prior locked `#33–#36` / verifier files **100% byte-identical**. Corrects `#36`'s untested `-lgc` assumption (`uid=0(root)`, `nvidia-smi -pm 1 / -lgc / -rgc rc=0`).

@@ -3,11 +3,11 @@
 [![CI](https://github.com/a-rk-on/omri/actions/workflows/ci.yml/badge.svg)](https://github.com/a-rk-on/omri/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/badge/PyPI-omri%3D%3D1.3.8-blue)](https://pypi.org/project/omri/1.3.8/)
 [![crates.io](https://img.shields.io/badge/crates.io-omri%3D%3D1.3.8-orange)](https://crates.io/crates/omri)
-[![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25873616.svg)](https://doi.org/10.5281/zenodo.25873616)
+[![CERN Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25901299.svg)](https://doi.org/10.5281/zenodo.25901299)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 
 > **`Science ≈ Result(Criticism) | Honesty, Reproducibility, Openness`**  
-> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25873616`](https://doi.org/10.5281/zenodo.25873616) (`v1.3.7` pinned; `v1.3.8` minting) · **Preprint #37 External Pre-Registration v2 DOI:** [`10.5281/zenodo.25894352`](https://doi.org/10.5281/zenodo.25894352) (parent v1: [`10.5281/zenodo.25893952`](https://doi.org/10.5281/zenodo.25893952))
+> **Website:** https://a-rk-on.github.io/#section-omri · **Concept DOI (latest):** [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · **Pinned Version DOI:** [`10.5281/zenodo.25901299`](https://doi.org/10.5281/zenodo.25901299) (`v1.3.8`) · **Preprint #37 External Pre-Registration v2 DOI:** [`10.5281/zenodo.25894352`](https://doi.org/10.5281/zenodo.25894352) (parent v1: [`10.5281/zenodo.25893952`](https://doi.org/10.5281/zenodo.25893952))
 
 ---
 
@@ -38,7 +38,7 @@ cargo install omri --version "=1.3.8"
 
 | # | Code | Preprint DOI |
 | :---: | :--- | :---: |
-| **37** | `OMRI-INT4-LGC-CLOCKLOCK-CAUSAL-CROSSOVER` (`v1.3.8`, prereg v2 [`10.5281/zenodo.25894352`](https://doi.org/10.5281/zenodo.25894352), v1 [`10.5281/zenodo.25893952`](https://doi.org/10.5281/zenodo.25893952)) | Minting Preprint #37 (`v1.3.8`) |
+| **37** | `OMRI-INT4-LGC-CLOCKLOCK-CAUSAL-CROSSOVER` (`v1.3.8`, prereg v2 [`10.5281/zenodo.25894352`](https://doi.org/10.5281/zenodo.25894352), v1 [`10.5281/zenodo.25893952`](https://doi.org/10.5281/zenodo.25893952)) | [`10.5281/zenodo.25901337`](https://doi.org/10.5281/zenodo.25901337) (Concept [`10.5281/zenodo.25901336`](https://doi.org/10.5281/zenodo.25901336)) |
 | **36** | `OMRI-INT4-TILEN-SPLITK-FACTORIAL-AND-G2REV (`v1.3.6`/`v1.3.7`)` | [`10.5281/zenodo.25872373`](https://doi.org/10.5281/zenodo.25872373) |
 | **35** | `OMRI-INT4-GQA-WARPSWEEP-AND-ORDERCTRL (`v1.3.5`)` | [`10.5281/zenodo.25854243`](https://doi.org/10.5281/zenodo.25854243) |
 | **34** | `OMRI-INT4-GQA-FUSED-8K (`v1.3.4`)` | [`10.5281/zenodo.25835124`](https://doi.org/10.5281/zenodo.25835124) |
