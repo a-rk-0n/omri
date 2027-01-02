@@ -1,7 +1,17 @@
 # Changelog
 
 All notable changes to **`OMRI` (`Open LLM MRI`)** are documented in this file.
-Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7 -> 1.2.8 -> 1.2.9 -> 1.3.0 -> 1.3.1 -> 1.3.2 -> 1.3.3 -> 1.3.4 -> 1.3.5 -> 1.3.6 -> 1.3.7`).
+Versioning follows strict sequential Semantic Versioning (`1.0.5 -> 1.0.6 -> 1.1.0 -> 1.1.1 -> 1.1.2 -> 1.1.3 -> 1.1.4 -> 1.1.5 -> 1.1.6 -> 1.1.7 -> 1.1.8 -> 1.1.9 -> 1.2.0 -> 1.2.1 -> 1.2.2 -> 1.2.3 -> 1.2.4 -> 1.2.5 -> 1.2.6 -> 1.2.7 -> 1.2.8 -> 1.2.9 -> 1.3.0 -> 1.3.1 -> 1.3.2 -> 1.3.3 -> 1.3.4 -> 1.3.5 -> 1.3.6 -> 1.3.7 -> 1.3.8`).
+
+---
+
+## [`1.3.8`] — 2027-01-02
+
+**CERN Zenodo:** Concept DOI [`10.5281/zenodo.25320884`](https://doi.org/10.5281/zenodo.25320884) · Version DOI [`10.5281/zenodo.25873616`](https://doi.org/10.5281/zenodo.25873616) (minting `v1.3.8`) (standalone Preprint #37: minting; prereg v2: [`10.5281/zenodo.25894352`](https://doi.org/10.5281/zenodo.25894352), parent v1: [`10.5281/zenodo.25893952`](https://doi.org/10.5281/zenodo.25893952); previous `v1.3.7`: [`10.5281/zenodo.25873616`](https://doi.org/10.5281/zenodo.25873616))
+
+### Added & Operational Self-Correction (Preprint #37: `OMRI-INT4-LGC-CLOCKLOCK-CAUSAL-CROSSOVER` — `69` Python Modules, `34` Instrument Modules)
+- **`omri/instruments/int4_lgc_clocklock_causal_mri.py` (byte-identical to prereg v2 [`10.5281/zenodo.25894352`](https://doi.org/10.5281/zenodo.25894352), `SHA-256: e698a270b41b14cfe57d9c3798fb6465350a73944b30b441314c2b3f3ce51b7f`):** Returns `"enabled": True` from Day 1 with zero top-level `torch` imports. Keeps all five prior locked `#33–#36` / verifier files **100% byte-identical**. Corrects `#36`'s untested `-lgc` assumption (`uid=0(root)`, `nvidia-smi -pm 1 / -lgc / -rgc rc=0`).
+- **Full Suite Integration (`33` Binary CI Gates, `Diff v2`, `HTML5 Atlas #9–#26, #33–#37`, `MCP 7/34`, `40/40` Canonical Tests):** Wired across `ScanConfig`, `cli.py` (`--int4-lgc-clocklock-mri`, `--int4-lgc-clocklock-jsonl`), `fuse.py` (`int4_lgc_clocklock_conservation_pass`), `diff.py` (`INT4_LGC_CLOCKLOCK_DRIFT`), `atlas.py`, `quant_mri.py` (`max_lgc_clocklock_h1_diff_elast`), `mcp_server.py` (`34` instruments), `upcast_report_to_v138`, and `test_40_v1_3_8_int4_lgc_clocklock_causal`.
 
 ---
 

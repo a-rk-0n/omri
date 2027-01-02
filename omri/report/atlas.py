@@ -16,7 +16,7 @@ import pathlib
 from typing import Any, Dict, List, Optional
 
 from .._version import __version__
-from ..schema.upcast import upcast_report_to_v137
+from ..schema.upcast import upcast_report_to_v138
 
 
 def _esc(val: Any) -> str:
@@ -580,11 +580,19 @@ def _svg_extended_instruments_section(rep: Dict[str, Any]) -> str:
             f"H2 S16/32 = <code>{_esc(tsc.get('H2_iso_k8192_matched_log_s16_over_s32'))}</code> &middot; "
             f"H3 grid-best = <code>{_esc(tsc.get('H3_iso_k8192_heldout_grid_v11_best_over_fp16_best'))}</code></td></tr>"
         )
+    lg = rep.get("int4_lgc_clocklock_causal_mri")
+    if isinstance(lg, dict) and (lg.get("enabled") or lg.get("suite") == "int4_lgc_clocklock_causal_mri"):
+        lgc = lg.get("int4_lgc_clocklock_contrasts") or {}
+        rows.append(
+            f"<tr><td><b>#37 OMRI-INT4-LGC-CLOCKLOCK-CAUSAL-CROSSOVER</b></td><td>H1 dElast = <code>{_esc(lgc.get('H1_iso_k8192_diff_sm_elasticity_585_1200'))}</code> &middot; "
+            f"H2 SlopeDiff = <code>{_esc(lgc.get('H2_iso_k8192_logfreq_curvature_kappa_900'))}</code> &middot; "
+            f"H3 E2E585&rarr;900 = <code>{_esc(lgc.get('H3_e2e16_k2048_causal_clock_did_585_900'))}</code></td></tr>"
+        )
     if not rows:
         return ""
     return (
         "  <section>\n"
-        "    <h2>8. Extended Mechanistic Tomography Instruments (#9–#26, #33, #34, #35, #36)</h2>\n"
+        "    <h2>8. Extended Mechanistic Tomography Instruments (#9–#26, #33, #34, #35, #36, #37)</h2>\n"
         "    <table><thead><tr><th>Instrument</th><th>Measured Summary</th></tr></thead><tbody>"
         + "".join(rows)
         + "</tbody></table>\n  </section>\n"
@@ -596,7 +604,7 @@ def render_html_atlas(
     out_html_path: Optional[str | pathlib.Path] = None,
 ) -> str:
     """Renders a self-contained offline HTML5 + inline SVG MRI Atlas and optionally writes it atomically."""
-    rep = upcast_report_to_v137(report)
+    rep = upcast_report_to_v138(report)
     # Support both unified reports and standalone Layer or KV reports
     if "unified_physical_passport" in rep:
         passport = rep["unified_physical_passport"] or {}

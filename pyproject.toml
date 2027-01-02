@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omri"
-version = "1.3.7"
-description = "OMRI (Open LLM MRI) v1.3.7 — 33-Module Mechanistic MRI (Preprints #1-#36), OMRI-INT4-TILEN-SPLITK-FACTORIAL-AND-G2REV (common-support TILE_N x S x nw factorial, warm-state timing audit, affine replay OLS & leaf profiler), Forensics, Auto-Slim, Transplant, Atlas, SARIF 2.1.0 & MCP Server."
+version = "1.3.8"
+description = "OMRI (Open LLM MRI) v1.3.8 — 34-Module Mechanistic MRI (Preprints #1-#37), OMRI-INT4-LGC-CLOCKLOCK-CAUSAL-CROSSOVER (hardware-locked SM clock causal crossover, inverse-clock roofline & CUPTI profiler amortization), Forensics, Auto-Slim, Transplant, Atlas, SARIF 2.1.0 & MCP Server."
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.10"
 authors = [{name = "Mike Mantush (Arkon Research)"}]
-keywords = ["llm", "interpretability", "mri", "kv-cache", "int4", "gqa", "split-k", "cuda-graph", "triton", "sarif", "mcp", "omri"]
+keywords = ["llm", "interpretability", "mri", "kv-cache", "int4", "gqa", "clock-locking", "dvfs", "cuda-graph", "triton", "sarif", "mcp", "omri"]
 dependencies = ["numpy>=1.24.0"]
 
 [project.optional-dependencies]

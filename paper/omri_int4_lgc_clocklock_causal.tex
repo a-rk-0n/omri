@@ -1,0 +1,85 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.68in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{microtype}
+\title{Locked GPU-Clock (\texttt{nvidia-smi -lgc}) Causal SM-Frequency Crossover, Phenomenological Inverse-Clock Decomposition, and Profiler Inflation on Tesla T4 (\texttt{sm\_75})}
+\author{Mike Mantush (ORCID: 0009-0004-8539-6661)\\\small OMRI Preprint \#37 (OMRI v1.3.8) --- Self-Deposited Preprint (Not Peer-Reviewed)}
+\date{January 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+Preprint \#36 (\href{https://doi.org/10.5281/zenodo.25872373}{10.5281/zenodo.25872373}, frozen) assumed without testing that free-tier Colab Tesla T4 runtimes forbid locked GPU clocks (\texttt{nvidia-smi -lgc}; distinct from application clocks \texttt{-ac}). Live verification confirmed \texttt{uid=0(root)} and \texttt{-pm 1 / -lgc / -rgc rc=0} (environment-dependent). Under pre-registration Amendment v2 (\href{https://doi.org/10.5281/zenodo.25894352}{10.5281/zenodo.25894352}, parent v1 \href{https://doi.org/10.5281/zenodo.25893952}{10.5281/zenodo.25893952}, +323\,s post-v2, 0 violations, verifier hashed pre-DOI), all 24 bank-disjoint models (16 GQA + 8 MHA, 12 asc / 12 desc, 24/24 \texttt{rgc\_rc=0}) were tested at locked $f_{\text{SM}}\in\{585,900,1200\}$\,MHz (GDDR6 \texttt{mem=5000}\,MHz). On the rank-3 contrast family ($\alpha_{\text{FWER}}=0.05$, exact $2^{24}$ sign-flip): $H_1$ rejects (mean -0.289865, $p_{\text{Holm}}=2.098e-04$, bimodal MHA vs G$\ge$4; 14-shape $p_{\text{Holm}}=0.041992$ borderline); $H_2$ does not reject (mean -0.057302, $p_{\text{Holm}}=0.196281$); $H_3$ (\texttt{E2E-16} 585$\to$900\,MHz) rejects (mean -0.012283, 24/24 negative, $p_{\text{Holm}}=3.576e-07$, 0-bad-poll $n=16$: $p=3.052e-05$, matched-span attenuation 0.1068$\times$, cross-interval 0.0590$\times$). \texttt{FP16\_best} profiler latency fits $c_0+c_1/n$ ($R^2=0.9995$, $c_1=303.1\,\mu$s); \texttt{V11\_best} does not ($R^2=0.0475$).
+\end{abstract}
+
+\section{Primary Results and Phenomenological Decomposition}
+\begin{table}[h]
+\centering\scriptsize
+\begin{tabular}{lrrrrrr}
+\toprule
+Contrast & Mean & Median & SD & Neg/Pos & Raw $p_{2s}$ & $p_{\text{Holm}}$ \\
+\midrule
+$H_1$ Diff.\ Elast. & -0.289865 & -0.169139 & 0.314737 & 19/5 & 1.049e-04 & 2.098e-04 \\
+$H_2$ Slope Diff.\ $\kappa$ & -0.057302 & +0.003513 & 0.208400 & 12/12 & 0.196281 & 0.196281 \\
+$H_3$ E2E 585$\to$900 & -0.012283 & -0.006638 & 0.011287 & 24/0 & 1.192e-07 & 3.576e-07 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\scriptsize
+\begin{tabular}{rrrrrrrrrr}
+\toprule
+$G$ & $n$ & $\text{AI}_{I4}$ & $R_{585}$ & $R_{900}$ & $R_{1200}$ & $e_{V11}$ & $e_{F16}$ & $\alpha_{V11}$ & $\alpha_{F16}$ \\
+\midrule
+1 & 8 & 3.8 & 0.8374 & 0.6169 & 0.5104 & -0.792 & -0.119 & 36.0 & 236.6 \\
+2 & 4 & 7.5 & 1.1150 & 1.0438 & 0.8791 & -0.917 & -0.599 & 14.6 & 64.0 \\
+3 & 1* & 11.3 & 1.3688 & 1.3977 & 1.2675 & -0.938 & -0.843 & 17.1 & 26.3 \\
+4 & 9 & 15.1 & 1.2228 & 1.2082 & 1.2187 & -0.914 & -0.919 & 15.4 & 16.0 \\
+8 & 1* & 30.1 & 1.1632 & 1.1796 & 1.1797 & -0.955 & -0.975 & 6.7 & 2.9 \\
+12 & 1* & 45.2 & 1.1669 & 1.1927 & 1.1748 & -0.984 & -0.996 & 4.2 & 0.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Hygiene, Danube3 and Descriptive Anchors}
+Block A: 576/576 valid, 0 retries, 0/477 bad 10\,Hz polls. Block C: 384/384 endpoint-gated valid, 25 retries, 634/3,051 transient mid-block poll hits (0-bad-poll subset $n=16$: mean -0.008311, 16/16 neg). Arm-matched \texttt{danube3} \texttt{FP16\_best} (\texttt{tn16\_s32\_nw4}): $R^2$ rises from 0.940807 (\#36) to 0.999891 (locked 1200\,MHz). Descriptive 1590\,MHz: 7/24 throttled (\texttt{0x04}); descriptive E2E 1200\,MHz: 13/24 throttled.
+
+\begin{table*}[t]
+\centering\scriptsize
+\begin{tabular}{lrrlrrrrrrl}
+\toprule
+Model & $G$ & $h_d$ & Ord & $R_{585}$ & $R_{900}$ & $R_{1200}$ & $H_1$ & $H_2$ & $H_3$ & Flip \\
+\midrule
+smollm2\_1p7b\_it & 1 & 64 & asc & 0.8735 & 0.6426 & 0.5162 & -0.7322 & -0.0484 & -0.0218 & no \\
+stablelm2\_1p6b\_c & 1 & 64 & desc & 0.8719 & 0.6399 & 0.5167 & -0.7282 & -0.0250 & -0.0249 & no \\
+ds\_coder\_1p3b\_it & 1 & 128 & asc & 0.8501 & 0.6262 & 0.5230 & -0.6761 & +0.0831 & -0.0198 & no \\
+llmjp3\_3p7b\_it & 1 & 128 & desc & 0.8118 & 0.5839 & 0.4823 & -0.7246 & +0.1003 & -0.0179 & no \\
+mellum\_4b\_py & 1 & 128 & asc & 0.8045 & 0.5773 & 0.4809 & -0.7160 & +0.1354 & -0.0178 & no \\
+olmo2\_1b\_it & 1 & 128 & desc & 0.8355 & 0.6271 & 0.5250 & -0.6468 & +0.0479 & -0.0133 & no \\
+sailor\_1p8b\_c & 1 & 128 & asc & 0.8140 & 0.6219 & 0.5208 & -0.6216 & +0.0082 & -0.0230 & no \\
+salamandra\_2b\_it & 1 & 128 & desc & 0.8406 & 0.6197 & 0.5204 & -0.6675 & +0.1010 & -0.0077 & no \\
+eurollm\_1p7b\_it & 2 & 128 & asc & 1.0407 & 1.0134 & 0.8814 & -0.2313 & -0.4235 & -0.0035 & YES \\
+sarvam\_1\_2b & 2 & 128 & desc & 1.0990 & 1.0569 & 0.9117 & -0.2601 & -0.4230 & -0.0051 & YES \\
+falcon3\_1b\_it & 2 & 256 & asc & 1.1654 & 1.0506 & 0.8677 & -0.4106 & -0.4240 & -0.0050 & YES \\
+gemma2\_2b\_elm & 2 & 256 & desc & 1.1595 & 1.0551 & 0.8566 & -0.4213 & -0.5052 & -0.0022 & YES \\
+hermes3\_l32\_3b & 3 & 128 & asc & 1.3688 & 1.3977 & 1.2675 & -0.1070 & -0.3885 & -0.0031 & no \\
+apertus11\_1p5b\_it & 4 & 64 & desc & 1.2310 & 1.2368 & 1.2402 & +0.0104 & -0.0012 & -0.0016 & no \\
+exaone4\_1p2b & 4 & 64 & asc & 1.2337 & 1.2163 & 1.2260 & -0.0087 & +0.0605 & -0.0037 & no \\
+pleias\_3b\_prev & 4 & 96 & desc & 1.6779 & 1.7160 & 1.7159 & +0.0311 & -0.0524 & -0.0226 & no \\
+danube3\_4b\_b & 4 & 120 & asc & 0.9684 & 0.9687 & 0.9611 & -0.0105 & -0.0285 & -0.0185 & no \\
+fox1\_1p6b\_it & 4 & 128 & desc & 1.2831 & 1.2381 & 1.2627 & -0.0223 & +0.1512 & -0.0029 & no \\
+glm\_edge\_4b\_c & 4 & 128 & asc & 1.1327 & 1.1257 & 1.1471 & +0.0176 & +0.0800 & -0.0186 & no \\
+hymt2\_1p8b & 4 & 128 & desc & 1.3177 & 1.2614 & 1.2754 & -0.0455 & +0.1398 & -0.0019 & no \\
+kanana2\_3b\_it & 4 & 128 & asc & 1.1359 & 1.1140 & 1.1281 & -0.0096 & +0.0887 & -0.0056 & no \\
+midm2\_mini\_it & 4 & 128 & desc & 1.1390 & 1.1202 & 1.1348 & -0.0051 & +0.0838 & -0.0479 & no \\
+minicpm5\_2b\_b & 8 & 128 & asc & 1.1632 & 1.1796 & 1.1797 & +0.0196 & -0.0322 & -0.0043 & no \\
+starcoder2\_3b & 12 & 128 & desc & 1.1669 & 1.1927 & 1.1748 & +0.0095 & -0.1032 & -0.0020 & no \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Provenance}
+Verifier: \texttt{ALL\_CHECKS\_PASSED | prereg=10.5281/zenodo.25894352 | ok=24/24 | shapes=14 | H1=-0.28986(pH=0.000209808) | H2=-0.05730(pH=0.196281) | H3=-0.01228(pH=3.57628e-07) | pow2\_G=22 | blockB=24 | blockC=24 | rgc\_nz=0 | order=12/12}. Manifest SHA-256: \texttt{c30220439da763302b978fb38e439b82085bc21d1ec41319a9084e8b9cd7f6eb}. Empirical SHA-256: \texttt{b78fcc7c14edf843d41a13198b39851979eb5b176aaa203ee27cce083f61e5de}. Self-deposited preprint (not peer-reviewed).
+\end{document}

@@ -27,8 +27,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         import omri
         from omri import kv_scanner, scanner, unified_scanner  # noqa: F401
 
-        self.assertEqual(omri.__version__, "1.3.7")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.3.7")
+        self.assertEqual(omri.__version__, "1.3.8")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.3.8")
         self.assertEqual(sys.dont_write_bytecode, orig_bytecode_flag)
 
         omri_dir = REPO_ROOT / "omri"
@@ -703,7 +703,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Legacy v1.0.6 -> v1.2.0 upcaster & unit-neutral factorial_anova schema
         up = upcast_report_to_v110({"suite_module": "omri_unified_scanner", "schema_version": "1.0.6"})
-        self.assertEqual(up["schema_version"], "1.3.7")
+        self.assertEqual(up["schema_version"], "1.3.8")
         self.assertEqual(up["upcasted_from_version"], "1.0.6")
 
         acc_cube = {
@@ -788,7 +788,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
             layer_stub = {"model_id": "synth/test-v110", "revision": "abc1234", "n_layers": 2, "total_parameters": 1000}
             u_bef = synthesize_unified_omri_report(layer_stub, rag_kag_mri_report=rk_suite)
-            self.assertEqual(u_bef["schema_version"], "1.3.7")
+            self.assertEqual(u_bef["schema_version"], "1.3.8")
             self.assertTrue(u_bef["binary_ci_gates"]["rag_kag_subspace_chain_rule_pass"])
             html_out = render_html_atlas(u_bef)
             self.assertIn("4. OMRI-RK: Counterfactual RAG Positional", html_out)
@@ -1827,7 +1827,7 @@ class TestOMRIv106Suite(unittest.TestCase):
             ],
         }
         plan = compile_omri_slim_plan(u_rep, tier="balanced_prod")
-        self.assertEqual(plan["instrument_version"], "1.3.7")
+        self.assertEqual(plan["instrument_version"], "1.3.8")
         self.assertGreater(plan["projected_server_footprint"]["kv_vram_savings_pct"], 50.0)
         self.assertIn("llama_cpp", plan["deployment_exports"])
         self.assertIn("vllm_profile", plan["deployment_exports"])
@@ -1991,7 +1991,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         mc5 = compute_margin_calibration_diagnostics([0.5, 2.0], [-0.2, 1.8], [1, 1], [0, 1], q_top1_probs=[0.5, 0.9], n_bins=5)
         self.assertIn("ece_5bin", mc5)
         self.assertNotIn("ece_10bin", mc5)
-        self.assertEqual(upcast_report_to_v115({"schema_version": "1.1.4"})["schema_version"], "1.3.7")
+        self.assertEqual(upcast_report_to_v115({"schema_version": "1.1.4"})["schema_version"], "1.3.8")
 
         # 2. Exact FP64 Theorem 1 chain rule & disjointness guard
         rng = np.random.default_rng(20261222)
@@ -2110,7 +2110,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Schema upcaster v1.1.5 -> v1.2.0 (via backward-compat alias)
         up116 = upcast_report_to_v116({"schema_version": "1.1.5"})
-        self.assertEqual(up116["schema_version"], "1.3.7")
+        self.assertEqual(up116["schema_version"], "1.3.8")
         self.assertEqual(up116["upcasted_from_version"], "1.1.5")
 
         # 2. Theorem 1 exact FP64 disjoint subspace KL conservation & error guards
@@ -2277,7 +2277,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Schema upcaster v1.1.6 -> v1.2.0 + neutral abstention kwarg hygiene
         up117 = upcast_report_to_v117({"schema_version": "1.1.6"})
-        self.assertEqual(up117["schema_version"], "1.3.7")
+        self.assertEqual(up117["schema_version"], "1.3.8")
         self.assertEqual(up117["upcasted_from_version"], "1.1.6")
         self.assertEqual(YATES_ABSTENTION_GENERIC_FACTOR_NAMES[2], "C_Quantized_vs_Native")
         mini_abs = [
@@ -2448,7 +2448,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Schema upcaster v1.1.7 -> v1.2.0 (alias)
         up118 = upcast_report_to_v118({"schema_version": "1.1.7"})
-        self.assertEqual(up118["schema_version"], "1.3.7")
+        self.assertEqual(up118["schema_version"], "1.3.8")
         self.assertEqual(up118["upcasted_from_version"], "1.1.7")
 
         # 2. Exact matched-byte budget parity (evict_bytes <= kivi_bytes, slack < 1 token)
@@ -2591,7 +2591,7 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. Schema upcaster v1.1.8 -> v1.2.0
         up119 = upcast_report_to_v119({"schema_version": "1.1.8"})
-        self.assertEqual(up119["schema_version"], "1.3.7")
+        self.assertEqual(up119["schema_version"], "1.3.8")
         self.assertEqual(up119["upcasted_from_version"], "1.1.8")
 
         # 2. Physical per-layer SWA byte parity (gemma-3-4b-it: SWA=1024, 5:1 sliding:full, D=256, H_kv=4, BF16=2B)
@@ -2730,8 +2730,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         from omri.core.cache_adapter import infer_configured_attention_layer_indices
 
         # 1. v1.2.0 upcaster + backward-compat alias + `linear_attention` exclusion regression
-        self.assertEqual(upcast_report_to_v120({"schema_version": "1.1.9"})["schema_version"], "1.3.7")
-        self.assertEqual(upcast_report_to_v119({"schema_version": "1.1.9"})["schema_version"], "1.3.7")
+        self.assertEqual(upcast_report_to_v120({"schema_version": "1.1.9"})["schema_version"], "1.3.8")
+        self.assertEqual(upcast_report_to_v119({"schema_version": "1.1.9"})["schema_version"], "1.3.8")
         cfg_m2 = types.SimpleNamespace(layer_types=["linear_attention"] * 64, model_type="mamba2")
         self.assertEqual(infer_configured_attention_layer_indices(cfg_m2), [])
         cfg_hyb = types.SimpleNamespace(layer_types=["mamba", "linear_attention", "full_attention", "sliding_attention"])
@@ -2832,8 +2832,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         )
 
         # 1. v1.2.1 upcaster & backward-compat alias
-        self.assertEqual(upcast_report_to_v121({"schema_version": "1.2.0"})["schema_version"], "1.3.7")
-        self.assertEqual(upcast_report_to_v120({"schema_version": "1.2.0"})["schema_version"], "1.3.7")
+        self.assertEqual(upcast_report_to_v121({"schema_version": "1.2.0"})["schema_version"], "1.3.8")
+        self.assertEqual(upcast_report_to_v120({"schema_version": "1.2.0"})["schema_version"], "1.3.8")
 
         # 2. Analytical packed-byte budget checks (including non-divisible hd=80 stablelm!)
         b4096 = compute_packed_int4_analytical_bytes(4, 8, 4096, 128, group_size=32, residual_len=32, fp_elem_bytes=2, axis_k="per_channel", axis_v="per_token")
@@ -2898,8 +2898,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         )
 
         # 1. Upcaster & alias
-        self.assertEqual(upcast_report_to_v122({"schema_version": "1.2.1"})["schema_version"], "1.3.7")
-        self.assertEqual(upcast_report_to_v121({"schema_version": "1.2.1"})["schema_version"], "1.3.7")
+        self.assertEqual(upcast_report_to_v122({"schema_version": "1.2.1"})["schema_version"], "1.3.8")
+        self.assertEqual(upcast_report_to_v121({"schema_version": "1.2.1"})["schema_version"], "1.3.8")
 
         # 2. Exact disjoint common-support 2x2 (delta_r=124 -> 502/626/378/502, A11 == h2o_75_std!)
         scores = np.linspace(0.0, 1.0, 1536, dtype=np.float64)
@@ -2997,8 +2997,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         )
 
         # 1. Upcaster & alias
-        self.assertEqual(upcast_report_to_v123({"schema_version": "1.2.5"})["schema_version"], "1.3.7")
-        self.assertEqual(upcast_report_to_v122({"schema_version": "1.2.5"})["schema_version"], "1.3.7")
+        self.assertEqual(upcast_report_to_v123({"schema_version": "1.2.5"})["schema_version"], "1.3.8")
+        self.assertEqual(upcast_report_to_v122({"schema_version": "1.2.5"})["schema_version"], "1.3.8")
 
         # Simple deterministic byte-aware mock tokenizer simulating higher fertility on RU/ZH
         vocab: dict[str, int] = {"<unk>": 0}
@@ -3098,8 +3098,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         from omri.mcp_server import MCP_TOOLS, handle_mcp_tool_call
 
         # 1. Upcaster v1.2.4 + ScanConfig path sanitization for all v1.1.4..v1.2.4 fields
-        self.assertEqual(upcast_report_to_v124({"schema_version": "1.2.2"})["schema_version"], "1.3.7")
-        self.assertEqual(upcast_report_to_v123({"schema_version": "1.2.2"})["schema_version"], "1.3.7")
+        self.assertEqual(upcast_report_to_v124({"schema_version": "1.2.2"})["schema_version"], "1.3.8")
+        self.assertEqual(upcast_report_to_v123({"schema_version": "1.2.2"})["schema_version"], "1.3.8")
         sc = ScanConfig(
             model_id="test/m",
             run_quant_v2=True,
@@ -3300,7 +3300,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         self.assertEqual(u_base["unified_physical_passport"]["multilingual_fertility_F_RU"], 1.37)
 
         html_s = render_html_atlas(u_base)
-        self.assertIn("8. Extended Mechanistic Tomography Instruments (#9–#26, #33, #34, #35, #36)", html_s)
+        self.assertIn("8. Extended Mechanistic Tomography Instruments (#9–#26, #33, #34, #35, #36, #37)", html_s)
         self.assertIn("#18 OMRI-MULTILINGUAL", html_s)
 
         u_deg = json.loads(json.dumps(u_base))
@@ -3315,7 +3315,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         self.assertEqual(ci_blk["exit_code"], 2)
 
         v_info = json.loads(handle_mcp_tool_call("omri_version_info", {})["content"][0]["text"])
-        self.assertEqual(len(v_info["instruments"]), 33)
+        self.assertEqual(len(v_info["instruments"]), 34)
         self.assertIn("multilingual_mri", v_info["instruments"])
         self.assertIn("script_salient_mri", v_info["instruments"])
         self.assertIn("evict_policy_x_script_mri", v_info["instruments"])
@@ -3352,9 +3352,9 @@ class TestOMRIv106Suite(unittest.TestCase):
 
         # 1. v1.2.5 upcaster + v1.2.4 backward-compat alias + ScanConfig path sanitization
         up = upcast_report_to_v125({"schema_version": "1.2.4", "suite_module": "omri_unified_scanner"})
-        self.assertEqual(up["schema_version"], "1.3.7")
+        self.assertEqual(up["schema_version"], "1.3.8")
         self.assertEqual(up["upcasted_from_version"], "1.2.4")
-        self.assertEqual(upcast_report_to_v124({"schema_version": "1.2.3"})["schema_version"], "1.3.7")
+        self.assertEqual(upcast_report_to_v124({"schema_version": "1.2.3"})["schema_version"], "1.3.8")
 
         sc = ScanConfig(model_id="test/v125", run_script_salient_mri=True, script_salient_jsonl="/secret/path/ss.jsonl")
         self.assertEqual(sc.to_public_dict()["script_salient_jsonl"], "ss.jsonl")
@@ -3576,8 +3576,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         from omri.mcp_server import handle_mcp_tool_call
 
         # 1. Upcaster v1.2.6 + v1.2.5 alias + ScanConfig path sanitization
-        self.assertEqual(upcast_report_to_v126({"schema_version": "1.2.5"})["schema_version"], "1.3.7")
-        self.assertEqual(upcast_report_to_v125({"schema_version": "1.2.4"})["schema_version"], "1.3.7")
+        self.assertEqual(upcast_report_to_v126({"schema_version": "1.2.5"})["schema_version"], "1.3.8")
+        self.assertEqual(upcast_report_to_v125({"schema_version": "1.2.4"})["schema_version"], "1.3.8")
         sc = ScanConfig(model_id="test/v126", run_evict_policy_x_script_mri=True, evict_policy_x_script_jsonl="/secret/dir/ep.jsonl")
         self.assertEqual(sc.to_public_dict()["evict_policy_x_script_jsonl"], "ep.jsonl")
 
@@ -3737,7 +3737,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         ci_ep = evaluate_omri_ci_policy_gate(u_ep_deg, policy={"max_evict_policy_snapkv_h2o_dret_abs": 0.15})
         self.assertEqual(ci_ep["exit_code"], 2)
         v_info = json.loads(handle_mcp_tool_call("omri_version_info", {})["content"][0]["text"])
-        self.assertEqual(len(v_info["instruments"]), 33)
+        self.assertEqual(len(v_info["instruments"]), 34)
         self.assertIn("evict_policy_x_script_mri", v_info["instruments"])
 
     def test_30_v1_2_7_perhead_span_kv_and_maxpool(self) -> None:
@@ -3771,8 +3771,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         from omri.mcp_server import handle_mcp_tool_call
 
         # 1. Upcaster v1.2.7 + v1.2.6 alias + ScanConfig path sanitization
-        self.assertEqual(upcast_report_to_v127({"schema_version": "1.2.6"})["schema_version"], "1.3.7")
-        self.assertEqual(upcast_report_to_v126({"schema_version": "1.2.5"})["schema_version"], "1.3.7")
+        self.assertEqual(upcast_report_to_v127({"schema_version": "1.2.6"})["schema_version"], "1.3.8")
+        self.assertEqual(upcast_report_to_v126({"schema_version": "1.2.5"})["schema_version"], "1.3.8")
         sc = ScanConfig(model_id="test/v127", run_perhead_span_kv_mri=True, perhead_span_kv_jsonl="/secret/dir/ps.jsonl")
         self.assertEqual(sc.to_public_dict()["perhead_span_kv_jsonl"], "ps.jsonl")
 
@@ -3984,7 +3984,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         ci_ps = evaluate_omri_ci_policy_gate(u_ps_deg, policy={"max_perhead_vs_shared_snapkv_dkl_nats": 0.05})
         self.assertEqual(ci_ps["exit_code"], 2)
         v_info_24 = json.loads(handle_mcp_tool_call("omri_version_info", {})["content"][0]["text"])
-        self.assertEqual(len(v_info_24["instruments"]), 33)
+        self.assertEqual(len(v_info_24["instruments"]), 34)
         self.assertIn("perhead_span_kv_mri", v_info_24["instruments"])
 
     def test_31_v1_2_8_head_sync_mediation_and_adakv_ragged_mask(self) -> None:
@@ -4021,8 +4021,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         from omri.mcp_server import handle_mcp_tool_call
 
         # 1. Upcaster v1.2.8 + v1.2.7 alias + ScanConfig path sanitization + oracle role cordon
-        self.assertEqual(upcast_report_to_v128({"schema_version": "1.2.7"})["schema_version"], "1.3.7")
-        self.assertEqual(upcast_report_to_v127({"schema_version": "1.2.6"})["schema_version"], "1.3.7")
+        self.assertEqual(upcast_report_to_v128({"schema_version": "1.2.7"})["schema_version"], "1.3.8")
+        self.assertEqual(upcast_report_to_v127({"schema_version": "1.2.6"})["schema_version"], "1.3.8")
         sc = ScanConfig(model_id="test/v128", run_head_sync_adakv_mri=True, head_sync_adakv_jsonl="/secret/dir/hs.jsonl")
         self.assertEqual(sc.to_public_dict()["head_sync_adakv_jsonl"], "hs.jsonl")
         self.assertEqual(HEAD_SYNC_ARM_ROLES["sync_bg_perhead_target_502"], "mechanistic_oracle")
@@ -4230,7 +4230,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         ci_hs = evaluate_omri_ci_policy_gate(u_hs_deg, policy={"max_head_sync_adakv_vs_shared_dkl_nats": 0.50})
         self.assertEqual(ci_hs["exit_code"], 2)
         v_info_25 = json.loads(handle_mcp_tool_call("omri_version_info", {})["content"][0]["text"])
-        self.assertEqual(len(v_info_25["instruments"]), 33)
+        self.assertEqual(len(v_info_25["instruments"]), 34)
         self.assertIn("head_sync_adakv_mri", v_info_25["instruments"])
 
     def test_32_v1_2_9_consensus_pyramid_physmem_and_strata(self) -> None:
@@ -4268,8 +4268,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         from omri.mcp_server import handle_mcp_tool_call
 
         # 1. Upcaster v1.2.9 + v1.2.8 alias + ScanConfig path sanitization + role cordon
-        self.assertEqual(upcast_report_to_v129({"schema_version": "1.2.8"})["schema_version"], "1.3.7")
-        self.assertEqual(upcast_report_to_v128({"schema_version": "1.2.7"})["schema_version"], "1.3.7")
+        self.assertEqual(upcast_report_to_v129({"schema_version": "1.2.8"})["schema_version"], "1.3.8")
+        self.assertEqual(upcast_report_to_v128({"schema_version": "1.2.7"})["schema_version"], "1.3.8")
         sc = ScanConfig(model_id="test/v129", run_consensus_pyramid_mri=True, consensus_pyramid_jsonl="/secret/dir/cp.jsonl")
         self.assertEqual(sc.to_public_dict()["consensus_pyramid_jsonl"], "cp.jsonl")
         self.assertEqual(len(CONSENSUS_PYRAMID_BLOCK1_ARMS), 10)
@@ -4500,8 +4500,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         from omri.mcp_server import handle_mcp_tool_call
 
         # 1. Version & ScanConfig public-dict path stripping
-        self.assertEqual(omri.__version__, "1.3.7")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.3.7")
+        self.assertEqual(omri.__version__, "1.3.8")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.3.8")
         self.assertEqual(len(PACKED_RAGGED_BLOCK1_ARMS_11), 11)
         self.assertEqual(EXPLORATORY_FLAG_LABEL, "EXPL-UNCORR-LT05")
         sc = ScanConfig(model_id="test/v130", run_packed_ragged_pyrrev_mri=True, packed_ragged_pyrrev_jsonl="/secret/dir/p24.jsonl")
@@ -4622,7 +4622,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         )
         self.assertTrue(u_pr["binary_ci_gates"]["packed_ragged_pyrrev_conservation_pass"])
         self.assertIn("#24 OMRI-PACKED-RAGGED-PYRREV-POWER", render_html_atlas(u_pr))
-        self.assertEqual(upcast_report_to_v130({"schema_version": "1.2.9", "model_id": "x"})["schema_version"], "1.3.7")
+        self.assertEqual(upcast_report_to_v130({"schema_version": "1.2.9", "model_id": "x"})["schema_version"], "1.3.8")
         u_pr_deg = json.loads(json.dumps(u_pr))
         u_pr_deg["unified_physical_passport"]["packed_ragged_H2_inv_vs_pyramid_dKL"] = 1.25
         df_pr = compare_unified_omri_reports(u_pr, u_pr_deg)
@@ -4663,8 +4663,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         from omri.mcp_server import handle_mcp_tool_call
 
         # 1. Version, arm counts, rank-3 contrast matrix & ScanConfig path sanitization
-        self.assertEqual(omri.__version__, "1.3.7")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.3.7")
+        self.assertEqual(omri.__version__, "1.3.8")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.3.8")
         self.assertEqual(len(SPLITK_ROLLOUT_BLOCK1_ARMS_12), 12)
         self.assertEqual(len(SPLITK_ROLLOUT_ARMS_8), 8)
         self.assertEqual(len(SPLITK_TIMING_MODES_5), 5)
@@ -4852,7 +4852,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         atlas_s = render_html_atlas(u_sr)
         self.assertIn("#9–#26", atlas_s)
         self.assertIn("#25 OMRI-SPLITK-2X2PYR-ROLLOUT", atlas_s)
-        self.assertEqual(upcast_report_to_v131({"schema_version": "1.3.0", "model_id": "x"})["schema_version"], "1.3.7")
+        self.assertEqual(upcast_report_to_v131({"schema_version": "1.3.0", "model_id": "x"})["schema_version"], "1.3.8")
         u_sr_deg = json.loads(json.dumps(u_sr))
         u_sr_deg["unified_physical_passport"]["splitk_rollout_H3_roll16_cons05_vs_adakv_dKL"] = 0.75
         df_sr = compare_unified_omri_reports(u_sr, u_sr_deg)
@@ -4860,7 +4860,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         ci_sr = evaluate_omri_ci_policy_gate(u_sr_deg, policy={"max_splitk_roll16_cons05_vs_adakv_dkl_nats": 0.30})
         self.assertEqual(ci_sr["exit_code"], 2)
         v_info_28 = json.loads(handle_mcp_tool_call("omri_version_info", {})["content"][0]["text"])
-        self.assertEqual(len(v_info_28["instruments"]), 33)
+        self.assertEqual(len(v_info_28["instruments"]), 34)
         self.assertIn("splitk_rollout_ragged_mri", v_info_28["instruments"])
 
     def test_35_v1_3_2_longctx_splitk_crossover_roll32_and_km(self) -> None:
@@ -4894,8 +4894,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         from omri.report.fuse import synthesize_unified_omri_report
         from omri.instruments.quant_mri import evaluate_omri_ci_policy_gate
 
-        self.assertEqual(omri.__version__, "1.3.7")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.3.7")
+        self.assertEqual(omri.__version__, "1.3.8")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.3.8")
         self.assertEqual(LONGCTX_BASE_SEED, 20270426)
         self.assertEqual(LONGCTX_CROSSOVER_K_VALUES, (512, 1024, 2048, 4096))
         self.assertEqual(LONGCTX_CROSSOVER_S_VALUES, (1, 2, 4, 8, 16))
@@ -5052,8 +5052,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         atlas_s = render_html_atlas(u_lc)
         self.assertIn("#9–#26", atlas_s)
         self.assertIn("#26 OMRI-LONGCTX-SPLITK-LAM75-CROSSOVER", atlas_s)
-        self.assertEqual(upcast_report_to_v131({"schema_version": "1.3.1", "model_id": "x"})["schema_version"], "1.3.7")
-        self.assertEqual(upcast_report_to_v132({"schema_version": "1.3.1", "model_id": "x"})["schema_version"], "1.3.7")
+        self.assertEqual(upcast_report_to_v131({"schema_version": "1.3.1", "model_id": "x"})["schema_version"], "1.3.8")
+        self.assertEqual(upcast_report_to_v132({"schema_version": "1.3.1", "model_id": "x"})["schema_version"], "1.3.8")
         u_lc_deg = json.loads(json.dumps(u_lc))
         u_lc_deg["unified_physical_passport"]["longctx_H1_roll32_cons075_vs_adakv_dKL"] = 0.85
         df_lc = compare_unified_omri_reports(u_lc, u_lc_deg)
@@ -5061,7 +5061,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         ci_lc = evaluate_omri_ci_policy_gate(u_lc_deg, policy={"max_longctx_roll32_cons075_vs_adakv_dkl_nats": 0.30})
         self.assertEqual(ci_lc["exit_code"], 2)
         v_info_29 = json.loads(handle_mcp_tool_call("omri_version_info", {})["content"][0]["text"])
-        self.assertEqual(len(v_info_29["instruments"]), 33)
+        self.assertEqual(len(v_info_29["instruments"]), 34)
         self.assertIn("longctx_splitk_mri", v_info_29["instruments"])
 
 
@@ -5086,8 +5086,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         from omri.report.diff import compare_unified_omri_reports
         from omri.report.fuse import synthesize_unified_omri_report
 
-        self.assertEqual(omri.__version__, "1.3.7")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.3.7")
+        self.assertEqual(omri.__version__, "1.3.8")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.3.8")
 
         # 1. Frozen pre-registered module SHA-256 unchanged (10.5281/zenodo.25809392)
         mod_p = REPO_ROOT / "omri" / "instruments" / "ragged_int4_splitk_mri.py"
@@ -5177,8 +5177,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         atlas_s = render_html_atlas(u_ri)
         self.assertIn("Extended Mechanistic Tomography Instruments (#9–", atlas_s)
         self.assertIn("#33 OMRI-RAGGED-INT4-SPLITK-8K", atlas_s)
-        self.assertEqual(upcast_report_to_v132({"schema_version": "1.3.2", "model_id": "x"})["schema_version"], "1.3.7")
-        self.assertEqual(upcast_report_to_v133({"schema_version": "1.3.2", "model_id": "x"})["schema_version"], "1.3.7")
+        self.assertEqual(upcast_report_to_v132({"schema_version": "1.3.2", "model_id": "x"})["schema_version"], "1.3.8")
+        self.assertEqual(upcast_report_to_v133({"schema_version": "1.3.2", "model_id": "x"})["schema_version"], "1.3.8")
         u_ri_deg = json.loads(json.dumps(u_ri))
         u_ri_deg["unified_physical_passport"]["ragged_int4_H3_eqbyte_dKL"] = 0.50
         df_ri = compare_unified_omri_reports(u_ri, u_ri_deg)
@@ -5186,7 +5186,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         ci_ri = evaluate_omri_ci_policy_gate(u_ri_deg, policy={"max_ragged_int4_eqbyte_dkl_nats": 0.10})
         self.assertEqual(ci_ri["exit_code"], 2)
         v_info_30 = json.loads(handle_mcp_tool_call("omri_version_info", {})["content"][0]["text"])
-        self.assertEqual(len(v_info_30["instruments"]), 33)
+        self.assertEqual(len(v_info_30["instruments"]), 34)
         self.assertIn("ragged_int4_splitk_mri", v_info_30["instruments"])
 
     def test_37_v1_3_4_int4_gqa_fused_decode_and_suite(self) -> None:
@@ -5209,8 +5209,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         from omri.report.diff import compare_unified_omri_reports
         from omri.report.fuse import synthesize_unified_omri_report
 
-        self.assertEqual(omri.__version__, "1.3.7")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.3.7")
+        self.assertEqual(omri.__version__, "1.3.8")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.3.8")
 
         # 1. Both frozen #33 and pre-registered #34 module SHAs untouched!
         p33 = REPO_ROOT / "omri" / "instruments" / "ragged_int4_splitk_mri.py"
@@ -5273,8 +5273,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         atlas_s = render_html_atlas(u_ig)
         self.assertIn("Extended Mechanistic Tomography Instruments (#9–", atlas_s)
         self.assertIn("#34 OMRI-INT4-GQA-FUSED-8K", atlas_s)
-        self.assertEqual(upcast_report_to_v133({"schema_version": "1.3.3", "model_id": "x"})["schema_version"], "1.3.7")
-        self.assertEqual(upcast_report_to_v134({"schema_version": "1.3.3", "model_id": "x"})["schema_version"], "1.3.7")
+        self.assertEqual(upcast_report_to_v133({"schema_version": "1.3.3", "model_id": "x"})["schema_version"], "1.3.8")
+        self.assertEqual(upcast_report_to_v134({"schema_version": "1.3.3", "model_id": "x"})["schema_version"], "1.3.8")
         u_ig_deg = json.loads(json.dumps(u_ig))
         u_ig_deg["unified_physical_passport"]["int4_gqa_H1_iso8k_log_ratio"] = 0.35
         df_ig = compare_unified_omri_reports(u_ig, u_ig_deg)
@@ -5282,7 +5282,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         ci_ig = evaluate_omri_ci_policy_gate(u_ig_deg, policy={"max_int4_gqa_v11_over_fp16_log_lat": 0.10})
         self.assertEqual(ci_ig["exit_code"], 2)
         v_info_31 = json.loads(handle_mcp_tool_call("omri_version_info", {})["content"][0]["text"])
-        self.assertEqual(len(v_info_31["instruments"]), 33)
+        self.assertEqual(len(v_info_31["instruments"]), 34)
         self.assertIn("int4_gqa_fused_decode_mri", v_info_31["instruments"])
 
     def test_38_v1_3_5_int4_gqa_warpsweep_orderctrl(self) -> None:
@@ -5306,8 +5306,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         from omri.report.diff import compare_unified_omri_reports
         from omri.report.fuse import synthesize_unified_omri_report
 
-        self.assertEqual(omri.__version__, "1.3.7")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.3.7")
+        self.assertEqual(omri.__version__, "1.3.8")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.3.8")
 
         # 1. All 3 module SHA-256 digests frozen & untouched!
         self.assertEqual(
@@ -5371,10 +5371,10 @@ class TestOMRIv106Suite(unittest.TestCase):
         )
         self.assertTrue(u_ws["binary_ci_gates"]["int4_gqa_warpsweep_conservation_pass"])
         atlas_s = render_html_atlas(u_ws)
-        self.assertIn("#9–#26, #33, #34, #35, #36", atlas_s)
+        self.assertIn("#9–#26, #33, #34, #35, #36, #37", atlas_s)
         self.assertIn("#35 OMRI-INT4-GQA-WARPSWEEP-AND-ORDERCTRL", atlas_s)
-        self.assertEqual(upcast_report_to_v134({"schema_version": "1.3.4", "model_id": "x"})["schema_version"], "1.3.7")
-        self.assertEqual(upcast_report_to_v135({"schema_version": "1.3.4", "model_id": "x"})["schema_version"], "1.3.7")
+        self.assertEqual(upcast_report_to_v134({"schema_version": "1.3.4", "model_id": "x"})["schema_version"], "1.3.8")
+        self.assertEqual(upcast_report_to_v135({"schema_version": "1.3.4", "model_id": "x"})["schema_version"], "1.3.8")
         u_ws_deg = json.loads(json.dumps(u_ws))
         u_ws_deg["unified_physical_passport"]["warpsweep_H1_iso8k_heldout_log_ratio"] = 0.45
         df_ws = compare_unified_omri_reports(u_ws, u_ws_deg)
@@ -5382,7 +5382,7 @@ class TestOMRIv106Suite(unittest.TestCase):
         ci_ws = evaluate_omri_ci_policy_gate(u_ws_deg, policy={"max_warpsweep_heldout_iso8k_log_lat": 0.20})
         self.assertEqual(ci_ws["exit_code"], 2)
         v_info_32 = json.loads(handle_mcp_tool_call("omri_version_info", {})["content"][0]["text"])
-        self.assertEqual(len(v_info_32["instruments"]), 33)
+        self.assertEqual(len(v_info_32["instruments"]), 34)
         self.assertIn("int4_gqa_warpsweep_orderctrl_mri", v_info_32["instruments"])
 
     def test_39_v1_3_6_int4_tilen_splitk_g2rev(self) -> None:
@@ -5410,8 +5410,8 @@ class TestOMRIv106Suite(unittest.TestCase):
         from omri.report.diff import compare_unified_omri_reports
         from omri.report.fuse import synthesize_unified_omri_report
 
-        self.assertEqual(omri.__version__, "1.3.7")
-        self.assertEqual(omri.SCHEMA_VERSION, "1.3.7")
+        self.assertEqual(omri.__version__, "1.3.8")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.3.8")
 
         # 1. All 4 module SHA-256 digests frozen & untouched!
         for fname, digest in (
@@ -5497,11 +5497,11 @@ class TestOMRIv106Suite(unittest.TestCase):
         )
         self.assertTrue(u_ts["binary_ci_gates"]["int4_tilen_splitk_conservation_pass"])
         atlas_s = render_html_atlas(u_ts)
-        self.assertIn("#9–#26, #33, #34, #35, #36", atlas_s)
+        self.assertIn("#9–#26, #33, #34, #35, #36, #37", atlas_s)
         self.assertIn("#36 OMRI-INT4-TILEN-SPLITK-FACTORIAL-AND-G2REV", atlas_s)
-        self.assertEqual(upcast_report_to_v135({"schema_version": "1.3.5", "model_id": "x"})["schema_version"], "1.3.7")
-        self.assertEqual(upcast_report_to_v136({"schema_version": "1.3.5", "model_id": "x"})["schema_version"], "1.3.7")
-        self.assertEqual(omri.upcast_report_to_v137({"schema_version": "1.3.6", "model_id": "x"})["schema_version"], "1.3.7")
+        self.assertEqual(upcast_report_to_v135({"schema_version": "1.3.5", "model_id": "x"})["schema_version"], "1.3.8")
+        self.assertEqual(upcast_report_to_v136({"schema_version": "1.3.5", "model_id": "x"})["schema_version"], "1.3.8")
+        self.assertEqual(omri.upcast_report_to_v137({"schema_version": "1.3.6", "model_id": "x"})["schema_version"], "1.3.8")
         u_ts_deg = json.loads(json.dumps(u_ts))
         u_ts_deg["unified_physical_passport"]["tilen_splitk_H3_iso8k_grid_best_log_ratio"] = 0.25
         df_ts = compare_unified_omri_reports(u_ts, u_ts_deg)
@@ -5509,8 +5509,107 @@ class TestOMRIv106Suite(unittest.TestCase):
         ci_ts = evaluate_omri_ci_policy_gate(u_ts_deg, policy={"max_tilen_splitk_h3_iso8k_log_lat": 0.10})
         self.assertEqual(ci_ts["exit_code"], 2)
         v_info_33 = json.loads(handle_mcp_tool_call("omri_version_info", {})["content"][0]["text"])
-        self.assertEqual(len(v_info_33["instruments"]), 33)
+        self.assertEqual(len(v_info_33["instruments"]), 34)
         self.assertIn("int4_tilen_splitk_g2rev_mri", v_info_33["instruments"])
+
+    def test_40_v1_3_8_int4_lgc_clocklock_causal(self) -> None:
+        import hashlib
+        import json
+        import math
+        import omri
+        from omri import (
+            audit_custom_lgc_clocklock_jsonl,
+            compute_clocklock_estimands,
+            fit_inverse_clock_roofline,
+            fit_profiler_amortization_curve,
+            run_int4_lgc_clocklock_causal_mri_suite,
+            upcast_report_to_v137,
+            upcast_report_to_v138,
+            validate_clock_lock_snapshot,
+            verify_lgc_clocklock_holm3_contrast_matrix_rank,
+        )
+        from omri.instruments.quant_mri import evaluate_omri_ci_policy_gate
+        from omri.mcp_server import handle_mcp_tool_call
+        from omri.report.atlas import render_html_atlas
+        from omri.report.diff import compare_unified_omri_reports
+        from omri.report.fuse import synthesize_unified_omri_report
+
+        self.assertEqual(omri.__version__, "1.3.8")
+        self.assertEqual(omri.SCHEMA_VERSION, "1.3.8")
+
+        # 1. All 6 locked SHA-256 digests untouched!
+        for rel, digest in (
+            ("omri/instruments/ragged_int4_splitk_mri.py", "d1f6720607cdcee544561c949bed9b6526fcd508c6e403cb88b90f7e91fa863c"),
+            ("omri/instruments/int4_gqa_fused_decode_mri.py", "d27e818ed8e21b5abcac28218b71708dfd95b8b1b0c9e53ce828793cb9543be0"),
+            ("omri/instruments/int4_gqa_warpsweep_orderctrl_mri.py", "ce05051aa6c67776ed498af209e6eed0ec8f0f6d6a221c5a64973955b99dc8e7"),
+            ("omri/instruments/int4_tilen_splitk_g2rev_mri.py", "a8936ede7ef42eb257c82810335681b7f10d4b2a1663b0da60949828b1fe0ad5"),
+            ("scripts/verify_paper36_numbers.py", "77ade3e6b10e5c3af385357beaaeef8d5451ea240dbe849bea8fcb3c3dc309cd"),
+            ("omri/instruments/int4_lgc_clocklock_causal_mri.py", "e698a270b41b14cfe57d9c3798fb6465350a73944b30b441314c2b3f3ce51b7f"),
+        ):
+            fp = REPO_ROOT / rel
+            if fp.is_file():
+                self.assertEqual(hashlib.sha256(fp.read_bytes()).hexdigest(), digest)
+
+        # 2. Rank-3, estimands, clock-lock gate, roofline, amortization
+        self.assertEqual(verify_lgc_clocklock_holm3_contrast_matrix_rank()["row_rank"], 3)
+        est = compute_clocklock_estimands({585: 0.0, 900: -0.2, 1200: -0.4}, {585: 0.0, 900: -0.02})
+        self.assertAlmostEqual(est["H3_e2e16_k2048_causal_clock_did_585_900"], -0.02, places=6)
+        self.assertTrue(validate_clock_lock_snapshot({"clock_sm_mhz": 1200, "clock_mem_mhz": 5000, "throttle_hex": "0x0"}, 1200)["valid"])
+        self.assertFalse(validate_clock_lock_snapshot({"clock_sm_mhz": 1395, "clock_mem_mhz": 5000, "throttle_hex": "0x4"}, 1590)["valid"])
+        rf = fit_inverse_clock_roofline([585, 900, 1200], [40 + 60000 / f for f in (585, 900, 1200)])
+        self.assertAlmostEqual(rf["r2_inverse_clock"], 1.0, places=6)
+        am = fit_profiler_amortization_curve([1, 5, 20, 50], [100 + 300 / n for n in (1, 5, 20, 50)])
+        self.assertAlmostEqual(am["fixed_overhead_b_us"], 300.0, places=3)
+
+        # 3. Raw suite returns enabled: True from Day 1 (0 torch!) & triggers 33rd gate + Atlas #37
+        class _MCfg37:
+            model_type = "mamba2"
+            num_key_value_heads = 0
+
+        class _M0KV37:
+            config = _MCfg37()
+
+        raw37 = run_int4_lgc_clocklock_causal_mri_suite(_M0KV37())
+        self.assertIs(raw37["enabled"], True)
+        self.assertEqual(raw37["model_kind"], "zero_kv_control")
+        u_raw37 = synthesize_unified_omri_report(
+            {"model_id": "synth/v138-raw", "revision": "main", "n_layers": 4, "total_parameters": 100_000},
+            int4_lgc_clocklock_mri_report=raw37,
+        )
+        self.assertTrue(u_raw37["binary_ci_gates"]["int4_lgc_clocklock_conservation_pass"])
+        atlas_raw = render_html_atlas(u_raw37)
+        self.assertIn("#9–#26, #33, #34, #35, #36, #37", atlas_raw)
+        self.assertIn("#37 OMRI-INT4-LGC-CLOCKLOCK-CAUSAL-CROSSOVER", atlas_raw)
+
+        # 4. Diff v2, CI gate, upcast v138, MCP 34 instruments, JSONL auditor
+        with tempfile.TemporaryDirectory() as td:
+            jp = pathlib.Path(td) / "lgc.jsonl"
+            jp.write_text(json.dumps({"n_spills": 0, "rgc_rc": 0, "target_sm_mhz": 900, "clock_sm_mhz": 900, "clock_mem_mhz": 5000, "throttle_hex": "0x0", "valid_blocks": 8}) + "\n", encoding="utf-8")
+            self.assertTrue(audit_custom_lgc_clocklock_jsonl(jp)["passed"])
+        u_lg = synthesize_unified_omri_report(
+            {"model_id": "synth/v138", "revision": "main", "n_layers": 4, "total_parameters": 100_000},
+            int4_lgc_clocklock_mri_report={
+                "enabled": True,
+                "conservation_verified": True,
+                "int4_lgc_clocklock_contrasts": {
+                    "H1_iso_k8192_diff_sm_elasticity_585_1200": -0.29,
+                    "H2_iso_k8192_logfreq_curvature_kappa_900": -0.057,
+                    "H3_e2e16_k2048_causal_clock_did_585_900": -0.012,
+                },
+            },
+        )
+        u_deg = json.loads(json.dumps(u_lg))
+        u_deg["unified_physical_passport"]["lgc_clocklock_H1_iso8k_diff_sm_elast"] = 0.25
+        df_lg = compare_unified_omri_reports(u_lg, u_deg)
+        self.assertIn("INT4_LGC_CLOCKLOCK_DRIFT", {f["code"] for f in df_lg["structured_findings"]})
+        ci_lg = evaluate_omri_ci_policy_gate(u_deg, policy={"max_lgc_clocklock_h1_diff_elast": 0.10})
+        self.assertEqual(ci_lg["exit_code"], 2)
+        self.assertEqual(upcast_report_to_v137({"schema_version": "1.3.7", "model_id": "x"})["schema_version"], "1.3.8")
+        self.assertEqual(upcast_report_to_v138({"schema_version": "1.3.7", "model_id": "x"})["schema_version"], "1.3.8")
+        vi34 = json.loads(handle_mcp_tool_call("omri_version_info", {})["content"][0]["text"])
+        self.assertEqual(len(vi34["instruments"]), 34)
+        self.assertIn("int4_lgc_clocklock_causal_mri", vi34["instruments"])
+
 
 if __name__ == "__main__":
     unittest.main()

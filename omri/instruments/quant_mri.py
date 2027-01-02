@@ -1602,6 +1602,7 @@ def evaluate_omri_ci_policy_gate(
         ("max_int4_gqa_v11_over_fp16_log_lat", "int4_gqa_H1_iso8k_log_ratio", False, "GQA-Fused INT4 Split-K Iso-8K matched-graph log-latency ratio gate"),
         ("max_warpsweep_heldout_iso8k_log_lat", "warpsweep_H1_iso8k_heldout_log_ratio", False, "Symmetric held-out warp sweep Iso-8K log-latency ratio gate"),
         ("max_tilen_splitk_h3_iso8k_log_lat", "tilen_splitk_H3_iso8k_grid_best_log_ratio", False, "Common-support TILE_N x S x nw grid-best Iso-8K log-latency ratio gate"),
+        ("max_lgc_clocklock_h1_diff_elast", "lgc_clocklock_H1_iso8k_diff_sm_elast", False, "Locked-clock (-lgc) differential SM-clock elasticity H1 gate"),
     ):
         if eff_pol.get(pol_k) is not None and passport.get(pass_k) is not None:
             obs_v = abs(float(passport[pass_k])) if pol_k.endswith("_abs") else float(passport[pass_k])

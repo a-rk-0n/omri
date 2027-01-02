@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """
-Unified 33-Module Mechanistic Report Synthesis (`omri/report/fuse.py`, v1.3.7; Preprints #1–#26, #33, #34, #35, #36).
+Unified 34-Module Mechanistic Report Synthesis (`omri/report/fuse.py`, v1.3.8; Preprints #1–#26, #33, #34, #35, #36, #37).
 
 Upgrades over v1.0.5 (`B21, B22, B25, B32`):
   - Never fabricates `"16.50 MiB"` when `state_memory_hierarchy` is absent;
@@ -174,9 +174,10 @@ def synthesize_unified_omri_report(
     int4_gqa_fused_mri_report: Optional[Dict[str, Any]] = None,
     int4_gqa_warpsweep_mri_report: Optional[Dict[str, Any]] = None,
     int4_tilen_splitk_mri_report: Optional[Dict[str, Any]] = None,
+    int4_lgc_clocklock_mri_report: Optional[Dict[str, Any]] = None,
     allow_mismatch: bool = False,
 ) -> Dict[str, Any]:
-    """Fuses all OMRI instruments (Preprints #1–#26, #33, #34, #35, #36) into one v1.3.7 Unified Report, Physical Passport & Binary CI Gate set."""
+    """Fuses all OMRI instruments (Preprints #1–#26, #33, #34, #35, #36, #37) into one v1.3.8 Unified Report, Physical Passport & Binary CI Gate set."""
     if kv_report is None:
         kv_report = build_zero_kv_recurrent_report(layer_report)
     else:
@@ -610,6 +611,14 @@ def synthesize_unified_omri_report(
             unified_passport["tilen_splitk_H2_iso8k_s16_over_s32_log_ratio"] = ts_c.get("H2_iso_k8192_matched_log_s16_over_s32")
         if ts_c.get("H3_iso_k8192_heldout_grid_v11_best_over_fp16_best") is not None:
             unified_passport["tilen_splitk_H3_iso8k_grid_best_log_ratio"] = ts_c.get("H3_iso_k8192_heldout_grid_v11_best_over_fp16_best")
+    if isinstance(int4_lgc_clocklock_mri_report, dict) and (int4_lgc_clocklock_mri_report.get("enabled") or int4_lgc_clocklock_mri_report.get("suite") == "int4_lgc_clocklock_causal_mri"):
+        lc_cc = int4_lgc_clocklock_mri_report.get("int4_lgc_clocklock_contrasts") or {}
+        if lc_cc.get("H1_iso_k8192_diff_sm_elasticity_585_1200") is not None:
+            unified_passport["lgc_clocklock_H1_iso8k_diff_sm_elast"] = lc_cc.get("H1_iso_k8192_diff_sm_elasticity_585_1200")
+        if lc_cc.get("H2_iso_k8192_logfreq_curvature_kappa_900") is not None:
+            unified_passport["lgc_clocklock_H2_iso8k_slope_diff_kappa"] = lc_cc.get("H2_iso_k8192_logfreq_curvature_kappa_900")
+        if lc_cc.get("H3_e2e16_k2048_causal_clock_did_585_900") is not None:
+            unified_passport["lgc_clocklock_H3_e2e16_did_585_900"] = lc_cc.get("H3_e2e16_k2048_causal_clock_did_585_900")
 
     slim_and_transplant_blueprint = {
         "kv_cache_schedule": {
@@ -727,6 +736,8 @@ def synthesize_unified_omri_report(
         gates["int4_gqa_warpsweep_conservation_pass"] = bool(int4_gqa_warpsweep_mri_report.get("conservation_verified", True))
     if isinstance(int4_tilen_splitk_mri_report, dict) and (int4_tilen_splitk_mri_report.get("enabled") or int4_tilen_splitk_mri_report.get("suite") == "int4_tilen_splitk_g2rev_mri"):
         gates["int4_tilen_splitk_conservation_pass"] = bool(int4_tilen_splitk_mri_report.get("conservation_verified", True))
+    if isinstance(int4_lgc_clocklock_mri_report, dict) and (int4_lgc_clocklock_mri_report.get("enabled") or int4_lgc_clocklock_mri_report.get("suite") == "int4_lgc_clocklock_causal_mri"):
+        gates["int4_lgc_clocklock_conservation_pass"] = bool(int4_lgc_clocklock_mri_report.get("conservation_verified", True))
     gates["all_gates_passed"] = all(bool(v) for v in gates.values())
 
     out_unified: Dict[str, Any] = {
@@ -772,6 +783,7 @@ def synthesize_unified_omri_report(
         ("int4_gqa_fused_decode_mri", int4_gqa_fused_mri_report),
         ("int4_gqa_warpsweep_orderctrl_mri", int4_gqa_warpsweep_mri_report),
         ("int4_tilen_splitk_g2rev_mri", int4_tilen_splitk_mri_report),
+        ("int4_lgc_clocklock_causal_mri", int4_lgc_clocklock_mri_report),
     ):
         if opt_v is not None:
             out_unified[opt_k] = opt_v

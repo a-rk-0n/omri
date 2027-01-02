@@ -1,0 +1,31 @@
+{
+  "protocol_id": "OMRI_PAPER37_INT4_LGC_CLOCKLOCK_CAUSAL_CROSSOVER_V138_AMEND_V2",
+  "created_utc": "2027-01-02T09:44:25Z",
+  "frozen_p33_sha256": "d1f6720607cdcee544561c949bed9b6526fcd508c6e403cb88b90f7e91fa863c",
+  "frozen_p34_sha256": "d27e818ed8e21b5abcac28218b71708dfd95b8b1b0c9e53ce828793cb9543be0",
+  "frozen_p35_sha256": "ce05051aa6c67776ed498af209e6eed0ec8f0f6d6a221c5a64973955b99dc8e7",
+  "frozen_p36_sha256": "a8936ede7ef42eb257c82810335681b7f10d4b2a1663b0da60949828b1fe0ad5",
+  "frozen_p36_verifier_sha256": "77ade3e6b10e5c3af385357beaaeef8d5451ea240dbe849bea8fcb3c3dc309cd",
+  "files": {
+    "omri_paper37_prespec.json": {
+      "size": 38377,
+      "md5": "b3a06c2d911bedc8bd20accd2fd6b3d0",
+      "sha256": "73cec2b7125138acad862742179c9ab66b00c8e203e2de19a33938be26baa421"
+    },
+    "omri_paper37_design_consilium.json": {
+      "size": 50674,
+      "md5": "6b520091bb78a0ac0a20de248660a510",
+      "sha256": "4273c3a8a7706f72826db01f8158f3b2a758cd37e3cdd48e29d7f079b390e576"
+    },
+    "int4_lgc_clocklock_causal_mri.py": {
+      "size": 17494,
+      "md5": "f65336c3893d02be3b9df0f64efd7f0e",
+      "sha256": "e698a270b41b14cfe57d9c3798fb6465350a73944b30b441314c2b3f3ce51b7f"
+    },
+    "verify_paper37_numbers.py": {
+      "size": 15057,
+      "md5": "aca4f4d4d1314186c4b0a5dbaf666b0d",
+      "sha256": "489ca36e414911d073cdbe2f9ddfde8be54b978ed625009a5a628dfdff4fdbed"
+    }
+  }
+}

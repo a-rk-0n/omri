@@ -1,0 +1,57 @@
+{
+  "protocol_id": "OMRI_PAPER37_INT4_LGC_CLOCKLOCK_CAUSAL_CROSSOVER_V138_AMEND_V2",
+  "protocol_version": "1.3.8-prereg-v2",
+  "parent_prereg_v1_doi": "10.5281/zenodo.25893952",
+  "study_code": "OMRI-INT4-LGC-CLOCKLOCK-CAUSAL-CROSSOVER",
+  "deposition_id": 25894352,
+  "doi": "10.5281/zenodo.25894352",
+  "conceptdoi": "10.5281/zenodo.25894351",
+  "published_utc": "2027-01-02T09:44:42Z",
+  "public_http": 200,
+  "frozen_p33_sha256": "d1f6720607cdcee544561c949bed9b6526fcd508c6e403cb88b90f7e91fa863c",
+  "frozen_p34_sha256": "d27e818ed8e21b5abcac28218b71708dfd95b8b1b0c9e53ce828793cb9543be0",
+  "frozen_p35_sha256": "ce05051aa6c67776ed498af209e6eed0ec8f0f6d6a221c5a64973955b99dc8e7",
+  "frozen_p36_sha256": "a8936ede7ef42eb257c82810335681b7f10d4b2a1663b0da60949828b1fe0ad5",
+  "frozen_p36_verifier_sha256": "77ade3e6b10e5c3af385357beaaeef8d5451ea240dbe849bea8fcb3c3dc309cd",
+  "module_sha256": "e698a270b41b14cfe57d9c3798fb6465350a73944b30b441314c2b3f3ce51b7f",
+  "verifier_script_sha256": "489ca36e414911d073cdbe2f9ddfde8be54b978ed625009a5a628dfdff4fdbed",
+  "prespec_sha256": "73cec2b7125138acad862742179c9ab66b00c8e203e2de19a33938be26baa421",
+  "n_unique_shape_configs": 14,
+  "order_balance": {
+    "asc": 12,
+    "desc": 12
+  },
+  "llm_gpu_shards_launched_before_prereg": 0,
+  "files": [
+    {
+      "name": "omri_paper37_prespec.json",
+      "size": 38377,
+      "md5": "b3a06c2d911bedc8bd20accd2fd6b3d0",
+      "sha256": "73cec2b7125138acad862742179c9ab66b00c8e203e2de19a33938be26baa421"
+    },
+    {
+      "name": "omri_paper37_design_consilium.json",
+      "size": 50674,
+      "md5": "6b520091bb78a0ac0a20de248660a510",
+      "sha256": "4273c3a8a7706f72826db01f8158f3b2a758cd37e3cdd48e29d7f079b390e576"
+    },
+    {
+      "name": "int4_lgc_clocklock_causal_mri.py",
+      "size": 17494,
+      "md5": "f65336c3893d02be3b9df0f64efd7f0e",
+      "sha256": "e698a270b41b14cfe57d9c3798fb6465350a73944b30b441314c2b3f3ce51b7f"
+    },
+    {
+      "name": "verify_paper37_numbers.py",
+      "size": 15057,
+      "md5": "aca4f4d4d1314186c4b0a5dbaf666b0d",
+      "sha256": "489ca36e414911d073cdbe2f9ddfde8be54b978ed625009a5a628dfdff4fdbed"
+    },
+    {
+      "name": "omri_paper37_prereg_sha256_manifest.json",
+      "size": 1435,
+      "md5": "ceaadea1fc95205ac77923997291aa97",
+      "sha256": "c30220439da763302b978fb38e439b82085bc21d1ec41319a9084e8b9cd7f6eb"
+    }
+  ]
+}

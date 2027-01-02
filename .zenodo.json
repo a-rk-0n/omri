@@ -1,14 +1,14 @@
 {
-  "title": "OMRI (Open LLM MRI) v1.3.7 & Preprint #36 (OMRI-INT4-TILEN-SPLITK-FACTORIAL-AND-G2REV): Integration Hotfix for Live 32nd CI Gate",
+  "title": "OMRI (Open LLM MRI) v1.3.8 & Preprint #37 (OMRI-INT4-LGC-CLOCKLOCK-CAUSAL-CROSSOVER): 34-Module Mechanistic MRI Suite, Hardware-Locked SM-Clock Causal Crossover & Roofline",
   "upload_type": "software",
   "license": "Apache-2.0",
-  "version": "1.3.7",
-  "publication_date": "2027-01-01",
+  "version": "1.3.8",
+  "publication_date": "2027-01-02",
   "creators": [
     {
       "name": "Mantush, Mike",
       "orcid": "0009-0004-8539-6661"
     }
   ],
-  "description": "v1.3.7 patch hotfix fixing live int4_tilen_splitk_conservation_pass gate and Atlas #36 trigger (all #33-#36 modules and Preprint #36 DOI 10.5281/zenodo.25872373 untouched)."
+  "description": "v1.3.8 archival release of OMRI (69 Python modules, 34 instrument modules, 33 binary CI gates, 40/40 tests) with Preprint #37 (prereg v2 DOI 10.5281/zenodo.25894352, parent v1 10.5281/zenodo.25893952)."
 }
